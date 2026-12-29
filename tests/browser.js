@@ -1,0 +1,100 @@
+import { chromium } from 'playwright-core'
+import assert from 'node:assert/strict'
+import { spawn } from 'node:child_process'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { createInterface } from 'node:readline'
+const dir = await mkdtemp(join(tmpdir(), 'careloop-'))
+const server = spawn(process.execPath, ['server.js'], {
+  env: { ...process.env,CARELOOP_TEST:'1', PORT: '0', CARELOOP_DB: join(dir, 'ui.db') },
+  stdio: ['ignore', 'pipe', 'inherit'],
+})
+let browser
+try {
+  const [line] = await Promise.all([
+    new Promise((resolve, reject) => {
+      createInterface({ input: server.stdout }).once('line', resolve)
+      server.once('exit', () => reject(Error('Server stopped')))
+    }),
+  ])
+  browser = await chromium.launch({
+    channel: process.env.BROWSER_CHANNEL || 'msedge',
+    headless: true,
+  })
+  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
+  page.setDefaultTimeout(4000)
+  const errors = []
+  page.on('pageerror', (e) => {
+    errors.push(e.message)
+    console.log(e)
+  })
+  await page.goto(line.split(' ')[1])
+  const click = (t) => page.getByRole('button', { name: t, exact: true }).first().click()
+  const check = (t) => page.getByText(t, { exact: true }).first().waitFor()
+  await check('Tổng quan ca trực')
+  await page.evaluate(() => document.fonts.ready)
+  async function snapshot(w, h) {
+    await page.setViewportSize({ width: w, height: h })
+    if (process.env.SHOTS) await page.screenshot({ path: 'test-results/' + w + '.png' })
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  }
+  await snapshot(1440, 960)
+  await snapshot(390, 844)
+  await snapshot(1280, 800)
+  await click('Mô phỏng cuộc gọi')
+  await click('Bắt đầu cuộc gọi')
+  await click('1954')
+  if (process.env.SHOTS) await page.screenshot({ path: 'test-results/call.png' })
+  await click('Chiều mang dép thấy hơi chật.')
+  await click('Chân bác sưng lên.')
+  await page.locator('dialog [data-do=focus]').click()
+  await click('Tiếp nhận ca')
+  await click('Gọi lại xác nhận')
+  await click('1954')
+  await click('Chưa được hỗ trợ.')
+  await page.locator('dialog [data-do=focus]').click()
+  await click('Gọi lại xác nhận')
+  await click('1954')
+  await click('Đã được hỗ trợ rồi.')
+  await page.locator('dialog [data-do=focus]').click()
+  await check('Xem kết quả xử lý')
+  await click('Mô phỏng cuộc gọi')
+  await click('Bắt đầu cuộc gọi')
+  await click('Phím 5 · Báo khẩn')
+  await page.locator('dialog [data-do=focus]').click()
+  await check('Chưa xác minh người nghe')
+  await click('Xem nhật ký ca')
+  await check('Báo người trực (mô phỏng)')
+  await click('Đóng')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await click('Thu gọn hoặc mở menu')
+  await click('Người bệnh')
+  await page.locator('#query').fill('tran van minh')
+  await page.waitForFunction(()=>document.querySelectorAll('.catalog-row').length===1)
+  await page.locator('.catalog-row').click()
+  await check('Hồ sơ NB-0002')
+  await click('Đóng')
+  await click('Thu gọn hoặc mở menu')
+  await click('Lịch sử gọi')
+  await click('Trang sau')
+  await check('2 / 5')
+  await click('Thu gọn hoặc mở menu')
+  await click('Vận hành')
+  await check('Vận hành hệ thống')
+  await click('Đóng')
+  await page.setViewportSize({width:1280,height:800})
+  await click('Mô phỏng cuộc gọi')
+  await click('Bắt đầu cuộc gọi')
+  await click('1954')
+  await click('Dạo này bác ăn uống kém.')
+  await click('Từ hôm qua, hôm nay bác thấy mệt hơn.')
+  await page.locator('dialog [data-do=focus]').click()
+  await page.locator('#detail').getByText('Cần kiểm tra triệu chứng').waitFor()
+  assert.deepEqual(errors, [])
+  console.log('Browser smoke test passed')
+} finally {
+  await browser?.close()
+  server.kill()
+  await rm(dir, { recursive: true, force: true, maxRetries: 4 })
+}
