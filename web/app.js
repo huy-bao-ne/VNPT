@@ -151,7 +151,7 @@ function chrome() {
   const total = data.values.at(-1)[1] + data.values.at(-1)[2]
   $('aside').innerHTML =
     `<div class="brand"><img src="/logo.svg" alt=""><span>CareLoop<small class="vnpt-sub">Nền tảng VNPT AI</small></span></div>
-    <nav>${nav.map(([id, i, label]) => btn('go', label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''), i, 'nav ' + (page === id ? 'current' : ''), id)).join('')}${btn('monitor', 'Vận hành', 'Activity', 'nav')}</nav>
+    <nav>${nav.map(([id, i, label]) => btn('go', label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''), i, 'nav ' + (page === id ? 'current' : ''), id)).join('')}${btn('monitor', 'Vận hành', 'Activity', 'nav')}<a class="nav" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall')}Điện thoại Người bệnh</a></nav>
     <div class="side-bottom">
     <div class="demo"><b>${icon('ShieldCheck', 16)} CareLoop 0.4</b><small>Hồ sơ thử nghiệm.<br>Kiểm tra kết nối ở Vận hành.</small>
     <svg viewBox="0 0 200 45" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 13 }, (_, j) => `<path d="M-5 ${18 + j * 2} Q40 ${1 + j * 4} 91 ${25 + j} T205 ${3 + j * 3}" stroke="#527dfa" stroke-width="1" fill="none" opacity=".21"/>`).join('')}</svg></div>
@@ -1451,9 +1451,10 @@ async function signIn() {
   }
   return new Promise((resolve) => {
     modal(
-      'Đăng nhập CareLoop',
+      'Đăng nhập CareLoop · Luồng 1 (Bệnh viện)',
       `<form id="login"><label>Vai trò<select name="role"><option value="nurse">Điều dưỡng</option><option value="doctor">Bác sĩ</option></select></label>
-  <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" class="wide"></label><button class="btn primary wide">Đăng nhập</button></form>`,
+  <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" class="wide"></label><button class="btn primary wide">Đăng nhập</button></form>
+  <p class="hint" style="margin-top:14px">Muốn thử vai trò khách hàng / người cao tuổi? <a href="/patient" target="_blank" rel="noopener">Mở Luồng 2 · Điện thoại Người bệnh (/patient) ↗</a></p>`,
     )
     dialog.querySelector('[data-do=dismiss]').remove()
     dialog.oncancel = (e) => e.preventDefault()

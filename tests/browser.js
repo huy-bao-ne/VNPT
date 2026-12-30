@@ -149,6 +149,16 @@ try {
   await click('Đo kiểm & 27 khối')
   await check('Ma trận 27 thành phần chức năng (4 khối chạy MVP)')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+
+  // Kiểm tra Luồng 2 · Điện thoại Người bệnh (/patient) đồng bộ với Luồng 1
+  const baseUrl = line.split(' ')[1]
+  await page.goto(baseUrl + '/patient')
+  await check('Hướng dẫn demo 2 luồng song song')
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await click('Nhận cuộc gọi hỏi thăm ngay')
+  await check('PHÍM 5 · BÁO KHẨN CẤP NGAY')
+  await click('PHÍM 5 · BÁO KHẨN CẤP NGAY')
+  await check('Đã chuyển thông tin sang phòng khám')
   assert.deepEqual(errors, [])
   console.log('Browser smoke test passed')
 } finally {

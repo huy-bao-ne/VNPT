@@ -1831,9 +1831,13 @@ body:has(dialog[open]) {
 .detail-actions .btn + .btn {
   margin-top: 8px;
 }
-a.btn {
+a.btn,
+a.nav {
   text-decoration: none;
   color: var(--ink);
+}
+a.nav {
+  color: inherit;
 }
 @media (max-width: 760px) {
   .brandname-pill {

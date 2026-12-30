@@ -8,6 +8,10 @@ CareLoop thay bệnh viện gọi điện hỏi thăm định kỳ bằng tiến
 
 ## v0.4.0
 
+**Hai luồng người dùng tách biệt (dễ đọc code & dễ demo song song 2 cửa sổ):**
+- **Luồng 1 — Cổng Bệnh viện (`/` · [web/index.html](web/index.html), [web/app.js](web/app.js)):** Dành cho **Bác sĩ trực** (quản trị lâm sàng: duyệt phác đồ C4, hủy khóa ghi âm C3, vận hành VNPT AI) và **Điều dưỡng trực** (tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày).
+- **Luồng 2 — Điện thoại Người bệnh (`/patient` · [web/patient.html](web/patient.html), [web/patient.js](web/patient.js), [web/patient.css](web/patient.css)):** Giao diện điện thoại cỡ chữ lớn cho người cao tuổi, hiển thị **VNPT Voice Brandname**, phát giọng thật **VNPT SmartVoice 3 miền** (`0,9x` chậm rõ), có nút đỏ **Phím 5 · Báo khẩn cấp** và **tự đổ chuông theo thời gian thực** khi Điều dưỡng ở Luồng 1 bấm **Gọi lại xác nhận**.
+
 **Hệ sinh thái VNPT → Cấu hình tích hợp & Trung tâm chạy thử API VNPT thật** hiển thị riêng trạng thái cấu hình và số ngày còn lại của khóa cho **vnFace**, **SmartVoice STT/TTS**, **SmartReader**, **VNPT eKYC** và **VNPT SmartBot**, kèm nút **Kiểm tra kết nối thật VNPT** (`POST /api/vnpt/health`) để gọi trực tiếp máy chủ VNPT AI và đo độ trễ thực tế:
 - **VNPT SmartVoice TTS v2** hỗ trợ đầy đủ **6 giọng đọc 3 miền** (`female_north`, `male_north`, `female_central`, `male_central`, `female_south`, `male_south`) và tốc độ `0,9x`–`1,1x` cho người cao tuổi, dùng trực tiếp trong cuộc gọi mô phỏng, đọc lại ca và phòng thử giọng (`POST /api/vnpt/smartvoice/test`).
 - **VNPT eKYC** (`src/vnpt/ekyc.js`, `POST /api/vnpt/ekyc/verify`) gọi trực tiếp `file-service/v1/addFile`, `ai/v1/card/liveness`, `ai/v1/ocr/id`, `ai/v1/face/liveness` và `ai/v1/face/compare` có chữ ký số IDG; luôn che số CCCD và không lưu ảnh giấy tờ thô trong CareLoop.

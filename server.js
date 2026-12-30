@@ -200,6 +200,9 @@ const files = new Map()
 for (const name of [
   'index.html',
   'app.js',
+  'patient.html',
+  'patient.js',
+  'patient.css',
   'portal-views.js',
   'data-room.js',
   'prescription.js',
@@ -364,7 +367,13 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' })
         return res.end(body)
       }
-      const file = files.get(url === '/' ? '/index.html' : url)
+      const file = files.get(
+        url === '/'
+          ? '/index.html'
+          : url === '/patient' || url === '/patient/'
+            ? '/patient.html'
+            : url,
+      )
       if (file) {
         res.writeHead(200, { 'Content-Type': file[0] })
         return res.end(file[1])
