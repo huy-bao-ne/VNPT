@@ -215,6 +215,52 @@ body {
   font-size: 15.5px;
   color: var(--muted);
 }
+.patient-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e8f1ff;
+  color: #16408f;
+  font-size: 13px;
+  font-weight: 650;
+}
+.patient-status-tag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+}
+.patient-status-tag.ok {
+  background: #e3f9ef;
+  color: #065f46;
+}
+.live-tracker {
+  border-radius: 16px;
+  padding: 15px 16px;
+  border: 2px solid #f6b8be;
+  background: #fff2f2;
+  color: #8b1420;
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.live-tracker strong {
+  display: block;
+  font-size: 16.5px;
+  margin-bottom: 4px;
+}
+.live-tracker.taken {
+  background: #fffbeb;
+  border-color: #f6d178;
+  color: #854d0e;
+}
+.live-tracker.done {
+  background: #e7f9f1;
+  border-color: #6ee7b7;
+  color: #065f46;
+}
 .ring-banner {
   background: #e7f9f1;
   border: 3px solid #0e9f6e;

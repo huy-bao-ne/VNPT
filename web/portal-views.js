@@ -436,9 +436,9 @@ export function renderVnptPage(ctx, helpers) {
             <div id="ekyc-result" class="vnpt-live-box" hidden aria-live="polite"></div>
           </div>
 
-          <div class="vnpt-lab-block">
-            <h3>${icon('MessageSquareText', 16)} VNPT SmartBot · Hội thoại đã che G3</h3>
-            <form id="smartbot-form" class="gov-form">
+          <details class="vnpt-lab-block">
+            <summary style="cursor:pointer;font-weight:650">VNPT SmartBot · Hội thoại đã che danh tính G3</summary>
+            <form id="smartbot-form" class="gov-form" style="margin-top:10px">
               <label>Bot ID (để trống nếu đã đặt VNPT_SMARTBOT_BOT_ID trong .env)
                 <input name="botId" maxlength="100" placeholder="Nhập Bot ID tạo trên cổng VNPT SmartBot">
               </label>
@@ -448,9 +448,9 @@ export function renderVnptPage(ctx, helpers) {
               <button class="btn wide" type="submit">${icon('Send', 16)} Gửi thử VNPT SmartBot</button>
             </form>
             <div id="smartbot-result" class="vnpt-live-box" hidden aria-live="polite"></div>
-          </div>
+          </details>
 
-          <h3>Thao tác VNPT HIS & vnCallbot</h3>
+          <h3>Đồng bộ VNPT HIS & vnCallbot</h3>
           <div class="vnpt-actions">
             ${btn('hispull', 'Đồng bộ lịch hẹn từ VNPT HIS', 'RefreshCw', 'btn primary wide')}
             ${btn('vncallbot', 'Đẩy chiến dịch S1 sang VNPT vnCallbot', 'PhoneForwarded', 'btn wide')}

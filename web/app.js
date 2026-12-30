@@ -59,9 +59,9 @@ const clinicalNav = [
   ['people', 'Users', 'Người bệnh'],
   ['schedule', 'CalendarClock', 'Lịch gọi S1'],
   ['history', 'History', 'Lịch sử gọi'],
-  ['governance', 'Stethoscope', 'Phác đồ C4'],
 ]
 const systemNav = [
+  ['governance', 'Stethoscope', 'Phác đồ C4'],
   ['vnpt', 'Radio', 'Hệ sinh thái VNPT'],
   ['vault', 'ShieldCheck', 'Kho D1–D3 & Khóa'],
   ['datasets', 'FileText', 'Kho dữ liệu'],
@@ -153,32 +153,33 @@ async function go(next, tab = 'open', id) {
 }
 function chrome() {
   const total = data.values.at(-1)[1] + data.values.at(-1)[2]
-  const navBtn = ([id, i, label]) =>
-    btn(
-      'go',
-      label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''),
-      i,
-      'nav ' + (page === id ? 'current' : ''),
-      id,
-    )
+  const navBtn =
+    (cls) =>
+    ([id, i, label]) =>
+      btn(
+        'go',
+        label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''),
+        i,
+        cls + (page === id ? ' current' : ''),
+        id,
+      )
   $('aside').innerHTML =
     `<div class="brand"><img src="/logo.svg" alt=""><span>CareLoop<small class="vnpt-sub">Nền tảng VNPT AI</small></span></div>
     <nav>
-      <div class="nav-group">Công việc ca trực</div>
-      ${clinicalNav.map(navBtn).join('')}
+      <div class="nav-group">Chăm sóc ngoại trú</div>
+      ${clinicalNav.map(navBtn('nav')).join('')}
       <a class="nav nav-patient" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall')}Điện thoại Người bệnh ↗</a>
-      <div class="nav-group">Hệ thống & VNPT AI</div>
-      ${systemNav.map(navBtn).join('')}
-      ${btn('monitor', 'Vận hành', 'Activity', 'nav')}
+      <div class="nav-group">Quản trị & VNPT AI</div>
+      ${systemNav.map(navBtn('nav nav-sub')).join('')}
+      ${btn('monitor', 'Vận hành', 'Activity', 'nav nav-sub')}
     </nav>
     <div class="side-bottom">
-    <div class="demo"><b>${icon('ShieldCheck', 16)} CareLoop 0.4</b><small>${session.role === 'doctor' ? 'Đang dùng quyền Bác sĩ' : 'Đang dùng quyền Điều dưỡng'}<br>Bấm tên góc phải để đổi nhanh.</small>
-    <svg viewBox="0 0 200 45" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 13 }, (_, j) => `<path d="M-5 ${18 + j * 2} Q40 ${1 + j * 4} 91 ${25 + j} T205 ${3 + j * 3}" stroke="#527dfa" stroke-width="1" fill="none" opacity=".21"/>`).join('')}</svg></div>
-    ${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav')}${btn('settings', 'Cài đặt', 'Settings', 'nav')}</div>`
+    <div class="vnpt-live-pill ${data.voice?.tts ? 'ok' : ''}"><i></i><span>${data.voice?.tts ? 'VNPT SmartVoice · Sẵn sàng' : 'Chế độ thử cục bộ'}</span></div>
+    ${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav nav-sub')}${btn('settings', 'Cài đặt', 'Settings', 'nav nav-sub')}</div>`
   $('header').innerHTML =
     `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">VNPT Voice Brandname · ${esc(data.voiceBrandname || 'BV_NGOAITRU')}</span></div>
-    <div class="toolbar right"><span class="online"><i></i>${session.secure ? 'Đang trực' : 'Demo nội bộ'}</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
-    <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">${session.role === 'doctor' ? 'BS' : 'MA'}</span><span>${session.role === 'doctor' ? 'Bác sĩ trực' : 'Minh Anh'}<small>${session.role === 'doctor' ? 'Bác sĩ · Đổi vai trò' : 'Điều dưỡng · Đổi vai trò'}</small></span>${icon('ChevronDown', 16)}</button></div>`
+    <div class="toolbar right"><span class="online"><i></i>${session.secure ? 'Đang trực' : 'Đang trực · Nội bộ'}</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
+    <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">${session.role === 'doctor' ? 'BS' : 'MA'}</span><span>${session.role === 'doctor' ? 'Bác sĩ trực' : 'Minh Anh'}<small>${session.role === 'doctor' ? 'Bác sĩ' : 'Điều dưỡng'}</small></span>${icon('ChevronDown', 16)}</button></div>`
 }
 function spark(values, k) {
   const low = Math.min(...values),
@@ -198,52 +199,84 @@ function spark(values, k) {
 }
 function metrics() {
   const list = [
-    ['PhoneCall', 'Cuộc gọi', 'history', 'open'],
-    ['Clock3', 'Chờ tiếp nhận', 'cases', 'new'],
-    ['Activity', 'Đang xử lý', 'cases', 'taken'],
-    ['CircleCheckBig', 'Đã đóng ca', 'cases', 'closed'],
+    ['Clock3', 'Chờ tiếp nhận', 'Cần điều dưỡng nhận ca', 'cases', 'new', 1],
+    ['Activity', 'Đang xử lý', 'Đang hỗ trợ & gọi lại', 'cases', 'taken', 2],
+    ['CircleCheckBig', 'Đã đóng ca', 'Xác nhận an toàn (24h)', 'cases', 'closed', 3],
+    ['PhoneCall', 'Cuộc gọi', 'Tổng lượt gọi (24h)', 'history', 'open', 0],
   ]
-  const values = data.values
+  const latest = data.values.at(-1)
   return (
     '<section class="metrics">' +
     list
       .map(
-        ([i, label, target, tab], k) =>
-          `<button data-do="metric" data-id="${target}-${tab}" class="card metric m${k}" title="${k === 0 || k === 3 ? 'Trong 24 giờ qua' : 'Hiện tại'} · Xu hướng 5 ngày"><span class="metric-label"><span>${icon(i, 19)}</span>${label}</span>
-    <span class="metric-value">${pad(values.at(-1)[k])}${spark(
-      values.map((v) => v[k]),
-      k,
-    )}</span></button>`,
+        ([i, label, sub, target, tab, idx], k) =>
+          `<button data-do="metric" data-id="${target}-${tab}" class="card metric m${idx} kpi-${k}">
+            <div class="kpi-top"><span class="metric-label"><span>${icon(i, 17)}</span>${label}</span><strong class="kpi-num">${pad(latest[idx])}</strong></div>
+            <small class="kpi-sub">${sub}</small>
+          </button>`,
       )
       .join('') +
     '</section>'
   )
 }
-function roleGuideBanner() {
-  const waiting = data.values.at(-1)[1]
-  const activeCount = data.values.at(-1)[2]
+function shiftStatusBar() {
+  const urgentNew = data.cases.filter((c) => c.priority === 0 && c.status === 'new')
+  const urgentTaken = data.cases.filter((c) => c.priority === 0 && c.status === 'taken')
   const isDoc = session.role === 'doctor'
   const switchBtn = session.localDemo
     ? btn(
         'switchrole',
-        isDoc ? 'Đổi sang Điều dưỡng' : 'Đổi sang Bác sĩ',
+        isDoc ? 'Đổi vai Điều dưỡng' : 'Đổi vai Bác sĩ',
         'UserRoundCheck',
         'btn',
         isDoc ? 'nurse' : 'doctor',
       )
     : ''
-  return `<section class="card role-guide">
-    <div>
-      <b>${icon(isDoc ? 'Stethoscope' : 'ClipboardCheck', 17)} ${isDoc ? 'Góc làm việc Bác sĩ trực (Quản trị)' : 'Hướng dẫn nhanh Điều dưỡng trực'}</b>
-      <p>${
-        isDoc
-          ? `Hiện có <b>${waiting} ca chờ tiếp nhận</b> và <b>${activeCount} ca đang xử lý</b>. Bác sĩ có toàn quyền duyệt ngưỡng <b>Phác đồ C4</b>, quản lý khóa ghi âm và kiểm thử trực tiếp <b>VNPT AI</b>.`
-          : `Hiện có <b>${waiting} ca chờ tiếp nhận</b>. Quy trình 3 bước: <b>① Chọn ca bên trái</b> → <b>② Bấm Tiếp nhận ca</b> → <b>③ Bấm Gọi lại xác nhận</b> cho tới khi người bệnh xác nhận đã ổn.`
-      }</p>
+  if (urgentNew.length) {
+    const first = urgentNew[0]
+    const p = person(first.person)
+    return `<section class="status-strip urgent" role="alert">
+      <div class="status-strip-main">
+        <span class="status-dot"></span>
+        <div>
+          <strong>KHẨN CẤP CHỜ TIẾP NHẬN (${urgentNew.length} ca)</strong>
+          <span>${esc(p?.name || '')} · ${esc(first.issue)} · Tạo lúc ${time(first.created)}</span>
+        </div>
+      </div>
+      <div class="actions" style="flex-wrap:wrap">
+        ${btn('select', 'Xử lý ca khẩn ngay', 'Siren', 'btn urgent', first.id)}
+        ${switchBtn}
+      </div>
+    </section>`
+  }
+  if (urgentTaken.length) {
+    const first = urgentTaken[0]
+    const p = person(first.person)
+    return `<section class="status-strip warn">
+      <div class="status-strip-main">
+        <span class="status-dot"></span>
+        <div>
+          <strong>Đang xử lý ${urgentTaken.length} ca khẩn cấp</strong>
+          <span>${esc(p?.name || '')} · ${esc(first.issue)} · Chờ xác nhận gọi lại để đóng ca</span>
+        </div>
+      </div>
+      <div class="actions" style="flex-wrap:wrap">
+        ${btn('select', 'Mở ca khẩn', 'ArrowRight', 'btn', first.id)}
+        <a class="btn" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Điện thoại Người bệnh ↗</a>
+        ${switchBtn}
+      </div>
+    </section>`
+  }
+  return `<section class="status-strip ok">
+    <div class="status-strip-main">
+      <span class="status-dot"></span>
+      <div>
+        <strong>Tình trạng ca trực ổn định · Không có ca khẩn cấp chờ tiếp nhận</strong>
+        <span>Đang theo dõi 60 hồ sơ ngoại trú · Vai trò hiện tại: ${isDoc ? 'Bác sĩ trực (Quản trị)' : 'Điều dưỡng trực'}</span>
+      </div>
     </div>
     <div class="actions" style="flex-wrap:wrap">
-      ${isDoc ? btn('go', 'Mở Phác đồ C4', 'Stethoscope', 'btn', 'governance') : ''}
-      <a class="btn" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Mở Điện thoại Người bệnh ↗</a>
+      <a class="btn" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Điện thoại Người bệnh ↗</a>
       ${switchBtn}
     </div>
   </section>`
@@ -280,7 +313,7 @@ function render() {
   }
 
   $('main').innerHTML = `${headerHtml}
-    ${page === 'home' ? roleGuideBanner() + metrics() : ''}
+    ${page === 'home' ? shiftStatusBar() + metrics() : ''}
     ${
       ['home', 'cases'].includes(page)
         ? `<div class="panels"><section class="card queue"><div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi xử lý' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
@@ -330,12 +363,12 @@ function rows() {
   if (!items.some((c) => c.id === selected)) selected = items[0]?.id
   $('#total').textContent = data.total
   $('#rows').innerHTML = items.length
-    ? `<div class="row labels"><span>Người bệnh</span><span>Vấn đề</span><span>Mức độ</span></div>` +
+    ? `<div class="row labels"><span>Người bệnh</span><span>Tình trạng / Vấn đề</span><span>Mức độ</span></div>` +
       items
         .map(
           (c) =>
-            `<button class="row ${selected === c.id ? 'chosen' : ''}" data-do="select" data-id="${c.id}">${identity(person(c.person))}
-    <span class="issue">${esc(c.issue)}<small>${time(c.created)}${c.status === 'taken' ? ' · Đã nhận' : c.status === 'closed' ? ' · ' + short(c.closed) : ''}</small></span>${badge(c)}${icon('ChevronRight', 16)}</button>`,
+            `<button class="row row-p${c.priority} ${selected === c.id ? 'chosen' : ''}" data-do="select" data-id="${c.id}">${identity(person(c.person))}
+    <span class="issue">${esc(c.issue)}<small>${time(c.created)} · <b class="row-state st-${c.status}">${states[c.status]}</b>${c.status === 'closed' ? ' (' + short(c.closed) + ')' : ''}</small></span>${badge(c)}${icon('ChevronRight', 16)}</button>`,
         )
         .join('')
     : empty('Không có ca phù hợp')
@@ -377,45 +410,50 @@ function detail() {
   }
   const p = person(c.person)
   const stepIndex = c.status === 'new' ? 1 : c.status === 'taken' ? 2 : 3
-  const nextHint =
-    c.status === 'new'
-      ? 'Bước 1: Bấm Tiếp nhận ca để nhận trách nhiệm xử lý.'
-      : c.status === 'taken'
-        ? 'Bước 2: Gọi lại để người bệnh xác nhận đã được hỗ trợ, sau đó ca sẽ tự đóng.'
-        : 'Đã hoàn tất xử lý và lưu hồ sơ.'
+  const leftPills = p.dispensed
+    ? Math.max(0, p.dispensed - (p.elapsedDays || 0) * (p.daily || 1))
+    : null
+  const leftDays = leftPills != null ? Math.floor(leftPills / Math.max(1, p.daily || 1)) : null
   const clipBadge = c.audioClip
     ? c.audioClip.destroyedAt
       ? `<div class="d3-pill shredded">${icon('ShieldCheck', 14)} Kho D3: Đã hủy khóa C3 (${esc(c.audioClip.clipId)})</div>`
       : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} ${c.audioClip.origin === 'microphone' ? 'Nghe bản ghi micro' : 'Âm mẫu mô phỏng'} (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
     : ''
   $('#detail').innerHTML =
-    `<div class="panel-title"><h2>Chi tiết ca</h2><button class="case-id" data-do="timeline" data-id="${c.id}">#${code(c.id)} ${icon('ArrowUpRight', 15)}</button></div>
+    `<div class="panel-title"><h2>Hồ sơ xử lý ca</h2><button class="case-id" data-do="timeline" data-id="${c.id}">#${code(c.id)} ${icon('ArrowUpRight', 15)}</button></div>
+    <div class="case-status-header p${c.priority}">
+      <div class="between">
+        <button data-do="person" data-id="${p.id}">${identity(p)}</button>
+        ${badge(c)}
+      </div>
+      <div class="case-status-meta">
+        <span><b>Vấn đề:</b> ${esc(c.issue)}</span>
+        <span class="sla-box">${c.status === 'closed' ? 'Đã đóng · ' + short(c.closed) : c.taken ? 'Đã tiếp nhận · ' + time(c.taken) : 'Hạn tiếp nhận: <b id="due"></b>'}</span>
+      </div>
+    </div>
     <div class="detail-body">
-    <div class="between"><button data-do="person" data-id="${p.id}">${identity(p)}</button>${badge(c)}</div>
     <div class="case-steps" aria-label="Tiến trình xử lý ca">
       <span class="${stepIndex > 1 ? 'done' : 'active'}">1. Tiếp nhận</span>
       <span class="${stepIndex > 2 ? 'done' : stepIndex === 2 ? 'active' : ''}">2. Gọi lại</span>
       <span class="${stepIndex === 3 ? 'done' : ''}">3. Đóng ca</span>
     </div>
-    <div class="quick-action-box">
-      <small>${nextHint}</small>
-      <div class="detail-actions" style="margin-top:8px">${actions(c)}</div>
+    <div class="detail-actions" style="margin-bottom:14px">${actions(c)}</div>
+    <div class="clinical-snapshot">
+      <div><span>Bệnh nền</span><b>${esc(p.condition || 'Ngoại trú')}</b></div>
+      <div><span>Thuốc đang dùng</span><b class="${leftDays != null && leftDays < p.days ? 'warn-txt' : ''}">${esc(p.med || 'Chưa rõ')}${leftDays != null ? ' · còn ~' + leftDays + ' ngày' : ''}</b></div>
+      <div><span>Người thân khẩn</span><b>${p.relative ? esc(p.relativeName || 'Đã đăng ký') : 'Chưa đồng ý báo'}</b></div>
+      <div><span>Phụ trách ca</span><b>${c.taken ? 'ĐD. Minh Anh' : 'Chưa có người nhận'}</b></div>
     </div>
-    <div class="quote"><div class="quote-title">${icon('AudioLines', 17)} ${c.callId ? 'Lời kể người bệnh' : 'Nhật ký số đo'}</div><p>“${esc(c.quote)}”</p>
-      <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng tổng hợp'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lại</span></button>
+    <div class="quote quote-p${c.priority}"><div class="quote-title">${icon('AudioLines', 17)} ${c.callId ? 'Lời kể trực tiếp của người bệnh' : 'Cảnh báo từ thiết bị đo'}</div><p>“${esc(c.quote)}”</p>
+      <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng tổng hợp'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Nghe lại lời kể</span></button>
       ${clipBadge}
     </div>
-    <div class="facts">
-    <div>${icon('ClipboardList', 16)} Vấn đề <b>${esc(c.issue)}</b></div>
-    <div>${icon('Clock3', 16)} ${c.callId ? 'Thời gian gọi' : 'Thời gian tạo'} <b>${when(c.created)}</b></div>
-    <div>${icon('Timer', 16)} ${c.taken ? 'Tiếp nhận lúc' : 'Hạn tiếp nhận'} <b class="${!c.taken && c.priority === 0 ? 'danger' : ''}">${c.taken ? time(c.taken) : '<span id="due"></span>'}</b></div>
-    <div>${icon('UserRound', 16)} Phụ trách <b>${c.taken ? 'Minh Anh' : 'Chưa tiếp nhận'}</b></div>
-    </div>
-    ${c.detail ? '<p class="hint">' + esc(c.detail) + '</p>' : ''}
+    ${c.detail ? '<p class="hint" style="margin-bottom:12px">' + esc(c.detail) + '</p>' : ''}
     ${summaryBox(c.callId, c.summary, c.summaryVerified)}
-    <div class="detail-actions">
-    ${c.callId ? btn('hispush', 'Đẩy phiếu A4 về VNPT HIS', 'Hospital', 'btn wide', c.id) : btn('daily', 'Mở nhật ký số đo', 'Activity', 'btn wide', c.person)}
-    ${btn('timeline', 'Xem nhật ký ca', 'History', 'link wide', c.id)}
+    <div class="secondary-actions">
+      ${c.callId ? btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'btn', c.id) : btn('daily', 'Nhật ký số đo', 'Activity', 'btn', c.person)}
+      ${btn('person', 'Hồ sơ chi tiết', 'UserRound', 'btn', p.id)}
+      ${btn('timeline', 'Xem nhật ký ca', 'History', 'btn', c.id)}
     </div>
     </div>`
   deadline()

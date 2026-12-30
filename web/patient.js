@@ -50,6 +50,7 @@ const state = {
   ttsRegion: localStorage.patientTtsRegion || '',
   ttsSpeed: Number(localStorage.patientTtsSpeed) || 0.9,
   call: null,
+  liveCase: null,
   incoming: null,
   busy: false,
   speaking: false,
@@ -260,6 +261,14 @@ async function syncState() {
       speakBotTurn(state.call)
     }
   }
+  if (state.call?.caseId) {
+    try {
+      const tl = await api('cases/' + state.call.caseId)
+      state.liveCase = tl?.item || null
+    } catch {}
+  } else {
+    state.liveCase = null
+  }
 }
 
 function renderDrawer() {
@@ -356,7 +365,8 @@ function render() {
       <div class="greeting-box">
         <div class="clock">${nowStr}</div>
         <h2>Xin chào Bác ${esc(p.name.split(' ').slice(-1)[0])}</h2>
-        <p>Phòng khám Ngoại trú luôn sẵn sàng hỗ trợ bác.</p>
+        <p>${esc(p.condition || 'Hồ sơ theo dõi ngoại trú')} · Thuốc: <b>${esc(p.med || 'theo đơn')}</b></p>
+        <div class="patient-status-tag ${state.voice.tts ? 'ok' : ''}"><i></i>${state.voice.tts ? 'Đang kết nối VNPT SmartVoice · Phòng khám đang trực' : 'Phòng khám đang trực · Sẵn sàng hỗ trợ'}</div>
       </div>
       <button class="big-btn green" data-act="start" ${state.busy ? 'disabled' : ''}>
         ${icon('PhoneCall', 24)} Nhận cuộc gọi hỏi thăm ngay
@@ -422,12 +432,31 @@ function render() {
     const isUrgent =
       call.turns.some((t) => t.by === 'bot' && t.text.includes('ca khẩn')) || call.phase === 'case'
     const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
+    const lc = state.liveCase
+    const liveStatusBlock = call.caseId
+      ? `<div class="live-tracker ${lc?.status === 'closed' ? 'done' : lc?.status === 'taken' ? 'taken' : 'waiting'}">
+          <strong>${
+            lc?.status === 'closed'
+              ? '✓ ĐÃ HỖ TRỢ XONG VÀ ĐÓNG CA AN TOÀN'
+              : lc?.status === 'taken'
+                ? '● ĐIỀU DƯỠNG MINH ANH ĐÃ TIẾP NHẬN CA!'
+                : '● ĐANG CHỜ ĐIỀU DƯỠNG TIẾP NHẬN (' + code(call.caseId) + ')'
+          }</strong>
+          <span>${
+            lc?.status === 'closed'
+              ? 'Phòng khám đã ghi nhận bác ổn định.'
+              : lc?.status === 'taken'
+                ? 'Bác giữ máy nhé — phòng khám đang chuẩn bị gọi lại xác nhận cho bác.'
+                : 'Ca đã bật lên màn hình trực bệnh viện. Màn hình này tự cập nhật ngay khi có người nhận.'
+          }</span>
+        </div>`
+      : ''
     bodyHtml += `
       <div class="result-card ${isUrgent ? 'urgent' : ''}">
         <strong>${esc(END_LABELS[call.phase] || 'Đã xong cuộc gọi')}</strong>
         <div>${esc(lastBot?.text || '')}</div>
-        ${call.caseId ? `<div style="margin-top:8px">Mã theo dõi <b>${code(call.caseId)}</b> đã gửi ngay sang màn hình Điều dưỡng trực.</div>` : ''}
       </div>
+      ${liveStatusBlock}
       ${
         call.caseId && isUrgent
           ? `<div class="choice-stack">
@@ -582,6 +611,7 @@ document.addEventListener('click', async (e) => {
     } else if (act === 'reset') {
       stopAudio()
       state.call = null
+      state.liveCase = null
       await syncState()
       render()
     } else if (act === 'mic') {
