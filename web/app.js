@@ -1,4 +1,4 @@
-import {recordVoice,playVoice} from './voice-client.js'
+import { recordVoice, playVoice } from './voice-client.js'
 import icons from './icons.js'
 const $ = (s) => document.querySelector(s)
 const dialog = $('dialog')
@@ -19,10 +19,12 @@ const date = (ms, opts) =>
   new Date(ms).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', ...opts })
 const time = (ms) => date(ms, { hour: '2-digit', minute: '2-digit' })
 const short = (ms) => date(ms, { day: '2-digit', month: '2-digit' })
-const day = 86400000
 const when = (ms) => time(ms) + ' · ' + short(ms)
-let index=1,seq=0,searchTimer,extraPeople=new Map()
-const person = (id) => data.people.find(p=>p.id===id)||extraPeople.get(id)
+let index = 1,
+  seq = 0,
+  searchTimer,
+  extraPeople = new Map()
+const person = (id) => data.people.find((p) => p.id === id) || extraPeople.get(id)
 const age = (p) => Number(date(Date.now(), { year: 'numeric' })) - p.year + ' tuổi'
 const priority = ['Khẩn cấp', 'Ưu tiên', 'Thường']
 const states = { new: 'Chờ tiếp nhận', taken: 'Đang xử lý', closed: 'Đã đóng' }
@@ -31,6 +33,7 @@ const phases = {
   case: 'Đã mở ca',
   done: 'Hoàn tất',
   ended: 'Đã dừng',
+  missed: 'Không bắt máy (S1)',
   pending: 'Chưa được hỗ trợ',
   confirmed: 'Đã xác nhận',
 }
@@ -101,13 +104,14 @@ async function go(next, tab = 'open', id) {
   query = ''
   selected = id
   document.body.classList.remove('show-menu')
-  index=1;await refresh()
+  index = 1
+  await refresh()
   window.scrollTo(0, 0)
 }
 function chrome() {
-  const total = data.values.at(-1)[1]+data.values.at(-1)[2]
+  const total = data.values.at(-1)[1] + data.values.at(-1)[2]
   $('aside').innerHTML = `<div class="brand"><img src="/logo.svg" alt="">CareLoop</div>
-    <nav>${nav.map(([id, i, label]) => btn('go', label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''), i, 'nav ' + (page === id ? 'current' : ''), id)).join('')}${btn('monitor','Vận hành','Activity','nav')}</nav>
+    <nav>${nav.map(([id, i, label]) => btn('go', label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''), i, 'nav ' + (page === id ? 'current' : ''), id)).join('')}${btn('monitor', 'Vận hành', 'Activity', 'nav')}</nav>
     <div class="side-bottom">
     <div class="demo"><b>${icon('FlaskConical', 16)} Chế độ mô phỏng</b><small>Chỉ dùng dữ liệu mẫu.<br>Không gọi điện thật.</small>
     <svg viewBox="0 0 200 45" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 13 }, (_, j) => `<path d="M-5 ${18 + j * 2} Q40 ${1 + j * 4} 91 ${25 + j} T205 ${3 + j * 3}" stroke="#527dfa" stroke-width="1" fill="none" opacity=".21"/>`).join('')}</svg></div>
@@ -124,8 +128,8 @@ function spark(values, k) {
   const d = values
     .map((v, i) => {
       const y = 30 - ((v - low) / range) * 26,
-        x = (i * 100) / (values.length - 1),
-        dx = 50 / (values.length - 1)
+        x = (i * 100) / Math.max(1, values.length - 1),
+        dx = 50 / Math.max(1, values.length - 1)
       const shape = i ? `C${x - dx} ${last} ${x - dx} ${y} ${x} ${y}` : 'M0 ' + y
       last = y
       return shape
@@ -140,7 +144,7 @@ function metrics() {
     ['Activity', 'Đang xử lý', 'cases', 'taken'],
     ['CircleCheckBig', 'Đã đóng ca', 'cases', 'closed'],
   ]
-  const values=data.values
+  const values = data.values
   return (
     '<section class="metrics">' +
     list
@@ -189,29 +193,31 @@ function searchField() {
   return `<label class="search">${icon('Search', 16)}<input id="query" maxlength="80" placeholder="Tìm người bệnh, mã số…" aria-label="Tìm kiếm"></label>`
 }
 function rows() {
-  const pages=Math.ceil(data.total/data.limit)
-  $('#pager').innerHTML=pages>1?`<div class="paging"><span>${data.total.toLocaleString('vi-VN')} kết quả</span><div>${index>1?ib('prev','ChevronLeft','Trang trước'):''} ${index} / ${pages} ${index<pages?ib('next','ChevronRight','Trang sau'):''}</div></div>`:''
+  const pages = Math.ceil(data.total / data.limit)
+  $('#pager').innerHTML =
+    pages > 1
+      ? `<div class="paging"><span>${data.total.toLocaleString('vi-VN')} kết quả</span><div>${index > 1 ? ib('prev', 'ChevronLeft', 'Trang trước') : ''} ${index} / ${pages} ${index < pages ? ib('next', 'ChevronRight', 'Trang sau') : ''}</div></div>`
+      : ''
   if (page === 'people' || page === 'history') {
     const items =
       page === 'people'
-        ? data.catalog.map(person)
+        ? data.catalog
+            .map(person)
             .map(
               (p) =>
-                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span>${pid(p.id)}</span><span>${p.opened} ca đang mở</span>${icon('ChevronRight')}</button>`,
+                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span>${pid(p.id)}<small>${esc(p.condition || 'Ngoại trú')}</small></span><span>${p.opened} ca đang mở</span>${icon('ChevronRight')}</button>`,
             )
-        : data.calls
-            
-            .map(
-              (c) =>
-                `<button class="catalog-row" data-do="call" data-id="${c.id}">${identity(person(c.person))}<span>#${c.id} · ${c.parent ? 'Gọi lại' : 'Hỏi thăm'}<small>${when(c.created)}</small></span><span>${phases[c.phase] || 'Đang mô phỏng'}</span>${icon('ChevronRight')}</button>`,
-            )
+        : data.calls.map(
+            (c) =>
+              `<button class="catalog-row" data-do="call" data-id="${c.id}">${identity(person(c.person))}<span>#${c.id} · ${c.parent ? 'Gọi lại' : 'Hỏi thăm'}<small>${when(c.created)}</small></span><span>${phases[c.phase] || 'Đang mô phỏng'}</span>${icon('ChevronRight')}</button>`,
+          )
     $('#rows').innerHTML = items.join('') || empty('Không có kết quả')
     return
   }
   document
     .querySelectorAll('.tab')
     .forEach((t) => t.classList.toggle('active', t.dataset.id === filter))
-  const items=data.cases
+  const items = data.cases
   if (!items.some((c) => c.id === selected)) selected = items[0]?.id
   $('#total').textContent = data.total
   $('#rows').innerHTML = items.length
@@ -228,6 +234,21 @@ function rows() {
 }
 function waveform() {
   return `<span class="wave">${Array.from({ length: 64 }, (_, i) => '<i style="height:' + Math.round(3 + Math.abs(Math.sin(i * 3.75) * Math.cos(i * 0.26)) * 23) + 'px"></i>').join('')}</span>`
+}
+function summaryBox(callId, lines, verified) {
+  if (!lines?.length) return ''
+  return `<div class="summary-card">
+    <div class="summary-head"><span>${icon('FileText', 15)} Phiếu tóm tắt A4</span>${verified ? `<small class="verified">${icon('ShieldCheck', 13)} Đã khớp câu gốc</small>` : ''}</div>
+    ${lines
+      .map(
+        (r) =>
+          `<button class="summary-line" data-do="cite" data-id="${callId}-${r.turn}" title="Mở hội thoại gốc tại lượt #${r.turn}">
+            <div><b>${esc(r.category)}:</b> ${esc(r.summary)}</div>
+            <small>Lượt #${r.turn} · “${esc(r.quote)}”</small>
+          </button>`,
+      )
+      .join('')}
+  </div>`
 }
 function actions(c) {
   if (c.status === 'closed')
@@ -251,7 +272,7 @@ function detail() {
     <div class="detail-body">
     <div class="between"><button data-do="person" data-id="${p.id}">${identity(p)}</button>${badge(c)}</div>
     <div class="quote"><div class="quote-title">${icon('AudioLines', 17)} Lời kể người bệnh</div><p>“${esc(c.quote)}”</p>
-      <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng giọng tổng hợp"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lại</span></button>
+      <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng tổng hợp'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lại</span></button>
     </div>
     <div class="facts">
     <div>${icon('ClipboardList', 16)} Vấn đề <b>${esc(c.issue)}</b></div>
@@ -260,8 +281,11 @@ function detail() {
     <div>${icon('UserRound', 16)} Phụ trách <b>${c.taken ? 'Minh Anh' : 'Chưa tiếp nhận'}</b></div>
     </div>
     ${c.detail ? '<p class="hint">' + esc(c.detail) + '</p>' : ''}
+    ${summaryBox(c.callId, c.summary, c.summaryVerified)}
+    <div class="detail-actions">
     ${actions(c)}
     ${btn('timeline', 'Xem nhật ký ca', 'History', 'link wide', c.id)}
+    </div>
     </div>`
   deadline()
 }
@@ -286,12 +310,13 @@ function modal(title, body, cls = '') {
   if (!dialog.open) dialog.showModal()
 }
 async function timeline(id) {
-  const {item:c,person:p,events}=await api('cases/'+id)
-  extraPeople.set(p.id,p)
+  const { item: c, person: p, events } = await api('cases/' + id)
+  extraPeople.set(p.id, p)
   modal(
     'Nhật ký ' + code(id),
     `<div class="between">${identity(person(c.person))}${badge(c)}</div>
     <h3>${esc(c.issue)} · ${states[c.status]}</h3>
+    ${summaryBox(c.callId, c.summary, c.summaryVerified)}
     <div class="timeline">${events
       .filter((e) => e.caseId === id)
       .map((e) => `<div><b>${esc(e.note)}</b><small>${when(e.at)}</small></div>`)
@@ -300,17 +325,54 @@ async function timeline(id) {
     ${btn('focus', 'Mở ca trên bảng điều dưỡng', 'ArrowRight', 'link wide', id)}`,
   )
 }
-async function profile(id,offset=0) {
-  const {person:p,cases:list,total}=await api('people/'+id+'?offset='+offset)
-  extraPeople.set(id,p)
+async function profile(id, offset = 0) {
+  const {
+    person: p,
+    vitals,
+    readings = [],
+    medication,
+    missedStreak = 0,
+    cases: list,
+    total,
+  } = await api('people/' + id + '?offset=' + offset)
+  extraPeople.set(id, p)
+  const cusumLabel =
+    vitals?.status === 'urgent'
+      ? '<span class="pill p0"><i></i>Vượt ngưỡng khẩn</span>'
+      : vitals?.status === 'threshold'
+        ? '<span class="pill p1"><i></i>Vượt ngưỡng tuyệt đối</span>'
+        : vitals?.status === 'drift'
+          ? '<span class="pill p1"><i></i>CUSUM báo tăng chậm</span>'
+          : '<span class="pill p2"><i></i>Ổn định theo mốc riêng</span>'
+  const vitalsBlock =
+    vitals?.latest && readings.length > 1
+      ? `<div class="vitals-card">
+          <div class="between"><b>${icon('HeartPulse', 16)} Theo dõi huyết áp & CUSUM (S3)</b>${cusumLabel}</div>
+          <div class="vitals-grid">
+            <div><small>Số đo gần nhất</small><b>${vitals.latest.sys}/${vitals.latest.dia} mmHg</b></div>
+            <div><small>Mốc riêng (21 lần đầu)</small><b>${vitals.baseline ? `${vitals.baseline.sys}/${vitals.baseline.dia} mmHg` : 'Chưa khóa mốc'}</b></div>
+            <div><small>Tích lũy CUSUM</small><b>${vitals.cusum} / h=${vitals.threshold}</b></div>
+          </div>
+          <div class="vitals-chart">${spark(
+            readings.map((r) => r.sys),
+            'bp',
+          )}</div>
+        </div>`
+      : ''
+  const medBlock = medication
+    ? `<div class="hint ${medication.lowBeforeVisit ? 'warn-box' : ''}">
+        <b>A6 · Đơn mẫu ${esc(p.med)} (${p.daily} viên/ngày):</b> Cấp ${medication.dispensed} viên cách đây ${medication.elapsed} ngày — ước tính còn <b>~${medication.estimatedLeft} viên</b> cho <b>${p.days} ngày</b> tới lịch tái khám.${medication.lowBeforeVisit ? ' Cần nhắc người bệnh đếm lại thuốc trong cuộc gọi.' : ''}
+      </div>`
+    : ''
   modal(
     'Hồ sơ ' + pid(id),
     `${identity(p)}
-    <p>Năm sinh mẫu <b>${p.year}</b> · Tái khám sau ${p.days} ngày</p>
-    <p>Thuốc trong đơn mô phỏng <b>${p.med}</b></p>
-    <p>${p.relative ? 'Đã đồng ý báo người thân khi có ca khẩn.' : 'Chưa cho phép báo người thân.'}</p>
+    <p>Năm sinh mẫu <b>${p.year}</b> · Bệnh mạn tính: <b>${esc(p.condition || 'Tăng huyết áp')}</b> · Tái khám sau <b>${p.days} ngày</b></p>
+    ${medBlock}
+    ${vitalsBlock}
+    <p>${p.relative ? `Đã đồng ý báo người thân khi có ca khẩn (${esc(p.relativeName || 'đã đăng ký')}).` : 'Chưa cho phép báo người thân.'}${missedStreak ? ` · Đang có <b>${missedStreak} lượt</b> chưa bắt máy (S1).` : ''}</p>
     ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary wide', id)}
-    <h3>Lịch sử ca</h3>${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}${offset?btn('more','Trang trước','ChevronLeft','link',id+'-'+(offset-20)):''}${offset+20<total?btn('more','Xem thêm','ChevronRight','link',id+'-'+(offset+20)):''}`,
+    <h3>Lịch sử ca</h3>${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}`,
   )
 }
 function simulate() {
@@ -318,8 +380,11 @@ function simulate() {
     'Mô phỏng cuộc gọi',
     `
     <p class="sub">Đóng vai người bệnh để thử cuộc gọi hỏi thăm của CareLoop. Chỉ nhập thông tin giả lập.</p>
-    <label>Người bệnh mẫu<select id="person">${data.people.slice(0,20).map((p) => `<option value="${p.id}">${p.name} · ${p.year}</option>`).join('')}</select></label>
-    <label class="toggle"><input type="checkbox" id="sound" ${sound ? 'checked' : ''}> Đọc lời trợ lý bằng ${data.voice.tts?'VNPT SmartVoice':'giọng trình duyệt'}</label>
+    <label>Người bệnh mẫu<select id="person">${data.people
+      .slice(0, 20)
+      .map((p) => `<option value="${p.id}">${p.name} · ${p.year}</option>`)
+      .join('')}</select></label>
+    <label class="toggle"><input type="checkbox" id="sound" ${sound ? 'checked' : ''}> Đọc lời trợ lý bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng trình duyệt'}</label>
     <p class="hint">${voiceInfo()} Bạn có thể gõ hoặc chọn câu mẫu.</p>
     ${btn('start', 'Bắt đầu cuộc gọi', 'PhoneOutgoing', 'btn primary wide')}`,
   )
@@ -328,12 +393,14 @@ function choices(p) {
   switch (call.phase) {
     case 'verify':
       return [String(p.year), '1900']
-    case 'follow':return ['Từ hôm qua, hôm nay bác thấy mệt hơn.','Bác không nhớ rõ.']
+    case 'follow':
+      return ['Từ hôm qua, hôm nay bác thấy mệt hơn.', 'Bác không nhớ rõ.']
     case 'ask':
       return [
         'Dạo này bác ăn uống kém.',
         'Chiều mang dép thấy hơi chật.',
         'Còn hai viên, tuần sau con bác mới về.',
+        'Huyết áp sáng nay 165/98.',
         'Bác đang đau ngực dữ dội, khó thở quá.',
         'Bác không đau ngực, cũng không khó thở.',
         'Bác muốn đổi lịch tái khám.',
@@ -355,7 +422,14 @@ function choices(p) {
   }
   return []
 }
-function conversation(c, speak = false) {
+function preCallBanner(p, c) {
+  if (c.parent || !p?.dispensed) return ''
+  const left = Math.max(0, p.dispensed - (p.elapsedDays || 0) * (p.daily || 1))
+  const daysLeft = Math.floor(left / (p.daily || 1))
+  if (daysLeft >= p.days) return ''
+  return `<div class="precall-note">${icon('Pill', 15)} A1/A6 gợi ý: Đơn ${esc(p.med)} ước tính còn ~${left} viên cho ${p.days} ngày tới hẹn — nên nhắc bác đếm lại thuốc.</div>`
+}
+function conversation(c, speak = false, highlightTurn = 0) {
   call = c
   const p = person(c.person),
     active = !phases[c.phase]
@@ -364,10 +438,18 @@ function conversation(c, speak = false) {
   const who = active
     ? `<div class="between">${identity(p)}${ib('audio', sound ? 'Volume2' : 'VolumeX', sound ? 'Tắt đọc lời trợ lý' : 'Bật đọc lời trợ lý')}</div>`
     : identity(p)
+  const canMiss = active && c.phase === 'verify' && c.turns.length === 1
   modal(
     title + ' #' + c.id,
     `${who}
-    <div class="engine">${icon('AudioLines',16)} ${data.voice.stt?'VNPT STT':'Micro trình duyệt'} · ${data.voice.tts?'VNPT TTS':'Giọng trình duyệt'} · ${data.chatModel?'LLM cục bộ':'AI phân loại ý định'}</div><div class="chat" aria-live="polite">${c.turns.map((t) => `<div class="${t.by}"><small>${t.by === 'bot' ? 'CareLoop'+(t.decision?.source==='llm'?' · LLM':t.decision?.source==='fallback'?' · Dự phòng':'') : 'Người nghe'}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`).join('')}</div>
+    <div class="engine">${icon('AudioLines', 16)} ${data.voice.stt ? 'VNPT STT' : 'Micro trình duyệt'} · ${data.voice.tts ? 'VNPT TTS' : 'Giọng trình duyệt'} · ${data.chatModel ? 'LLM cục bộ' : 'AI phân loại ý định'}</div>
+    ${preCallBanner(p, c)}
+    <div class="chat" aria-live="polite">${c.turns
+      .map(
+        (t, idx) =>
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'CareLoop' + (t.decision?.source === 'llm' ? ' · LLM' : t.decision?.source === 'fallback' ? ' · Dự phòng' : '') + (t.decision?.note ? ' · A5' : '') : 'Người nghe'}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
+      )
+      .join('')}</div>
     ${
       active
         ? `<div class="choices">${choices(p)
@@ -375,13 +457,21 @@ function conversation(c, speak = false) {
             .join('')}</div>
     <form id="reply"><input autocomplete="off" maxlength="500" id="text" required placeholder="Nhập lời người nghe…" aria-label="Lời người nghe">
     ${ib('mic', 'Mic', 'Dùng micro cho dữ liệu giả lập')}<button aria-label="Gửi" class="btn primary">${icon('Send')}</button></form>
-    <small id="mic-note">${data.voice.stt?'Bấm micro để ghi và gửi âm thanh đến VNPT.':'Micro có thể gửi âm thanh đến dịch vụ của trình duyệt.'}</small>
-    <div class="between bottom">${btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>`
-        : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>${related ? btn('focus', 'Xem ca ' + code(related), 'ArrowRight', 'btn primary wide', related) : btn('dismiss', 'Hoàn tất', 'Check', 'btn primary wide')}`
+    <small id="mic-note">${data.voice.stt ? 'Bấm micro để ghi và gửi âm thanh đến VNPT.' : 'Micro có thể gửi âm thanh đến dịch vụ của trình duyệt.'}</small>
+    <div class="between bottom">
+      ${btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}
+      <div class="actions">${canMiss ? btn('noanswer', 'Không bắt máy', 'PhoneMissed' in icons ? 'PhoneMissed' : 'ClockAlert', 'btn') : ''}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>
+    </div>`
+        : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>
+           ${c.summary?.length ? summaryBox(c.id, c.summary, c.summaryVerified) : ''}
+           ${c.phase === 'missed' && !related ? btn('start', 'Mô phỏng lượt gọi nhắc tiếp theo (S1)', 'PhoneOutgoing', 'btn wide', c.person) : ''}
+           ${related ? btn('focus', 'Xem ca ' + code(related), 'ArrowRight', 'btn primary wide', related) : btn('dismiss', 'Hoàn tất', 'Check', 'btn primary wide')}`
     }`,
     'conversation',
   )
-  $('.chat').scrollTop = $('.chat').scrollHeight
+  const focused = highlightTurn ? $(`[data-turn="${highlightTurn}"]`) : null
+  if (focused) focused.scrollIntoView({ block: 'center' })
+  else $('.chat').scrollTop = $('.chat').scrollHeight
   if (active) $('#text').focus({ preventScroll: true })
   if (speak && sound) read(c.turns.at(-1).text)
 }
@@ -398,11 +488,29 @@ function stopAudio() {
   $('.player')?.classList.remove('playing')
   if ($('.play')) $('.play').innerHTML = icon('Play', 13)
 }
-function read(text, player = false) {
+function read(text, playerCaseId = 0) {
   stopAudio()
-  if(data.voice.tts&&!player){
-   const r=playVoice(call,()=>{if(reader===r)stopAudio()},message=>{if(reader===r){stopAudio();toast(message+' Có thể tiếp tục bằng chữ.')}})
-   reader=r;r.start();return
+  if (data.voice.tts) {
+    if (playerCaseId && $('.play')) {
+      $('.player').classList.add('playing')
+      $('.play').innerHTML = icon('Pause', 13)
+    }
+    const target = playerCaseId ? { caseId: playerCaseId } : call
+    const r = playVoice(
+      target,
+      () => {
+        if (reader === r) stopAudio()
+      },
+      (message) => {
+        if (reader === r) {
+          stopAudio()
+          toast(message + ' Có thể tiếp tục bằng chữ.')
+        }
+      },
+    )
+    reader = r
+    r.start()
+    return
   }
   const synth = window.speechSynthesis
   if (!synth) return toast('Trình duyệt không hỗ trợ đọc văn bản.')
@@ -414,7 +522,7 @@ function read(text, player = false) {
   if (voice) u.voice = voice
   u.rate = 0.92
   reader = u
-  if (player && $('.play')) {
+  if (playerCaseId && $('.play')) {
     $('.player').classList.add('playing')
     $('.play').innerHTML = icon('Pause', 13)
   }
@@ -435,13 +543,26 @@ function listen() {
     return
   }
   stopAudio()
-  if(data.voice.stt){
-   const status=t=>{if($('#mic-note'))$('#mic-note').textContent=t}
-   const r=recordVoice(text=>{
-    if(recognition!==r)return
-    recognition=null;$('#text').value=text;status('Kiểm tra bản nhận dạng của VNPT trước khi gửi.')
-   },e=>{recognition=null;status(e)},status)
-   recognition=r;r.start();return
+  if (data.voice.stt) {
+    const status = (t) => {
+      if ($('#mic-note')) $('#mic-note').textContent = t
+    }
+    const r = recordVoice(
+      (text) => {
+        if (recognition !== r) return
+        recognition = null
+        $('#text').value = text
+        status('Kiểm tra bản nhận dạng của VNPT trước khi gửi.')
+      },
+      (e) => {
+        recognition = null
+        status(e)
+      },
+      status,
+    )
+    recognition = r
+    r.start()
+    return
   }
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
   if (!Recognition) return toast('Micro không được hỗ trợ. Hãy gõ hoặc chọn câu mẫu.')
@@ -463,34 +584,57 @@ function listen() {
   $('#mic-note').textContent = 'Đang nghe… Bấm micro để dừng.'
   r.start()
 }
-function voiceInfo(){
-  return (data.voice.stt?'Micro gửi audio đến VNPT. ':'Micro dùng dịch vụ trình duyệt. ')+(data.voice.tts?'Lời trợ lý được gửi đến VNPT để đọc.':'Giọng đọc dùng trình duyệt và có thể cần mạng.')
+function voiceInfo() {
+  return (
+    (data.voice.stt ? 'Micro gửi audio đến VNPT. ' : 'Micro dùng dịch vụ trình duyệt. ') +
+    (data.voice.tts
+      ? 'Lời trợ lý được gửi đến VNPT để đọc.'
+      : 'Giọng đọc dùng trình duyệt và có thể cần mạng.')
+  )
 }
-async function refresh(partial=false){
- const ticket=++seq
- const result=await api('state?'+new URLSearchParams({page,filter,level,q:query,index}))
- if(ticket!==seq)return
- data=result;index=data.current
- if(!partial)return render()
- chrome()
- if(page==='home')$('.metrics').outerHTML=metrics()
- rows()
+async function refresh(partial = false) {
+  const ticket = ++seq
+  const result = await api('state?' + new URLSearchParams({ page, filter, level, q: query, index }))
+  if (ticket !== seq) return
+  data = result
+  index = data.current
+  if (!partial) return render()
+  chrome()
+  if (page === 'home') $('.metrics').outerHTML = metrics()
+  rows()
 }
-function filterRows(){
- clearTimeout(searchTimer);seq++;index=1;selected=null
- searchTimer=setTimeout(()=>refresh(true).catch(e=>toast(e.message)),240)
+function filterRows() {
+  clearTimeout(searchTimer)
+  seq++
+  index = 1
+  selected = null
+  searchTimer = setTimeout(() => refresh(true).catch((e) => toast(e.message)), 240)
 }
-async function monitor(){
- const r=await api('status')
- const load=(name,v)=>`<div class="load"><span>${name}</span><b>${v.busy??v.active} / ${v.workers??v.limit}</b><small>Đang chờ ${v.waiting??0} · Từ chối ${v.rejected}${v.errors!==undefined?' · Lỗi '+v.errors:''}</small></div>`
- modal('Vận hành hệ thống',`<div class="engine">${icon('Activity')} Máy chủ cục bộ · ${time(Date.now())}</div>
- <h3>Kết nối</h3><div class="facts">
- ${[['VNPT nhận dạng',r.voice.stt],['VNPT giọng đọc',r.voice.tts]].map(([s,v])=>`<div>${s}<b>${v?'Đã cấu hình':'Chưa có token'}</b></div>`).join('')}
- <div>Hội thoại<b>${r.chatModel?'Đã bật LLM':'TF-IDF cục bộ'}</b></div>
- <div>Kiểm tra khẩn<b>${r.modelEnabled?'Luật + A3':'Luật'}</b></div></div>
+async function monitor() {
+  const r = await api('status')
+  const load = (name, v) =>
+    `<div class="load"><span>${name}</span><b>${v.busy ?? v.active} / ${v.workers ?? v.limit}</b><small>Đang chờ ${v.waiting ?? 0} · Từ chối ${v.rejected}${v.errors !== undefined ? ' · Lỗi ' + v.errors : ''}</small></div>`
+  modal(
+    'Vận hành hệ thống',
+    `<div class="engine">${icon('Activity')} Máy chủ cục bộ · ${time(Date.now())}</div>
+ <h3>Kết nối & Lớp an toàn</h3><div class="facts">
+ ${[
+   ['VNPT nhận dạng (G1)', r.voice.stt ? 'Đã cấu hình' : 'Chưa có token'],
+   ['VNPT giọng đọc (G1)', r.voice.tts ? 'Đã cấu hình' : 'Chưa có token'],
+   [
+     'Hội thoại (A2 + A5)',
+     r.chatModel ? 'Đã bật LLM + đối chiếu nền' : 'TF-IDF cục bộ + đối chiếu nền',
+   ],
+   ['Kiểm tra khẩn (S2 + A3)', r.modelEnabled ? 'Luật S2 + mô hình A3' : 'Luật S2 song song S4'],
+   ['Che danh tính (G3)', 'Khớp tên/lệch âm + giữ tên thuốc'],
+   ['Xu hướng chậm (S3)', 'Ngưỡng tuyệt đối + CUSUM (h=10)'],
+ ]
+   .map(([s, v]) => `<div>${s}<b>${v}</b></div>`)
+   .join('')}</div>
  <h3>Tải tại thời điểm đo</h3>
- ${load('Đọc dữ liệu',r.storage.read)}${load('Ghi dữ liệu',r.storage.write)}${load('AI',r.ai)}${load('SmartVoice STT',r.voice.recognition)}${load('SmartVoice TTS',r.voice.speech)}
- <p class="hint">Số liệu tính từ khi khởi động. Cấu hình có token chưa xác nhận kết nối thành công.</p>${btn('monitor','Đo lại','RefreshCw','btn wide')}`)
+ ${load('Đọc dữ liệu', r.storage.read)}${load('Ghi dữ liệu', r.storage.write)}${load('AI', r.ai)}${load('SmartVoice STT', r.voice.recognition)}${load('SmartVoice TTS', r.voice.speech)}
+ <p class="hint">Số liệu tính từ khi khởi động. Cấu hình có token chưa xác nhận kết nối thành công.</p>${btn('monitor', 'Đo lại', 'RefreshCw', 'btn wide')}`,
+  )
 }
 async function turn(text) {
   stopAudio()
@@ -513,15 +657,29 @@ async function run(action, id) {
     case 'metric':
       await go(...id.split('-'))
       break
-    case 'monitor':await monitor();break
-    case 'more':await profile(...id.split('-').map(Number));break
-    case 'next':case 'prev': index+=action==='next'?1:-1;selected=null;await refresh(true);$('#rows').scrollIntoView();break
+    case 'monitor':
+      await monitor()
+      break
+    case 'more':
+      await profile(...id.split('-').map(Number))
+      break
+    case 'next':
+    case 'prev':
+      index += action === 'next' ? 1 : -1
+      selected = null
+      await refresh(true)
+      $('#rows').scrollIntoView()
+      break
     case 'tab':
-      if(query===code(selected)){query='';$('#query').value=''}
+      if (query === code(selected)) {
+        query = ''
+        $('#query').value = ''
+      }
       filter = id
       selected = null
       stopAudio()
-      index=1;await refresh(true)
+      index = 1
+      await refresh(true)
       break
     case 'search':
     case 'filter': {
@@ -543,7 +701,7 @@ async function run(action, id) {
       break
     case 'read':
       if (reader) stopAudio()
-      else read(data.cases.find((c) => c.id === n).quote, true)
+      else read(data.cases.find((c) => c.id === n).quote, n)
       break
     case 'take':
       await api('cases/' + n + '/take', {})
@@ -558,10 +716,22 @@ async function run(action, id) {
     case 'person':
       await profile(n)
       break
+    case 'cite': {
+      const [cid, turnIdx] = id.split('-').map(Number)
+      const ctx = await api('calls/' + cid)
+      extraPeople.set(ctx.person.id, ctx.person)
+      conversation(ctx.call, false, turnIdx)
+      break
+    }
     case 'focus': {
       dialog.close()
-      const {item}=await api('cases/'+n)
-      page='cases';filter=item.status==='closed'?'closed':'open';selected=n;index=1;level='all';query=code(n)
+      const { item } = await api('cases/' + n)
+      page = 'cases'
+      filter = item.status === 'closed' ? 'closed' : 'open'
+      selected = n
+      index = 1
+      level = 'all'
+      query = code(n)
       await refresh()
       if (innerWidth <= 1130) $('#detail').scrollIntoView()
       break
@@ -589,14 +759,17 @@ async function run(action, id) {
         'calls',
         action === 'start' ? { person: n || Number($('#person').value) } : { parent: n },
       )
-      extraPeople.set(c.person,person(c.person));await refresh()
+      extraPeople.set(c.person, person(c.person))
+      await refresh()
       conversation(c, true)
       break
     }
-    case 'call':
-      const ctx=await api('calls/'+n)
-      extraPeople.set(ctx.person.id,ctx.person);conversation(ctx.call)
+    case 'call': {
+      const ctx = await api('calls/' + n)
+      extraPeople.set(ctx.person.id, ctx.person)
+      conversation(ctx.call)
       break
+    }
     case 'choice':
       await turn(choices(person(call.person))[n])
       break
@@ -606,6 +779,14 @@ async function run(action, id) {
     case 'emergency':
       await turn('5')
       break
+    case 'noanswer': {
+      stopAudio()
+      const c = await api('calls/' + call.id + '/no-answer', {})
+      if (c.caseId) selected = c.caseId
+      await refresh()
+      conversation(c, false)
+      break
+    }
     case 'end':
       await api('calls/' + call.id + '/end', {})
       dialog.close()
@@ -654,17 +835,16 @@ async function run(action, id) {
       modal(
         'Cài đặt',
         `<label class="toggle"><input id="sound" type="checkbox" ${sound ? 'checked' : ''}>Đọc lời trợ lý trong cuộc gọi</label>
-      <p>${voiceInfo()}</p><p class="hint">CareLoop 0.2 · Chỉ dùng dữ liệu giả. Xem trạng thái SmartVoice và AI trong mục Vận hành.</p>`,
+      <p>${voiceInfo()}</p><p class="hint">CareLoop 0.3 · Chỉ dùng dữ liệu giả. Xem trạng thái SmartVoice, G3, CUSUM và AI trong mục Vận hành.</p>`,
       )
       break
     case 'help':
       modal(
         'Dùng thử CareLoop',
-        `<ol><li>Chọn <b>Mô phỏng cuộc gọi</b> và một hồ sơ giả. Nhập năm sinh hiển thị trong danh sách hoặc chọn câu trả lời mẫu.</li>
-      <li>Thử nói về đôi dép chật hoặc số viên thuốc. Phím 5 mở ca khẩn ở bất kỳ lượt nào. Mọi thông báo chỉ là mô phỏng.</li>
-      <li>Mở ca và chọn <b>Tiếp nhận ca</b>. Bấm mã ca để xem lịch sử cảnh báo.</li>
-      <li>Gọi lại xác nhận. Nếu người bệnh chưa được giúp, ca vẫn mở. Có thể đóng thủ công khi ghi rõ lý do.</li></ol>
-      <p>Cuộc gọi tạm dừng khi đóng cửa sổ và có thể mở lại trong Lịch sử gọi. Biểu đồ thể hiện 5 ngày gần đây. Số cuộc gọi và ca đóng tính trong 24 giờ qua.</p>
+        `<ol><li>Chọn <b>Mô phỏng cuộc gọi</b> và một hồ sơ giả. Nhập năm sinh hoặc thử bấm <b>Không bắt máy</b> nhiều lần để xem bậc leo thang S1.</li>
+      <li>Thử nói về đôi dép chật, số viên thuốc, hoặc báo huyết áp (vd 165/98). Phím 5 mở ca khẩn ở bất kỳ lượt nào.</li>
+      <li>Mở ca và xem <b>Phiếu tóm tắt A4</b> gắn từng dòng với lượt lời thoại gốc. Bấm vào dòng tóm tắt để nhảy tới đúng câu gốc.</li>
+      <li>Tiếp nhận ca rồi <b>Gọi lại xác nhận</b>. Mở <b>Hồ sơ người bệnh</b> (như NB-0002) để xem mốc riêng 21 lần đo và biểu đồ CUSUM (h=10).</li></ol>
       <p class="hint">Chỉ dùng dữ liệu giả. Luật minh họa chưa được kiểm định y khoa. Hệ thống không cung cấp dịch vụ cấp cứu.</p>`,
       )
       break
@@ -717,8 +897,14 @@ try {
   setInterval(async () => {
     if (busy || dialog.open || document.hidden) return
     try {
-      const next=await api('revision')
-      if(!busy&&!dialog.open&&!reader&&(next.revision!==data.revision||Date.now()-data.now>60000))await refresh(true)
+      const next = await api('revision')
+      if (
+        !busy &&
+        !dialog.open &&
+        !reader &&
+        (next.revision !== data.revision || Date.now() - data.now > 60000)
+      )
+        await refresh(true)
     } catch {
       toast('Mất kết nối máy chủ mô phỏng.')
     }

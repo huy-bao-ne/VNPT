@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { createInterface } from 'node:readline'
 const dir = await mkdtemp(join(tmpdir(), 'careloop-'))
 const server = spawn(process.execPath, ['server.js'], {
-  env: { ...process.env,CARELOOP_TEST:'1', PORT: '0', CARELOOP_DB: join(dir, 'ui.db') },
+  env: { ...process.env, CARELOOP_TEST: '1', PORT: '0', CARELOOP_DB: join(dir, 'ui.db') },
   stdio: ['ignore', 'pipe', 'inherit'],
 })
 let browser
@@ -71,9 +71,10 @@ try {
   await click('Thu gọn hoặc mở menu')
   await click('Người bệnh')
   await page.locator('#query').fill('tran van minh')
-  await page.waitForFunction(()=>document.querySelectorAll('.catalog-row').length===1)
+  await page.waitForFunction(() => document.querySelectorAll('.catalog-row').length === 1)
   await page.locator('.catalog-row').click()
   await check('Hồ sơ NB-0002')
+  await check('CUSUM báo tăng chậm')
   await click('Đóng')
   await click('Thu gọn hoặc mở menu')
   await click('Lịch sử gọi')
@@ -83,7 +84,12 @@ try {
   await click('Vận hành')
   await check('Vận hành hệ thống')
   await click('Đóng')
-  await page.setViewportSize({width:1280,height:800})
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await click('Mô phỏng cuộc gọi')
+  await click('Bắt đầu cuộc gọi')
+  await click('Không bắt máy')
+  await check('Không bắt máy (S1) · Dữ liệu mô phỏng')
+  await click('Hoàn tất')
   await click('Mô phỏng cuộc gọi')
   await click('Bắt đầu cuộc gọi')
   await click('1954')
@@ -91,6 +97,11 @@ try {
   await click('Từ hôm qua, hôm nay bác thấy mệt hơn.')
   await page.locator('dialog [data-do=focus]').click()
   await page.locator('#detail').getByText('Cần kiểm tra triệu chứng').waitFor()
+  await check('Phiếu tóm tắt A4')
+  await check('Đã khớp câu gốc')
+  await page.locator('#detail .summary-line').last().click()
+  await page.locator('dialog .turn-focus').waitFor()
+  await click('Đóng')
   assert.deepEqual(errors, [])
   console.log('Browser smoke test passed')
 } finally {

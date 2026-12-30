@@ -1,48 +1,119 @@
+import { parseBloodPressure } from './cusum.js'
+
 // Các mẫu câu cho buổi diễn thử, chưa được thẩm định lâm sàng.
 export const greeting =
   'Cháu là trợ lý AI CareLoop của phòng khám. Để xác minh, bác cho cháu xin năm sinh được không ạ?'
 export const question =
   'Cảm ơn bác. Hôm nay bác thấy trong người thế nào, có điều gì cần phòng khám hỗ trợ không ạ?'
+export const lowMedQuestion = (med) =>
+  `Cảm ơn bác. Hôm nay bác thấy trong người thế nào ạ? Theo lịch cấp đơn, thuốc ${med} có thể sắp vơi — lát nữa bác kiểm giúp cháu còn mấy viên nhé.`
 export const callback = 'Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?'
 export const normalize = (text) =>
   text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim()
+
 const warning =
-  /dau (?:tuc )?nguc|tuc nguc|kho tho|khong tho (?:noi|duoc)|ngat xiu|cuu (?:toi|bac)|cap cuu/g
+  /dau (?:tuc |that |nhoi |du doi )?nguc|tuc nguc|nguc dau|kho tho|khong tho (?:noi|duoc)|tho (?:gap|doc|khong ra hoi)|ngat xiu|bat tinh|co giat|tim tai|meo mieng|liet (?:nua nguoi|tay|chan)|yeu (?:nua nguoi|tay chan)|noi (?:ngong|lap|do khong ro)|nga dap dau|te nga khong day|khong day (?:duoc|noi)|chay mau khong cam|non ra mau|ho ra mau|cuu (?:toi|bac|voi)|cap cuu/g
+
 const uncertain =
-  /hom qua|tuan truoc|truoc day|da het|het roi|ong nha|ba nha|vo toi|chong toi|me toi|bo toi|con toi|neu |gia su/
-function inspect(text) {
+  /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|truoc day|hoi xua|da het|het roi|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
+
+export function inspect(text) {
   const line = normalize(text)
-  if (line === '5') return { risk: 'urgent', symptoms: [] }
+  if (line === '5') return { risk: 'urgent', symptoms: ['phim 5'] }
+  const bp = parseBloodPressure(text)
+  if (
+    bp &&
+    (bp.sys >= 180 || bp.sys <= 80 || bp.dia >= 120 || bp.dia <= 50) &&
+    !uncertain.test(line) &&
+    !/\b(?:khong phai|chua do)\b/.test(line)
+  ) {
+    return { risk: 'urgent', symptoms: ['huyet ap nguy kich'], bp }
+  }
   const symptoms = []
   let result = 'other'
   // Xét từng cụm để “không đau ngực nhưng khó thở” vẫn bật cảnh báo.
-  for (const part of line.split(/[,.!?;]|\b(?:nhung|tuy nhien|con toi thi)\b/)) {
-    let last = 0
+  for (const part of line.split(
+    /[,.!?;]|\b(?:nhung|ma|tuy nhien|con toi thi|con bac thi|gio thi)\b/,
+  )) {
+    let last = 0,
+      prevNegated = false
     for (const m of part.matchAll(warning)) {
       const before = part.slice(last, m.index)
       last = m.index + m[0].length
-      if (uncertain.test(part) || (/khong (?:con )?$/.test(before) && part.includes('nua')))
+      if (uncertain.test(part) || (/khong (?:con )?$/.test(before) && /\bnua\b/.test(part))) {
         result = 'unclear'
-      else if (/(?:khong|chua|chang)(?: he| bi| thay| co| con| thay bi)*\s*$/.test(before)) {
+        prevNegated = false
+      } else if (
+        /(?:khong|chua|chang|ko)(?: he| bi| thay| co| con| thay bi| con thay)*\s*$/.test(before) ||
+        (prevNegated && /^\s*(?:hay|hoac|va|cung|kiem)(?:\s+(?:bi|co|thay))?\s*$/.test(before))
+      ) {
         if (result === 'other') result = 'negative'
-      } else symptoms.push(m[0])
+        prevNegated = true
+      } else {
+        prevNegated = false
+        symptoms.push(m[0])
+      }
     }
   }
-  return { risk: symptoms.length ? 'urgent' : result, symptoms }
+  return { risk: symptoms.length ? 'urgent' : result, symptoms, bp }
 }
+
 export const screen = (text) => inspect(text).risk
 
-function count(line) {
-  const match = line.match(/\b(\d+|khong|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi)\s*vien\b/)
-  if (!match) return null
-  return /^\d+$/.test(match[1])
-    ? Number(match[1])
-    : 'khong mot hai ba bon nam sau bay tam chin muoi'.split(' ').indexOf(match[1])
+const WORD_NUMBERS = {
+  khong: 0,
+  mot: 1,
+  hai: 2,
+  ba: 3,
+  bon: 4,
+  tu: 4,
+  nam: 5,
+  lam: 5,
+  sau: 6,
+  bay: 7,
+  tam: 8,
+  chin: 9,
+  muoi: 10,
+  chuc: 10,
 }
 
-export function step(call, person, text, assessment = null) {
+export function parsePillCount(line) {
+  const digit = line.match(/\b(\d+)\s*vien\b/)
+  if (digit) return Number(digit[1])
+  const tens = line.match(
+    /\b(hai|ba|bon|nam|sau|bay|tam|chin)\s+muoi(?:\s+(mot|hai|ba|bon|tu|lam|nam|sau|bay|tam|chin))?\s*vien\b/,
+  )
+  if (tens) return WORD_NUMBERS[tens[1]] * 10 + (tens[2] ? WORD_NUMBERS[tens[2]] : 0)
+  const teens = line.match(/\bmuoi\s+(mot|hai|ba|bon|tu|lam|nam|sau|bay|tam|chin)\s*vien\b/)
+  if (teens) return 10 + WORD_NUMBERS[teens[1]]
+  const single = line.match(/\b(khong|mot|hai|ba|bon|nam|sau|bay|tam|chin|muoi|chuc)\s*vien\b/)
+  if (single) return WORD_NUMBERS[single[1]]
+  if (/\bhet sach|khong con vien nao\b/.test(line)) return 0
+  return null
+}
+
+function classifyUrgentIssue(symptoms, bp) {
+  if (symptoms.includes('huyet ap nguy kich') && bp)
+    return `Cơn huyết áp nguy kịch (${bp.sys}/${bp.dia} mmHg)`
+  const chest = symptoms.some((x) => x.includes('nguc'))
+  const breathing = symptoms.some((x) => x.includes('tho'))
+  const stroke = symptoms.some((x) => /meo mieng|liet|yeu|noi /.test(x))
+  const bleed = symptoms.some((x) => x.includes('mau'))
+  const fall = symptoms.some((x) => /nga|day/.test(x))
+  const syncope = symptoms.some((x) => /ngat|bat tinh|co giat|tim tai/.test(x))
+  if (chest && breathing) return 'Đau ngực, khó thở'
+  if (stroke) return 'Nghi ngờ dấu hiệu đột quỵ'
+  if (bleed) return 'Xuất huyết cấp cần xử trí'
+  if (syncope) return 'Ngất xỉu / rối loạn tri giác'
+  if (fall) return 'Té ngã chấn thương nặng'
+  if (breathing) return 'Khó thở'
+  if (chest) return 'Đau tức ngực'
+  return 'Yêu cầu hỗ trợ khẩn'
+}
+
+export function step(call, person, text, assessment = null, readingStatus = null) {
   const line = normalize(text)
-  const { risk, symptoms } = inspect(text)
+  const { risk, symptoms, bp } = inspect(text)
   const open = (issue, priority = 2, detail = '') => ({
     phase: 'case',
     issue,
@@ -54,17 +125,11 @@ export function step(call, person, text, assessment = null) {
         : 'Cháu đã ghi nhận để điều dưỡng kiểm tra và liên hệ lại với bác ạ.',
   })
   if (risk === 'urgent') {
-    const chest = symptoms.some((x) => x.includes('nguc')),
-      breathing = symptoms.some((x) => x.includes('tho'))
-    const issue =
-      chest && breathing
-        ? 'Đau ngực, khó thở'
-        : breathing
-          ? 'Khó thở'
-          : chest
-            ? 'Đau tức ngực'
-            : 'Yêu cầu hỗ trợ khẩn'
-    return open(issue, 0, call.phase === 'verify' ? 'Chưa xác minh người nghe' : '')
+    return open(
+      classifyUrgentIssue(symptoms, bp),
+      0,
+      call.phase === 'verify' ? 'Chưa xác minh người nghe' : '',
+    )
   }
   if (call.phase === 'verify') {
     if (line.match(/\b\d{4}\b/)?.[0] !== String(person.year)) {
@@ -83,23 +148,24 @@ export function step(call, person, text, assessment = null) {
   if (
     assessment === 'unclear' ||
     risk === 'unclear' ||
-    (/dep.*chat|chat.*dep|bi te\b/.test(line) && call.phase !== 'clarify')
+    (/dep.*chat|chat.*dep|bi te\b|hoi nang chan|chan nang/.test(line) && call.phase !== 'clarify')
   ) {
     if (call.phase === 'clarify') return open('Cần xác minh lời kể', 1)
     return {
       phase: 'clarify',
-      reply: line.includes('dep')
-        ? 'Bác thấy chân mình sưng lên hay do đôi dép chật ạ?'
-        : 'Điều đó đang xảy ra với chính bác ngay lúc này phải không ạ?',
+      reply:
+        line.includes('dep') || line.includes('chan')
+          ? 'Bác thấy chân mình sưng lên hay do đôi dép chật ạ?'
+          : 'Điều đó đang xảy ra với chính bác ngay lúc này phải không ạ?',
     }
   }
   if (call.phase === 'clarify') {
     if (
-      /^(dung|co|phai|vang|u)\b/.test(line) &&
-      /nguc|kho tho|cap cuu/.test(normalize(call.turns.at(-2)?.text || ''))
+      /^(dung|co|phai|vang|u|dang bi)\b/.test(line) &&
+      /nguc|kho tho|cap cuu|meo mieng|ngat/.test(normalize(call.turns.at(-2)?.text || ''))
     )
       return open('Xác nhận dấu hiệu khẩn', 0)
-    if (/dep moi|do dep|chi la dep|khong sung|khong phai/.test(line))
+    if (/dep moi|do dep|chi la dep|khong sung|khong phai|het lau roi/.test(line))
       return {
         phase: call.parent ? 'callback' : 'ask',
         reply: call.parent ? callback : 'Dạ, cháu đã ghi nhận. Bác còn cần hỗ trợ gì nữa không ạ?',
@@ -118,13 +184,18 @@ export function step(call, person, text, assessment = null) {
       ? { phase: 'pending', reply: 'Cháu sẽ chuyển lại cho điều dưỡng tiếp tục hỗ trợ bác.' }
       : { phase: 'confirmed', reply: 'Cảm ơn bác đã xác nhận. Cháu xin phép kết thúc cuộc gọi ạ.' }
   }
-  if (call.phase === 'count' || /con .*vien|het thuoc|thieu thuoc/.test(line)) {
+  if (
+    call.phase === 'count' ||
+    /con .*vien|het thuoc|thieu thuoc|het sach thuoc|sap het thuoc|thuoc (?:sap |gan |da )?het/.test(
+      line,
+    )
+  ) {
     if (call.phase !== 'count')
       return {
         phase: 'count',
         reply: 'Bác đếm lại và đọc giúp cháu tên trên vỉ cùng số viên còn lại nhé.',
       }
-    const n = count(line)
+    const n = parsePillCount(line)
     if (
       n === null ||
       !line.includes(normalize(person.med)) ||
@@ -132,6 +203,13 @@ export function step(call, person, text, assessment = null) {
       /khong ro|khong nho/.test(line)
     )
       return open('Cần đối chiếu đơn thuốc', 1, 'Chưa xác nhận được tên thuốc hoặc số viên.')
+    if (person.dispensed && n > person.dispensed) {
+      return open(
+        'Cần đối chiếu đơn thuốc',
+        1,
+        `Số viên bác đếm (${n} viên) nhiều hơn lượng cấp gần nhất (${person.dispensed} viên).`,
+      )
+    }
     const days = Math.floor(n / person.daily)
     const detail =
       n +
@@ -146,6 +224,26 @@ export function step(call, person, text, assessment = null) {
     return {
       phase: 'ask',
       reply: 'Cháu đã ghi lại số viên để phòng khám đối chiếu. Bác còn cần hỗ trợ gì không ạ?',
+    }
+  }
+  if (bp && readingStatus) {
+    if (readingStatus.status === 'threshold') {
+      return open(
+        'Huyết áp vượt ngưỡng theo dõi',
+        1,
+        `Số đo mới ${bp.sys}/${bp.dia} mmHg vượt ngưỡng bác sĩ duyệt${readingStatus.baseline ? ` (mốc riêng ${readingStatus.baseline.sys}/${readingStatus.baseline.dia} mmHg)` : ''}.`,
+      )
+    }
+    if (readingStatus.status === 'drift') {
+      return open(
+        'Xu hướng huyết áp lệch mốc (CUSUM)',
+        1,
+        `Số đo ${bp.sys}/${bp.dia} mmHg tích lũy độ lệch CUSUM ${readingStatus.cusum}/${readingStatus.threshold} so với mốc riêng ${readingStatus.baseline.sys}/${readingStatus.baseline.dia} mmHg.`,
+      )
+    }
+    return {
+      phase: 'ask',
+      reply: `Cháu đã ghi lại huyết áp ${bp.sys}/${bp.dia} mmHg trong mức theo dõi của bác. Bác có thấy triệu chứng gì khác không ạ?`,
     }
   }
   if (/tai kham|lich hen/.test(line)) return open('Hỗ trợ tái khám')

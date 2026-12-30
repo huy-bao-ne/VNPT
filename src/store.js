@@ -1,32 +1,166 @@
 import { DatabaseSync } from 'node:sqlite'
-import {dialogueBranch} from './assistant.js'
-import { greeting, question, step,normalize } from './dialogue.js'
+import { dialogueBranch } from './assistant.js'
+import { greeting, question, step, normalize } from './dialogue.js'
+import { analyzeReadings, parseBloodPressure } from './cusum.js'
 
-export const people = [
-  ['Nguyễn Thị Lan', 1954, 'Nữ'],
-  ['Trần Văn Minh', 1958, 'Nam'],
-  ['Lê Thị Hồng', 1951, 'Nữ'],
-  ['Phạm Văn Tư', 1956, 'Nam'],
-  ['Hoàng Thị Mai', 1959, 'Nữ'],
-  ['Võ Thanh Sơn', 1953, 'Nam'],
-  ['Đặng Thị Hoa', 1950, 'Nữ'],
-  ['Bùi Văn Nam', 1960, 'Nam'],
-  ['Đỗ Thị Thu', 1957, 'Nữ'],
-  ['Phan Văn An', 1955, 'Nam'],
-  ['Ngô Thị Hà', 1952, 'Nữ'],
-  ['Vũ Quốc Huy', 1958, 'Nam'],
-].map(([name, year, sex], i) => ({
-  id: i + 1,
-  name,
-  year,
-  sex,
-  med: 'Amlodipin',
-  daily: 1,
-  days: 7,
-  relative: i !== 2,
-}))
-export const active = ['verify', 'ask', 'clarify', 'count', 'callback','follow']
+const roster = [
+  [
+    'Nguyễn Thị Lan',
+    1954,
+    'Nữ',
+    'Amlodipin',
+    1,
+    7,
+    true,
+    'Tăng huyết áp độ 2',
+    30,
+    26,
+    'Nguyễn Minh Tuấn',
+  ],
+  [
+    'Trần Văn Minh',
+    1958,
+    'Nam',
+    'Losartan',
+    1,
+    6,
+    true,
+    'Tăng huyết áp, suy tim nhẹ',
+    30,
+    22,
+    'Trần Thu Trang',
+  ],
+  ['Lê Thị Hồng', 1951, 'Nữ', 'Metformin', 2, 5, false, 'Đái tháo đường típ 2', 60, 24, ''],
+  [
+    'Phạm Văn Tư',
+    1956,
+    'Nam',
+    'Amlodipin',
+    1,
+    7,
+    true,
+    'Tăng huyết áp, rối loạn mỡ máu',
+    30,
+    28,
+    'Phạm Quốc Bảo',
+  ],
+  [
+    'Hoàng Thị Mai',
+    1959,
+    'Nữ',
+    'Bisoprolol',
+    1,
+    10,
+    true,
+    'Suy tim mạn ổn định',
+    30,
+    16,
+    'Hoàng Anh Khoa',
+  ],
+  [
+    'Võ Thanh Sơn',
+    1953,
+    'Nam',
+    'Perindopril',
+    1,
+    8,
+    true,
+    'Tăng huyết áp, bệnh mạch vành',
+    30,
+    20,
+    'Võ Ngọc Hân',
+  ],
+  [
+    'Đặng Thị Hoa',
+    1950,
+    'Nữ',
+    'Furosemid',
+    1,
+    5,
+    true,
+    'Suy tim, theo dõi phù ngoại biên',
+    30,
+    27,
+    'Đặng Thành Nam',
+  ],
+  [
+    'Bùi Văn Nam',
+    1960,
+    'Nam',
+    'Gliclazid',
+    1,
+    9,
+    true,
+    'Đái tháo đường típ 2',
+    30,
+    18,
+    'Bùi Phương Thảo',
+  ],
+  ['Đỗ Thị Thu', 1957, 'Nữ', 'Valsartan', 1, 7, true, 'Tăng huyết áp', 30, 21, 'Đỗ Quang Huy'],
+  [
+    'Phan Văn An',
+    1955,
+    'Nam',
+    'Atorvastatin',
+    1,
+    12,
+    true,
+    'Rối loạn lipid máu, tăng huyết áp',
+    30,
+    14,
+    'Phan Thanh Tâm',
+  ],
+  [
+    'Ngô Thị Hà',
+    1952,
+    'Nữ',
+    'Amlodipin',
+    1,
+    6,
+    true,
+    'Tăng huyết áp, thoái hóa khớp',
+    30,
+    25,
+    'Ngô Minh Đức',
+  ],
+  [
+    'Vũ Quốc Huy',
+    1958,
+    'Nam',
+    'Metformin',
+    2,
+    7,
+    true,
+    'Đái tháo đường típ 2, tăng huyết áp',
+    60,
+    21,
+    'Vũ Thu Hà',
+  ],
+]
+
+export const people = roster.map(
+  (
+    [name, year, sex, med, daily, days, relative, condition, dispensed, elapsedDays, relativeName],
+    i,
+  ) => ({
+    id: i + 1,
+    name,
+    year,
+    sex,
+    med,
+    daily,
+    days,
+    relative,
+    condition,
+    dispensed,
+    elapsedDays,
+    relativeName,
+  }),
+)
+
+export const active = ['verify', 'ask', 'clarify', 'count', 'callback', 'follow']
 const minute = 60000
+const dayMs = 86400000
 const expect = (ok, message = 'Dữ liệu không hợp lệ.', status = 400) => {
   if (!ok) throw Object.assign(new Error(message), { status })
 }
@@ -41,11 +175,13 @@ const samples = [
   ['Nhắc lịch hẹn', 'Bác không nhớ ngày nào đến phòng khám nữa cháu ạ.', 2],
   ['Đề nghị gọi lại', 'Chiều bác mới về, cháu nhờ điều dưỡng gọi lại cho bác nhé.', 2],
 ]
+
 export function connect(path) {
   const db = new DatabaseSync(path)
   db.exec('PRAGMA busy_timeout=3000; PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;')
   return db
 }
+
 export function escalate(db, now = Date.now()) {
   db.prepare(
     `INSERT OR IGNORE INTO events(caseId,at,action,note)
@@ -53,6 +189,25 @@ export function escalate(db, now = Date.now()) {
     FROM cases WHERE priority=0 AND status='new' AND created<=? AND NOT EXISTS (SELECT 1 FROM events e WHERE e.caseId=cases.id AND e.action='backup') LIMIT 100`,
   ).run(now, now - 45000)
 }
+
+function ensureColumns(db) {
+  const cols = new Set(
+    db
+      .prepare('PRAGMA table_info(people)')
+      .all()
+      .map((c) => c.name),
+  )
+  const alters = [
+    ['condition', "TEXT DEFAULT 'Tăng huyết áp'"],
+    ['dispensed', 'INTEGER DEFAULT 30'],
+    ['elapsedDays', 'INTEGER DEFAULT 20'],
+    ['relativeName', "TEXT DEFAULT ''"],
+  ]
+  for (const [name, def] of alters) {
+    if (!cols.has(name)) db.exec(`ALTER TABLE people ADD COLUMN ${name} ${def}`)
+  }
+}
+
 export function createStore(path = ':memory:', seed = true, clock = Date.now) {
   const db = connect(path)
   db.exec(`CREATE TABLE IF NOT EXISTS calls(
@@ -65,7 +220,16 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     CREATE TABLE IF NOT EXISTS events(
     id INTEGER PRIMARY KEY,caseId INTEGER REFERENCES cases(id),at INTEGER,action TEXT,note TEXT);
     CREATE UNIQUE INDEX IF NOT EXISTS once_backup ON events(caseId) WHERE action='backup';
-    CREATE TABLE IF NOT EXISTS people(id INTEGER PRIMARY KEY,name TEXT,year INTEGER,sex TEXT,med TEXT,daily INTEGER,days INTEGER,relative INTEGER,lookup TEXT);
+    CREATE TABLE IF NOT EXISTS people(
+      id INTEGER PRIMARY KEY,name TEXT,year INTEGER,sex TEXT,med TEXT,daily INTEGER,days INTEGER,
+      relative INTEGER,lookup TEXT,condition TEXT DEFAULT 'Tăng huyết áp',
+      dispensed INTEGER DEFAULT 30,elapsedDays INTEGER DEFAULT 20,relativeName TEXT DEFAULT ''
+    );
+    CREATE TABLE IF NOT EXISTS readings(
+      id INTEGER PRIMARY KEY,person INTEGER NOT NULL,at INTEGER NOT NULL,
+      sys INTEGER NOT NULL,dia INTEGER NOT NULL,callId INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS readings_person ON readings(person,at,id);
     CREATE INDEX IF NOT EXISTS people_lookup ON people(lookup);
     CREATE INDEX IF NOT EXISTS queue_open ON cases(priority,created DESC,id DESC) WHERE status!='closed';
     CREATE INDEX IF NOT EXISTS queue_status ON cases(status,priority,created DESC,id DESC);
@@ -82,13 +246,39 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     CREATE TRIGGER IF NOT EXISTS new_call AFTER INSERT ON calls BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_call AFTER UPDATE ON calls BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_event AFTER INSERT ON events BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS new_reading AFTER INSERT ON readings BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     `)
-  const add=db.prepare('INSERT OR IGNORE INTO people VALUES(?,?,?,?,?,?,?,?,?)')
-  for(const p of people)add.run(p.id,p.name,p.year,p.sex,p.med,p.daily,p.days,Number(p.relative),normalize(p.name)+' nb-'+String(p.id).padStart(4,'0'))
-  const profile=id=>db.prepare('SELECT * FROM people WHERE id=?').get(id)
+  ensureColumns(db)
+
+  const upsertPerson = db.prepare(
+    `INSERT INTO people(id,name,year,sex,med,daily,days,relative,lookup,condition,dispensed,elapsedDays,relativeName)
+     VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
+     ON CONFLICT(id) DO UPDATE SET
+       condition=excluded.condition,dispensed=excluded.dispensed,
+       elapsedDays=excluded.elapsedDays,relativeName=excluded.relativeName`,
+  )
+  for (const p of people) {
+    upsertPerson.run(
+      p.id,
+      p.name,
+      p.year,
+      p.sex,
+      p.med,
+      p.daily,
+      p.days,
+      Number(p.relative),
+      normalize(p.name) + ' nb-' + String(p.id).padStart(4, '0'),
+      p.condition,
+      p.dispensed,
+      p.elapsedDays,
+      p.relativeName,
+    )
+  }
+
+  const profile = (id) => db.prepare('SELECT * FROM people WHERE id=?').get(id)
   const run = (sql, ...args) => db.prepare(sql).run(...args).lastInsertRowid
   const one = (sql, ...args) => db.prepare(sql).get(...args)
-  const all = (sql) => db.prepare(sql).all()
+  const all = (sql, ...args) => db.prepare(sql).all(...args)
   const tx = (fn) => {
     db.exec('BEGIN IMMEDIATE')
     try {
@@ -154,8 +344,39 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
 
   if (seed)
     tx(() => {
-      if (one('SELECT count(*) n FROM calls').n) return
       const now = clock()
+      if (!one('SELECT count(*) n FROM readings').n) {
+        const addReading = db.prepare('INSERT INTO readings(person,at,sys,dia) VALUES(?,?,?,?)')
+        const jitter = [-3, 2, -1, 4, -2, 1, 3, -4, 0, 2, -2, 3, -1, 2, -3, 1, 4, -2, 0, 3, -1]
+        for (const p of people) {
+          const baseSys = 122 + (p.id % 5) * 2
+          const baseDia = 75 + (p.id % 4)
+          for (let k = 0; k < 21; k++) {
+            addReading.run(
+              p.id,
+              now - (28 - k) * dayMs,
+              baseSys + jitter[(k + p.id) % jitter.length],
+              baseDia + Math.round(jitter[(k + p.id) % jitter.length] / 2),
+            )
+          }
+          // Sau 21 mốc đầu: hồ sơ #2 có xu hướng tăng chậm vượt ngưỡng CUSUM h=10; hồ sơ #1 đang nhích nhẹ
+          const tail =
+            p.id === 2
+              ? [136, 138, 140, 141, 143, 144, 146]
+              : p.id === 1
+                ? [129, 131, 133, 134, 136]
+                : [baseSys + 1, baseSys - 2, baseSys + 2, baseSys]
+          tail.forEach((sys, idx) => {
+            addReading.run(
+              p.id,
+              now - (tail.length - idx) * dayMs,
+              sys,
+              baseDia + Math.round((sys - baseSys) * 0.45),
+            )
+          })
+        }
+      }
+      if (one('SELECT count(*) n FROM calls').n) return
       // Dữ liệu diễn thử trong 7 khoảng 24 giờ gần nhất.
       const sample = (person, at, row) => {
         const [issue, quote, priority] = row
@@ -206,6 +427,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
         if ([3, 4, 7].includes(i)) take(id, at + minute)
       }
     })
+
   function start(person, parent = null) {
     return tx(() => {
       if (parent !== null) {
@@ -225,7 +447,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       return getCall(id)
     })
   }
-  function respond(id, text, version, signal = null, decision=null) {
+
+  function respond(id, text, version, signal = null, decision = null) {
     return tx(() => {
       const c = getCall(id)
       expect(
@@ -236,14 +459,44 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       expect(typeof text === 'string' && text.trim() && text.length <= 500)
       text = text.trim()
       const now = clock(),
-        p=profile(c.person),
-        base=step(c,p,text,signal),
-        next=dialogueBranch(c,p,text,base,decision)
-      if(c.turns.length>=39 && active.includes(next.phase))Object.assign(next,{phase:'case',priority:1,issue:'Cần người trực tiếp tục',reply:'Cháu đã chuyển lời để nhân viên hỗ trợ bác ạ.'})
+        p = profile(c.person)
+
+      let readingStatus = null
+      if (c.phase !== 'verify') {
+        const bp = parseBloodPressure(text)
+        if (bp) {
+          run(
+            'INSERT INTO readings(person,at,sys,dia,callId) VALUES(?,?,?,?,?)',
+            c.person,
+            now,
+            bp.sys,
+            bp.dia,
+            id,
+          )
+          const series = all(
+            'SELECT at,sys,dia FROM readings WHERE person=? ORDER BY at,id',
+            c.person,
+          )
+          readingStatus = analyzeReadings(series)
+        }
+      }
+
+      const base = step(c, p, text, signal, readingStatus),
+        next = dialogueBranch(c, p, text, base, decision)
+      if (decision?.note && next.phase === 'case' && !next.detail?.includes('A5:')) {
+        next.detail = (next.detail ? next.detail + ' · ' : '') + decision.note
+      }
+      if (c.turns.length >= 39 && active.includes(next.phase))
+        Object.assign(next, {
+          phase: 'case',
+          priority: 1,
+          issue: 'Cần người trực tiếp tục',
+          reply: 'Cháu đã chuyển lời để nhân viên hỗ trợ bác ạ.',
+        })
       const verifying = c.phase === 'verify' && next.phase !== 'case'
       c.turns.push(
         { ...msg('user', verifying ? '[Đã ẩn câu trả lời xác minh]' : text), signal },
-        {...msg('bot', next.reply),decision},
+        { ...msg('bot', next.reply), decision },
       )
       run(
         'UPDATE calls SET phase=?, failures=?,turns=? WHERE id=?',
@@ -262,6 +515,80 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       return { ...getCall(id), caseId }
     })
   }
+
+  // S1: Quy tắc leo thang từng bước khi người bệnh không bắt máy (Mục 5.1 & Hình 7).
+  function noAnswer(id) {
+    return tx(() => {
+      const c = getCall(id)
+      expect(
+        c.phase === 'verify' && c.turns.length === 1,
+        'Chỉ ghi nhận không bắt máy trước khi người nghe trả lời.',
+        409,
+      )
+      const now = clock()
+      const p = profile(c.person)
+      const lastAnswered =
+        one(
+          "SELECT max(id) m FROM calls WHERE person=? AND id<? AND phase NOT IN ('missed','verify','ended')",
+          c.person,
+          id,
+        )?.m || 0
+      const streak =
+        one(
+          "SELECT count(*) n FROM calls WHERE person=? AND id>? AND id<? AND phase='missed'",
+          c.person,
+          lastAnswered,
+          id,
+        ).n + 1
+      const watchCase = one(
+        "SELECT id FROM cases WHERE person=? AND status!='closed' AND priority<=1 LIMIT 1",
+        c.person,
+      )
+
+      let note
+      let caseId = c.parent
+      if (streak === 1) {
+        note = watchCase
+          ? 'S1 (lần 1 · hồ sơ đang theo dõi sát): Không bắt máy. Bỏ bước chờ dài, hẹn gọi lại sau 30 phút và chuẩn bị báo người thân.'
+          : 'S1 (lần 1): Không bắt máy. Hệ thống hẹn tự động gọi lại sau 15 phút.'
+      } else if (streak === 2) {
+        note = watchCase
+          ? p.relative
+            ? `S1 (lần 2 · hồ sơ theo dõi sát): Đã nhắn người thân (${p.relativeName || 'đã đăng ký'}) chưa liên lạc được — ghi rõ chưa phải báo khẩn.`
+            : 'S1 (lần 2 · hồ sơ theo dõi sát): Hồ sơ chưa đăng ký người thân — chuyển mở ca sớm nếu tiếp tục không gặp.'
+          : 'S1 (lần 2): Không bắt máy. Hẹn gọi lại sau 60 phút kèm gửi SMS nhắc bác (mô phỏng).'
+      } else if (streak === 3) {
+        note = p.relative
+          ? `S1 (lần 3 trong ngày): Đã nhắn người thân (${p.relativeName || 'đã đăng ký'}) là chưa liên lạc được — ghi rõ chưa phải báo khẩn.`
+          : 'S1 (lần 3 trong ngày): Chưa liên lạc được, hồ sơ không có người thân đăng ký — theo dõi sang ngày thứ hai.'
+      } else {
+        note =
+          'S1 (2 ngày liên tiếp không gặp): Đã mở ca ưu tiên để điều dưỡng trực gọi kiểm tra hoặc nhờ trạm y tế địa phương.'
+        if (!c.parent) {
+          caseId = open(
+            c.person,
+            id,
+            now,
+            'Không liên lạc được nhiều lần',
+            'Không bắt máy sau chuỗi gọi nhắc S1 (2 ngày liên tiếp)',
+            1,
+            note,
+          )
+        }
+      }
+      if (c.parent) {
+        event(c.parent, now, 'missed', `Gọi lại xác nhận #${id} không bắt máy (lần ${streak}).`)
+      }
+      c.turns.push(msg('bot', note))
+      run("UPDATE calls SET phase='missed',turns=? WHERE id=?", JSON.stringify(c.turns), id)
+      return { ...getCall(id), caseId, streak }
+    })
+  }
+
+  function readings(personId) {
+    return all('SELECT at,sys,dia,callId FROM readings WHERE person=? ORDER BY at,id', personId)
+  }
+
   function state() {
     return {
       people,
@@ -271,12 +598,17 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       events: all('SELECT * FROM events ORDER BY id DESC'),
     }
   }
+
   return {
     db,
     state,
-    getCall,profile,getCase,
+    getCall,
+    profile,
+    getCase,
+    readings,
     start,
     respond,
+    noAnswer,
     take: (id) => tx(() => take(id, clock())),
     close: (id, note) =>
       tx(() => {

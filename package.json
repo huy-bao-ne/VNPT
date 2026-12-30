@@ -1,6 +1,6 @@
 {
   "name": "careloop",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -8,7 +8,10 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
-    "test:ui": "node tests/browser.js"
+    "test:eval": "node --test tests/evaluation.test.js",
+    "test:ui": "node tests/browser.js",
+    "test:load": "node tests/load.js",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
