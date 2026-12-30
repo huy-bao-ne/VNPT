@@ -1,6 +1,6 @@
 // Cổng thoại G1 kết nối VNPT SmartVoice:
 // - STT v3 (nhị phân WAV mono PCM 16-bit, 16 kHz, tối đa 30 giây, tắt lưu log phía API)
-// - TTS v2 (gộp yêu cầu trùng đang chạy, bộ nhớ đệm LRU 8 MB, chỉ tải tệp âm thanh từ miền idg-obs.vnpt.vn)
+// - TTS v2 (gộp yêu cầu trùng đang chạy, bộ nhớ đệm LRU 8 MB, chỉ tải tệp âm thanh từ miền idg-obs.vnpt.vn / ic-smartvoice.vnpt.vn)
 export const fault = (status, message) => Object.assign(new Error(message), { status })
 
 // Bộ giới hạn số luồng đồng thời để bảo vệ kênh SmartVoice và AI khi tải cao.
@@ -59,12 +59,18 @@ async function bytes(r, max) {
   }
   return Buffer.concat(chunks)
 }
+const ALLOWED_TTS_ORIGINS = new Set(['https://idg-obs.vnpt.vn', 'https://ic-smartvoice.vnpt.vn'])
+
 export function smartVoice(env, request = fetch) {
+  const missing = {}
   function credentials(kind) {
     const prefix = 'VNPT_' + kind + '_'
     const id = env[prefix + 'TOKEN_ID']?.trim(),
       key = env[prefix + 'TOKEN_KEY']?.trim(),
-      token = env[prefix + 'ACCESS_TOKEN']?.trim().replace(/^Bearer\s+/i, '')
+      token = env[prefix + 'ACCESS_TOKEN']?.trim().replace(/^Bearer(?:\s+|$)/i, '')
+    missing[kind.toLowerCase()] = ['TOKEN_ID', 'TOKEN_KEY', 'ACCESS_TOKEN'].filter(
+      (k, i) => ![id, key, token][i],
+    )
     return id && key && token
       ? { 'Token-id': id, 'Token-key': key, Authorization: 'Bearer ' + token }
       : null
@@ -141,7 +147,7 @@ export function smartVoice(env, request = fetch) {
         { 'Content-Type': 'application/json' },
         JSON.stringify({
           text,
-          region: env.VNPT_TTS_REGION || 'vi_fw_female_north',
+          region: env.VNPT_TTS_REGION || 'female_north',
           model: 'news',
           speed: 1,
           audio_format: 'wav',
@@ -150,8 +156,7 @@ export function smartVoice(env, request = fetch) {
         async (obj, signal) => {
           if (obj.code !== 'success' || obj.playlist?.length !== 1) throw Error()
           const url = new URL(obj.playlist[0].audio_link)
-          if (url.origin !== 'https://idg-obs.vnpt.vn' || url.username || url.password)
-            throw Error()
+          if (!ALLOWED_TTS_ORIGINS.has(url.origin) || url.username || url.password) throw Error()
           // Signed storage links never receive the service credentials.
           const res = await request(url, { signal, redirect: 'error' })
           if (!res.ok) throw Error()
@@ -186,6 +191,7 @@ export function smartVoice(env, request = fetch) {
     info: () => ({
       stt: !!stt,
       tts: !!tts,
+      missing,
       recognition: recognition.stats,
       speech: speech.stats,
       cached: cache.size,

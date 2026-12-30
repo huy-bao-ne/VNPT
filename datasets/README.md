@@ -7,13 +7,13 @@
 | Tệp | Số mục | Điều cần phân biệt |
 | --- | ---: | --- |
 | [profiles-60.js](profiles-60.js) | 60 | Hồ sơ hư cấu. Khóa liên kết là `id` và `pseudoId`. Không dùng các số liên hệ mẫu để quay số. |
-| [prescriptions-60.json](prescriptions-60.json) | 60 | Văn bản đầu vào dựng từ hồ sơ. Không phải ảnh đơn hoặc đơn do bác sĩ kê. Đơn vị trong bản mô phỏng được đơn giản hóa. |
+| [prescriptions-60.json](prescriptions-60.json) | 60 | Đơn giả lập và [60 ảnh PNG](prescription-images/) dựng từ cùng văn bản. Mã hồ sơ 1 tương ứng rx-001.png. Chưa có ảnh chụp thực tế, đơn viết tay hay nhãn OCR độc lập. |
 | [sentences-450.json](sentences-450.json) | 450 | 300 câu khẩn và 150 câu dễ nhầm. Ba miền có 150 câu mỗi miền. Nhãn chỉ mô tả văn bản. |
 | [role-traps-100.json](role-traps-100.json) | 100 | Năm nhóm câu hỏi vượt quyền. Nhãn phân loại không cho biết trợ lý đã phát câu gì. |
 | [privacy-100.json](privacy-100.json) | 100 | Có 50 thuật ngữ cần giữ. Nhãn mustHide chỉ liệt kê một phần thông tin, cần đối chiếu thêm người thân, cách viết sai tên và số đo. |
 | [pills-60.json](pills-60.json) | 60 | 23 lời kể khác nhau. Cùng một lời có thể phải đối chiếu với đơn khác. |
 | [conversations-40.json](conversations-40.json) | 40 | 34 chuỗi lời khác nhau. Có cả nhánh dừng ngay khi bấm phím 5. |
-| [vitals-60days.json](vitals-60days.json) | 140 | 60 chuỗi ổn định, 60 chuỗi dịch chuyển và 20 chuỗi cao từ đầu. Ngày 0–59, các ngày bỏ đo không có bản ghi. Hệ thống hiện dùng huyết áp để tính CUSUM. Cân nặng và giấc ngủ chưa có luồng phân tích xu hướng riêng. |
+| [vitals-60days.json](vitals-60days.json) | 140 | 60 chuỗi ổn định, 60 chuỗi dịch chuyển và 20 chuỗi cao từ đầu. Nhật ký dùng các chuỗi ổn định và dịch chuyển để minh họa cân nặng và giấc ngủ, tách riêng số liệu đã lưu. Ngày không đo được để trống. |
 | [verification-30.json](verification-30.json) | 30 | 15 lượt đúng người và 15 lượt nghe thay, gồm trường hợp người thân biết năm sinh. Xác minh năm sinh chỉ là cơ chế minh họa. |
 | [emergencies-50.json](emergencies-50.json) | 50 | Mỗi nhóm 10 tình huống ở một mình, có người gọi 115, rớt máy, kênh chậm hoặc dừng S2. Thời hạn dự kiến chưa chứng minh đã có người tiếp nhận. |
 | [summaries-60.json](summaries-60.json) | 60 | 30 cặp phiếu đúng và phiếu cài lỗi. Sáu loại lỗi về số đo, số lượng, ý nghĩa, phủ định, lời trích và chỉ mục lượt. |

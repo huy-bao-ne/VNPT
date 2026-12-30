@@ -1,6 +1,7 @@
-import {recognizePrescription} from './src/ocr.js'
-import {parseSmartReaderPrescription} from './src/vnpt/ecosystem.js'
+import { recognizePrescription } from './src/ocr.js'
+import { parseSmartReaderPrescription } from './src/vnpt/ecosystem.js'
 import { access } from './src/security/access.js'
+import { faceStorage } from './src/vnpt/vnface-vault.js'
 import { voiceClient } from './src/voice-service.js'
 import { jobsClient, maxPendingTurns } from './src/jobs.js'
 import { randomUUID } from 'node:crypto'
@@ -50,7 +51,7 @@ const voice = voiceClient(env),
   upload = limiter(8),
   ai = limiter(jobs ? maxPendingTurns : 4)
 const { tokens, authorize, secure, login } = access(env)
-const ocr=limiter(1)
+const ocr = limiter(1)
 const reviews = new Map()
 setInterval(() => {
   for (const [id, r] of reviews) if (r.expires < Date.now()) reviews.delete(id)
@@ -296,19 +297,25 @@ const server = http.createServer(async (req, res) => {
       authorize(req, scope)
     }
 
-    if(req.method==='POST'&&url==='/api/prescriptions/ocr'){
-      authorize(req,'records:clinical')
-      if(req.headers['content-type']!=='image/png') throw fault(415,'Cần gửi ảnh PNG.')
-      const result=await ocr.run(async()=>recognizePrescription(await receive(req,6*1024*1024)))
-      return send(200,result,'/api/prescriptions/ocr')
+    if (req.method === 'POST' && url === '/api/prescriptions/ocr') {
+      authorize(req, 'records:clinical')
+      if (req.headers['content-type'] !== 'image/png') throw fault(415, 'Cần gửi ảnh PNG.')
+      const result = await ocr.run(async () =>
+        recognizePrescription(await receive(req, 6 * 1024 * 1024)),
+      )
+      return send(200, result, '/api/prescriptions/ocr')
     }
-    if(req.method==='GET'&&url.startsWith('/api/prescriptions/image/')){
-      authorize(req,'records:clinical')
-      const sample=vnpt.samples.find(row=>String(row.personId)===url.split('/').at(-1))
-      if(!sample)throw fault(404,'Không có ảnh mẫu.')
-      const filename='rx-'+String(sample.personId).padStart(3,'0')+'.png'
-      const image=readFileSync(root+'datasets/prescription-images/'+filename)
-      res.writeHead(200,{'Content-Type':'image/png','Content-Disposition':'inline; filename="'+filename+'"','Content-Length':image.length})
+    if (req.method === 'GET' && url.startsWith('/api/prescriptions/image/')) {
+      authorize(req, 'records:clinical')
+      const sample = vnpt.samples.find((row) => String(row.personId) === url.split('/').at(-1))
+      if (!sample) throw fault(404, 'Không có ảnh mẫu.')
+      const filename = 'rx-' + String(sample.personId).padStart(3, '0') + '.png'
+      const image = readFileSync(root + 'datasets/prescription-images/' + filename)
+      res.writeHead(200, {
+        'Content-Type': 'image/png',
+        'Content-Disposition': 'inline; filename="' + filename + '"',
+        'Content-Length': image.length,
+      })
       return res.end(image)
     }
     if (
@@ -408,9 +415,30 @@ const server = http.createServer(async (req, res) => {
         const ov = await read('vnptOverview', [])
         const worker = await jobs?.workerInfo()
         const services = vnpt.servicesMatrix(ov.voiceBrandname)
+        const voiceState = voice.info()
+        const setup = {
+          vnFace: {
+            storage: process.env.CARELOOP_TEST === '1' ? 'missing' : faceStorage(),
+            live: false,
+          },
+          ...vnpt.tokenReadiness(),
+        }
+        for (const kind of ['stt', 'tts']) {
+          const missing = voiceState.missing?.[kind] || []
+          setup[kind] = {
+            state: voiceState[kind]
+              ? 'configured'
+              : !missing.length
+                ? 'unavailable'
+                : missing.length === 3
+                  ? 'missing'
+                  : 'partial',
+            missing,
+          }
+        }
         for (const service of services) {
           if (service.code === 'VNPT SmartVoice')
-            service.connected = voice.info().stt || voice.info().tts
+            service.connected = voiceState.stt && voiceState.tts
           if (jobs && service.code === 'VNPT vnCallbot') service.connected = !!worker?.vnCallbot
           if (jobs && service.code === 'VNPT GenAI') service.connected = !!worker?.genAi
         }
@@ -418,10 +446,11 @@ const server = http.createServer(async (req, res) => {
           200,
           {
             ...ov,
+            setup,
             services,
             cloud: {
               region: vnpt.config.cloudRegion,
-              s3Endpoint: vnpt.config.s3Endpoint,
+              s3Endpoint: services.find((s) => s.code === 'VNPT Cloud Tier III & S3')?.endpoint,
               s3Bucket: vnpt.config.s3Bucket,
             },
             samples: vnpt.samples,
@@ -501,6 +530,23 @@ const server = http.createServer(async (req, res) => {
         return res.end(audio)
       }
 
+      if (url === '/api/vnpt/smartvoice/test') {
+        authorize(req, 'records:clinical')
+        const sampleText =
+          'Xin chào bác, cháu là trợ lý chăm sóc sức khỏe CareLoop trên nền tảng VNPT SmartVoice.'
+        const startedAt = Date.now()
+        const audio = await voice.synthesize(sampleText)
+        const elapsedMs = Date.now() - startedAt
+        metrics.recordHttp('POST', '/api/vnpt/smartvoice/test', 200)
+        res.writeHead(200, {
+          'Content-Type': 'audio/wav',
+          'Content-Length': audio.length,
+          'X-CareLoop-Latency-Ms': String(elapsedMs),
+          'X-CareLoop-Region': env.VNPT_TTS_REGION || 'female_north',
+        })
+        return res.end(audio)
+      }
+
       if (url === '/api/vnpt/smartreader/scan') {
         const actor = authorize(req, 'records:clinical')
         const sample = vnpt.samples.find((s) => s.id === data.sampleId)
@@ -515,9 +561,14 @@ const server = http.createServer(async (req, res) => {
         )
           throw fault(422, 'Tên hoặc năm sinh trên đơn chưa khớp hồ sơ đã chọn.')
         // Local OCR and manual corrections never trigger a remote call.
-        const extracted=data.local===true?
-          {...parseSmartReaderPrescription(rawText),mode:'offline_review',engine:'Đọc cục bộ'}:
-          await vnpt.scanPrescription(rawText)
+        const extracted =
+          data.local === true
+            ? {
+                ...parseSmartReaderPrescription(rawText),
+                mode: 'offline_review',
+                engine: 'Đọc cục bộ',
+              }
+            : await vnpt.scanPrescription(rawText)
         const reviewId = randomUUID()
         if (reviews.size >= 128) throw fault(429, 'Quá nhiều đơn đang chờ đối chiếu.')
         const { id, name, year, pseudoId, med, daily, dispensed, days, condition, elapsedDays } =
@@ -624,15 +675,18 @@ const server = http.createServer(async (req, res) => {
         return send(200, await mutate('updateGovernance', [data]), '/api/governance')
       }
 
-      if(url==='/api/wellness'||url==='/api/wellness/review'){
-        const actor=authorize(req,'records:clinical')
-        if(!Number.isSafeInteger(data.person)||data.person<1)throw fault(400,'Thiếu mã hồ sơ.')
-        const out=url.endsWith('/review')?await mutate('requestReview',[data.person,actor]):await mutate('addWellness',[data,actor])
-        return send(200,out,url)
+      if (url === '/api/wellness' || url === '/api/wellness/review') {
+        const actor = authorize(req, 'records:clinical')
+        if (!Number.isSafeInteger(data.person) || data.person < 1)
+          throw fault(400, 'Thiếu mã hồ sơ.')
+        const out = url.endsWith('/review')
+          ? await mutate('requestReview', [data.person, actor])
+          : await mutate('addWellness', [data, actor])
+        return send(200, out, url)
       }
       if (url === '/api/devices/readings') {
-        const actor=authorize(req,req.headers.authorization?'device:ingest':'cases:write')
-        const out = await mutate('ingestDeviceReading', [data,actor])
+        const actor = authorize(req, req.headers.authorization ? 'device:ingest' : 'cases:write')
+        const out = await mutate('ingestDeviceReading', [data, actor])
         metrics.incDevice()
         return send(201, out, '/api/devices/readings')
       }

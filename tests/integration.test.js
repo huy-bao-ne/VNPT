@@ -53,9 +53,21 @@ test('TTS v2 gộp yêu cầu, cache âm thanh, không gửi token tới kho t�
   assert.equal(requests[0].url, 'https://api.idg.vnpt.vn/tts-service/v2/standard')
   assert.equal(requests[0].headers.Authorization, 'Bearer ttoken')
   assert.equal(JSON.parse(requests[0].body).text, text)
+  assert.equal(JSON.parse(requests[0].body).region, 'female_north')
   assert.equal(requests[1].headers, undefined)
   assert.equal(requests[1].redirect, 'error')
   assert.doesNotMatch(JSON.stringify(v.info()), /stoken|ttoken|tkey|skey/)
+
+  // Chấp nhận cả miền ic-smartvoice.vnpt.vn thực tế của VNPT TTS v2
+  const v2 = smartVoice(env, async (url) =>
+    typeof url === 'string'
+      ? result({
+          code: 'success',
+          playlist: [{ audio_link: 'https://ic-smartvoice.vnpt.vn/voice-v2/sample.wav' }],
+        })
+      : new Response(audio),
+  )
+  assert.deepEqual(await v2.synthesize('Xin chào bác.'), audio)
 })
 test('Thiếu token, lỗi upstream và URL audio ngoài miền được phép', async () => {
   await assert.rejects(smartVoice({}).synthesize('test'), { status: 503 })

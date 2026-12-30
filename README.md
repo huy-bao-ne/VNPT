@@ -8,6 +8,12 @@ CareLoop thay bệnh viện gọi điện hỏi thăm định kỳ bằng tiến
 
 ## v0.4.0
 
+**Hệ sinh thái VNPT → Cấu hình tích hợp** hiển thị riêng kho khóa vnFace, SmartVoice STT và SmartVoice TTS. Trạng thái dựa vào cấu hình cục bộ. Chưa xác nhận quyền API thực tế. [Cách nhập khóa trên Windows](deploy/README.md#khóa-vnface-và-smartvoice).
+
+**Người bệnh → Nhật ký 60 ngày** cho phép nhập cân nặng và giờ ngủ, đối chiếu số đo từ lời kể, xem trung bình hai tuần và lập phiếu theo dõi. Số liệu minh họa nằm trong chế độ riêng. Mỗi tuần cần ít nhất 4 ngày có số đo để so sánh. Mốc cá nhân lấy 21 ngày có số đo kể từ lần đổi thuốc hoặc liều gần nhất. Đây là tính năng minh họa, chưa được thẩm định lâm sàng.
+
+**Đối chiếu đơn thuốc** dùng 60 ảnh PNG giả lập hoặc ảnh mẫu do bạn chọn. Giao diện xử lý OCR tiếng Việt trên máy chủ CareLoop. Nhân viên sửa văn bản, đối chiếu tên và năm sinh rồi xác nhận trước khi cập nhật. Không dùng đơn của người thật.
+
 **Kho dữ liệu** có 13 nhóm. [Bảng đối chiếu mục 4.3 và 6.1](datasets/README.md) phân biệt kịch bản mô phỏng với bản ghi người thật. Trang Đo kiểm chỉ chạy phép đo khi có yêu cầu.
 
 Bản cài đặt có hai chế độ. **CareLoop-Cluster.cmd** chạy PostgreSQL, Redis, BullMQ và bốn tiến trình trên Windows đã chuẩn bị công cụ. **CareLoop.cmd** chạy bản SQLite gọn nhẹ. Xem [hướng dẫn triển khai, tài khoản, kiểm thử tải và phạm vi tích hợp](deploy/README.md).
@@ -177,7 +183,7 @@ Sau khi mở **http://127.0.0.1:3210**, thanh điều hướng bên trái gồm 
 | **5. Lịch sử gọi**           | Xem lại mọi cuộc gọi hỏi thăm, gọi lại xác nhận và gọi nhỡ S1 (các câu xác minh năm sinh luôn được ẩn `[Đã ẩn câu trả lời xác minh]`).                                                                                                                                                         |
 | **6. Kho D1–D3 & Khóa**      | Quan sát số bản ghi tách kho `D1/D2`, số gói RAM phiên `R1/S4`, bấm **Nghe micro** hoặc **Âm mẫu** để giải mã tệp **AES-256-GCM** kèm ghi `audit_log`, với tài khoản bác sĩ bấm **Hủy khóa C3** để thấy tệp mã hóa không thể mở lại (`HTTP 410`).                                                          |
 | **7. Phác đồ C4**            | Bác sĩ duyệt phiên bản ngưỡng huyết áp, `CUSUM h`, bộ câu hỏi bác sĩ cho 4 nhóm bệnh (`THA-v2.1`, `STM-v1.4`, `DTD-v1.8`, `COPD-v1.2`), và cập nhật lịch trực chính/dự phòng/Trạm Y tế/`VNPT Voice Brandname`.                                                                                 |
-| **8. Hệ sinh thái VNPT**     | Xem ma trận 7 sản phẩm VNPT (Hình 5), thử **Quét đơn giấy bằng VNPT SmartReader** (đọc văn bản, kiểm tra tên và năm sinh, xác nhận trước khi cập nhật A6/D2), bấm **Đồng bộ VNPT HIS** và **Đẩy VNPT vnCallbot**.                                                                                                  |
+| **8. Hệ sinh thái VNPT** | Xem cấu hình vnFace và SmartVoice, ma trận 7 dịch vụ, đọc ảnh bằng Tesseract tiếng Việt, duyệt đơn và xem nhật ký HIS, vnCallbot. |
 | **9. Kho dữ liệu** | Tìm theo tên, mã và nhãn, tải JSON hoặc thu âm cục bộ với người tham gia đã đồng ý. |
 | **10. Đo kiểm & 27 khối** | Xem kiến trúc. Nút chạy riêng dùng các mẫu chữ và chuỗi mô phỏng. |
 

@@ -114,15 +114,21 @@ function classifyUrgentIssue(symptoms, bp) {
 }
 
 // Only an unambiguous self-report can become a draft. No value is saved automatically.
-export function spokenMeasure(text){
- const sentence=normalize(text).replace(/[.!?]+$/,'').trim()
- const weight=sentence.match(/^(?:(?:hom nay|sang nay) )?(?:bac|toi|chu|co) (?:nang|can duoc|can nang) (\d{1,3}(?:[.,]\d{1,2})?)\s*(?:kg|ky|kilo)(?: a)?$/)
- const sleep=sentence.match(/^(?:(?:dem qua|toi qua) )?(?:bac|toi|chu|co) ngu (?:duoc )?(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:gio|tieng)(?: a)?$/)
- if(!weight&&!sleep)return null
- const value=Number((weight||sleep)[1].replace(',','.'))
- if(weight&&value>0&&value<=500)return {key:'weightKg',value,unit:'kg'}
- if(sleep&&value>=0&&value<=24)return {key:'sleepHours',value,unit:'giờ'}
- return null
+export function spokenMeasure(text) {
+  const sentence = normalize(text)
+    .replace(/[.!?]+$/, '')
+    .trim()
+  const weight = sentence.match(
+    /^(?:(?:hom nay|sang nay) )?(?:bac|toi|chu|co) (?:nang|can duoc|can nang) (\d{1,3}(?:[.,]\d{1,2})?)\s*(?:kg|ky|kilo)(?: a)?$/,
+  )
+  const sleep = sentence.match(
+    /^(?:(?:dem qua|toi qua) )?(?:bac|toi|chu|co) ngu (?:duoc )?(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:gio|tieng)(?: a)?$/,
+  )
+  if (!weight && !sleep) return null
+  const value = Number((weight || sleep)[1].replace(',', '.'))
+  if (weight && value > 0 && value <= 500) return { key: 'weightKg', value, unit: 'kg' }
+  if (sleep && value >= 0 && value <= 24) return { key: 'sleepHours', value, unit: 'giờ' }
+  return null
 }
 
 export function step(call, person, text, assessment = null, readingStatus = null) {
@@ -283,9 +289,19 @@ export function step(call, person, text, assessment = null, readingStatus = null
       'Dấu hiệu tăng cân nhanh hoặc khó thở khi nằm đầu thấp — cần điều dưỡng kiểm tra sớm.',
     )
   }
-  if(call.phase==='ask'){
-    const observation=spokenMeasure(text)
-    if(observation)return {phase:'ask',observation,reply:'Cháu nghe được '+String(observation.value).replace('.',',')+' '+observation.unit+'. Cháu sẽ để nhân viên đối chiếu. Bác còn cần hỗ trợ gì khác không ạ?'}
+  if (call.phase === 'ask') {
+    const observation = spokenMeasure(text)
+    if (observation)
+      return {
+        phase: 'ask',
+        observation,
+        reply:
+          'Cháu nghe được ' +
+          String(observation.value).replace('.', ',') +
+          ' ' +
+          observation.unit +
+          '. Cháu sẽ để nhân viên đối chiếu. Bác còn cần hỗ trợ gì khác không ạ?',
+      }
   }
   if (/tai kham|lich hen/.test(line)) return open('Hỗ trợ tái khám')
   if (/quen.*thuoc/.test(line)) return open('Quên uống thuốc', 1)

@@ -1,5 +1,5 @@
-import {diary,dailySummary} from './wellness.js'
-import {mountPrescription,copyPrescription} from './prescription.js'
+import { diary, dailySummary } from './wellness.js'
+import { mountPrescription, copyPrescription } from './prescription.js'
 import { browse, capture, renderDataRoom } from './data-room.js'
 let lastReport = null
 let session,
@@ -225,7 +225,7 @@ function render() {
                 ? renderVnptPage(subViewData, viewHelpers)
                 : renderBenchmarkPage(subViewData, viewHelpers)
     $('main').innerHTML = headerHtml + bodyHtml
-    if(page==='vnpt'&&subViewData)mountPrescription(subViewData.samples)
+    if (page === 'vnpt' && subViewData) mountPrescription(subViewData.samples)
     return
   }
 
@@ -335,13 +335,13 @@ function detail() {
     `<div class="panel-title"><h2>Chi tiết ca</h2><button class="case-id" data-do="timeline" data-id="${c.id}">#${code(c.id)} ${icon('ArrowUpRight', 15)}</button></div>
     <div class="detail-body">
     <div class="between"><button data-do="person" data-id="${p.id}">${identity(p)}</button>${badge(c)}</div>
-    <div class="quote"><div class="quote-title">${icon('AudioLines', 17)} ${c.callId?'Lời kể người bệnh':'Nhật ký số đo'}</div><p>“${esc(c.quote)}”</p>
+    <div class="quote"><div class="quote-title">${icon('AudioLines', 17)} ${c.callId ? 'Lời kể người bệnh' : 'Nhật ký số đo'}</div><p>“${esc(c.quote)}”</p>
       <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng tổng hợp'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lại</span></button>
       ${clipBadge}
     </div>
     <div class="facts">
     <div>${icon('ClipboardList', 16)} Vấn đề <b>${esc(c.issue)}</b></div>
-    <div>${icon('Clock3', 16)} ${c.callId?'Thời gian gọi':'Thời gian tạo'} <b>${when(c.created)}</b></div>
+    <div>${icon('Clock3', 16)} ${c.callId ? 'Thời gian gọi' : 'Thời gian tạo'} <b>${when(c.created)}</b></div>
     <div>${icon('Timer', 16)} ${c.taken ? 'Tiếp nhận lúc' : 'Hạn tiếp nhận'} <b class="${!c.taken && c.priority === 0 ? 'danger' : ''}">${c.taken ? time(c.taken) : '<span id="due"></span>'}</b></div>
     <div>${icon('UserRound', 16)} Phụ trách <b>${c.taken ? 'Minh Anh' : 'Chưa tiếp nhận'}</b></div>
     </div>
@@ -349,7 +349,7 @@ function detail() {
     ${summaryBox(c.callId, c.summary, c.summaryVerified)}
     <div class="detail-actions">
     ${actions(c)}
-    ${c.callId?btn('hispush', 'Đẩy phiếu A4 về VNPT HIS', 'Hospital', 'btn wide', c.id):btn('daily','Mở nhật ký số đo','Activity','btn wide',c.person)}
+    ${c.callId ? btn('hispush', 'Đẩy phiếu A4 về VNPT HIS', 'Hospital', 'btn wide', c.id) : btn('daily', 'Mở nhật ký số đo', 'Activity', 'btn wide', c.person)}
     ${btn('timeline', 'Xem nhật ký ca', 'History', 'link wide', c.id)}
     </div>
     </div>`
@@ -387,14 +387,15 @@ async function timeline(id) {
       .filter((e) => e.caseId === id)
       .map((e) => `<div><b>${esc(e.note)}</b><small>${when(e.at)}</small></div>`)
       .join('')}</div>
-    ${c.callId?btn('call', 'Xem hội thoại gốc', 'MessageSquareText', 'btn wide', c.callId):btn('daily','Mở nhật ký số đo','Activity','btn wide',c.person)}
+    ${c.callId ? btn('call', 'Xem hội thoại gốc', 'MessageSquareText', 'btn wide', c.callId) : btn('daily', 'Mở nhật ký số đo', 'Activity', 'btn wide', c.person)}
     ${btn('focus', 'Mở ca trên bảng điều dưỡng', 'ArrowRight', 'link wide', id)}`,
   )
 }
 async function profile(id, offset = 0) {
   const {
     person: p,
-    separatedStores,wellness,
+    separatedStores,
+    wellness,
     vitals,
     readings = [],
     medication,
@@ -448,7 +449,7 @@ async function profile(id, offset = 0) {
     ${storeSplit}
     ${medBlock}
     ${vitalsBlock}
-    ${dailySummary(wellness,id,viewHelpers)}
+    ${dailySummary(wellness, id, viewHelpers)}
     <div class="device-box">
       <small><b>Chế độ mở rộng (G2):</b> Mô phỏng nhận số đo từ máy đo huyết áp hoặc đồng hồ thông minh tại nhà</small>
       <div class="actions" style="margin-top:7px;flex-wrap:wrap">
@@ -574,7 +575,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     </div>`
         : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>
            ${s4Controls}
-           ${c.turns.map((t,i)=>t.observation?btn('draft-measure','Đối chiếu lượt '+(i+1)+' · '+t.observation.value+' '+t.observation.unit,'Activity','btn wide',i+1):'').join('')}
+           ${c.turns.map((t, i) => (t.observation ? btn('draft-measure', 'Đối chiếu lượt ' + (i + 1) + ' · ' + t.observation.value + ' ' + t.observation.unit, 'Activity', 'btn wide', i + 1) : '')).join('')}
            ${c.summary?.length ? summaryBox(c.id, c.summary, c.summaryVerified) : ''}
            ${c.phase === 'missed' && !related ? btn('start', 'Mô phỏng lượt gọi nhắc tiếp theo (S1)', 'PhoneOutgoing', 'btn wide', c.person) : ''}
            ${related ? btn('focus', 'Xem ca ' + code(related), 'ArrowRight', 'btn primary wide', related) : btn('dismiss', 'Hoàn tất', 'Check', 'btn primary wide')}`
@@ -732,7 +733,13 @@ function voiceInfo() {
   )
 }
 async function refresh(partial = false) {
-  if(partial&&page==='vnpt'&&$('#smartreader-form')?.matches('[data-edited="yes"],[data-pending="yes"]'))return
+  if (
+    partial &&
+    page === 'vnpt' &&
+    ($('#smartreader-form')?.matches('[data-edited="yes"],[data-pending="yes"]') ||
+      $('.connection-panel details[open]'))
+  )
+    return
   const ticket = ++seq
   const statePage = ['home', 'cases', 'people', 'history'].includes(page) ? page : 'home'
   const jobs = [
@@ -879,6 +886,31 @@ async function run(action, id) {
       toast(out.logNote)
       break
     }
+    case 'testtts': {
+      stopAudio()
+      toast('Đang gọi VNPT SmartVoice TTS…')
+      const r = await fetch('/api/vnpt/smartvoice/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+      })
+      if (!r.ok) {
+        const err = await r.json().catch(() => ({}))
+        throw Error(err.error || 'Không gọi được VNPT SmartVoice TTS.')
+      }
+      const ms = r.headers.get('X-CareLoop-Latency-Ms')
+      const region = r.headers.get('X-CareLoop-Region') || 'female_north'
+      const url = URL.createObjectURL(await r.blob())
+      const audio = new Audio(url)
+      reader = audio
+      audio.onended = () => {
+        URL.revokeObjectURL(url)
+        if (reader === audio) reader = null
+      }
+      await audio.play()
+      toast(`Đã phát giọng thật VNPT SmartVoice (${region}${ms ? ' · ' + ms + ' ms' : ''})`)
+      break
+    }
     case 'hispush': {
       const out = await api('vnpt/his/push-summary', { caseId: n })
       await refresh()
@@ -914,7 +946,7 @@ async function run(action, id) {
     case 'smartreader': {
       const form = $('#smartreader-form')
       const out = await api('vnpt/smartreader/scan', {
-        local:true,
+        local: true,
         sampleId: form.sampleId.value,
         rawText: form.rawText.value,
       })
@@ -930,7 +962,7 @@ async function run(action, id) {
       modal(
         'Đối chiếu trước khi cập nhật',
         `<p><b>${esc(p.name)} · ${p.year}</b> · ${pid(p.id)}</p>
-        <p class="hint">${out.mode==='offline_review'?'Đối chiếu cục bộ':out.mode.endsWith('sandbox')?'Mẫu mô phỏng':'Kết quả SmartReader'} · Chưa lưu. Xác nhận sẽ tính lại số ngày dùng thuốc từ hôm nay.</p>
+        <p class="hint">${out.mode === 'offline_review' ? 'Đối chiếu cục bộ' : out.mode.endsWith('sandbox') ? 'Mẫu mô phỏng' : 'Kết quả SmartReader'} · Chưa lưu. Xác nhận sẽ tính lại số ngày dùng thuốc từ hôm nay.</p>
         <canvas id="rx-review" hidden aria-label="Đơn dùng để đối chiếu"></canvas><div class="rx-grid"><b>Thông tin</b><b>Hiện tại</b><b>Đơn mới</b>
         ${fields.map(([title, key]) => `<span>${title}</span><span>${esc(p[key])}</span><b>${esc(n[key] ?? p[key])}</b>`).join('')}</div>
         <details><summary>Xem văn bản gốc</summary><pre>${esc(form.rawText.value)}</pre></details>
@@ -987,35 +1019,45 @@ async function run(action, id) {
       toast('Đã cập nhật lịch trực và Voice Brandname')
       break
     }
-    case 'draft-measure':{
-      const draft=call.turns[n-1]
-      if(!draft?.observation)break
-      const {person,wellness}=await api('people/'+call.person)
-      const when=new Date(draft.observation.at+7*3600000).toISOString().slice(0,10)
-      if(when<wellness.minimum)throw Error('Chỉ lưu số đo trong 60 ngày gần đây.')
-      diary(person,wellness,false,{modal,esc,btn},{...draft.observation,quote:draft.text,callId:call.id,turn:n,when})
+    case 'draft-measure': {
+      const draft = call.turns[n - 1]
+      if (!draft?.observation) break
+      const { person, wellness } = await api('people/' + call.person)
+      const when = new Date(draft.observation.at + 7 * 3600000).toISOString().slice(0, 10)
+      if (when < wellness.minimum) throw Error('Chỉ lưu số đo trong 60 ngày gần đây.')
+      diary(
+        person,
+        wellness,
+        false,
+        { modal, esc, btn },
+        { ...draft.observation, quote: draft.text, callId: call.id, turn: n, when },
+      )
       break
     }
     case 'daily':
-    case 'daily-demo':{
-      const {person,wellness}=await api('people/'+n)
-      diary(person,wellness,action==='daily-demo',{modal,esc,btn})
+    case 'daily-demo': {
+      const { person, wellness } = await api('people/' + n)
+      diary(person, wellness, action === 'daily-demo', { modal, esc, btn })
       break
     }
-    case 'daily-save':{
-      const form=new FormData($('#daily-entry'))
-      const values={person:n,date:form.get('date'),replace:form.has('replace')}
-      for(const k of ['weightKg','sleepHours'])if(form.has(k)&&form.get(k)!=='')values[k]=Number(form.get(k))
-      if(form.has('callId')){values.callId=Number(form.get('callId'));values.turn=Number(form.get('turn'))}
-      const out=await api('wellness',values)
-      await run('daily',n)
-      toast(out.written.length?'Đã lưu số đo.':'Không có thay đổi.')
+    case 'daily-save': {
+      const form = new FormData($('#daily-entry'))
+      const values = { person: n, date: form.get('date'), replace: form.has('replace') }
+      for (const k of ['weightKg', 'sleepHours'])
+        if (form.has(k) && form.get(k) !== '') values[k] = Number(form.get(k))
+      if (form.has('callId')) {
+        values.callId = Number(form.get('callId'))
+        values.turn = Number(form.get('turn'))
+      }
+      const out = await api('wellness', values)
+      await run('daily', n)
+      toast(out.written.length ? 'Đã lưu số đo.' : 'Không có thay đổi.')
       break
     }
-    case 'daily-review':{
-      const result=await api('wellness/review',{person:n})
+    case 'daily-review': {
+      const result = await api('wellness/review', { person: n })
       await timeline(result.caseId)
-      toast(result.created?'Đã tạo ca đối chiếu.':'Hồ sơ đã có ca đối chiếu chưa đóng.')
+      toast(result.created ? 'Đã tạo ca đối chiếu.' : 'Hồ sơ đã có ca đối chiếu chưa đóng.')
       break
     }
     case 'device': {
@@ -1240,7 +1282,7 @@ async function dispatch(action, id) {
     await run(action, id)
   } catch (error) {
     toast(error.message)
-    if (!dialog.open&&action!=='smartreader') await refresh().catch(() => {})
+    if (!dialog.open && action !== 'smartreader') await refresh().catch(() => {})
   } finally {
     busy = false
   }
@@ -1255,7 +1297,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('submit', (e) => {
   e.preventDefault()
   if (['login', 'dataset-search'].includes(e.target.id)) return
-  if(e.target.id==='daily-entry')return dispatch('daily-save',e.target.dataset.id)
+  if (e.target.id === 'daily-entry') return dispatch('daily-save', e.target.dataset.id)
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
   if (e.target.id === 'roster-form') return dispatch('saveroster', '')
   if (e.target.id === 'smartreader-form') return dispatch('smartreader', '')

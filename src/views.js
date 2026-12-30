@@ -1,4 +1,4 @@
-import {wellnessView} from './clinical/wellness.js'
+import { wellnessView } from './clinical/wellness.js'
 // Lớp truy vấn chỉ đọc (R1 Views): cung cấp dữ liệu phân trang bảng ca, hồ sơ tách kho D1/D2,
 // lịch gọi S1, phác đồ C4, kho ghi âm mã hóa D3 và thống kê tích hợp hệ sinh thái VNPT.
 import { normalize } from './dialogue.js'
@@ -110,7 +110,7 @@ export function createViews(db) {
     return {
       person,
       separatedStores: { d1, d2 },
-      wellness: wellnessView(db,id,proto?.cusumH),
+      wellness: wellnessView(db, id, proto?.cusumH),
       protocol: proto ? { ...proto, questions: JSON.parse(proto.questions) } : null,
       vitals: analyzeReadings(
         series.filter((r) => r.id > resetAfter),

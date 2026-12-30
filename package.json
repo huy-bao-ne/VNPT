@@ -16,7 +16,8 @@
     "test:voice": "node tests/voice-load.js",
     "cluster": "node deploy/local.js",
     "cluster:stop": "node deploy/local.js --stop",
-    "config": "node deploy/config.js"
+    "config": "node deploy/config.js",
+    "vnface:import": "node deploy/import-vnface.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",

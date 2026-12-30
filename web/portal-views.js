@@ -260,6 +260,64 @@ export function renderBenchmarkPage(ctx, helpers) {
     </div>`
 }
 
+function connectionPanel(setup, { icon, esc, btn }) {
+  const storage = setup.vnFace.storage
+  const stored = storage === 'stored'
+  const status = {
+    configured: 'Đủ cấu hình',
+    configured_tokens: 'Đủ 3/3 khóa',
+    live_url: 'Đã nối API',
+    partial: 'Thiếu một phần',
+    missing: 'Chưa có khóa',
+    unavailable: 'Chờ dịch vụ thoại',
+  }
+  function voiceCard(kind, name, symbol, description) {
+    const { state, missing } = setup[kind]
+    return `<article>
+    <div class="link-status">${icon(symbol, 21)}<span class="key-state ${state === 'configured' ? 'saved' : ''}">${status[state]}</span></div>
+    <h3>SmartVoice · ${kind.toUpperCase()}</h3>
+    <p>${name}</p>
+    <small>${state === 'configured' ? (kind === 'tts' ? 'Đủ ba trường cấu hình (giọng đọc VNPT TTS v2).' : 'Đủ ba trường cấu hình. Chưa xác minh với VNPT.') : state === 'unavailable' ? 'Chưa nhận được cấu hình từ tiến trình thoại.' : description}</small>
+    ${kind === 'tts' && state === 'configured' ? `<div style="margin-top:10px">${btn('testtts', 'Nghe thử giọng VNPT thật', 'Volume2', 'btn wide')}</div>` : ''}
+    ${missing.length ? `<details><summary>Thiếu ${missing.length}/3 trường</summary>${missing.map((k) => `<code>VNPT_${kind.toUpperCase()}_${esc(k)}</code>`).join('')}<small>Điền vào .env trên máy chủ rồi khởi động lại dịch vụ thoại.</small></details>` : ''}
+   </article>`
+  }
+  function tokenCard(key, title, subtitle, symbol, prefix, urlKey, missingHint) {
+    const item = setup[key] || {
+      state: 'missing',
+      missing: ['TOKEN_ID', 'TOKEN_KEY', 'ACCESS_TOKEN'],
+      hasUrl: false,
+    }
+    const saved = item.state === 'configured_tokens' || item.state === 'live_url'
+    return `<article>
+    <div class="link-status">${icon(symbol, 21)}<span class="key-state ${saved ? 'saved' : ''}">${status[item.state]}</span></div>
+    <h3>${esc(title)}</h3>
+    <p>${esc(subtitle)}</p>
+    <small>${item.state === 'live_url' ? 'Đã cấu hình đủ 3 khóa và địa chỉ API.' : item.state === 'configured_tokens' ? `Đã nạp đủ 3/3 khóa trong .env. Cần bổ sung ${urlKey} để gọi endpoint thật.` : missingHint}</small>
+    ${item.missing.length ? `<details><summary>Thiếu ${item.missing.length}/3 trường</summary>${item.missing.map((k) => `<code>${esc(prefix + k)}</code>`).join('')}<small>Điền vào .env trên máy chủ rồi khởi động lại.</small></details>` : ''}
+   </article>`
+  }
+  return `<section class="card connection-panel" aria-label="Cấu hình tích hợp VNPT">
+   <div class="between"><h2>Cấu hình tích hợp</h2><a class="btn" href="https://console-vnface.vnpt.vn/vi/dashboard" target="_blank" rel="noopener noreferrer">Mở cổng vnFace ${icon('SquareArrowOutUpRight', 15)}</a></div>
+   <div class="connection-grid">
+   <article>
+    <div class="link-status">${icon('ShieldCheck', 21)}<span class="key-state ${stored ? 'saved' : ''}">${stored ? 'Đã lưu mã hóa' : storage === 'missing' ? 'Chưa lưu khóa' : 'Kho không khả dụng'}</span></div>
+    <h3>vnFace</h3><p>Điểm danh và chấm công</p>
+    <small>${stored ? 'Đã lưu Token-Channel và Access Token trên Windows.' : 'Cần Token-Channel và Access Token riêng của tổ chức.'} Chưa bật đồng bộ.</small>
+    <details><summary>Thông tin tích hợp</summary><small>Trên cổng vnFace, mở menu đơn vị → Quản lý tổ chức → Thông tin tổ chức → Thông tin tích hợp.</small>
+    ${storage === 'missing' ? '<small>Chạy lệnh sau tại thư mục dự án trên Windows và mở liên kết dùng một lần.</small><code>npm.cmd run vnface:import</code>' : ''}
+    <small>CareLoop chưa nhận sự kiện và chưa gửi hình ảnh lên vnFace.</small></details>
+   </article>
+   ${voiceCard('stt', 'Chuyển giọng nói thành chữ', 'Mic', 'Có thể nhập lời kể bằng bàn phím hoặc micro trình duyệt.')}
+   ${voiceCard('tts', 'Đọc lời trợ lý thành tiếng', 'Volume2', 'Có thể dùng giọng đọc của trình duyệt nếu được hỗ trợ.')}
+   ${tokenCard('smartReader', 'VNPT SmartReader', 'OCR đơn thuốc & sổ khám', 'FileText', 'VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL', 'Hiện dùng OCR tiếng Việt cục bộ trên máy chủ.')}
+   ${tokenCard('ekyc', 'VNPT eKYC', 'Xác thực danh tính & Liveness', 'UserRoundCheck', 'VNPT_EKYC_', 'VNPT_EKYC_URL', 'Sẵn sàng gắn bước xác thực CCCD nhân sự / người bệnh.')}
+   ${tokenCard('smartBot', 'VNPT SmartBot', 'Định tuyến kịch bản hội thoại', 'MessageSquareText', 'VNPT_SMARTBOT_', 'VNPT_SMARTBOT_URL', 'Sẵn sàng kết nối luồng kịch bản hội thoại ngoại trú.')}
+   </div>
+   <div class="connection-note">${icon('CircleHelp', 16)}<span>Trạng thái dựa trên cấu hình cục bộ. Khóa vnFace được lưu riêng, không dùng cho SmartVoice.</span></div>
+ </section>`
+}
+
 export function renderVnptPage(ctx, helpers) {
   const { esc, icon, btn, when, code } = helpers
   const c = ctx.counts
@@ -270,9 +328,10 @@ export function renderVnptPage(ctx, helpers) {
       <div class="card metric m2"><span class="metric-label"><span>${icon('FileText', 18)}</span>Đơn đã xác nhận</span><span class="metric-value">${c.smartReaderScans}<small class="sub-stat">Đã cập nhật A6/D2</small></span></div>
       <div class="card metric m1"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>Cấu hình đám mây</span><span class="metric-value">${esc(ctx.cloud.region)}<small class="sub-stat">${c.d3Clips} tệp D3 · ${c.vnCallbotRuns} lô vnCallbot</small></span></div>
     </section>
+    ${connectionPanel(ctx.setup, helpers)}
     <div class="panels">
       <section class="card queue">
-        <div class="panel-title"><h2>Nền tảng VNPT AI & Hạ tầng chủ quyền (Hình 5)</h2></div>
+        <div class="panel-title"><h2>Dịch vụ và dữ liệu sử dụng</h2></div>
         <div class="table-wrap">
           ${ctx.services
             .map(
@@ -283,7 +342,7 @@ export function renderVnptPage(ctx, helpers) {
                   <small>${esc(sv.role)}</small>
                   <small class="mono">${esc(sv.endpoint)} · ${esc(sv.sovereign)}</small>
                 </div>
-                <span class="pill ${sv.connected ? 'p2' : 'p1'}"><i></i>${sv.connected ? 'Đã cấu hình' : 'Chế độ Sandbox VNPT'}</span>
+                <span class="pill ${sv.connected ? 'p2' : 'p1'}"><i></i>${sv.connected ? 'Đã cấu hình' : sv.code === 'VNPT SmartVoice' && [ctx.setup.stt, ctx.setup.tts].some((s) => ['partial', 'configured'].includes(s.state)) ? 'Một phần' : sv.code.includes('Cloud') ? 'Lưu trên máy' : 'Chưa kết nối'}</span>
               </div>`,
             )
             .join('')}

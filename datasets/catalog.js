@@ -21,7 +21,7 @@ const groups = [
     'Đơn thuốc theo hồ sơ',
     'prescriptions-60.json',
     data.PRESCRIPTIONS,
-    'Văn bản dựng từ hồ sơ gốc. Chưa có ảnh đơn hoặc nhãn OCR do người đọc xác nhận.',
+    '60 đơn giả lập có văn bản và ảnh PNG tương ứng trong prescription-images. Chưa có nhãn OCR được người đọc độc lập xác nhận.',
     'Hồ sơ mẫu',
   ),
   dataset(

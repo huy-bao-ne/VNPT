@@ -2,6 +2,7 @@ node_modules/
 .npm-cache/
 data/
 .env
+*.dpapi
 *.sqlite*
 test-results/
 *.zip
@@ -9,4 +10,6 @@ test-results/
 
 CareLoop-Roleplay/
 CareLoop-Sentences/
+note
+
 

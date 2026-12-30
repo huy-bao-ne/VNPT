@@ -20,7 +20,18 @@ export function voiceClient(env) {
   const update = () =>
     request('/ready')
       .then((value) => {
-        config = value
+        config = {
+          stt: value.stt === true,
+          tts: value.tts === true,
+          missing: Object.fromEntries(
+            ['stt', 'tts'].map((k) => [
+              k,
+              ['TOKEN_ID', 'TOKEN_KEY', 'ACCESS_TOKEN'].filter((key) =>
+                value.missing?.[k]?.includes(key),
+              ),
+            ]),
+          ),
+        }
       })
       .catch(() => {
         config = { stt: false, tts: false }

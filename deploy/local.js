@@ -94,11 +94,33 @@ async function stop(code) {
   process.exit(code)
 }
 for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(sig, () => stop(0))
+// Match the split in docker-compose. Only the owning process receives each service key.
+function serviceEnvironment(block) {
+  const group = {
+    voice: /^VNPT_(STT|TTS)_/,
+    ai: /^VNPT_(GENAI|VNCALLBOT)_/,
+    gateway: /^VNPT_(SMARTREADER|HIS|CLOUD|S3|VOICE)_/,
+  }[block]
+  const env = { ...base, PORT: block === 'voice' ? '3211' : String(port), CARELOOP_BLOCK: block }
+  for (const name of Object.keys(env)) {
+    const key = name.toUpperCase()
+    if (
+      (key.startsWith('VNPT_') && !group?.test(key)) ||
+      ['REDIS_PASSWORD', 'POSTGRES_PASSWORD'].includes(key) ||
+      (block !== 'gateway' && /^CARELOOP_(.*_PASSWORD|JWT_SECRET)$/.test(key)) ||
+      (block === 'voice' && key === 'DATABASE_URL') ||
+      (!['gateway', 'ai'].includes(block) && key === 'REDIS_URL') ||
+      (!['gateway', 'voice'].includes(block) && key === 'INTERNAL_KEY')
+    )
+      delete env[name]
+  }
+  return env
+}
 async function start(block) {
   const child = spawn(process.execPath, [block === 'gateway' ? 'server.js' : 'src/service.js'], {
     windowsHide: true,
     stdio: ['ignore', 'pipe', 'inherit'],
-    env: { ...base, PORT: block === 'voice' ? '3211' : String(port), CARELOOP_BLOCK: block },
+    env: serviceEnvironment(block),
   })
   children.add(child)
   let started = false

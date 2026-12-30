@@ -2,6 +2,16 @@
 
 Dùng Node.js 24 trở lên. Chạy lệnh tại thư mục chứa `package.json`. Sau khi giải nén mã nguồn, chạy `npm.cmd ci` một lần. Trên Linux có thể thay `npm.cmd` bằng `npm`. Chọn một chế độ vì cả ba cùng dùng cổng 3210.
 
+## Khóa vnFace và SmartVoice
+
+Trang **Hệ sinh thái VNPT** cho biết đã có tệp khóa vnFace trên máy chủ Windows hay chưa. Trạng thái này không kiểm tra hiệu lực khóa. Tệp `data/vnface.dpapi` nằm ngoài Git và bản ZIP. Chỉ tiến trình nhập khóa cần ghi tệp. Phần hiển thị trạng thái không giải mã khóa. Để dùng trên máy khác, hãy nhập lại dưới tài khoản Windows chạy CareLoop.
+
+1. Nếu máy chưa có khóa, đến [cổng vnFace](https://console-vnface.vnpt.vn/vi/dashboard), mở menu đơn vị → Quản lý tổ chức → Thông tin tổ chức → Thông tin tích hợp.
+2. Trong thư mục dự án, chạy `npm.cmd run vnface:import`. Mở đường dẫn 127.0.0.1 dùng một lần trong 5 phút. Chỉ điền **Token-Channel** và **Access Token**. Tệp mã hóa dùng Windows DPAPI theo người dùng hiện tại. Trình nhập từ chối ghi đè. Không gửi mật khẩu hoặc khóa qua chat.
+3. Mở lại **Hệ sinh thái VNPT**. Chưa có luồng đồng bộ điểm danh hoặc dữ liệu khuôn mặt. Cần tài liệu API của gói được cấp trước khi triển khai luồng đó. Docker có kho dữ liệu riêng và không đọc tệp DPAPI của Windows.
+
+Đối với SmartVoice, xem sáu biến ở đầu `.env.example`. Mỗi chiều STT và TTS cần Token ID, Token Key và Access Token tương ứng. Cấu hình trong `.env` của máy chủ rồi khởi động lại. Không thay bằng khóa vnFace. Chỉ bật dịch vụ thật khi đã sẵn sàng gửi dữ liệu. Bản SQLite yêu cầu cấu hình thêm mật khẩu đăng nhập khi dùng token dịch vụ bên ngoài.
+
 ## Cụm Windows x64
 
 Trên máy đã có công cụ trong `data/tools`, mở **CareLoop-Cluster.cmd** hoặc chạy `npm.cmd run cluster`. Khi thấy dòng “CareLoop v0.4 ready”, mở http://127.0.0.1:3210. Khi đã có cụm đang chạy, bấm lại tệp CMD sẽ mở trình duyệt.

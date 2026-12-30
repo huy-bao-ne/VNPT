@@ -10,6 +10,14 @@ servers:
     description: Máy chủ MVP cục bộ / VNPT Cloud
 
 components:
+  schemas:
+    VoiceSetup:
+      type: object
+      properties:
+        state: {type: string, enum: [configured, partial, missing, unavailable]}
+        missing:
+          type: array
+          items: {type: string, enum: [TOKEN_ID, TOKEN_KEY, ACCESS_TOKEN]}
   securitySchemes:
     bearerAuth:
       type: http
@@ -94,7 +102,7 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200': { description: Hồ sơ kèm chuỗi huyết áp, CUSUM h=10 và ước tính thuốc A6 }
+        '200': { description: Hồ sơ kèm huyết áp và ước tính thuốc A6. wellness.metrics chứa nhật ký đã lưu. wellness.demo là ví dụ riêng. }
 
   /api/calls:
     post:
@@ -159,6 +167,48 @@ paths:
       responses:
         '200': { description: Đã đóng ca }
 
+  /api/wellness:
+    post:
+      summary: Thêm số đo nhật ký trong 60 ngày gần nhất theo giờ Việt Nam
+      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [person]
+              anyOf:
+                - required: [weightKg]
+                - required: [sleepHours]
+              dependentRequired: {callId: [turn], turn: [callId]}
+              properties:
+                person: {type: integer, minimum: 1}
+                date: {type: string, format: date}
+                weightKg: {type: number, exclusiveMinimum: 0, maximum: 500}
+                sleepHours: {type: number, minimum: 0, maximum: 24}
+                replace: {type: boolean, default: false}
+                callId: {type: integer, minimum: 1}
+                turn: {type: integer, minimum: 1, description: Lượt lời chứa đúng một số đo đã đối chiếu}
+      responses:
+        '200': {description: Danh sách chỉ số thay đổi trong written}
+        '409': {description: Cần xác nhận sửa hoặc số đo không khớp lời kể}
+        '422': {description: Ngày hoặc chỉ số không hợp lệ}
+  /api/wellness/review:
+    post:
+      summary: Tạo phiếu đối chiếu thường hoặc trả lại phiếu đang mở cho cùng hồ sơ
+      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [person]
+              properties:
+                person: {type: integer, minimum: 1}
+      responses:
+        '200': {description: Mã caseId và cờ created}
   /api/devices/readings:
     post:
       summary: Nhận số đo sinh hiệu từ đồng hồ thông minh hoặc máy đo tại nhà (Chế độ mở rộng qua G2)
@@ -169,16 +219,25 @@ paths:
           application/json:
             schema:
               type: object
-              required: [person, sys, dia]
+              required: [person]
+              anyOf:
+                - required: [sys, dia]
+                - required: [weightKg]
+                - required: [weight]
+                - required: [sleepHours]
+              dependentRequired: {sys: [dia], dia: [sys], pulse: [sys, dia]}
               properties:
-                person: { type: integer }
-                sys: { type: integer }
-                dia: { type: integer }
-                pulse: { type: integer }
-                weight: { type: number }
-                source: { type: string, enum: [bp_monitor, smartwatch] }
+                person: { type: integer, minimum: 1 }
+                sys: { type: integer, minimum: 60, maximum: 260 }
+                dia: { type: integer, minimum: 35, maximum: 170 }
+                pulse: { type: integer, minimum: 1, maximum: 350 }
+                weight: { type: number, deprecated: true }
+                weightKg: {type: number, exclusiveMinimum: 0, maximum: 500}
+                sleepHours: {type: number, minimum: 0, maximum: 24}
+                date: {type: string, format: date, description: Huyết áp chỉ nhận cho hôm nay}
+                source: { type: string, enum: [bp_monitor, smartwatch, scale] }
       responses:
-        '201': { description: Đã ghi số đo, đánh giá ngưỡng + CUSUM và mở ca nếu bất thường }
+        '201': { description: Đã tiếp nhận. Chỉ đánh giá mở ca tự động khi có cặp huyết áp. }
 
   /api/audio/{clipId}:
     get:
@@ -227,12 +286,88 @@ paths:
       summary: Trạng thái 7 dịch vụ nền tảng VNPT (SmartVoice, GenAI, SmartReader, HIS, Voice Brandname, vnCallbot, Cloud Tier III)
       security: [{ bearerAuth: ['records:clinical'] }]
       responses:
-        '200': { description: Ma trận tích hợp VNPT và nhật ký đồng bộ }
+        '200':
+          description: Ma trận dịch vụ và trạng thái cấu hình cục bộ. Không trả khóa hay xác nhận kết nối thật.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  setup:
+                    type: object
+                    properties:
+                      vnFace:
+                        type: object
+                        properties:
+                          storage: {type: string, enum: [missing, stored, unavailable]}
+                          live: {type: boolean, const: false}
+                      stt: {$ref: '#/components/schemas/VoiceSetup'}
+                      tts: {$ref: '#/components/schemas/VoiceSetup'}
+                      smartReader: {$ref: '#/components/schemas/VoiceSetup'}
+                      ekyc: {$ref: '#/components/schemas/VoiceSetup'}
+                      smartBot: {$ref: '#/components/schemas/VoiceSetup'}
+
+  /api/vnpt/smartvoice/test:
+    post:
+      summary: Gọi thử VNPT SmartVoice TTS v2 bằng cấu hình máy chủ và trả về âm thanh WAV
+      security: [{ bearerAuth: ['records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+      responses:
+        '200':
+          description: Âm thanh WAV tổng hợp trực tiếp từ VNPT SmartVoice TTS v2
+          content:
+            audio/wav: {}
+        '502': {description: VNPT từ chối xác thực hoặc trả lỗi}
+        '503': {description: Chưa cấu hình khóa VNPT SmartVoice TTS}
+
+  /api/prescriptions/image/{personId}:
+    get:
+      summary: Đọc ảnh PNG của đơn mẫu giả lập
+      security: [{ bearerAuth: ['records:clinical'] }]
+      parameters:
+        - {name: personId, in: path, required: true, schema: {type: integer, minimum: 1}}
+      responses:
+        '200':
+          description: Ảnh đơn mẫu
+          content:
+            image/png: {}
+        '404': {description: Không có ảnh mẫu}
+  /api/prescriptions/ocr:
+    post:
+      summary: Nhận dạng văn bản tiếng Việt trên máy chủ bằng Tesseract
+      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      requestBody:
+        required: true
+        description: PNG tối đa 6 MiB, mỗi cạnh 100–2200 px, tối đa 4 triệu điểm ảnh
+        content:
+          image/png: {}
+      responses:
+        '200': {description: Văn bản text cùng confidence và engine. Chưa ghi vào hồ sơ.}
+        '415': {description: Sai định dạng}
+        '422': {description: Không đọc được chữ hoặc sai kích thước}
+        '429': {description: Đang xử lý một ảnh khác}
+        '504': {description: Quá thời gian 30 giây}
 
   /api/vnpt/smartreader/scan:
     post:
       summary: Đọc văn bản đơn và tạo phiếu đối chiếu có hiệu lực 5 phút
       security: [{ bearerAuth: ['records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sampleId]
+              properties:
+                sampleId: {type: string}
+                rawText: {type: string}
+                local: {type: boolean, description: Đặt true để chỉ phân tích cục bộ như giao diện web. Nếu bỏ qua có thể gọi SmartReader khi đã cấu hình.}
       responses:
         '200': { description: reviewId và hai bộ giá trị previous và extracted }
         '422': { description: Không đủ thông tin hoặc không khớp hồ sơ }

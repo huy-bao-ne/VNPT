@@ -112,3 +112,25 @@ test('VNPT HIS đẩy phiếu tóm tắt A4, vnCallbot nhận lô S1 và đủ 7
   assert.equal(ov.counts.hisSyncs, 1)
   assert.equal(ov.counts.vnCallbotRuns, 1)
 })
+
+test('tokenReadiness phản ánh trung thực SmartReader, eKYC, SmartBot và không lộ khóa', () => {
+  const secretEnv = {
+    VNPT_SMARTREADER_TOKEN_ID: 'sr-id-secret',
+    VNPT_SMARTREADER_TOKEN_KEY: 'sr-key-secret',
+    VNPT_SMARTREADER_ACCESS_TOKEN: 'sr-tok-secret',
+    VNPT_EKYC_URL: 'https://api.idg.vnpt.vn/ekyc/v1',
+    VNPT_EKYC_TOKEN_ID: 'ekyc-id-secret',
+    VNPT_EKYC_TOKEN_KEY: 'ekyc-key-secret',
+    VNPT_EKYC_ACCESS_TOKEN: 'ekyc-tok-secret',
+    VNPT_SMARTBOT_TOKEN_ID: 'sb-id-only',
+  }
+  const readiness = createVnptEcosystem(secretEnv).tokenReadiness()
+  assert.equal(readiness.smartReader.state, 'configured_tokens')
+  assert.equal(readiness.smartReader.hasUrl, false)
+  assert.deepEqual(readiness.smartReader.missing, [])
+  assert.equal(readiness.ekyc.state, 'live_url')
+  assert.equal(readiness.ekyc.hasUrl, true)
+  assert.equal(readiness.smartBot.state, 'partial')
+  assert.deepEqual(readiness.smartBot.missing, ['TOKEN_KEY', 'ACCESS_TOKEN'])
+  assert.doesNotMatch(JSON.stringify(readiness), /secret|sb-id-only/)
+})

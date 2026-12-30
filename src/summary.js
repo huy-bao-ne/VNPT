@@ -48,8 +48,18 @@ export function buildSummary(call, caseItem = null) {
         turn,
         quote: t.text,
       })
-    } else if (t.observation){
-      lines.push({category:'Số đo người nghe tự báo',summary:(t.observation.key==='weightKg'?'Cân nặng':'Thời gian ngủ')+' '+t.observation.value+' '+t.observation.unit,turn,quote:t.text})
+    } else if (t.observation) {
+      lines.push({
+        category: 'Số đo người nghe tự báo',
+        summary:
+          (t.observation.key === 'weightKg' ? 'Cân nặng' : 'Thời gian ngủ') +
+          ' ' +
+          t.observation.value +
+          ' ' +
+          t.observation.unit,
+        turn,
+        quote: t.text,
+      })
     } else if (bp) {
       lines.push({
         category: 'Số đo sinh hiệu (S3)',

@@ -80,6 +80,8 @@ function unavailable(service) {
 }
 export function createVnptEcosystem(env = {}, request = fetch) {
   const has = (...keys) => keys.every((k) => Boolean(env[k]?.trim()))
+  const missingOf = (prefix) =>
+    ['TOKEN_ID', 'TOKEN_KEY', 'ACCESS_TOKEN'].filter((k) => !env[prefix + k]?.trim())
 
   const config = {
     smartVoiceStt: has('VNPT_STT_TOKEN_ID', 'VNPT_STT_TOKEN_KEY', 'VNPT_STT_ACCESS_TOKEN'),
@@ -90,11 +92,34 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       'VNPT_GENAI_TOKEN_KEY',
       'VNPT_GENAI_ACCESS_TOKEN',
     ),
+    smartReaderTokens: has(
+      'VNPT_SMARTREADER_TOKEN_ID',
+      'VNPT_SMARTREADER_TOKEN_KEY',
+      'VNPT_SMARTREADER_ACCESS_TOKEN',
+    ),
     smartReader: has(
       'VNPT_SMARTREADER_URL',
       'VNPT_SMARTREADER_TOKEN_ID',
       'VNPT_SMARTREADER_TOKEN_KEY',
       'VNPT_SMARTREADER_ACCESS_TOKEN',
+    ),
+    ekycTokens: has('VNPT_EKYC_TOKEN_ID', 'VNPT_EKYC_TOKEN_KEY', 'VNPT_EKYC_ACCESS_TOKEN'),
+    ekyc: has(
+      'VNPT_EKYC_URL',
+      'VNPT_EKYC_TOKEN_ID',
+      'VNPT_EKYC_TOKEN_KEY',
+      'VNPT_EKYC_ACCESS_TOKEN',
+    ),
+    smartBotTokens: has(
+      'VNPT_SMARTBOT_TOKEN_ID',
+      'VNPT_SMARTBOT_TOKEN_KEY',
+      'VNPT_SMARTBOT_ACCESS_TOKEN',
+    ),
+    smartBot: has(
+      'VNPT_SMARTBOT_URL',
+      'VNPT_SMARTBOT_TOKEN_ID',
+      'VNPT_SMARTBOT_TOKEN_KEY',
+      'VNPT_SMARTBOT_ACCESS_TOKEN',
     ),
     his: has('VNPT_HIS_URL', 'VNPT_HIS_API_KEY'),
     vnCallbot: has('VNPT_VNCALLBOT_URL', 'VNPT_VNCALLBOT_TOKEN'),
@@ -102,6 +127,28 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     s3Endpoint: env.VNPT_S3_ENDPOINT?.trim() || 'https://s3.vnptcloud.vn',
     s3Bucket: env.VNPT_S3_BUCKET?.trim() || 'careloop-d3-audio-encrypted',
     voiceBrandname: env.VNPT_VOICE_BRANDNAME?.trim() || 'BV_NGOAITRU',
+  }
+
+  function tokenStatus(prefix, urlKey) {
+    const missing = missingOf(prefix)
+    const hasUrl = Boolean(env[urlKey]?.trim())
+    const state =
+      missing.length === 0
+        ? hasUrl
+          ? 'live_url'
+          : 'configured_tokens'
+        : missing.length === 3
+          ? 'missing'
+          : 'partial'
+    return { state, missing, hasUrl }
+  }
+
+  function tokenReadiness() {
+    return {
+      smartReader: tokenStatus('VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL'),
+      ekyc: tokenStatus('VNPT_EKYC_', 'VNPT_EKYC_URL'),
+      smartBot: tokenStatus('VNPT_SMARTBOT_', 'VNPT_SMARTBOT_URL'),
+    }
   }
 
   function vnptHeaders(prefix) {
@@ -285,12 +332,21 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     }
   }
 
+  // Integration URLs can contain credentials in their path or query string.
+  function endpointLabel(value, fallback) {
+    if (!value?.trim()) return fallback
+    try {
+      const u = new URL(value)
+      if (['https:', 'http:'].includes(u.protocol)) return u.origin
+    } catch {}
+    return 'Kiểm tra địa chỉ dịch vụ'
+  }
   function servicesMatrix(rosterBrandname) {
     return [
       {
         code: 'VNPT SmartVoice',
         layer: 'Nghe & nói tiếng Việt (G1)',
-        role: 'STT v3 (WAV 16kHz, save-log=false) và TTS v2 (cache LRU, miền idg-obs.vnpt.vn)',
+        role: 'STT v3 (WAV 16kHz, save-log=false) và TTS v2 (cache LRU, miền ic-smartvoice.vnpt.vn / idg-obs.vnpt.vn)',
         connected: config.smartVoiceStt || config.smartVoiceTts,
         endpoint: 'api.idg.vnpt.vn/stt-service/v3 · tts-service/v2',
         sovereign: 'Dữ liệu âm thanh xử lý trong nước',
@@ -300,7 +356,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         layer: 'Mô hình ngôn ngữ (A2)',
         role: 'Phân loại ý định chọn nhánh câu đã duyệt (dự phòng Qwen3 trên VNPT Cloud GPU)',
         connected: config.genAi,
-        endpoint: env.VNPT_GENAI_URL?.trim() || 'VNPT GenAI API / VNPT Cloud GPU Qwen3',
+        endpoint: endpointLabel(env.VNPT_GENAI_URL, 'VNPT GenAI API / VNPT Cloud GPU Qwen3'),
         sovereign: 'Che danh tính G3 trước khi gửi mô hình',
       },
       {
@@ -308,7 +364,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         layer: 'OCR đơn thuốc & sổ khám giấy',
         role: 'Trích xuất tên thuốc, liều/ngày, số lượng cấp và ngày tái khám trực tiếp vào A6 & kho D2',
         connected: config.smartReader,
-        endpoint: env.VNPT_SMARTREADER_URL?.trim() || 'VNPT SmartReader OCR API',
+        endpoint: endpointLabel(env.VNPT_SMARTREADER_URL, 'VNPT SmartReader OCR API'),
         sovereign: 'Chuẩn hóa đơn giấy ngoại trú tiếng Việt',
       },
       {
@@ -316,7 +372,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         layer: 'Hồ sơ bệnh án điện tử (400+ BV)',
         role: 'Đồng bộ lịch hẹn & đơn thuốc từ VNPT HIS, trả phiếu tóm tắt A4 đã đối chiếu về hồ sơ khám',
         connected: config.his,
-        endpoint: env.VNPT_HIS_URL?.trim() || 'Cổng tích hợp VNPT HIS (HL7 / REST)',
+        endpoint: endpointLabel(env.VNPT_HIS_URL, 'Cổng tích hợp VNPT HIS (HL7 / REST)'),
         sovereign: 'Điều dưỡng không phải nhập liệu hai lần',
       },
       {
@@ -332,7 +388,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         layer: 'Quay số & chiến dịch gọi nhắc (S1)',
         role: 'Nhận danh sách gọi định kỳ 2 cuộc/tuần hoặc 1 cuộc/tuần và tự động gọi nhắc 4 bậc',
         connected: config.vnCallbot,
-        endpoint: env.VNPT_VNCALLBOT_URL?.trim() || 'VNPT vnCallbot Campaign API',
+        endpoint: endpointLabel(env.VNPT_VNCALLBOT_URL, 'VNPT vnCallbot Campaign API'),
         sovereign: 'Hợp tác trực tiếp hạ tầng thoại VNPT',
       },
       {
@@ -340,7 +396,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         layer: 'Hạ tầng chủ quyền (D1, D2, D3, GPU)',
         role: `8 trung tâm dữ liệu Tier III tại Việt Nam (${config.cloudRegion}), kho ghi âm AES-256-GCM chuẩn S3 (${config.s3Bucket})`,
         connected: false,
-        endpoint: config.s3Endpoint,
+        endpoint: endpointLabel(config.s3Endpoint, 'VNPT Cloud S3'),
         sovereign: 'D3 lưu tệp mã hóa trên ổ đĩa máy chủ',
       },
     ]
@@ -354,6 +410,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     pullFromHis,
     dispatchVnCallbotCampaign,
     servicesMatrix,
+    tokenReadiness,
     samples: PAPER_PRESCRIPTION_SAMPLES,
   }
 }

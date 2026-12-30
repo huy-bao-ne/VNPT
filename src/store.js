@@ -1,4 +1,4 @@
-import {parseDay,valuesOf,wellnessView} from './clinical/wellness.js'
+import { parseDay, valuesOf, wellnessView } from './clinical/wellness.js'
 import { DatabaseSync } from 'node:sqlite'
 import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
@@ -568,7 +568,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       priority,
       detail,
     )
-    event(id,now,'open',callId?'Mở ca từ cuộc gọi #'+callId:'Mở ca từ nhật ký theo dõi')
+    event(id, now, 'open', callId ? 'Mở ca từ cuộc gọi #' + callId : 'Mở ca từ nhật ký theo dõi')
     if (recordClip && p) {
       sealTurnClip(p, callId, id, 2, quote, now)
     }
@@ -715,7 +715,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       previous.daily === updated.daily
     )
       return
-    run('INSERT INTO wellness_reset(person,changed) VALUES(?,?) ON CONFLICT(person) DO UPDATE SET changed=excluded.changed',previous.id,clock())
+    run(
+      'INSERT INTO wellness_reset(person,changed) VALUES(?,?) ON CONFLICT(person) DO UPDATE SET changed=excluded.changed',
+      previous.id,
+      clock(),
+    )
     const last = one('SELECT COALESCE(max(id),0) last FROM readings WHERE person=?', previous.id)
     run(
       'INSERT INTO baseline_resets(person,after_id) VALUES(?,?) ON CONFLICT(person) DO UPDATE SET after_id=excluded.after_id',
@@ -841,7 +845,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         {
           ...msg('user', verifying ? '[Đã ẩn câu trả lời xác minh]' : text),
           signal,
-          ...(next.observation?{observation:{...next.observation,at:now}}:{}),
+          ...(next.observation ? { observation: { ...next.observation, at: now } } : {}),
           ...(verifying ? { verified: ['ask', 'callback'].includes(next.phase) } : {}),
         },
         {
@@ -960,72 +964,159 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   }
 
   // Chế độ mở rộng qua cổng G2: nhận số đo từ đồng hồ thông minh hoặc máy đo huyết áp tại nhà.
-  function saveWellness(person,data,actor,now,origin){
-    const values=valuesOf(data)
-    const day=parseDay(data.date,now)
-    const written=[]
-    for(const [key,value] of Object.entries(values)){
-      const existing=one('SELECT amount,origin FROM wellness WHERE person=? AND metric=? AND day=?',person.id,key,day)
-      if(existing&&existing.amount===value)continue
-      if(existing&&['manual','call'].includes(origin)&&data.replace!==true)throw Object.assign(Error('Ngày này đã có số liệu. Chọn xác nhận sửa để thay giá trị.'),{status:409})
-      if(['manual','call'].includes(existing?.origin)&&!['manual','call'].includes(origin))continue
-      run('INSERT INTO wellness(person,metric,day,amount,origin,entered) VALUES(?,?,?,?,?,?) ON CONFLICT(person,metric,day) DO UPDATE SET amount=excluded.amount,origin=excluded.origin,entered=excluded.entered',person.id,key,day,value,origin,now)
-      audit(now,actor.sub,actor.role,['manual','call'].includes(origin)?'records:clinical':'device:ingest',existing?'wellness_correct':'wellness_create',person.pseudoId||String(person.id),[day,key,existing?.amount??'—',value,origin].join(' · '))
+  function saveWellness(person, data, actor, now, origin) {
+    const values = valuesOf(data)
+    const day = parseDay(data.date, now)
+    const written = []
+    for (const [key, value] of Object.entries(values)) {
+      const existing = one(
+        'SELECT amount,origin FROM wellness WHERE person=? AND metric=? AND day=?',
+        person.id,
+        key,
+        day,
+      )
+      if (existing && existing.amount === value) continue
+      if (existing && ['manual', 'call'].includes(origin) && data.replace !== true)
+        throw Object.assign(Error('Ngày này đã có số liệu. Chọn xác nhận sửa để thay giá trị.'), {
+          status: 409,
+        })
+      if (['manual', 'call'].includes(existing?.origin) && !['manual', 'call'].includes(origin))
+        continue
+      run(
+        'INSERT INTO wellness(person,metric,day,amount,origin,entered) VALUES(?,?,?,?,?,?) ON CONFLICT(person,metric,day) DO UPDATE SET amount=excluded.amount,origin=excluded.origin,entered=excluded.entered',
+        person.id,
+        key,
+        day,
+        value,
+        origin,
+        now,
+      )
+      audit(
+        now,
+        actor.sub,
+        actor.role,
+        ['manual', 'call'].includes(origin) ? 'records:clinical' : 'device:ingest',
+        existing ? 'wellness_correct' : 'wellness_create',
+        person.pseudoId || String(person.id),
+        [day, key, existing?.amount ?? '—', value, origin].join(' · '),
+      )
       written.push(key)
     }
     return written
   }
 
-  function addWellness(data,actor){
-    return tx(()=>{
-      const person=profile(data.person)
-      expect(person,'Không tìm thấy hồ sơ.',404)
-      expect(Object.keys(valuesOf(data)).length,'Cần nhập cân nặng hoặc số giờ ngủ.')
-      const now=clock()
-      let origin='manual'
-      if(data.callId!==undefined){
-        const c=getCall(data.callId)
-        const draft=c.turns[data.turn-1]?.observation
-        expect(c.person===person.id&&draft&&data[draft.key]===draft.value&&Object.keys(valuesOf(data)).length===1,'Số đo không còn khớp lời kể gốc.',409)
-        origin='call'
-        audit(now,actor.sub,actor.role,'records:clinical','confirm_spoken_measure',person.pseudoId,'Cuộc gọi #'+c.id+' · Lượt '+data.turn)
+  function addWellness(data, actor) {
+    return tx(() => {
+      const person = profile(data.person)
+      expect(person, 'Không tìm thấy hồ sơ.', 404)
+      expect(Object.keys(valuesOf(data)).length, 'Cần nhập cân nặng hoặc số giờ ngủ.')
+      const now = clock()
+      let origin = 'manual'
+      if (data.callId !== undefined || data.turn !== undefined) {
+        expect(
+          Number.isSafeInteger(data.callId) &&
+            data.callId > 0 &&
+            Number.isSafeInteger(data.turn) &&
+            data.turn > 0,
+          'Cần mã cuộc gọi và số thứ tự lượt lời hợp lệ.',
+          422,
+        )
+        const c = getCall(data.callId)
+        expect(c, 'Không tìm thấy cuộc gọi.', 404)
+        const draft = c.turns[data.turn - 1]?.observation
+        expect(
+          c.person === person.id &&
+            draft &&
+            data[draft.key] === draft.value &&
+            Object.keys(valuesOf(data)).length === 1,
+          'Số đo không còn khớp lời kể gốc.',
+          409,
+        )
+        origin = 'call'
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'records:clinical',
+          'confirm_spoken_measure',
+          person.pseudoId,
+          'Cuộc gọi #' + c.id + ' · Lượt ' + data.turn,
+        )
       }
-      return {written:saveWellness(person,data,actor,now,origin)}
+      return { written: saveWellness(person, data, actor, now, origin) }
     })
   }
-  function requestReview(personId,actor){
-    return tx(()=>{
-      const person=profile(personId)
-      expect(person,'Không tìm thấy hồ sơ.',404)
-      const now=clock(),issue='Đối chiếu cân nặng và giấc ngủ'
-      const existing=one("SELECT id FROM cases WHERE person=? AND issue=? AND status!='closed' ORDER BY id DESC LIMIT 1",personId,issue)
-      if(existing)return {caseId:existing.id,created:false}
-      const view=wellnessView(db,personId,protocolLimits(person.protocol).cusumH,now)
-      const values=view.metrics.filter(m=>m.latest!==null).map(m=>m.label+' ('+m.latestDay+'): '+m.latest+' '+m.unit+(m.change===null?'':' · Chênh hai tuần '+(m.change>0?'+':'')+m.change+' '+m.unit))
-      expect(values.length,'Chỉ tạo phiếu khi hồ sơ có số đo đã lưu.')
-      const id=open(personId,null,now,issue,values.join('. '),2,'Nhân viên yêu cầu đối chiếu số liệu trong nhật ký 60 ngày.')
-      audit(now,actor.sub,actor.role,'cases:write','wellness_request',String(id),issue)
-      flushOutbox(db,now)
-      return {caseId:id,created:true}
+  function requestReview(personId, actor) {
+    return tx(() => {
+      const person = profile(personId)
+      expect(person, 'Không tìm thấy hồ sơ.', 404)
+      const now = clock(),
+        issue = 'Đối chiếu cân nặng và giấc ngủ'
+      const existing = one(
+        "SELECT id FROM cases WHERE person=? AND issue=? AND status!='closed' ORDER BY id DESC LIMIT 1",
+        personId,
+        issue,
+      )
+      if (existing) return { caseId: existing.id, created: false }
+      const view = wellnessView(db, personId, protocolLimits(person.protocol).cusumH, now)
+      const values = view.metrics
+        .filter((m) => m.latest !== null)
+        .map(
+          (m) =>
+            m.label +
+            ' (' +
+            m.latestDay +
+            '): ' +
+            m.latest +
+            ' ' +
+            m.unit +
+            (m.change === null
+              ? ''
+              : ' · Chênh hai tuần ' + (m.change > 0 ? '+' : '') + m.change + ' ' + m.unit),
+        )
+      expect(values.length, 'Chỉ tạo phiếu khi hồ sơ có số đo đã lưu.')
+      const id = open(
+        personId,
+        null,
+        now,
+        issue,
+        values.join('. '),
+        2,
+        'Nhân viên yêu cầu đối chiếu số liệu trong nhật ký 60 ngày.',
+      )
+      audit(now, actor.sub, actor.role, 'cases:write', 'wellness_request', String(id), issue)
+      flushOutbox(db, now)
+      return { caseId: id, created: true }
     })
   }
-  function ingestDeviceReading(data,actor={sub:'Cổng thiết bị',role:'device_gateway'}){
-    const {person:personId,sys,dia,pulse,source='bp_monitor'}=data
-    return tx(()=>{
-      const p=profile(personId)
-      expect(p,'Không tìm thấy hồ sơ người bệnh.',404)
-      const values=valuesOf(data)
-      const weight=values.weightKg||0
-      const now=clock()
-      const cleanSource=['smartwatch','scale','bp_monitor'].includes(source)?source:'bp_monitor'
-      const hasBp=sys!==undefined||dia!==undefined
-      expect(hasBp||Object.keys(values).length,'Không có số đo hợp lệ.')
-      if(hasBp&&data.date!==undefined)expect(parseDay(data.date,now)===parseDay(undefined,now),'Chỉ nhận huyết áp theo thời điểm hiện tại.')
-      const written=Object.keys(values).length?saveWellness(p,data,actor,now,cleanSource):[]
+  function ingestDeviceReading(data, actor = { sub: 'Cổng thiết bị', role: 'device_gateway' }) {
+    const { person: personId, sys, dia, pulse, source = 'bp_monitor' } = data
+    return tx(() => {
+      expect(Number.isSafeInteger(personId) && personId > 0, 'Thiếu mã hồ sơ.', 422)
+      const p = profile(personId)
+      expect(p, 'Không tìm thấy hồ sơ người bệnh.', 404)
+      const values = valuesOf(data)
+      const weight = values.weightKg || 0
+      const now = clock()
+      const cleanSource = ['smartwatch', 'scale', 'bp_monitor'].includes(source)
+        ? source
+        : 'bp_monitor'
+      const hasBp = sys !== undefined || dia !== undefined
+      expect(hasBp || pulse === undefined, 'Vui lòng gửi mạch cùng cặp huyết áp.', 422)
+      expect(hasBp || Object.keys(values).length, 'Không có số đo hợp lệ.')
+      if (hasBp && data.date !== undefined)
+        expect(
+          parseDay(data.date, now) === parseDay(undefined, now),
+          'Chỉ nhận huyết áp theo thời điểm hiện tại.',
+        )
+      const written = Object.keys(values).length
+        ? saveWellness(p, data, actor, now, cleanSource)
+        : []
       run("UPDATE people SET mode='extended' WHERE id=?", personId)
       if (p.pseudoId) run("UPDATE d2_clinical SET mode='extended' WHERE pseudoId=?", p.pseudoId)
-      if(!hasBp)return {written,caseId:null}
-      if(pulse!==undefined)expect(Number.isInteger(pulse)&&pulse>0&&pulse<=350,'Mạch không hợp lệ.')
+      if (!hasBp) return { written, caseId: null }
+      if (pulse !== undefined)
+        expect(Number.isInteger(pulse) && pulse > 0 && pulse <= 350, 'Mạch không hợp lệ.')
       expect(
         Number.isInteger(sys) &&
           Number.isInteger(dia) &&
@@ -1042,7 +1133,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         now,
         sys,
         dia,
-        pulse??null,
+        pulse ?? null,
         Number(weight) || 0,
         cleanSource,
       )
@@ -1059,7 +1150,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         'device:ingest',
         'ingest_vitals',
         p.pseudoId || `NB-${personId}`,
-        `${sys}/${dia} mmHg`+(pulse?' · mạch '+pulse:''),
+        `${sys}/${dia} mmHg` + (pulse ? ' · mạch ' + pulse : ''),
       )
 
       let caseId = null
@@ -1071,7 +1162,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             : analysis.status === 'threshold'
               ? `Thiết bị báo huyết áp vượt ngưỡng (${sys}/${dia} mmHg)`
               : `Xu hướng huyết áp tăng chậm từ thiết bị (CUSUM ${analysis.cusum}/${analysis.threshold})`
-        const quote = `[${sourceLabel}] Huyết áp ${sys}/${dia} mmHg${pulse?', mạch '+pulse+' lần/phút':''}${weight ? `, cân nặng ${weight} kg` : ''}.`
+        const quote = `[${sourceLabel}] Huyết áp ${sys}/${dia} mmHg${pulse ? ', mạch ' + pulse + ' lần/phút' : ''}${weight ? `, cân nặng ${weight} kg` : ''}.`
         const callId = insertCall(personId, now, 'case', [
           msg('bot', `Ghi nhận dữ liệu tự động qua cổng G2 (${sourceLabel}).`),
           msg('user', quote),
@@ -1096,7 +1187,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         })
         flushOutbox(db, now)
       }
-      return { vitals: analysis, caseId,written }
+      return { vitals: analysis, caseId, written }
     })
   }
 
@@ -1318,7 +1409,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       run(
         'INSERT INTO vnpt_logs(at,service,action,refId,mode,detail) VALUES(?,?,?,?,?,?)',
         now,
-        mode==='offline_review'?'Đối chiếu cục bộ':'VNPT SmartReader',
+        mode === 'offline_review' ? 'Đối chiếu cục bộ' : 'VNPT SmartReader',
         'ocr_prescription',
         refId,
         mode,
@@ -1329,7 +1420,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         pending?.actor || 'VNPT SmartReader OCR',
         pending?.role || 'nurse',
         'records:clinical',
-        mode==='offline_review'?'offline_prescription_confirm':'vnpt_smartreader_sync',
+        mode === 'offline_review' ? 'offline_prescription_confirm' : 'vnpt_smartreader_sync',
         p.pseudoId || refId,
         detail,
       )
@@ -1385,7 +1476,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     start,
     respond,
     noAnswer,
-    addWellness,requestReview,ingestDeviceReading,
+    addWellness,
+    requestReview,
+    ingestDeviceReading,
     openAudioClip,
     shredAudioKey,
     updateGovernance,
