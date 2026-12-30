@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>CareLoop × VNPT · Điện thoại Người bệnh (Luồng 2)</title>
+    <title>CareLoop · Điện thoại cho Người cao tuổi</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/patient.css" />
     <script type="module" src="/patient.js"></script>
@@ -12,21 +12,21 @@
     <header class="topbar">
       <div class="topbar-brand">
         <img src="/logo.svg" alt="CareLoop" />
-        <div>
-          <strong>CareLoop · Luồng 2 (Khách hàng / Người bệnh)</strong>
-          <small
-            >Giả lập điện thoại người cao tuổi · Đồng bộ thời gian thực với Cổng Bệnh viện</small
-          >
-        </div>
+        <strong>Điện thoại Người bệnh</strong>
       </div>
       <div class="topbar-actions">
-        <a class="top-btn" href="/" target="_blank" rel="noopener">Mở Luồng 1 · Cổng Bệnh viện ↗</a>
+        <button type="button" class="top-btn" id="toggle-demo-opts">⚙ Chọn người bệnh mẫu</button>
+        <a class="top-btn primary-link" href="/" target="_blank" rel="noopener"
+          >Mở Cổng Bệnh viện ↗</a
+        >
       </div>
     </header>
 
+    <section id="demo-drawer" class="demo-drawer" hidden></section>
+
     <main id="app" class="stage">
       <div class="phone-shell">
-        <div class="loading">Đang kết nối điện thoại người bệnh…</div>
+        <div class="loading">Đang mở điện thoại…</div>
       </div>
     </main>
 

@@ -1,8 +1,9 @@
-// Luồng 2 · Giao diện Điện thoại Người bệnh (/patient)
-// Tách riêng khỏi Cổng Bệnh viện (/) để dễ đọc mã nguồn và dễ mở 2 màn hình song song khi demo:
-// - Bên này: Người cao tuổi nghe gọi (VNPT Voice Brandname + VNPT SmartVoice TTS 3 miền + Phím 5 báo khẩn).
-// - Bên kia (/): Điều dưỡng & Bác sĩ thấy ca mới bật lên theo thời gian thực và có thể bấm "Gọi lại xác nhận"
-//   để điện thoại người bệnh ở đây tự đổ chuông nhận cuộc gọi lại.
+// Luồng 2 · Điện thoại cho Người cao tuổi (/patient)
+// Thiết kế tối giản theo nguyên tắc tiếp cận người lớn tuổi:
+// - Chữ lớn (18–24px), độ tương phản cao, mỗi bước chỉ 1 câu hỏi lớn + 2 đến 4 nút bấm khổng lồ.
+// - Tự động đọc to bằng VNPT SmartVoice TTS (tốc độ chậm 0,9x), có nút "Nghe lại câu hỏi".
+// - Nút "Bấm để nói" bằng micro và nút đỏ lớn "PHÍM 5 · BÁO KHẨN CẤP NGAY" luôn ở vị trí dễ bấm nhất.
+// - Mọi tùy chọn kỹ thuật (chọn hồ sơ mẫu, chọn giọng 3 miền) giấu gọn trong nút "⚙ Chọn người bệnh mẫu".
 import { playVoice } from './voice-client.js'
 import icons from './icons.js'
 
@@ -19,22 +20,22 @@ const normalize = (t) =>
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
     .replaceAll('đ', 'd')
-const icon = (name, size = 18) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">${icons[name] || ''}</svg>`
+const icon = (name, size = 20) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true">${icons[name] || ''}</svg>`
 const code = (id) => 'CA-' + String(id).padStart(4, '0')
 
 const ACTIVE_PHASES = new Set(['verify', 'ask', 'clarify', 'follow', 'count', 'callback'])
 const END_LABELS = {
-  failed: 'Xác minh không khớp — đã dừng an toàn để bảo vệ thông tin sức khỏe',
+  failed: 'Chưa đúng năm sinh — cuộc gọi đã dừng để giữ kín thông tin của bác.',
   case: 'Đã chuyển thông tin sang phòng khám',
-  done: 'Đã hoàn tất cuộc gọi hỏi thăm',
-  ended: 'Đã kết thúc cuộc gọi',
-  missed: 'Chưa bắt máy (đã xếp lịch gọi nhắc S1)',
-  pending: 'Đã báo phòng khám hỗ trợ thêm',
-  confirmed: 'Đã xác nhận được hỗ trợ và đóng ca',
+  done: 'Cảm ơn bác! Sức khỏe hôm nay ổn định.',
+  ended: 'Đã kết thúc cuộc gọi.',
+  missed: 'Bác chưa nghe máy — phòng khám sẽ gọi lại sau.',
+  pending: 'Đã báo điều dưỡng liên hệ hỗ trợ thêm cho bác.',
+  confirmed: 'Tuyệt vời! Bác đã xác nhận được hỗ trợ xong.',
 }
 
-let state = {
+const state = {
   session: null,
   people: [],
   voice: { tts: false, stt: false, defaultRegion: 'female_north', voices: [] },
@@ -49,7 +50,6 @@ let state = {
   busy: false,
   speaking: false,
   listening: false,
-  lastToast: null,
 }
 
 let reader = null
@@ -61,7 +61,7 @@ function toast(msg) {
   el.textContent = msg
   el.classList.add('show')
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => el.classList.remove('show'), 3800)
+  toastTimer = setTimeout(() => el.classList.remove('show'), 3600)
 }
 
 async function api(path, body) {
@@ -76,7 +76,7 @@ async function api(path, body) {
       : {},
   )
   const out = await r.json().catch(() => ({}))
-  if (!r.ok) throw Error(out.error || 'Không xử lý được yêu cầu.')
+  if (!r.ok) throw Error(out.error || 'Chưa kết nối được, bác thử bấm lại nhé.')
   return out
 }
 
@@ -95,13 +95,14 @@ function stopAudio() {
   state.speaking = false
 }
 
-function speakBotTurn(call) {
-  if (!state.ttsEnabled || !call?.turns?.length) return
-  const last = call.turns.at(-1)
-  if (last.by !== 'bot') return
+function speakBotTurn(call, force = false) {
+  if ((!state.ttsEnabled && !force) || !call?.turns?.length) return
+  const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
+  if (!lastBot) return
   stopAudio()
   state.speaking = true
-  if (state.voice.tts) {
+  render()
+  if (state.voice.tts && call.turns.at(-1)?.by === 'bot') {
     const r = playVoice(
       call,
       () => {
@@ -131,9 +132,10 @@ function speakBotTurn(call) {
   const synth = window.speechSynthesis
   if (!synth) {
     state.speaking = false
+    render()
     return
   }
-  const u = new SpeechSynthesisUtterance(last.text)
+  const u = new SpeechSynthesisUtterance(lastBot.text)
   u.lang = 'vi-VN'
   u.rate = state.ttsSpeed
   u.onend = u.onerror = () => {
@@ -147,30 +149,81 @@ function currentPerson() {
   return state.people.find((p) => p.id === state.personId) || state.people[0]
 }
 
-function quickChoices(p, call) {
+// Các nút bấm trả lời đơn giản, dễ hiểu cho từng bước cuộc gọi
+function elderlyChoices(p, call) {
   switch (call.phase) {
     case 'verify':
-      return [String(p.year), '1900']
+      return [
+        { label: `✓ Đúng, tôi sinh năm ${p.year}`, text: String(p.year), tone: 'choice-ok' },
+        { label: 'Thử trả lời sai năm sinh (1900)', text: '1900', tone: 'soft' },
+      ]
     case 'follow':
-      return ['Từ hôm qua, hôm nay bác thấy mệt hơn.', 'Bác không nhớ rõ.']
+      return [
+        {
+          label: 'Từ hôm qua, hôm nay thấy mệt hơn',
+          text: 'Từ hôm qua, hôm nay bác thấy mệt hơn.',
+          tone: 'choice-warn',
+        },
+        { label: 'Tôi không nhớ rõ lắm', text: 'Bác không nhớ rõ.', tone: 'choice-blue' },
+      ]
     case 'ask':
       return [
-        'Bác vẫn khỏe, không có gì bất thường.',
-        'Chiều mang dép thấy hơi chật.',
-        'Còn hai viên, tuần sau con bác mới về.',
-        'Huyết áp sáng nay 165/98.',
-        'Bác đang đau ngực dữ dội, khó thở quá.',
-        'Bác muốn đổi lịch tái khám.',
+        {
+          label: '✓ Tôi vẫn khỏe, bình thường',
+          text: 'Bác vẫn khỏe, không có gì bất thường.',
+          tone: 'choice-ok',
+        },
+        {
+          label: '⚠ Chiều mang dép thấy hơi chật',
+          text: 'Chiều mang dép thấy hơi chật.',
+          tone: 'choice-warn',
+        },
+        {
+          label: '💊 Thuốc sắp hết (chỉ còn 2 viên)',
+          text: 'Còn hai viên, tuần sau con bác mới về.',
+          tone: 'choice-warn',
+        },
+        {
+          label: '📅 Tôi muốn đổi lịch tái khám',
+          text: 'Bác muốn đổi lịch tái khám.',
+          tone: 'choice-blue',
+        },
       ]
     case 'count':
-      return ['Bác đếm lại còn hai viên ' + p.med + '.', 'Còn tám viên ' + p.med + '.']
+      return [
+        {
+          label: `Còn 2 viên ${p.med}`,
+          text: 'Bác đếm lại còn hai viên ' + p.med + '.',
+          tone: 'choice-warn',
+        },
+        {
+          label: `Vẫn còn đủ (8 viên ${p.med})`,
+          text: 'Còn tám viên ' + p.med + '.',
+          tone: 'choice-ok',
+        },
+      ]
     case 'clarify':
       return [
-        normalize(call.turns.at(-1)?.text).includes('dep') ? 'Chân bác sưng lên.' : 'Đúng rồi ạ.',
-        'Không phải ạ.',
+        {
+          label: normalize(call.turns.at(-1)?.text).includes('dep')
+            ? 'Đúng, chân tôi bị sưng lên'
+            : 'Đúng rồi cháu ạ',
+          text: normalize(call.turns.at(-1)?.text).includes('dep')
+            ? 'Chân bác sưng lên.'
+            : 'Đúng rồi.',
+          tone: 'choice-warn',
+        },
+        { label: 'Không phải, tôi ổn', text: 'Không phải ạ.', tone: 'choice-ok' },
       ]
     case 'callback':
-      return ['Đã được hỗ trợ rồi.', 'Chưa được hỗ trợ.']
+      return [
+        {
+          label: '✓ Rồi, điều dưỡng đã hỗ trợ tôi xong',
+          text: 'Đã được hỗ trợ rồi.',
+          tone: 'choice-ok',
+        },
+        { label: 'Chưa, tôi vẫn cần hỗ trợ thêm', text: 'Chưa được hỗ trợ.', tone: 'choice-warn' },
+      ]
     default:
       return []
   }
@@ -185,7 +238,6 @@ async function syncState() {
   if (!state.people.some((p) => p.id === state.personId) && state.people[0]) {
     state.personId = state.people[0].id
   }
-  // Phát hiện cuộc gọi đang mở cho người bệnh này (ví dụ Điều dưỡng bên Luồng 1 bấm "Gọi lại xác nhận")
   const incoming = (data.calls || []).find(
     (c) =>
       c.person === state.personId &&
@@ -197,7 +249,6 @@ async function syncState() {
   } else if (!incoming) {
     state.incoming = null
   }
-  // Nếu đang trong cuộc gọi mà Luồng 1 vừa thao tác thêm lượt, cập nhật lại hội thoại mới nhất
   if (state.call && ACTIVE_PHASES.has(state.call.phase)) {
     const latest = await api('calls/' + state.call.id)
     if (latest?.call && latest.call.turns.length !== state.call.turns.length) {
@@ -207,41 +258,10 @@ async function syncState() {
   }
 }
 
-function renderLogin() {
-  $('#app').innerHTML = `
-    <div class="phone-shell">
-      <div class="phone-screen">
-        <div class="status-bar"><span>VinaPhone 4G</span><span>CareLoop · Luồng 2</span></div>
-        <div class="brandname-card">
-          <div class="brandname-badge">${icon('ShieldCheck', 14)} Kết nối phiên thử nghiệm</div>
-          <h1>Điện thoại Người bệnh</h1>
-          <p>Máy chủ đang bật bảo mật (có khóa VNPT thật). Nhập mật khẩu nội bộ trong .env để kết nối điện thoại giả lập.</p>
-        </div>
-        <div class="screen-body">
-          <form id="patient-login" class="patient-card" style="display:grid;gap:12px">
-            <label class="field">Vai trò phiên thử
-              <select name="role">
-                <option value="nurse">Phiên thử chuẩn (Điều dưỡng)</option>
-                <option value="doctor">Phiên thử Bác sĩ</option>
-              </select>
-            </label>
-            <label class="field">Mật khẩu trong .env
-              <input name="password" type="password" required autocomplete="current-password" placeholder="Nhập CARELOOP_NURSE_PASSWORD">
-            </label>
-            <button class="btn primary wide" type="submit">${icon('PhoneCall', 18)} Mở điện thoại người bệnh</button>
-          </form>
-          <p style="font-size:12.5px;color:#50627d;margin:0">Mẹo: Nếu bạn đã đăng nhập ở <b>Luồng 1 (Cổng Bệnh viện)</b> trên cùng trình duyệt, tải lại trang này sẽ tự nối phiên luôn không cần nhập lại mật khẩu.</p>
-        </div>
-      </div>
-    </div>`
-}
-
-function render() {
-  if (!state.session?.role) return renderLogin()
+function renderDrawer() {
+  const drawer = $('#demo-drawer')
   const p = currentPerson()
-  if (!p) return
-  const call = state.call
-  const isActive = Boolean(call && ACTIVE_PHASES.has(call.phase))
+  if (!drawer || !p) return
   const voices = state.voice.voices?.length
     ? state.voice.voices
     : [
@@ -253,107 +273,168 @@ function render() {
         { id: 'male_south', label: 'Nam miền Nam (VNPT)' },
       ]
   const activeRegion = state.ttsRegion || state.voice.defaultRegion || 'female_north'
+  drawer.innerHTML = `
+    <div class="demo-grid">
+      <label class="field">Đóng vai người bệnh mẫu
+        <select id="pick-person">
+          ${state.people.map((x) => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)} (${x.year}) · ${esc(x.med)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field">Giọng đọc VNPT SmartVoice (3 miền)
+        <select id="pick-region" ${state.voice.tts ? '' : 'disabled'}>
+          ${voices.map((v) => `<option value="${esc(v.id)}" ${v.id === activeRegion ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field">Tốc độ nói cho người cao tuổi
+        <select id="pick-speed">
+          <option value="0.9" ${state.ttsSpeed === 0.9 ? 'selected' : ''}>0,9x · Chậm rõ (khuyên dùng)</option>
+          <option value="1" ${state.ttsSpeed === 1 ? 'selected' : ''}>1,0x · Chuẩn</option>
+          <option value="1.1" ${state.ttsSpeed === 1.1 ? 'selected' : ''}>1,1x · Nhanh hơn</option>
+        </select>
+      </label>
+      <label class="toggle-row">
+        <input type="checkbox" id="pick-sound" ${state.ttsEnabled ? 'checked' : ''}>
+        <span>Tự động đọc to câu hỏi</span>
+      </label>
+    </div>`
+}
+
+function renderLogin() {
+  $('#app').innerHTML = `
+    <div class="phone-shell">
+      <div class="phone-screen">
+        <div class="status-bar"><span>VinaPhone 4G</span><span>CareLoop</span></div>
+        <div class="caller-header">
+          <div class="verified-tag">${icon('ShieldCheck', 15)} Kết nối phòng khám</div>
+          <h1>Mở Điện thoại Người bệnh</h1>
+          <p>Nhập mật khẩu phiên thử để bắt đầu.</p>
+        </div>
+        <div class="screen-body">
+          <form id="patient-login" style="display:grid;gap:12px">
+            <input type="hidden" name="role" value="nurse">
+            <label class="field">Mật khẩu trong .env
+              <input name="password" type="password" required autocomplete="current-password">
+            </label>
+            <button class="big-btn green" type="submit">${icon('PhoneCall', 20)} Mở điện thoại</button>
+          </form>
+        </div>
+      </div>
+    </div>`
+}
+
+function render() {
+  if (!state.session?.role) return renderLogin()
+  const p = currentPerson()
+  if (!p) return
+  renderDrawer()
+  const call = state.call
+  const isActive = Boolean(call && ACTIVE_PHASES.has(call.phase))
+  const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
   let bodyHtml = ''
+
+  // Chuông gọi đến từ Điều dưỡng (khi bên Cổng Bệnh viện bấm Gọi lại xác nhận)
   if (state.incoming && !isActive) {
-    const isCallback = Boolean(state.incoming.parent)
     bodyHtml += `
       <div class="ring-banner">
-        <strong>${icon('PhoneIncoming', 18)} ${isCallback ? 'Cuộc gọi lại xác nhận từ phòng khám!' : 'Có cuộc gọi đến từ phòng khám'}</strong>
-        <small>${esc(state.voiceBrandname)} · Cuộc gọi #${state.incoming.id} · Đã xác thực VinaPhone</small>
-        <div class="ring-actions">
-          <button class="btn answer" data-act="pickup" data-id="${state.incoming.id}">${icon('PhoneCall', 18)} Nghe máy</button>
-          <button class="btn" data-act="decline" data-id="${state.incoming.id}">${icon('PhoneOff', 17)} Không bắt máy</button>
+        <strong>${icon('PhoneIncoming', 22)} Phòng khám đang gọi lại cho bác!</strong>
+        <p>${esc(state.voiceBrandname)} gọi xác nhận bác đã được hỗ trợ chưa.</p>
+        <div class="choice-stack">
+          <button class="big-btn green" data-act="pickup" data-id="${state.incoming.id}">${icon('PhoneCall', 22)} NGHE MÁY NGAY</button>
+          <button class="big-btn soft" data-act="decline" data-id="${state.incoming.id}">Chưa nghe được lúc này</button>
         </div>
       </div>`
   }
 
   if (!call) {
+    // Màn hình chờ cực kỳ gọn gàng: chỉ lời chào + 2 nút khổng lồ
     bodyHtml += `
-      <div class="patient-card" style="display:grid;gap:12px">
-        <div class="meta-pill">${icon('UserRound', 14)} Hồ sơ đang đóng vai · NB-${String(p.id).padStart(4, '0')}</div>
-        <label class="field">Chọn người bệnh cao tuổi
-          <select id="pick-person">
-            ${state.people.map((x) => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)} · Sinh năm ${x.year} (${esc(x.med)})</option>`).join('')}
-          </select>
-        </label>
-        <label class="toggle-row">
-          <input type="checkbox" id="pick-sound" ${state.ttsEnabled ? 'checked' : ''}>
-          <span>Phát loa bằng ${state.voice.tts ? 'VNPT SmartVoice thật' : 'giọng trình duyệt'}</span>
-        </label>
-        ${
-          state.voice.tts
-            ? `<label class="field">Giọng đọc VNPT SmartVoice (3 miền)
-                <select id="pick-region">${voices.map((v) => `<option value="${esc(v.id)}" ${v.id === activeRegion ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select>
-              </label>
-              <label class="field">Tốc độ nói
-                <select id="pick-speed">
-                  <option value="0.9" ${state.ttsSpeed === 0.9 ? 'selected' : ''}>0,9x · Chậm rõ cho người cao tuổi</option>
-                  <option value="1" ${state.ttsSpeed === 1 ? 'selected' : ''}>1,0x · Chuẩn</option>
-                  <option value="1.1" ${state.ttsSpeed === 1.1 ? 'selected' : ''}>1,1x · Nhanh nhẹ</option>
-                </select>
-              </label>`
-            : ''
-        }
-        <button class="btn answer wide" data-act="start" ${state.busy ? 'disabled' : ''}>
-          ${icon('PhoneCall', 19)} Nhận cuộc gọi hỏi thăm ngay
-        </button>
+      <div class="greeting-box">
+        <div class="clock">${nowStr}</div>
+        <h2>Xin chào Bác ${esc(p.name.split(' ').slice(-1)[0])}</h2>
+        <p>Phòng khám Ngoại trú luôn sẵn sàng hỗ trợ bác.</p>
       </div>
-      <div class="sync-banner">
-        <b>Đồng bộ 2 chiều với Luồng 1:</b> Giữ nguyên màn hình này — khi Điều dưỡng ở Cổng Bệnh viện bấm <b>Gọi lại xác nhận</b> cho <b>${esc(p.name)}</b>, điện thoại này sẽ tự đổ chuông!
-      </div>`
-  } else {
-    const isUrgent =
-      call.turns.some((t) => t.by === 'bot' && t.text.includes('ca khẩn')) || call.phase === 'case'
-    const choices = isActive ? quickChoices(p, call) : []
+      <button class="big-btn green" data-act="start" ${state.busy ? 'disabled' : ''}>
+        ${icon('PhoneCall', 24)} Nhận cuộc gọi hỏi thăm ngay
+      </button>
+      <button class="big-btn red" data-act="sos-now" ${state.busy ? 'disabled' : ''}>
+        ${icon('Siren', 24)} GỌI KHẨN CẤP NGAY (PHÍM 5)
+      </button>`
+  } else if (isActive) {
+    // Màn hình đang nghe gọi: 1 câu hỏi thật to + nút trả lời cỡ đại + nút micro + nút khẩn đỏ
+    const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
+    const choices = elderlyChoices(p, call)
     bodyHtml += `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <span class="meta-pill">${icon('AudioLines', 14)} ${state.speaking ? 'VNPT SmartVoice đang nói…' : isActive ? 'Đang trong cuộc gọi #' + call.id : 'Cuộc gọi #' + call.id + ' đã xong'}</span>
-        <button class="chip" data-act="toggle-sound">${icon(state.ttsEnabled ? 'Volume2' : 'VolumeX', 15)} ${state.ttsEnabled ? 'Đang bật loa' : 'Đang tắt loa'}</button>
+      <div class="bot-prompt-card">
+        <div class="prompt-label">
+          <span>${icon('AudioLines', 16)} ${state.speaking ? 'Trợ lý đang đọc to…' : 'Trợ lý CareLoop hỏi bác:'}</span>
+          <span>#${call.id}</span>
+        </div>
+        <p class="prompt-text">${esc(lastBot?.text || '')}</p>
+        <div class="replay-row">
+          <button class="big-btn soft" style="min-height:46px;font-size:15px" data-act="replay">
+            ${icon('Volume2', 18)} Nghe lại câu hỏi
+          </button>
+        </div>
       </div>
-      <div class="chat-box" id="chat-box" aria-live="polite">
-        ${call.turns
+
+      <div class="choice-stack">
+        ${choices
           .map(
-            (t) =>
-              `<div class="bubble ${t.by}"><small>${t.by === 'bot' ? 'Trợ lý CareLoop (VNPT)' : esc(p.name)}</small>${esc(t.text)}</div>`,
+            (c, idx) =>
+              `<button class="big-btn ${c.tone}" data-act="choice" data-id="${idx}" ${state.busy ? 'disabled' : ''}>${esc(c.label)}</button>`,
           )
           .join('')}
-      </div>`
-
-    if (isActive) {
-      bodyHtml += `
-        <div class="quick-choices">
-          ${choices.map((text, idx) => `<button class="chip" data-act="choice" data-id="${idx}" ${state.busy ? 'disabled' : ''}>${esc(text)}</button>`).join('')}
-        </div>
-        <form id="patient-reply" class="reply-form">
-          <input id="reply-input" maxlength="500" placeholder="Bác nói hoặc gõ trả lời tại đây…" autocomplete="off" required>
-          <button type="button" class="icon-btn ${state.listening ? 'recording' : ''}" data-act="mic" title="Nói bằng micro">${icon('Mic', 19)}</button>
-          <button type="submit" class="icon-btn" title="Gửi">${icon('Send', 18)}</button>
-        </form>
-        <button class="btn urgent wide" data-act="emergency" ${state.busy ? 'disabled' : ''}>
-          ${icon('Siren', 20)} PHÍM 5 · BÁO KHẨN CẤP NGAY
+        <button class="big-btn mic-btn ${state.listening ? 'recording' : ''}" data-act="mic" ${state.busy ? 'disabled' : ''}>
+          ${icon('Mic', 22)} ${state.listening ? 'Đang nghe bác nói… (bấm để dừng)' : 'Bấm để nói bằng giọng nói'}
         </button>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          ${call.phase === 'verify' && call.turns.length === 1 ? `<button class="btn" data-act="noanswer">${icon('ClockAlert', 16)} Không bắt máy</button>` : '<span></span>'}
-          <button class="btn" data-act="hangup">${icon('PhoneOff', 16)} Gác máy</button>
-        </div>`
-    } else {
-      bodyHtml += `
-        <div class="sync-banner ${isUrgent ? 'urgent' : ''}">
-          <b>${esc(END_LABELS[call.phase] || 'Đã kết thúc')}</b>
-          ${call.caseId ? `<br>Đã tạo <b>${code(call.caseId)}</b> và đẩy sang <b>Cổng Bệnh viện (Luồng 1)</b> ngay lập tức!` : ''}
+      </div>
+
+      <button class="big-btn red" data-act="emergency" ${state.busy ? 'disabled' : ''}>
+        ${icon('Siren', 22)} PHÍM 5 · BÁO KHẨN CẤP NGAY
+      </button>
+
+      <details class="extra-tools">
+        <summary>Gõ chữ hoặc xem lại lời thoại (${call.turns.length} lượt)</summary>
+        <form id="patient-reply" class="reply-form">
+          <input id="reply-input" maxlength="500" placeholder="Gõ câu trả lời tại đây…" autocomplete="off" required>
+          <button type="submit">Gửi</button>
+        </form>
+        <div class="mini-log">
+          ${call.turns
+            .map(
+              (t) =>
+                `<div class="${t.by}"><b>${t.by === 'bot' ? 'Trợ lý:' : 'Bác:'}</b> ${esc(t.text)}</div>`,
+            )
+            .join('')}
         </div>
-        ${
-          call.caseId && isUrgent
-            ? `<div class="quick-choices">
-                <button class="chip" data-act="s4" data-id="alone">Bác ở một mình (giữ dây & 115)</button>
-                <button class="chip" data-act="s4" data-id="someone_calling_115">Có người gọi 115</button>
-                <button class="chip" data-act="s4" data-id="dropped">Mô phỏng rớt máy (gọi lại 45s)</button>
-              </div>`
-            : ''
-        }
-        <button class="btn primary wide" data-act="reset">${icon('PhoneOutgoing', 18)} Quay về màn hình chờ điện thoại</button>`
-    }
+        <div class="two-col" style="margin-top:10px">
+          ${call.phase === 'verify' && call.turns.length === 1 ? `<button class="big-btn soft" style="min-height:44px;font-size:14px" data-act="noanswer">Không bắt máy</button>` : '<span></span>'}
+          <button class="big-btn soft" style="min-height:44px;font-size:14px" data-act="hangup">Gác máy</button>
+        </div>
+      </details>`
+  } else {
+    // Màn hình kết thúc cuộc gọi rõ ràng, trấn an người bệnh
+    const isUrgent =
+      call.turns.some((t) => t.by === 'bot' && t.text.includes('ca khẩn')) || call.phase === 'case'
+    const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
+    bodyHtml += `
+      <div class="result-card ${isUrgent ? 'urgent' : ''}">
+        <strong>${esc(END_LABELS[call.phase] || 'Đã xong cuộc gọi')}</strong>
+        <div>${esc(lastBot?.text || '')}</div>
+        ${call.caseId ? `<div style="margin-top:8px">Mã theo dõi <b>${code(call.caseId)}</b> đã gửi ngay sang màn hình Điều dưỡng trực.</div>` : ''}
+      </div>
+      ${
+        call.caseId && isUrgent
+          ? `<div class="choice-stack">
+              <button class="big-btn choice-warn" data-act="s4" data-id="alone">Tôi đang ở một mình (giữ máy giúp tôi)</button>
+              <button class="big-btn choice-blue" data-act="s4" data-id="someone_calling_115">Có người nhà đang gọi 115 rồi</button>
+            </div>`
+          : ''
+      }
+      <button class="big-btn blue" data-act="reset">
+        ${icon('ArrowLeft', 20)} Quay về màn hình chính
+      </button>`
   }
 
   $('#app').innerHTML = `
@@ -361,30 +442,16 @@ function render() {
       <div class="phone-screen">
         <div class="status-bar">
           <span>VinaPhone 4G</span>
-          <span>${new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })}</span>
+          <span>${nowStr}</span>
         </div>
-        <div class="brandname-card">
-          <div class="brandname-badge">${icon('PhoneCall', 13)} VNPT Voice Brandname · Đã xác thực</div>
+        <div class="caller-header">
+          <div class="verified-tag">${icon('PhoneCall', 14)} VNPT Voice Brandname · Phòng khám thật</div>
           <h1>${esc(state.voiceBrandname)}</h1>
-          <p>${call ? (call.parent ? 'Cuộc gọi lại xác nhận hỗ trợ' : 'Cuộc gọi hỏi thăm sức khỏe định kỳ') : 'Chế độ giả lập điện thoại người bệnh cao tuổi'}</p>
+          <p>${call ? (call.parent ? 'Điều dưỡng gọi lại xác nhận' : 'Trợ lý gọi hỏi thăm sức khỏe') : 'Bác ' + esc(p.name) + ' · Đang chờ cuộc gọi'}</p>
         </div>
         <div class="screen-body">${bodyHtml}</div>
       </div>
-    </div>
-
-    <aside class="side-card">
-      <h2>Hướng dẫn demo 2 luồng song song</h2>
-      <p>Đặt cửa sổ <b>Luồng 1 (Cổng Bệnh viện)</b> bên trái và <b>Luồng 2 (Điện thoại này)</b> bên phải:</p>
-      <ol>
-        <li>Bấm <b>Nhận cuộc gọi hỏi thăm ngay</b> để nghe trợ lý gọi bằng <b>VNPT SmartVoice thật</b>.</li>
-        <li>Thử nhập năm sinh <b>${p.year}</b> rồi bấm <b>Phím 5 · Báo khẩn cấp</b> hoặc chọn <i>“Chiều mang dép thấy hơi chật”</i>.</li>
-        <li>Quan sát ca mới bật lên ngay ở <b>Cổng Bệnh viện (/)</b> trong vòng 1–4 giây.</li>
-        <li>Bên Cổng Bệnh viện, Điều dưỡng bấm <b>Tiếp nhận ca → Gọi lại xác nhận</b>: điện thoại này sẽ <b>tự đổ chuông</b> để người bệnh bấm <b>Nghe máy → Đã được hỗ trợ rồi</b> và đóng ca khép kín vòng lặp!</li>
-      </ol>
-    </aside>`
-
-  const chatBox = $('#chat-box')
-  if (chatBox) chatBox.scrollTop = chatBox.scrollHeight
+    </div>`
 }
 
 async function sendTurn(text) {
@@ -400,7 +467,7 @@ async function sendTurn(text) {
     render()
     speakBotTurn(state.call)
     if (state.call.caseId) {
-      toast(`Đã chuyển ${code(state.call.caseId)} sang Cổng Bệnh viện!`)
+      toast(`Đã báo ca ${code(state.call.caseId)} sang Cổng Bệnh viện!`)
     }
   } finally {
     state.busy = false
@@ -415,8 +482,7 @@ function toggleMic() {
     return
   }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-  if (!SR)
-    return toast('Trình duyệt chưa hỗ trợ nhận dạng giọng nói; bác hãy bấm nút gợi ý hoặc gõ chữ.')
+  if (!SR) return toast('Trình duyệt chưa hỗ trợ micro — bác cứ bấm các nút lớn ở trên nhé.')
   const r = new SR()
   r.lang = 'vi-VN'
   r.interimResults = false
@@ -430,7 +496,7 @@ function toggleMic() {
   }
   r.onerror = () => {
     stopAudio()
-    toast('Không nghe rõ từ micro. Bác thử bấm lại hoặc gõ chữ.')
+    toast('Chưa nghe rõ. Bác bấm nút nói lại hoặc bấm các nút trả lời lớn nhé.')
     render()
   }
   r.onend = () => {
@@ -440,6 +506,11 @@ function toggleMic() {
   }
   r.start()
 }
+
+$('#toggle-demo-opts')?.addEventListener('click', () => {
+  const drawer = $('#demo-drawer')
+  if (drawer) drawer.hidden = !drawer.hidden
+})
 
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-act]')
@@ -455,6 +526,20 @@ document.addEventListener('click', async (e) => {
       state.busy = false
       render()
       speakBotTurn(state.call)
+    } else if (act === 'sos-now') {
+      // 1 bấm từ màn hình chờ: mở cuộc gọi và kích hoạt Phím 5 báo khẩn ngay lập tức
+      state.busy = true
+      render()
+      const started = await api('calls', { person: state.personId })
+      state.call = await api('calls/' + started.id + '/turn', {
+        text: '5',
+        version: started.turns.length,
+      })
+      state.incoming = null
+      state.busy = false
+      render()
+      speakBotTurn(state.call)
+      if (state.call.caseId) toast(`Đã báo khẩn ${code(state.call.caseId)} tới Điều dưỡng trực!`)
     } else if (act === 'pickup') {
       state.busy = true
       render()
@@ -467,12 +552,14 @@ document.addEventListener('click', async (e) => {
     } else if (act === 'decline') {
       await api('calls/' + Number(id) + '/no-answer', {})
       state.incoming = null
-      toast('Đã ghi nhận không bắt máy (chuyển lịch gọi nhắc S1).')
+      toast('Đã hẹn phòng khám gọi lại sau.')
       render()
+    } else if (act === 'replay') {
+      speakBotTurn(state.call, true)
     } else if (act === 'choice') {
       const p = currentPerson()
-      const list = quickChoices(p, state.call)
-      await sendTurn(list[Number(id)])
+      const list = elderlyChoices(p, state.call)
+      if (list[Number(id)]) await sendTurn(list[Number(id)].text)
     } else if (act === 'emergency') {
       await sendTurn('5')
     } else if (act === 'noanswer') {
@@ -486,17 +573,12 @@ document.addEventListener('click', async (e) => {
     } else if (act === 's4') {
       const out = await api('calls/' + state.call.id + '/emergency-context', { scenario: id })
       state.call = out
-      toast(out.logNote || 'Đã cập nhật điều phối khẩn S4')
+      toast(out.logNote || 'Đã báo tình huống cho điều dưỡng trực')
       render()
     } else if (act === 'reset') {
       stopAudio()
       state.call = null
       await syncState()
-      render()
-    } else if (act === 'toggle-sound') {
-      state.ttsEnabled = !state.ttsEnabled
-      localStorage.patientSound = String(state.ttsEnabled)
-      if (!state.ttsEnabled) stopAudio()
       render()
     } else if (act === 'mic') {
       toggleMic()
@@ -560,7 +642,6 @@ async function boot() {
     }
     if (state.session.role) await syncState()
     render()
-    // Tự kiểm tra thay đổi từ Luồng 1 (ví dụ Điều dưỡng gọi lại xác nhận)
     setInterval(async () => {
       if (!state.session?.role || state.busy || document.hidden) return
       try {
