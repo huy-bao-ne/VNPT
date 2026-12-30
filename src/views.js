@@ -171,6 +171,29 @@ export function createViews(db) {
     return { clips, audits, outboxStats, storeCounts }
   }
 
+  function vnptOverview() {
+    const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
+    const facilityRow = one("SELECT value FROM clinical_config WHERE key='facilityName'")
+    const logs = all('SELECT * FROM vnpt_logs ORDER BY id DESC LIMIT 30')
+    const counts = {
+      hisSyncs: count("vnpt_logs WHERE service='VNPT HIS'"),
+      smartReaderScans: count("vnpt_logs WHERE service='VNPT SmartReader'"),
+      vnCallbotRuns: count("vnpt_logs WHERE service='VNPT vnCallbot'"),
+      d3Clips: count('d3_clips'),
+      profiles: count('d2_clinical'),
+    }
+    const recentCases = all(
+      'SELECT id,person,issue,priority,status,created FROM cases ORDER BY id DESC LIMIT 8',
+    ).map((c) => ({ ...c, personName: getPerson(c.person)?.name || '' }))
+    return {
+      voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
+      facilityName: facilityRow?.value || 'Phòng khám Ngoại trú',
+      logs,
+      counts,
+      recentCases,
+    }
+  }
+
   function snapshot(params = {}) {
     const page = params.page,
       filter = params.filter || 'open',
@@ -261,5 +284,5 @@ export function createViews(db) {
       db.exec('COMMIT')
     }
   }
-  return { state, revision, timeline, profile, schedule, governance, vault }
+  return { state, revision, timeline, profile, schedule, governance, vault, vnptOverview }
 }

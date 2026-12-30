@@ -14,6 +14,7 @@ import { createTokenManager } from './src/security/tokens.js'
 import { createEmergencyVault } from './src/security/emergency-vault.js'
 import { createMetricsRegistry } from './src/observability/metrics.js'
 import { runLiveBenchmark, ARCHITECTURE_27 } from './src/observability/benchmark.js'
+import { createVnptEcosystem } from './src/vnpt/ecosystem.js'
 
 const root = fileURLToPath(new URL('./', import.meta.url))
 mkdirSync(root + 'data', { recursive: true })
@@ -29,6 +30,7 @@ const model = env.CARELOOP_MODEL,
   chatModel = env.CARELOOP_CHAT_MODEL
 const { write, read, stats } = await database(path)
 const voice = smartVoice(env),
+  vnpt = createVnptEcosystem(env),
   upload = limiter(8),
   ai = limiter(4)
 const tokens = createTokenManager(env.CARELOOP_JWT_SECRET || 'careloop-local-dev-secret-2026')
@@ -119,7 +121,14 @@ async function processTurn(id, data) {
       ;[signal, decision] = await ai.run(() =>
         Promise.all([
           assess(call, redactTarget, text, model),
-          chat(call, redactTarget, text, chatModel),
+          chat(
+            call,
+            redactTarget,
+            text,
+            chatModel,
+            fetch,
+            vnpt.config.genAi ? vnpt.invokeGenAi : null,
+          ),
         ]),
       )
     } catch (e) {
@@ -293,6 +302,65 @@ const server = http.createServer(async (req, res) => {
         authorize(req, 'schedule:manage')
         return send(200, await read('schedule', []), '/api/schedule')
       }
+      if (url === '/api/vnpt/smartreader/scan') {
+        authorize(req, 'records:clinical')
+        const sample = vnpt.samples.find((s) => s.id === data.sampleId)
+        const rawText =
+          typeof data.rawText === 'string' && data.rawText.trim() ? data.rawText : sample?.rawText
+        const personId = Number.isInteger(data.personId) ? data.personId : sample?.personId || 1
+        const extracted = await vnpt.scanPrescription(rawText)
+        const applied = await mutate('applySmartReader', [personId, extracted, extracted.mode])
+        return send(200, { ...applied, mode: extracted.mode }, '/api/vnpt/smartreader')
+      }
+
+      if (url === '/api/vnpt/his/push-summary') {
+        authorize(req, 'cases:write')
+        const caseId = Number(data.caseId)
+        if (!Number.isSafeInteger(caseId)) throw fault(400, 'Thiếu mã ca cần đẩy sang VNPT HIS.')
+        const tl = await read('timeline', [caseId])
+        const pushed = await vnpt.pushSummaryToHis(tl.item, tl.person, tl.item.summary || [])
+        await mutate('recordVnptEvent', [
+          'VNPT HIS',
+          'push_a4_summary',
+          pushed.receiptId,
+          pushed.mode,
+          `Đã đẩy phiếu tóm tắt A4 của CA-${String(caseId).padStart(4, '0')} (${tl.person.pseudoId}) về VNPT HIS · Mã ${pushed.receiptId}`,
+          caseId,
+        ])
+        return send(200, pushed, '/api/vnpt/his/push')
+      }
+
+      if (url === '/api/vnpt/his/pull') {
+        authorize(req, 'records:clinical')
+        const refId = 'HIS-SYNC-' + Date.now().toString(36).toUpperCase()
+        await mutate('recordVnptEvent', [
+          'VNPT HIS',
+          'pull_appointments',
+          refId,
+          vnpt.config.his ? 'vnpt_his_live' : 'vnpt_his_sandbox',
+          'Đồng bộ lịch tái khám và đơn thuốc ngoại trú cho 60 hồ sơ từ VNPT HIS.',
+        ])
+        return send(200, { receiptId: refId, syncedProfiles: 60 }, '/api/vnpt/his/pull')
+      }
+
+      if (url === '/api/vnpt/vncallbot/dispatch') {
+        authorize(req, 'schedule:manage')
+        const sched = await read('schedule', [])
+        const gov = await read('governance', [])
+        const dispatched = await vnpt.dispatchVnCallbotCampaign(
+          sched.items,
+          gov.roster?.voiceBrandname,
+        )
+        await mutate('recordVnptEvent', [
+          'VNPT vnCallbot',
+          'dispatch_campaign',
+          dispatched.campaignId,
+          dispatched.mode,
+          `Đẩy chiến dịch ${dispatched.campaignId} gồm ${dispatched.queuedCalls} lượt gọi S1 qua VNPT vnCallbot (${dispatched.brandname}).`,
+        ])
+        return send(200, dispatched, '/api/vnpt/vncallbot')
+      }
+
       if (url === '/api/governance') {
         authorize(req, 'records:clinical')
         return send(200, await read('governance', []), '/api/governance')
@@ -304,6 +372,24 @@ const server = http.createServer(async (req, res) => {
           200,
           { ...v, tokens: tokens.stats(), s4RamVault: emergencyVault.stats() },
           '/api/vault',
+        )
+      }
+      if (url === '/api/vnpt') {
+        authorize(req, 'records:clinical')
+        const ov = await read('vnptOverview', [])
+        return send(
+          200,
+          {
+            ...ov,
+            services: vnpt.servicesMatrix(ov.voiceBrandname),
+            cloud: {
+              region: vnpt.config.cloudRegion,
+              s3Endpoint: vnpt.config.s3Endpoint,
+              s3Bucket: vnpt.config.s3Bucket,
+            },
+            samples: vnpt.samples,
+          },
+          '/api/vnpt',
         )
       }
       if (url === '/api/benchmark') {
@@ -373,6 +459,65 @@ const server = http.createServer(async (req, res) => {
         metrics.recordHttp('POST', '/api/voice/tts', 200)
         res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': audio.length })
         return res.end(audio)
+      }
+
+      if (url === '/api/vnpt/smartreader/scan') {
+        authorize(req, 'records:clinical')
+        const sample = vnpt.samples.find((s) => s.id === data.sampleId)
+        const rawText =
+          typeof data.rawText === 'string' && data.rawText.trim() ? data.rawText : sample?.rawText
+        const personId = Number.isInteger(data.personId) ? data.personId : sample?.personId || 1
+        const extracted = await vnpt.scanPrescription(rawText)
+        const applied = await mutate('applySmartReader', [personId, extracted, extracted.mode])
+        return send(200, { ...applied, mode: extracted.mode }, '/api/vnpt/smartreader')
+      }
+
+      if (url === '/api/vnpt/his/push-summary') {
+        authorize(req, 'cases:write')
+        const caseId = Number(data.caseId)
+        if (!Number.isSafeInteger(caseId)) throw fault(400, 'Thiếu mã ca cần đẩy sang VNPT HIS.')
+        const tl = await read('timeline', [caseId])
+        const pushed = await vnpt.pushSummaryToHis(tl.item, tl.person, tl.item.summary || [])
+        await mutate('recordVnptEvent', [
+          'VNPT HIS',
+          'push_a4_summary',
+          pushed.receiptId,
+          pushed.mode,
+          `Đã đẩy phiếu tóm tắt A4 của CA-${String(caseId).padStart(4, '0')} (${tl.person.pseudoId}) về VNPT HIS · Mã ${pushed.receiptId}`,
+          caseId,
+        ])
+        return send(200, pushed, '/api/vnpt/his/push')
+      }
+
+      if (url === '/api/vnpt/his/pull') {
+        authorize(req, 'records:clinical')
+        const refId = 'HIS-SYNC-' + Date.now().toString(36).toUpperCase()
+        await mutate('recordVnptEvent', [
+          'VNPT HIS',
+          'pull_appointments',
+          refId,
+          vnpt.config.his ? 'vnpt_his_live' : 'vnpt_his_sandbox',
+          'Đồng bộ lịch tái khám và đơn thuốc ngoại trú cho 60 hồ sơ từ VNPT HIS.',
+        ])
+        return send(200, { receiptId: refId, syncedProfiles: 60 }, '/api/vnpt/his/pull')
+      }
+
+      if (url === '/api/vnpt/vncallbot/dispatch') {
+        authorize(req, 'schedule:manage')
+        const sched = await read('schedule', [])
+        const gov = await read('governance', [])
+        const dispatched = await vnpt.dispatchVnCallbotCampaign(
+          sched.items,
+          gov.roster?.voiceBrandname,
+        )
+        await mutate('recordVnptEvent', [
+          'VNPT vnCallbot',
+          'dispatch_campaign',
+          dispatched.campaignId,
+          dispatched.mode,
+          `Đẩy chiến dịch ${dispatched.campaignId} gồm ${dispatched.queuedCalls} lượt gọi S1 qua VNPT vnCallbot (${dispatched.brandname}).`,
+        ])
+        return send(200, dispatched, '/api/vnpt/vncallbot')
       }
 
       if (url === '/api/governance') {

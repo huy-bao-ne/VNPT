@@ -1655,6 +1655,51 @@ body:has(dialog[open]) {
   background: #ffeaed;
   color: #c92d42;
 }
+.vnpt-sub {
+  font-size: 11px;
+  font-weight: 600;
+  color: #0066cc;
+  letter-spacing: 0;
+  margin-top: -2px;
+}
+.brandname-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(90deg, #e8f2ff, #eef4ff);
+  border: 1px solid #c9dfff;
+  color: #0a4ca3;
+  padding: 8px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  margin-top: 10px;
+}
+.vnpt-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 14px var(--px);
+  border-bottom: 1px solid #edf0f5;
+}
+.vnpt-badge {
+  display: grid;
+  place-items: center;
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: #0066cc;
+  color: #fff;
+  font-weight: 650;
+  font-size: 11.5px;
+  text-align: center;
+}
+.vnpt-actions {
+  display: grid;
+  gap: 8px;
+}
+.detail-actions .btn + .btn {
+  margin-top: 8px;
+}
 a.btn {
   text-decoration: none;
   color: var(--ink);
@@ -1662,6 +1707,14 @@ a.btn {
 @media (max-width: 760px) {
   .brandname-pill {
     display: none;
+  }
+  .vnpt-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .vnpt-badge {
+    width: fit-content;
+    padding: 4px 10px;
   }
   .sched-row {
     grid-template-columns: 1fr auto;

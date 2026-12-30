@@ -23,7 +23,10 @@ export function renderSchedulePage(ctx, helpers) {
     </section>
     <div class="panels">
       <section class="card queue">
-        <div class="panel-title"><h2><span>Lịch gọi định kỳ & Gọi nhắc S1</span> <span class="count">${ctx.items.length}</span></h2></div>
+        <div class="panel-title">
+          <h2><span>Lịch gọi định kỳ & Gọi nhắc S1</span> <span class="count">${ctx.items.length}</span></h2>
+          <div class="actions">${btn('vncallbot', 'Đẩy VNPT vnCallbot', 'PhoneForwarded', 'btn')}</div>
+        </div>
         <div class="table-wrap">
           ${ctx.items
             .slice(0, 30)
@@ -80,7 +83,7 @@ export function renderVaultPage(ctx, helpers) {
     </section>
     <div class="panels">
       <section class="card queue">
-        <div class="panel-title"><h2>Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM)</h2></div>
+        <div class="panel-title"><h2>Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · VNPT Cloud S3)</h2></div>
         <div class="detail-body">
           <p class="hint">Mỗi đoạn âm thanh mã hóa bằng một khóa 256-bit riêng. Bấm <b>Hủy khóa C3</b> (Crypto-shredding OpenBao) sẽ xóa khóa vĩnh viễn khiến tệp mã hóa không thể mở lại.</p>
           <div class="audit-list">
@@ -233,6 +236,90 @@ export function renderBenchmarkPage(ctx, helpers) {
           <div class="between" style="gap:8px;flex-wrap:wrap">
             <a class="btn wide" href="/metrics" target="_blank" rel="noopener">${icon('Activity', 17)} Mở /metrics (Prometheus O1)</a>
             <a class="btn wide" href="/openapi.yaml" target="_blank" rel="noopener">${icon('FileText', 17)} Mở OpenAPI 3.1 (WSO2 G2)</a>
+          </div>
+        </div>
+      </section>
+    </div>`
+}
+
+export function renderVnptPage(ctx, helpers) {
+  const { esc, icon, btn, when, code } = helpers
+  const c = ctx.counts
+  return `
+    <section class="metrics">
+      <div class="card metric"><span class="metric-label"><span>${icon('Radio', 18)}</span>Hệ sinh thái VNPT</span><span class="metric-value">7 lớp<small class="sub-stat">Sovereign AI · Việt Nam</small></span></div>
+      <div class="card metric m3"><span class="metric-label"><span>${icon('Hospital', 18)}</span>Đồng bộ VNPT HIS</span><span class="metric-value">${c.hisSyncs}<small class="sub-stat">${c.profiles} hồ sơ ngoại trú</small></span></div>
+      <div class="card metric m2"><span class="metric-label"><span>${icon('FileText', 18)}</span>VNPT SmartReader</span><span class="metric-value">${c.smartReaderScans}<small class="sub-stat">OCR đơn giấy vào A6/D2</small></span></div>
+      <div class="card metric m1"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>VNPT Cloud Tier III</span><span class="metric-value">${esc(ctx.cloud.region)}<small class="sub-stat">${c.d3Clips} tệp D3 S3 · ${c.vnCallbotRuns} lô vnCallbot</small></span></div>
+    </section>
+    <div class="panels">
+      <section class="card queue">
+        <div class="panel-title"><h2>Nền tảng VNPT AI & Hạ tầng chủ quyền (Hình 5)</h2></div>
+        <div class="table-wrap">
+          ${ctx.services
+            .map(
+              (sv) => `<div class="vnpt-row">
+                <div class="vnpt-badge">${esc(sv.code.replace('VNPT ', ''))}</div>
+                <div>
+                  <b>${esc(sv.code)} · ${esc(sv.layer)}</b>
+                  <small>${esc(sv.role)}</small>
+                  <small class="mono">${esc(sv.endpoint)} · ${esc(sv.sovereign)}</small>
+                </div>
+                <span class="pill ${sv.connected ? 'p2' : 'p1'}"><i></i>${sv.connected ? 'Sẵn sàng / Trực tiếp' : 'Chế độ Sandbox VNPT'}</span>
+              </div>`,
+            )
+            .join('')}
+        </div>
+        <div class="detail-body" style="border-top:1px solid var(--border)">
+          <h3>Quét đơn thuốc giấy bằng VNPT SmartReader (OCR → A6/D2)</h3>
+          <form id="smartreader-form" class="gov-form">
+            <label>Chọn đơn thuốc giấy mẫu từ VNPT HIS
+              <select id="sr-sample" name="sampleId">
+                ${ctx.samples.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}
+              </select>
+            </label>
+            <label>Nội dung văn bản OCR / Chụp đơn giấy (có thể chỉnh sửa để thử)
+              <textarea id="sr-text" name="rawText" required>${esc(ctx.samples[0].rawText)}</textarea>
+            </label>
+            <button class="btn primary wide" type="submit">${icon('FileText', 17)} Quét VNPT SmartReader & Cập nhật đơn A6</button>
+          </form>
+        </div>
+      </section>
+      <section class="card detail">
+        <div class="panel-title"><h2>Thao tác VNPT HIS & vnCallbot</h2></div>
+        <div class="detail-body">
+          <div class="vnpt-actions">
+            ${btn('hispull', 'Đồng bộ lịch hẹn từ VNPT HIS', 'RefreshCw', 'btn primary wide')}
+            ${btn('vncallbot', 'Đẩy chiến dịch S1 sang VNPT vnCallbot', 'PhoneForwarded', 'btn wide')}
+          </div>
+          <p class="hint" style="margin-top:12px">Kho ghi âm D3 kết nối chuẩn S3 tới <b>${esc(ctx.cloud.s3Endpoint)}/${esc(ctx.cloud.s3Bucket)}</b> trên 8 trung tâm dữ liệu Tier III của VNPT tại Việt Nam.</p>
+          <h3>Đẩy nhanh Phiếu tóm tắt A4 về VNPT HIS</h3>
+          <div class="audit-list" style="max-height:220px;margin-bottom:14px">
+            ${ctx.recentCases
+              .slice(0, 5)
+              .map(
+                (cs) => `<div class="clip-row" style="padding:8px 0">
+                  <div><b>${code(cs.id)} · ${esc(cs.personName)}</b><small>${esc(cs.issue)}</small></div>
+                  ${btn('hispush', 'Đẩy VNPT HIS', 'ArrowUpRight', 'btn', cs.id)}
+                </div>`,
+              )
+              .join('')}
+          </div>
+          <h3>Nhật ký kết nối dịch vụ VNPT</h3>
+          <div class="audit-list" style="max-height:280px">
+            ${
+              ctx.logs.length
+                ? ctx.logs
+                    .map(
+                      (l) => `<div class="audit-item">
+                        <div class="between"><b>${esc(l.service)} · <span class="mono">${esc(l.refId || '')}</span></b><small>${when(l.at)}</small></div>
+                        <p>${esc(l.detail)}</p>
+                        <small class="mono">${esc(l.action)} · ${esc(l.mode)}</small>
+                      </div>`,
+                    )
+                    .join('')
+                : '<div class="empty">Bấm nút đồng bộ VNPT HIS, SmartReader hoặc vnCallbot ở trên để ghi nhận nhật ký</div>'
+            }
           </div>
         </div>
       </section>

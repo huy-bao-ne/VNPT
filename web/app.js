@@ -4,6 +4,7 @@ import {
   renderVaultPage,
   renderGovernancePage,
   renderBenchmarkPage,
+  renderVnptPage,
 } from './portal-views.js'
 import icons from './icons.js'
 
@@ -53,6 +54,7 @@ const nav = [
   ['history', 'History', 'Lịch sử gọi'],
   ['vault', 'ShieldCheck', 'Kho D1–D3 & Khóa'],
   ['governance', 'Stethoscope', 'Phác đồ C4'],
+  ['vnpt', 'Radio', 'Hệ sinh thái VNPT'],
   ['benchmark', 'ListChecks', 'Đo kiểm & 27 khối'],
 ]
 let data,
@@ -126,15 +128,16 @@ async function go(next, tab = 'open', id) {
 }
 function chrome() {
   const total = data.values.at(-1)[1] + data.values.at(-1)[2]
-  $('aside').innerHTML = `<div class="brand"><img src="/logo.svg" alt="">CareLoop</div>
+  $('aside').innerHTML =
+    `<div class="brand"><img src="/logo.svg" alt=""><span>CareLoop<small class="vnpt-sub">Nền tảng VNPT AI</small></span></div>
     <nav>${nav.map(([id, i, label]) => btn('go', label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''), i, 'nav ' + (page === id ? 'current' : ''), id)).join('')}${btn('monitor', 'Vận hành', 'Activity', 'nav')}</nav>
     <div class="side-bottom">
-    <div class="demo"><b>${icon('FlaskConical', 16)} Chế độ mô phỏng</b><small>60 hồ sơ · 450 câu thử.<br>Không gọi điện thật.</small>
+    <div class="demo"><b>${icon('ShieldCheck', 16)} VNPT Sovereign AI</b><small>VNPT Cloud Tier III · Việt Nam.<br>SmartVoice · GenAI · HIS · S3.</small>
     <svg viewBox="0 0 200 45" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 13 }, (_, j) => `<path d="M-5 ${18 + j * 2} Q40 ${1 + j * 4} 91 ${25 + j} T205 ${3 + j * 3}" stroke="#527dfa" stroke-width="1" fill="none" opacity=".21"/>`).join('')}</svg></div>
     ${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav')}${btn('settings', 'Cài đặt', 'Settings', 'nav')}</div>`
   $('header').innerHTML =
-    `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">${esc(data.voiceBrandname || 'BV_NGOAITRU')}</span></div>
-    <div class="toolbar right"><span class="online"><i></i>Đang trực</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
+    `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">VNPT Voice Brandname · ${esc(data.voiceBrandname || 'BV_NGOAITRU')}</span></div>
+    <div class="toolbar right"><span class="online"><i></i>VNPT Cloud · Đang trực</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
     <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">MA</span><span>Minh Anh<small>Điều dưỡng</small></span>${icon('ChevronDown', 16)}</button></div>`
 }
 function spark(values, k) {
@@ -188,7 +191,7 @@ function render() {
   const headerHtml = `<div class="heading"><div><h1>${title}</h1><div class="date">${icon('CalendarDays', 16)}${today[0].toUpperCase() + today.slice(1)}</div></div>
     ${btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary')}</div>`
 
-  if (['schedule', 'vault', 'governance', 'benchmark'].includes(page)) {
+  if (['schedule', 'vault', 'governance', 'vnpt', 'benchmark'].includes(page)) {
     const bodyHtml = !subViewData
       ? empty('Đang tải phân hệ…')
       : page === 'schedule'
@@ -197,7 +200,9 @@ function render() {
           ? renderVaultPage(subViewData, viewHelpers)
           : page === 'governance'
             ? renderGovernancePage(subViewData, viewHelpers)
-            : renderBenchmarkPage(subViewData, viewHelpers)
+            : page === 'vnpt'
+              ? renderVnptPage(subViewData, viewHelpers)
+              : renderBenchmarkPage(subViewData, viewHelpers)
     $('main').innerHTML = headerHtml + bodyHtml
     return
   }
@@ -322,6 +327,7 @@ function detail() {
     ${summaryBox(c.callId, c.summary, c.summaryVerified)}
     <div class="detail-actions">
     ${actions(c)}
+    ${btn('hispush', 'Đẩy phiếu A4 về VNPT HIS', 'Hospital', 'btn wide', c.id)}
     ${btn('timeline', 'Xem nhật ký ca', 'History', 'link wide', c.id)}
     </div>
     </div>`
@@ -495,7 +501,8 @@ function conversation(c, speak = false, highlightTurn = 0) {
   modal(
     title + ' #' + c.id,
     `${who}
-    <div class="engine">${icon('AudioLines', 16)} ${esc(data.voiceBrandname || 'BV_NGOAITRU')} · ${data.voice.stt ? 'VNPT STT' : 'Micro trình duyệt'} · ${data.voice.tts ? 'VNPT TTS' : 'Giọng trình duyệt'} · ${data.chatModel ? 'LLM cục bộ' : 'AI phân loại ý định'}</div>
+    <div class="brandname-banner">${icon('PhoneCall', 15)} <span><b>${esc(data.voiceBrandname || 'BV_NGOAITRU')}</b> · VNPT Voice Brandname (VinaPhone) · Hiện tên cơ sở y tế thay số lạ</span></div>
+    <div class="engine">${icon('AudioLines', 16)} ${data.voice.stt ? 'VNPT SmartVoice STT' : 'Micro trình duyệt'} · ${data.voice.tts ? 'VNPT SmartVoice TTS' : 'Giọng trình duyệt'} · ${data.chatModel ? 'VNPT GenAI / LLM' : 'AI phân loại ý định'}</div>
     ${preCallBanner(p, c)}
     <div class="chat" aria-live="polite">${c.turns
       .map(
@@ -667,7 +674,7 @@ async function refresh(partial = false) {
   const jobs = [
     api('state?' + new URLSearchParams({ page: statePage, filter, level, q: query, index })),
   ]
-  if (['schedule', 'vault', 'governance', 'benchmark'].includes(page)) {
+  if (['schedule', 'vault', 'governance', 'vnpt', 'benchmark'].includes(page)) {
     jobs.push(api(page))
   }
   const [result, sub] = await Promise.all(jobs)
@@ -675,7 +682,8 @@ async function refresh(partial = false) {
   data = result
   if (sub) subViewData = sub
   index = data.current
-  if (!partial || ['schedule', 'vault', 'governance', 'benchmark'].includes(page)) return render()
+  if (!partial || ['schedule', 'vault', 'governance', 'vnpt', 'benchmark'].includes(page))
+    return render()
   chrome()
   if (page === 'home') $('.metrics').outerHTML = metrics()
   rows()
@@ -763,6 +771,36 @@ async function run(action, id) {
       await refresh()
       toast('Đã chạy lại bộ kiểm định 450 câu thử')
       break
+    case 'hispush': {
+      const out = await api('vnpt/his/push-summary', { caseId: n })
+      await refresh()
+      toast(`Đã đẩy phiếu tóm tắt A4 về VNPT HIS (${out.receiptId})`)
+      break
+    }
+    case 'hispull': {
+      const out = await api('vnpt/his/pull', {})
+      await refresh()
+      toast(`Đã đồng bộ ${out.syncedProfiles} hồ sơ lịch hẹn từ VNPT HIS (${out.receiptId})`)
+      break
+    }
+    case 'vncallbot': {
+      const out = await api('vnpt/vncallbot/dispatch', {})
+      await refresh()
+      toast(`Đã đẩy ${out.queuedCalls} lượt gọi S1 sang VNPT vnCallbot (${out.campaignId})`)
+      break
+    }
+    case 'smartreader': {
+      const form = $('#smartreader-form')
+      const out = await api('vnpt/smartreader/scan', {
+        sampleId: form.sampleId.value,
+        rawText: form.rawText.value,
+      })
+      await refresh()
+      toast(
+        `VNPT SmartReader đã đọc: ${out.extracted.med} (${out.extracted.dispensed} viên · ${out.extracted.daily}v/ngày · tái khám ${out.extracted.days} ngày)`,
+      )
+      break
+    }
     case 'playclip':
       await playEncryptedClip(id)
       break
@@ -1037,6 +1075,7 @@ document.addEventListener('submit', (e) => {
   e.preventDefault()
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
   if (e.target.id === 'roster-form') return dispatch('saveroster', '')
+  if (e.target.id === 'smartreader-form') return dispatch('smartreader', '')
   dispatch(e.target.id === 'manual' ? 'save' : 'reply', e.target.dataset.id)
 })
 document.addEventListener('input', (e) => {
@@ -1046,6 +1085,10 @@ document.addEventListener('input', (e) => {
   }
 })
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'sr-sample' && subViewData?.samples) {
+    const picked = subViewData.samples.find((s) => s.id === e.target.value)
+    if (picked && $('#sr-text')) $('#sr-text').value = picked.rawText
+  }
   if (e.target.id === 'level') {
     level = e.target.value
     filterRows()

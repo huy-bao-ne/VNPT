@@ -260,6 +260,12 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       action TEXT,target TEXT,detail TEXT
     );
 
+    -- Nhật ký tích hợp hệ sinh thái VNPT (SmartReader, VNPT HIS, vnCallbot, SmartVoice, GenAI)
+    CREATE TABLE IF NOT EXISTS vnpt_logs(
+      id INTEGER PRIMARY KEY,at INTEGER NOT NULL,service TEXT NOT NULL,action TEXT NOT NULL,
+      refId TEXT,mode TEXT,detail TEXT
+    );
+
     -- C4 / C5 Quản trị phác đồ lâm sàng và lịch trực
     CREATE TABLE IF NOT EXISTS clinical_protocols(
       code TEXT PRIMARY KEY,disease TEXT,version TEXT,approvedBy TEXT,updatedAt TEXT,
@@ -296,6 +302,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     CREATE TRIGGER IF NOT EXISTS change_key AFTER UPDATE ON d3_keys BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_proto AFTER UPDATE ON clinical_protocols BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_cfg AFTER INSERT ON clinical_config BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS new_vnpt_log AFTER INSERT ON vnpt_logs BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     `)
   ensureColumns(db)
 
@@ -1072,6 +1079,75 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     })
   }
 
+  function applySmartReader(personId, parsed, mode = 'vnpt_sandbox') {
+    return tx(() => {
+      const p = profile(personId)
+      expect(p, 'Không tìm thấy hồ sơ người bệnh.', 404)
+      const now = clock()
+      run(
+        'UPDATE people SET med=?,daily=?,dispensed=?,days=?,elapsedDays=0,condition=COALESCE(?,condition) WHERE id=?',
+        parsed.med,
+        parsed.daily,
+        parsed.dispensed,
+        parsed.days,
+        parsed.condition || null,
+        personId,
+      )
+      if (p.pseudoId) {
+        run(
+          'UPDATE d2_clinical SET med=?,daily=?,dispensed=?,days=?,elapsedDays=0,condition=COALESCE(?,condition) WHERE pseudoId=?',
+          parsed.med,
+          parsed.daily,
+          parsed.dispensed,
+          parsed.days,
+          parsed.condition || null,
+          p.pseudoId,
+        )
+      }
+      const refId = `SR-${String(personId).padStart(4, '0')}`
+      const detail = `Đọc đơn giấy cho NB-${String(personId).padStart(4, '0')}: ${parsed.med} (${parsed.daily} viên/ngày · cấp ${parsed.dispensed} viên · tái khám sau ${parsed.days} ngày)`
+      run(
+        'INSERT INTO vnpt_logs(at,service,action,refId,mode,detail) VALUES(?,?,?,?,?,?)',
+        now,
+        'VNPT SmartReader',
+        'ocr_prescription',
+        refId,
+        mode,
+        detail,
+      )
+      audit(
+        now,
+        'VNPT SmartReader OCR',
+        'nurse',
+        'records:clinical',
+        'vnpt_smartreader_sync',
+        p.pseudoId || refId,
+        detail,
+      )
+      return { person: profile(personId), extracted: parsed, refId }
+    })
+  }
+
+  function recordVnptEvent(service, action, refId, mode, detail, caseId = null) {
+    return tx(() => {
+      const now = clock()
+      run(
+        'INSERT INTO vnpt_logs(at,service,action,refId,mode,detail) VALUES(?,?,?,?,?,?)',
+        now,
+        service,
+        action,
+        refId,
+        mode,
+        detail,
+      )
+      if (caseId && getCase(caseId)) {
+        event(caseId, now, 'vnpt_his', detail)
+      }
+      audit(now, service, 'nurse', 'records:clinical', action, refId, detail)
+      return { refId, at: now }
+    })
+  }
+
   function readings(personId) {
     return all(
       'SELECT at,sys,dia,pulse,weight,source,callId FROM readings WHERE person=? ORDER BY at,id',
@@ -1103,6 +1179,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     openAudioClip,
     shredAudioKey,
     updateGovernance,
+    applySmartReader,
+    recordVnptEvent,
     take: (id) => tx(() => take(id, clock())),
     close: (id, note) =>
       tx(() => {

@@ -150,6 +150,34 @@ paths:
       responses:
         '200': { description: Báo cáo đo kiểm kỹ thuật theo mục 4.3 }
 
+  /api/vnpt:
+    get:
+      summary: Trạng thái 7 dịch vụ nền tảng VNPT (SmartVoice, GenAI, SmartReader, HIS, Voice Brandname, vnCallbot, Cloud Tier III)
+      security: [{ bearerAuth: ['records:clinical'] }]
+      responses:
+        '200': { description: Ma trận tích hợp VNPT và nhật ký đồng bộ }
+
+  /api/vnpt/smartreader/scan:
+    post:
+      summary: Trích xuất đơn thuốc giấy qua VNPT SmartReader OCR và cập nhật thẳng vào A6 / kho D2
+      security: [{ bearerAuth: ['records:clinical'] }]
+      responses:
+        '200': { description: Đơn thuốc có cấu trúc đã lưu vào hồ sơ }
+
+  /api/vnpt/his/push-summary:
+    post:
+      summary: Đẩy phiếu tóm tắt A4 đã đối chiếu câu gốc về hồ sơ ngoại trú trên VNPT HIS
+      security: [{ bearerAuth: ['cases:write'] }]
+      responses:
+        '200': { description: Mã biên nhận đồng bộ VNPT HIS }
+
+  /api/vnpt/vncallbot/dispatch:
+    post:
+      summary: Đẩy chiến dịch gọi định kỳ S1 kèm VNPT Voice Brandname sang VNPT vnCallbot
+      security: [{ bearerAuth: ['schedule:manage'] }]
+      responses:
+        '200': { description: Mã chiến dịch và số lượt gọi đã xếp hàng }
+
   /metrics:
     get:
       summary: Xuất chỉ số vận hành và độ trễ chuẩn Prometheus (O1)
