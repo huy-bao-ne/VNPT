@@ -320,6 +320,43 @@ body {
   color: #1e40af;
   margin-bottom: 10px;
 }
+.prompt-label > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.voice-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2.5px;
+  height: 15px;
+}
+.voice-bars i {
+  display: block;
+  width: 3px;
+  border-radius: 99px;
+  background: #1853d6;
+  animation: vbar 0.7s ease-in-out infinite alternate;
+}
+.voice-bars i:nth-child(1) {
+  height: 7px;
+}
+.voice-bars i:nth-child(2) {
+  height: 14px;
+  animation-delay: 0.18s;
+}
+.voice-bars i:nth-child(3) {
+  height: 9px;
+  animation-delay: 0.34s;
+}
+@keyframes vbar {
+  from {
+    transform: scaleY(0.45);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
 .prompt-text {
   margin: 0;
   font-size: 21px;

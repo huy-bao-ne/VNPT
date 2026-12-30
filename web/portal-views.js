@@ -41,7 +41,10 @@ export function renderSchedulePage(ctx, helpers) {
                   ${stateBadge(it.state)}
                   <small>${esc(it.nextAction)}</small>
                 </div>
-                <div>${btn('start', 'Gọi', 'PhoneOutgoing', 'btn', it.personId)}</div>
+                <div class="actions">
+                  ${btn('start', 'Gọi', 'PhoneOutgoing', 'btn', it.personId)}
+                  <a class="ib" href="/patient?person=${it.personId}" target="_blank" rel="noopener" title="Mở điện thoại người bệnh này">${icon('PhoneCall', 16)}</a>
+                </div>
               </div>`,
             )
             .join('')}

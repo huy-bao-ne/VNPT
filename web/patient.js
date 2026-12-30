@@ -335,11 +335,19 @@ function renderLogin() {
     </div>`
 }
 
+function updateDialectBtn() {
+  const b = $('#quick-dialect')
+  if (!b) return
+  const r = state.ttsRegion || state.voice.defaultRegion || 'female_north'
+  const label = r.includes('south') ? 'Nam' : r.includes('central') ? 'Trung' : 'Bắc'
+  b.textContent = '🔊 Giọng: ' + label
+}
 function render() {
   if (!state.session?.role) return renderLogin()
   const p = currentPerson()
   if (!p) return
   renderDrawer()
+  updateDialectBtn()
   const call = state.call
   const isActive = Boolean(call && ACTIVE_PHASES.has(call.phase))
   const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
@@ -381,7 +389,7 @@ function render() {
     bodyHtml += `
       <div class="bot-prompt-card">
         <div class="prompt-label">
-          <span>${icon('AudioLines', 16)} ${state.speaking ? 'Trợ lý đang đọc to…' : 'Trợ lý CareLoop hỏi bác:'}</span>
+          <span>${state.speaking ? '<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span> Trợ lý đang đọc to…' : icon('AudioLines', 16) + ' Trợ lý CareLoop hỏi bác:'}</span>
           <span>#${call.id}</span>
         </div>
         <p class="prompt-text">${esc(lastBot?.text || '')}</p>
@@ -539,6 +547,24 @@ function toggleMic() {
   }
   r.start()
 }
+
+$('#quick-dialect')?.addEventListener('click', () => {
+  const order = ['female_north', 'female_central', 'female_south']
+  const cur = state.ttsRegion || state.voice.defaultRegion || 'female_north'
+  const next = order[(order.indexOf(cur) + 1) % order.length]
+  state.ttsRegion = next
+  localStorage.patientTtsRegion = next
+  updateDialectBtn()
+  renderDrawer()
+  toast(
+    'Đã đổi sang giọng VNPT SmartVoice: ' +
+      (next === 'female_south'
+        ? 'Nữ miền Nam'
+        : next === 'female_central'
+          ? 'Nữ miền Trung'
+          : 'Nữ miền Bắc'),
+  )
+})
 
 $('#toggle-demo-opts')?.addEventListener('click', () => {
   const drawer = $('#demo-drawer')

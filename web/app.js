@@ -361,7 +361,22 @@ function render() {
         ? `<div class="panels"><section class="card queue"><div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi xử lý' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
     <div class="actions">${ib('search', 'Search', 'Tìm ca')}${ib('filter', 'ListFilter', 'Lọc mức ưu tiên')}</div></div>
     <div id="tools" hidden>${searchField()}<select id="level" aria-label="Mức ưu tiên"><option value="all">Mọi mức</option>${priority.map((s, i) => '<option value="' + i + '">' + s + '</option>').join('')}</select></div>
-    <div class="tabs">${[['open', 'Tất cả'], ['new', 'Chờ tiếp nhận'], ['taken', 'Đang xử lý'], ...(page === 'cases' ? [['closed', 'Đã đóng']] : [])].map(([id, t]) => btn('tab', t, '', 'tab', id)).join('')}</div>
+    <div class="tabs-bar">
+      <div class="tabs">${[['open', 'Tất cả'], ['new', 'Chờ tiếp nhận'], ['taken', 'Đang xử lý'], ...(page === 'cases' ? [['closed', 'Đã đóng']] : [])].map(([id, t]) => btn('tab', t, '', 'tab', id)).join('')}</div>
+      <div class="prio-filters" aria-label="Lọc nhanh mức độ">
+        ${[
+          ['all', 'Mọi mức'],
+          ['0', 'Khẩn cấp'],
+          ['1', 'Ưu tiên'],
+          ['2', 'Thường'],
+        ]
+          .map(
+            ([val, label]) =>
+              `<button type="button" class="prio-chip pr-${val} ${level === val ? 'active' : ''}" data-do="setlevel" data-id="${val}">${label}</button>`,
+          )
+          .join('')}
+      </div>
+    </div>
     <div id="rows"></div><div id="pager"></div></section><section class="card detail" id="detail"></section></div>`
         : `<section class="card catalog"><div class="panel-title"><h2>${page === 'people' ? 'Hồ sơ người bệnh (60 mẫu)' : 'Nhật ký cuộc gọi'}</h2>${searchField()}</div><div id="rows"></div><div id="pager"></div></section>`
     }`
@@ -389,11 +404,11 @@ function rows() {
             .map(person)
             .map(
               (p) =>
-                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span>${pid(p.id)} · <span class="mono">${esc(p.pseudoId || '')}</span><small>${esc(p.condition || 'Ngoại trú')}</small></span><span>${p.opened} ca mở · ${p.mode === 'extended' ? 'Thiết bị G2' : 'Cơ bản'}</span>${icon('ChevronRight')}</button>`,
+                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span><b>${esc(p.condition || 'Ngoại trú')}</b><small>${pid(p.id)} · Thuốc: ${esc(p.med || 'theo đơn')} · Tái khám ${p.days} ngày</small></span><span class="pill ${p.opened ? 'p1' : 'p2'}"><i></i>${p.opened ? p.opened + ' ca mở' : 'Ổn định'}</span>${icon('ChevronRight')}</button>`,
             )
         : data.calls.map(
             (c) =>
-              `<button class="catalog-row" data-do="call" data-id="${c.id}">${identity(person(c.person))}<span>#${c.id} · ${c.parent ? 'Gọi lại' : 'Hỏi thăm'}<small>${when(c.created)}</small></span><span>${phases[c.phase] || 'Đang mô phỏng'}</span>${icon('ChevronRight')}</button>`,
+              `<button class="catalog-row" data-do="call" data-id="${c.id}">${identity(person(c.person))}<span><b>#${c.id} · ${c.parent ? 'Gọi lại xác nhận' : 'Gọi hỏi thăm định kỳ'}</b><small>${when(c.created)}</small></span><span class="pill ${c.phase === 'case' ? 'p0' : c.phase === 'missed' ? 'p1' : 'p2'}"><i></i>${phases[c.phase] || 'Đang diễn ra'}</span>${icon('ChevronRight')}</button>`,
           )
     $('#rows').innerHTML = items.join('') || empty('Không có kết quả')
     return
@@ -673,7 +688,10 @@ async function profile(id, offset = 0) {
       </div>
     </div>
     <p>${p.relative ? `Đã đồng ý báo người thân khi có ca khẩn (${esc(p.relativeName || 'đã đăng ký')}).` : 'Chưa cho phép báo người thân.'}${missedStreak ? ` · Đang có <b>${missedStreak} lượt</b> chưa bắt máy (S1).` : ''}</p>
-    ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary wide', id)}
+    <div class="actions" style="gap:8px;flex-wrap:wrap;margin:12px 0">
+      ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary', id)}
+      <a class="btn" href="/patient?person=${id}" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Mở điện thoại bác này ↗</a>
+    </div>
     <h3>Lịch sử ca</h3>${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}`,
   )
 }
@@ -1438,6 +1456,16 @@ async function run(action, id) {
       await refresh(true)
       $('#rows').scrollIntoView()
       break
+    case 'setlevel':
+      level = id
+      if ($('#level')) $('#level').value = level
+      document
+        .querySelectorAll('.prio-chip')
+        .forEach((c) => c.classList.toggle('active', c.dataset.id === level))
+      selected = null
+      index = 1
+      await refresh(true)
+      break
     case 'tab':
       if (query === code(selected)) {
         query = ''
@@ -1683,9 +1711,31 @@ document.addEventListener('input', (e) => {
     filterRows()
   }
 })
+document.addEventListener('keydown', (e) => {
+  if (
+    dialog.open ||
+    !['home', 'cases'].includes(page) ||
+    ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)
+  )
+    return
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
+  const list = data?.cases || []
+  if (list.length < 2) return
+  e.preventDefault()
+  const idx = list.findIndex((c) => c.id === selected)
+  const next = list[(idx + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length]
+  if (next) {
+    stopAudio()
+    selected = next.id
+    rows()
+  }
+})
 document.addEventListener('change', (e) => {
   if (e.target.id === 'level') {
     level = e.target.value
+    document
+      .querySelectorAll('.prio-chip')
+      .forEach((c) => c.classList.toggle('active', c.dataset.id === level))
     filterRows()
   }
   if (e.target.id === 'sound') {
