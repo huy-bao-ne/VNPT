@@ -97,7 +97,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
   }
   return { stop, abort, start }
 }
-export function playVoice(target, done, failed) {
+export function playVoice(target, done, failed, options = {}) {
   const controller = new AbortController()
   const player = new Audio()
   let url
@@ -110,9 +110,13 @@ export function playVoice(target, done, failed) {
   player.onerror = () => {
     if (!controller.signal.aborted) failed('Trình duyệt không phát được âm thanh.')
   }
-  const payload = target.caseId
-    ? { caseId: target.caseId }
-    : { callId: target.id, version: target.turns.length }
+  const payload = {
+    ...(target.caseId
+      ? { caseId: target.caseId }
+      : { callId: target.id, version: target.turns.length }),
+    ...(options.region ? { region: options.region } : {}),
+    ...(options.speed ? { speed: options.speed } : {}),
+  }
   async function start() {
     try {
       const r = await checked(

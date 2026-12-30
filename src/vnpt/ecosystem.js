@@ -8,9 +8,22 @@
 // 7. VNPT Cloud Tier III & Object Storage S3 (Hạ tầng GPU + kho ghi âm D3 chủ quyền tại Việt Nam)
 
 import { normalize } from '../dialogue.js'
+import { createVnptEkyc } from './ekyc.js'
+import { createVnptSmartBot } from './smartbot.js'
 
 import { PRESCRIPTIONS } from '../../datasets/index.js'
 export const PAPER_PRESCRIPTION_SAMPLES = PRESCRIPTIONS
+
+function jwtRemainingDays(rawToken) {
+  const clean = rawToken?.trim().replace(/^Bearer(?:\s+|$)/i, '')
+  if (!clean || clean.split('.').length !== 3) return null
+  try {
+    const payload = JSON.parse(Buffer.from(clean.split('.')[1], 'base64url').toString('utf8'))
+    return typeof payload.remaining_days === 'number' ? payload.remaining_days : null
+  } catch {
+    return null
+  }
+}
 
 const KNOWN_DRUGS = [
   'Amlodipin',
@@ -129,9 +142,10 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     voiceBrandname: env.VNPT_VOICE_BRANDNAME?.trim() || 'BV_NGOAITRU',
   }
 
-  function tokenStatus(prefix, urlKey) {
+  function tokenStatus(prefix, urlKey, extraReady = false) {
     const missing = missingOf(prefix)
-    const hasUrl = Boolean(env[urlKey]?.trim())
+    const hasUrl = Boolean(env[urlKey]?.trim()) || extraReady
+    const remainingDays = jwtRemainingDays(env[prefix + 'ACCESS_TOKEN'])
     const state =
       missing.length === 0
         ? hasUrl
@@ -140,14 +154,55 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         : missing.length === 3
           ? 'missing'
           : 'partial'
-    return { state, missing, hasUrl }
+    return { state, missing, hasUrl, remainingDays }
   }
+
+  const ekycClient = createVnptEkyc(env, request)
+  const smartBotClient = createVnptSmartBot(env, request)
 
   function tokenReadiness() {
     return {
       smartReader: tokenStatus('VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL'),
-      ekyc: tokenStatus('VNPT_EKYC_', 'VNPT_EKYC_URL'),
-      smartBot: tokenStatus('VNPT_SMARTBOT_', 'VNPT_SMARTBOT_URL'),
+      ekyc: tokenStatus('VNPT_EKYC_', 'VNPT_EKYC_URL', ekycClient.configured),
+      smartBot: {
+        ...tokenStatus('VNPT_SMARTBOT_', 'VNPT_SMARTBOT_URL', smartBotClient.hasBotId),
+        hasBotId: smartBotClient.hasBotId,
+      },
+      ttsRemainingDays: jwtRemainingDays(env.VNPT_TTS_ACCESS_TOKEN),
+    }
+  }
+
+  // Kiểm tra xác thực thật tới VNPT IDG file-service bằng bộ khóa SmartReader
+  async function pingSmartReader(samplePngBuffer) {
+    if (!config.smartReaderTokens)
+      throw Object.assign(new Error('Chưa cấu hình đầy đủ 3 khóa VNPT SmartReader.'), {
+        status: 503,
+      })
+    const t0 = Date.now()
+    const fd = new FormData()
+    fd.append('file', new Blob([samplePngBuffer], { type: 'image/png' }), 'prescription-check.png')
+    fd.append('title', 'prescription-check')
+    fd.append('description', 'careloop-smartreader-check')
+    const headers = vnptHeaders('VNPT_SMARTREADER_')
+    delete headers['Content-Type']
+    const res = await request('https://api.idg.vnpt.vn/file-service/v1/addFile', {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(10000),
+      headers,
+      body: fd,
+    })
+    const json = await res.json().catch(() => null)
+    const ms = Date.now() - t0
+    if (!res.ok || json?.message !== 'IDG-00000000' || !json?.object?.hash)
+      throw unavailable('VNPT SmartReader file-service')
+    return {
+      ok: true,
+      mode: 'vnpt_idg_live',
+      ms,
+      storageType: json.object.storageType || 'IDG01',
+      logID: json.logID || null,
+      ocrUrlConfigured: config.smartReader,
     }
   }
 
@@ -404,8 +459,11 @@ export function createVnptEcosystem(env = {}, request = fetch) {
 
   return {
     config,
+    ekyc: ekycClient,
+    smartBot: smartBotClient,
     invokeGenAi,
     scanPrescription,
+    pingSmartReader,
     pushSummaryToHis,
     pullFromHis,
     dispatchVnCallbotCampaign,

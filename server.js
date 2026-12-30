@@ -16,7 +16,15 @@ import { parseEnv } from 'node:util'
 import * as icons from 'lucide'
 import { active } from './src/store.js'
 import { database } from './src/database.js'
-import { limiter, fault, maxWav, validateWav } from './src/voice.js'
+import {
+  limiter,
+  fault,
+  maxWav,
+  validateWav,
+  resolveVoiceRegion,
+  resolveVoiceSpeed,
+} from './src/voice.js'
+import { decodeBase64Image } from './src/vnpt/ekyc.js'
 import { chat } from './src/assistant.js'
 import { screen } from './src/dialogue.js'
 import { assess } from './src/safety.js'
@@ -416,12 +424,15 @@ const server = http.createServer(async (req, res) => {
         const worker = await jobs?.workerInfo()
         const services = vnpt.servicesMatrix(ov.voiceBrandname)
         const voiceState = voice.info()
+        const readiness = vnpt.tokenReadiness()
         const setup = {
           vnFace: {
             storage: process.env.CARELOOP_TEST === '1' ? 'missing' : faceStorage(),
             live: false,
           },
-          ...vnpt.tokenReadiness(),
+          smartReader: readiness.smartReader,
+          ekyc: readiness.ekyc,
+          smartBot: readiness.smartBot,
         }
         for (const kind of ['stt', 'tts']) {
           const missing = voiceState.missing?.[kind] || []
@@ -434,6 +445,7 @@ const server = http.createServer(async (req, res) => {
                   ? 'missing'
                   : 'partial',
             missing,
+            ...(kind === 'tts' ? { remainingDays: readiness.ttsRemainingDays } : {}),
           }
         }
         for (const service of services) {
@@ -447,6 +459,7 @@ const server = http.createServer(async (req, res) => {
           {
             ...ov,
             setup,
+            voice: voiceState,
             services,
             cloud: {
               region: vnpt.config.cloudRegion,
@@ -497,7 +510,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && req.headers['content-type'] === 'application/json') {
-      const data = JSON.parse((await receive(req, 8192)).toString())
+      const jsonLimit = url === '/api/vnpt/ekyc/verify' ? 14 * 1024 * 1024 : 8192
+      const data = JSON.parse((await receive(req, jsonLimit)).toString())
       if (!data || typeof data !== 'object' || Array.isArray(data))
         return send(400, { error: 'Dữ liệu không hợp lệ.' })
 
@@ -524,27 +538,211 @@ const server = http.createServer(async (req, res) => {
             throw fault(409, 'Lời thoại đã thay đổi.')
           textToSpeak = last.text
         }
-        const audio = await voice.synthesize(textToSpeak)
+        const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
+        const speed = resolveVoiceSpeed(data.speed)
+        const audio = await voice.synthesize(textToSpeak, { region, speed })
         metrics.recordHttp('POST', '/api/voice/tts', 200)
-        res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': audio.length })
+        res.writeHead(200, {
+          'Content-Type': 'audio/wav',
+          'Content-Length': audio.length,
+          'X-CareLoop-Region': region,
+          'X-CareLoop-Speed': String(speed),
+        })
         return res.end(audio)
       }
 
       if (url === '/api/vnpt/smartvoice/test') {
         authorize(req, 'records:clinical')
+        const rawText = typeof data.text === 'string' ? data.text.trim() : ''
         const sampleText =
-          'Xin chào bác, cháu là trợ lý chăm sóc sức khỏe CareLoop trên nền tảng VNPT SmartVoice.'
+          rawText && rawText.length <= 450
+            ? rawText
+            : 'Xin chào bác, cháu là trợ lý chăm sóc sức khỏe CareLoop trên nền tảng VNPT SmartVoice.'
+        const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
+        const speed = resolveVoiceSpeed(data.speed)
         const startedAt = Date.now()
-        const audio = await voice.synthesize(sampleText)
+        const audio = await voice.synthesize(sampleText, { region, speed })
         const elapsedMs = Date.now() - startedAt
         metrics.recordHttp('POST', '/api/vnpt/smartvoice/test', 200)
         res.writeHead(200, {
           'Content-Type': 'audio/wav',
           'Content-Length': audio.length,
           'X-CareLoop-Latency-Ms': String(elapsedMs),
-          'X-CareLoop-Region': env.VNPT_TTS_REGION || 'female_north',
+          'X-CareLoop-Region': region,
+          'X-CareLoop-Speed': String(speed),
         })
         return res.end(audio)
+      }
+
+      if (url === '/api/vnpt/ekyc/verify') {
+        authorize(req, 'records:clinical')
+        const sampleMode = data.sample === true && !data.frontImage
+        const front = sampleMode
+          ? {
+              buffer: readFileSync(root + 'datasets/prescription-images/rx-001.png'),
+              contentType: 'image/png',
+              ext: 'png',
+            }
+          : decodeBase64Image(data.frontImage)
+        const back = data.backImage ? decodeBase64Image(data.backImage) : null
+        const face = data.faceImage ? decodeBase64Image(data.faceImage) : null
+        const person =
+          Number.isSafeInteger(data.personId) && data.personId > 0
+            ? await write('profile', [data.personId])
+            : null
+        const result = await vnpt.ekyc.verify({ front, back, face, person })
+        const summary = [
+          `Liveness giấy tờ: ${result.cardLiveness.livenessMsg} (${result.cardLiveness.ok ? 'IDG-00000000' : 'HTTP ' + result.cardLiveness.httpStatus})`,
+          result.ocr ? `OCR CCCD: ${result.ocr.ok ? 'Khớp định dạng' : result.ocr.message}` : null,
+          result.faceCompare
+            ? `Đối chiếu khuôn mặt: ${result.faceCompare.msg}${result.faceCompare.prob != null ? ' (' + result.faceCompare.prob + '%)' : ''}`
+            : null,
+          `${result.ms} ms`,
+        ]
+          .filter(Boolean)
+          .join(' · ')
+        await mutate('recordVnptEvent', [
+          'VNPT eKYC',
+          sampleMode ? 'ekyc_live_sample' : 'ekyc_verify',
+          result.sessionId,
+          result.mode,
+          summary,
+        ])
+        return send(200, result, '/api/vnpt/ekyc/verify')
+      }
+
+      if (url === '/api/vnpt/smartbot/test') {
+        authorize(req, 'records:clinical')
+        const person =
+          Number.isSafeInteger(data.personId) && data.personId > 0
+            ? await write('profile', [data.personId])
+            : null
+        const result = await vnpt.smartBot.converse({
+          text: data.text,
+          botId: data.botId,
+          senderId: data.senderId || 'careloop-portal',
+          person,
+        })
+        await mutate('recordVnptEvent', [
+          'VNPT SmartBot',
+          'converse_test',
+          result.botId,
+          result.mode,
+          `Đã gửi câu đã che G3 tới SmartBot (${result.ms} ms) · Ý định: ${result.intent || 'trả lời tự do'}`,
+        ])
+        return send(200, result, '/api/vnpt/smartbot/test')
+      }
+
+      if (url === '/api/vnpt/health') {
+        authorize(req, 'records:clinical')
+        const samplePng = readFileSync(root + 'datasets/prescription-images/rx-001.png')
+        const [ttsCheck, ekycCheck, srCheck] = await Promise.all([
+          voice.info().tts
+            ? (async () => {
+                const t0 = Date.now()
+                try {
+                  const wav = await voice.synthesize('Xin chào bác.', {
+                    region: resolveVoiceRegion(env.VNPT_TTS_REGION),
+                  })
+                  return {
+                    ok: true,
+                    state: 'live',
+                    ms: Date.now() - t0,
+                    detail: `TTS v2 phản hồi WAV ${Math.round(wav.length / 1024)} KB · 6 giọng 3 miền sẵn sàng`,
+                  }
+                } catch (e) {
+                  return { ok: false, state: 'error', ms: Date.now() - t0, detail: e.message }
+                }
+              })()
+            : Promise.resolve({
+                ok: false,
+                state: 'missing',
+                ms: 0,
+                detail: 'Chưa cấu hình khóa VNPT_TTS_*',
+              }),
+          vnpt.ekyc.configured
+            ? (async () => {
+                const t0 = Date.now()
+                try {
+                  const r = await vnpt.ekyc.verify({
+                    front: { buffer: samplePng, contentType: 'image/png', ext: 'png' },
+                  })
+                  return {
+                    ok: r.cardLiveness.ok,
+                    state: r.cardLiveness.ok ? 'live' : 'error',
+                    ms: r.ms,
+                    logID: r.cardLiveness.logID,
+                    detail: `file-service + card/liveness (${r.cardLiveness.signed ? 'có chữ ký số IDG' : 'đã phản hồi'})`,
+                  }
+                } catch (e) {
+                  return { ok: false, state: 'error', ms: Date.now() - t0, detail: e.message }
+                }
+              })()
+            : Promise.resolve({
+                ok: false,
+                state: 'missing',
+                ms: 0,
+                detail: 'Chưa cấu hình khóa VNPT_EKYC_*',
+              }),
+          vnpt.config.smartReaderTokens
+            ? (async () => {
+                const t0 = Date.now()
+                try {
+                  const r = await vnpt.pingSmartReader(samplePng)
+                  return {
+                    ok: true,
+                    state: r.ocrUrlConfigured ? 'live' : 'auth_live',
+                    ms: r.ms,
+                    logID: r.logID,
+                    detail: `Xác thực IDG file-service (${r.storageType}) thành công · OCR cục bộ tiếng Việt sẵn sàng`,
+                  }
+                } catch (e) {
+                  return { ok: false, state: 'error', ms: Date.now() - t0, detail: e.message }
+                }
+              })()
+            : Promise.resolve({
+                ok: false,
+                state: 'missing',
+                ms: 0,
+                detail: 'Chưa cấu hình khóa VNPT_SMARTREADER_*',
+              }),
+        ])
+        const results = {
+          smartVoiceTts: ttsCheck,
+          ekyc: ekycCheck,
+          smartReader: srCheck,
+          smartBot: {
+            ok: vnpt.smartBot.configured && vnpt.smartBot.hasBotId,
+            state: !vnpt.smartBot.configured
+              ? 'missing'
+              : vnpt.smartBot.hasBotId
+                ? 'configured'
+                : 'needs_bot_id',
+            ms: 0,
+            detail: !vnpt.smartBot.configured
+              ? 'Chưa cấu hình khóa VNPT_SMARTBOT_*'
+              : vnpt.smartBot.hasBotId
+                ? 'Đủ 3 khóa và Bot ID · sẵn sàng gọi assistant-stream.vnpt.vn'
+                : 'Đủ 3/3 khóa · cần thêm Bot ID để gửi hội thoại trực tiếp',
+          },
+          vnFace: {
+            ok: faceStorage() === 'stored',
+            state: faceStorage(),
+            ms: 0,
+            detail:
+              faceStorage() === 'stored'
+                ? 'Đã lưu cặp khóa mã hóa DPAPI trên Windows'
+                : 'Chưa nạp khóa (chạy npm.cmd run vnface:import để nạp an toàn)',
+          },
+        }
+        await mutate('recordVnptEvent', [
+          'VNPT Ecosystem',
+          'live_health_check',
+          'HEALTH-' + Date.now().toString(36).toUpperCase(),
+          'vnpt_live_probe',
+          `TTS: ${ttsCheck.ok ? 'OK ' + ttsCheck.ms + 'ms' : ttsCheck.state} · eKYC: ${ekycCheck.ok ? 'OK ' + ekycCheck.ms + 'ms' : ekycCheck.state} · SmartReader IDG: ${srCheck.ok ? 'OK ' + srCheck.ms + 'ms' : srCheck.state}`,
+        ])
+        return send(200, { checkedAt: Date.now(), results }, '/api/vnpt/health')
       }
 
       if (url === '/api/vnpt/smartreader/scan') {

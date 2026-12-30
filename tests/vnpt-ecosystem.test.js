@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createVnptEcosystem, parseSmartReaderPrescription } from '../src/vnpt/ecosystem.js'
+import { createVnptEkyc, decodeBase64Image } from '../src/vnpt/ekyc.js'
+import { createVnptSmartBot } from '../src/vnpt/smartbot.js'
 import { chat } from '../src/assistant.js'
 import { createStore, people } from '../src/store.js'
 import { createViews } from '../src/views.js'
@@ -133,4 +135,106 @@ test('tokenReadiness phản ánh trung thực SmartReader, eKYC, SmartBot và kh
   assert.equal(readiness.smartBot.state, 'partial')
   assert.deepEqual(readiness.smartBot.missing, ['TOKEN_KEY', 'ACCESS_TOKEN'])
   assert.doesNotMatch(JSON.stringify(readiness), /secret|sb-id-only/)
+})
+
+test('VNPT eKYC tải ảnh, kiểm tra liveness, che số CCCD và đối chiếu hồ sơ', async () => {
+  const pngDataUrl =
+    'data:image/png;base64,' + Buffer.from([137, 80, 78, 71, 13, 10, 26, 10, 0]).toString('base64')
+  const decoded = decodeBase64Image(pngDataUrl)
+  assert.equal(decoded.contentType, 'image/png')
+  assert.throws(() => decodeBase64Image('data:text/plain;base64,aGk='), { status: 400 })
+
+  const called = []
+  const ekyc = createVnptEkyc(
+    {
+      VNPT_EKYC_TOKEN_ID: 'eid',
+      VNPT_EKYC_TOKEN_KEY: 'ekey',
+      VNPT_EKYC_ACCESS_TOKEN: 'etok',
+    },
+    async (url) => {
+      called.push(String(url))
+      if (String(url).endsWith('/file-service/v1/addFile')) {
+        return Response.json({
+          message: 'IDG-00000000',
+          logID: 'log-up',
+          object: { hash: 'idg-hash-1', storageType: 'IDG01', uploadedDate: '2026-12-30' },
+        })
+      }
+      if (String(url).endsWith('/ai/v1/card/liveness')) {
+        return Response.json({
+          message: 'IDG-00000000',
+          dataSign: 'sig-1',
+          logID: 'log-live',
+          object: { liveness: 'success', liveness_msg: 'Giấy tờ thật', fake_liveness: false },
+        })
+      }
+      if (String(url).endsWith('/ai/v1/ocr/id')) {
+        return Response.json({
+          message: 'IDG-00000000',
+          dataSign: 'sig-2',
+          object: { name: 'NGUYỄN THỊ LAN', birth_day: '12/05/1954', id: '079154001234' },
+        })
+      }
+      if (String(url).endsWith('/ai/v1/face/liveness')) {
+        return Response.json({
+          message: 'IDG-00000000',
+          object: { liveness: 'success', liveness_msg: 'Người thật', is_eye_open: 'yes' },
+        })
+      }
+      return Response.json({
+        message: 'IDG-00000000',
+        object: { msg: 'MATCH', prob: 98.42 },
+      })
+    },
+  )
+
+  const out = await ekyc.verify({
+    front: decoded,
+    back: decoded,
+    face: decoded,
+    person: { id: 1, pseudoId: 'PS-0001', name: 'Nguyễn Thị Lan', year: 1954 },
+  })
+  assert.equal(out.mode, 'vnpt_ekyc_live')
+  assert.equal(out.cardLiveness.ok, true)
+  assert.equal(out.cardLiveness.signed, true)
+  assert.equal(out.ocr.idMasked, '********1234')
+  assert.doesNotMatch(JSON.stringify(out), /079154001234/)
+  assert.equal(out.profileMatch.verified, true)
+  assert.equal(out.faceCompare.match, true)
+  assert.equal(called.length, 7)
+})
+
+test('VNPT SmartBot luôn che danh tính G3 trước khi gửi và hỗ trợ SSE', async () => {
+  let sentBody
+  const bot = createVnptSmartBot(
+    {
+      VNPT_SMARTBOT_TOKEN_ID: 'sbid',
+      VNPT_SMARTBOT_TOKEN_KEY: 'sbkey',
+      VNPT_SMARTBOT_ACCESS_TOKEN: 'sbtok',
+      VNPT_SMARTBOT_BOT_ID: 'bot-careloop',
+    },
+    async (_url, opts) => {
+      sentBody = JSON.parse(opts.body)
+      return new Response(
+        'data: {"object":{"sb":{"intent_name":"appointment","card_data":[{"text":"Bác có lịch tái khám thứ Sáu."}]}}}\n\n',
+        { status: 200, headers: { 'Content-Type': 'text/event-stream' } },
+      )
+    },
+  )
+
+  const out = await bot.converse({
+    text: 'Bác Nguyễn Thị Lan số 0912345678 muốn hỏi lịch khám',
+    person: { name: 'Nguyễn Thị Lan', med: 'Amlodipin' },
+  })
+  assert.equal(out.ok, true)
+  assert.doesNotMatch(sentBody.text, /Nguyễn Thị Lan|0912345678/)
+  assert.equal(out.intent, 'appointment')
+  assert.match(out.reply, /tái khám/)
+
+  const noBotId = createVnptSmartBot({
+    VNPT_SMARTBOT_TOKEN_ID: 'a',
+    VNPT_SMARTBOT_TOKEN_KEY: 'b',
+    VNPT_SMARTBOT_ACCESS_TOKEN: 'c',
+  })
+  await assert.rejects(noBotId.converse({ text: 'xin chào' }), { status: 422 })
 })

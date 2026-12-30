@@ -309,7 +309,7 @@ paths:
 
   /api/vnpt/smartvoice/test:
     post:
-      summary: Gọi thử VNPT SmartVoice TTS v2 bằng cấu hình máy chủ và trả về âm thanh WAV
+      summary: Gọi thử VNPT SmartVoice TTS v2 (6 giọng Bắc/Trung/Nam, tốc độ 0.8x–1.2x) và trả về WAV thật
       security: [{ bearerAuth: ['records:clinical'] }]
       requestBody:
         required: true
@@ -317,6 +317,10 @@ paths:
           application/json:
             schema:
               type: object
+              properties:
+                text: {type: string, maxLength: 450}
+                region: {type: string, enum: [female_north, male_north, female_central, male_central, female_south, male_south]}
+                speed: {type: number, minimum: 0.8, maximum: 1.2}
       responses:
         '200':
           description: Âm thanh WAV tổng hợp trực tiếp từ VNPT SmartVoice TTS v2
@@ -324,6 +328,54 @@ paths:
             audio/wav: {}
         '502': {description: VNPT từ chối xác thực hoặc trả lỗi}
         '503': {description: Chưa cấu hình khóa VNPT SmartVoice TTS}
+
+  /api/vnpt/ekyc/verify:
+    post:
+      summary: Xác thực giấy tờ và chống giả mạo trực tiếp qua VNPT eKYC (addFile + card/liveness + ocr/id + face/compare)
+      security: [{ bearerAuth: ['records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                sample: {type: boolean, description: Dùng ảnh mẫu nội bộ để kiểm tra kết nối thật 1 bấm}
+                frontImage: {type: string, description: Ảnh mặt trước dạng data URL base64}
+                backImage: {type: string, description: Ảnh mặt sau tùy chọn để chạy OCR CCCD}
+                faceImage: {type: string, description: Ảnh chân dung tùy chọn để đối chiếu 1:1}
+                personId: {type: integer, minimum: 1}
+      responses:
+        '200': {description: Kết quả xác thực VNPT eKYC có chữ ký số (đã che số CCCD)}
+        '502': {description: VNPT eKYC trả lỗi}
+        '503': {description: Chưa cấu hình khóa VNPT eKYC}
+
+  /api/vnpt/smartbot/test:
+    post:
+      summary: Gửi thử một câu hội thoại đã che danh tính G3 sang VNPT SmartBot
+      security: [{ bearerAuth: ['records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: {type: string, maxLength: 500}
+                botId: {type: string}
+                personId: {type: integer, minimum: 1}
+      responses:
+        '200': {description: Phản hồi trực tiếp từ VNPT SmartBot}
+        '422': {description: Thiếu Bot ID}
+        '503': {description: Chưa cấu hình khóa VNPT SmartBot}
+
+  /api/vnpt/health:
+    post:
+      summary: Kiểm tra kết nối trực tiếp tới các dịch vụ VNPT AI đã cấu hình (TTS, eKYC, SmartReader IDG, SmartBot, vnFace)
+      security: [{ bearerAuth: ['records:clinical'] }]
+      responses:
+        '200': {description: Kết quả đo độ trễ và trạng thái thật từng dịch vụ VNPT}
 
   /api/prescriptions/image/{personId}:
     get:

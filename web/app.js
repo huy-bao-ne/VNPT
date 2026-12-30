@@ -77,6 +77,8 @@ let data,
   recognition,
   toastTimer
 let sound = localStorage.sound === 'true',
+  ttsRegion = localStorage.ttsRegion || '',
+  ttsSpeed = Number(localStorage.ttsSpeed) || 1,
   seen = Number(localStorage.seen || 0)
 const btn = (a, t, i, cl = 'btn', id = '') =>
   ['shredclip', 'editproto'].includes(a) && session?.role !== 'doctor'
@@ -462,6 +464,19 @@ async function profile(id, offset = 0) {
     <h3>Lịch sử ca</h3>${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}`,
   )
 }
+function voiceOptionsHtml() {
+  const voices = data.voice?.voices || [
+    { id: 'female_north', label: 'Nữ miền Bắc (VNPT)' },
+    { id: 'male_north', label: 'Nam miền Bắc (VNPT)' },
+    { id: 'female_central', label: 'Nữ miền Trung (VNPT)' },
+    { id: 'male_central', label: 'Nam miền Trung (VNPT)' },
+    { id: 'female_south', label: 'Nữ miền Nam (VNPT)' },
+    { id: 'male_south', label: 'Nam miền Nam (VNPT)' },
+  ]
+  const currentRegion = ttsRegion || data.voice?.defaultRegion || 'female_north'
+  return `<label>Giọng đọc VNPT SmartVoice (3 miền)<select id="tts-region">${voices.map((v) => `<option value="${esc(v.id)}" ${v.id === currentRegion ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
+  <label>Tốc độ đọc<select id="tts-speed"><option value="0.9" ${ttsSpeed === 0.9 ? 'selected' : ''}>0,9x · Chậm rõ cho người cao tuổi</option><option value="1" ${ttsSpeed === 1 ? 'selected' : ''}>1,0x · Chuẩn</option><option value="1.1" ${ttsSpeed === 1.1 ? 'selected' : ''}>1,1x · Nhanh nhẹ</option></select></label>`
+}
 function simulate() {
   modal(
     'Mô phỏng cuộc gọi',
@@ -472,6 +487,7 @@ function simulate() {
       .map((p) => `<option value="${p.id}">${p.name} · ${p.year}</option>`)
       .join('')}</select></label>
     <label class="toggle"><input type="checkbox" id="sound" ${sound ? 'checked' : ''}> Đọc lời trợ lý bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng trình duyệt'}</label>
+    ${data.voice.tts ? voiceOptionsHtml() : ''}
     <p class="hint">${voiceInfo()} Bạn có thể gõ hoặc chọn câu mẫu.</p>
     ${btn('start', 'Bắt đầu cuộc gọi', 'PhoneOutgoing', 'btn primary wide')}`,
   )
@@ -636,6 +652,7 @@ function read(text, playerCaseId = 0) {
           toast(message + ' Có thể tiếp tục bằng chữ.')
         }
       },
+      { region: ttsRegion || data.voice?.defaultRegion, speed: ttsSpeed },
     )
     reader = r
     r.start()
@@ -886,20 +903,53 @@ async function run(action, id) {
       toast(out.logNote)
       break
     }
+    case 'vnpthealth': {
+      const box = $('#vnpt-health-out')
+      if (box) {
+        box.hidden = false
+        box.innerHTML = '<small>Đang kiểm tra trực tiếp tới máy chủ VNPT AI…</small>'
+      }
+      const out = await api('vnpt/health', {})
+      const items = [
+        ['VNPT SmartVoice TTS', out.results.smartVoiceTts],
+        ['VNPT eKYC (IDG)', out.results.ekyc],
+        ['VNPT SmartReader (IDG)', out.results.smartReader],
+        ['VNPT SmartBot', out.results.smartBot],
+        ['VNPT vnFace', out.results.vnFace],
+      ]
+      if (box) {
+        box.hidden = false
+        box.innerHTML =
+          `<b>Kết quả kiểm tra trực tiếp (${time(out.checkedAt)})</b>` +
+          items
+            .map(
+              ([name, r]) =>
+                `<div class="health-line"><span class="pill ${r.ok ? 'p2' : 'p1'}"><i></i>${r.ok ? 'Sẵn sàng' : esc(r.state)}</span><b>${esc(name)}</b><small>${esc(r.detail)}${r.ms ? ' · ' + r.ms + ' ms' : ''}</small></div>`,
+            )
+            .join('')
+      }
+      toast('Đã hoàn tất kiểm tra kết nối thật VNPT AI.')
+      break
+    }
     case 'testtts': {
       stopAudio()
+      const form = $('#tts-test-form')
+      const region = form?.region?.value || ttsRegion || data.voice?.defaultRegion || 'female_north'
+      const speed = Number(form?.speed?.value || ttsSpeed || 1)
+      const text = form?.text?.value?.trim() || ''
       toast('Đang gọi VNPT SmartVoice TTS…')
       const r = await fetch('/api/vnpt/smartvoice/test', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: '{}',
+        body: JSON.stringify({ region, speed, text }),
       })
       if (!r.ok) {
         const err = await r.json().catch(() => ({}))
         throw Error(err.error || 'Không gọi được VNPT SmartVoice TTS.')
       }
       const ms = r.headers.get('X-CareLoop-Latency-Ms')
-      const region = r.headers.get('X-CareLoop-Region') || 'female_north'
+      const usedRegion = r.headers.get('X-CareLoop-Region') || region
+      const usedSpeed = r.headers.get('X-CareLoop-Speed') || speed
       const url = URL.createObjectURL(await r.blob())
       const audio = new Audio(url)
       reader = audio
@@ -908,7 +958,66 @@ async function run(action, id) {
         if (reader === audio) reader = null
       }
       await audio.play()
-      toast(`Đã phát giọng thật VNPT SmartVoice (${region}${ms ? ' · ' + ms + ' ms' : ''})`)
+      toast(
+        `Đã phát giọng thật VNPT SmartVoice (${usedRegion} · ${usedSpeed}x${ms ? ' · ' + ms + ' ms' : ''})`,
+      )
+      break
+    }
+    case 'ekycsample':
+    case 'ekycverify': {
+      const box = $('#ekyc-result')
+      const toDataUrl = (file) =>
+        new Promise((resolve, reject) => {
+          const fr = new FileReader()
+          fr.onload = () => resolve(String(fr.result))
+          fr.onerror = () => reject(Error('Không đọc được tệp ảnh.'))
+          fr.readAsDataURL(file)
+        })
+      let payload = { sample: true }
+      if (action === 'ekycverify') {
+        const form = $('#ekyc-form')
+        const frontFile = form?.front?.files?.[0]
+        if (!frontFile) throw Error('Chọn ảnh mặt trước CCCD/giấy tờ hoặc bấm chạy thử ảnh mẫu.')
+        payload = {
+          frontImage: await toDataUrl(frontFile),
+          ...(form.back?.files?.[0] ? { backImage: await toDataUrl(form.back.files[0]) } : {}),
+          ...(form.face?.files?.[0] ? { faceImage: await toDataUrl(form.face.files[0]) } : {}),
+        }
+      }
+      if (box) {
+        box.hidden = false
+        box.innerHTML = '<small>Đang tải ảnh lên VNPT IDG và kiểm tra eKYC…</small>'
+      }
+      const out = await api('vnpt/ekyc/verify', payload)
+      if (box) {
+        box.hidden = false
+        box.innerHTML = `<b>Kết quả VNPT eKYC thật (${out.ms} ms · ${esc(out.upload.storageType)})</b>
+          <div>Liveness giấy tờ: <b>${esc(out.cardLiveness.livenessMsg)}</b> ${out.cardLiveness.signed ? '(Có chữ ký số IDG)' : ''}</div>
+          ${out.ocr ? `<div>OCR giấy tờ: <b>${out.ocr.ok ? esc(out.ocr.name || '') + ' · ' + esc(out.ocr.birthDay || '') + ' · ' + esc(out.ocr.idMasked || '') : esc(out.ocr.message)}</b></div>` : ''}
+          ${out.faceCompare ? `<div>So khớp khuôn mặt: <b>${esc(out.faceCompare.msg)}${out.faceCompare.prob != null ? ' (' + out.faceCompare.prob + '%)' : ''}</b></div>` : ''}
+          <small class="mono">Phiên: ${esc(out.sessionId)}${out.cardLiveness.logID ? ' · logID: ' + esc(out.cardLiveness.logID) : ''}</small>`
+      }
+      toast(`VNPT eKYC đã phản hồi thật (${out.ms} ms)`)
+      break
+    }
+    case 'smartbottest': {
+      const form = $('#smartbot-form')
+      const box = $('#smartbot-result')
+      if (box) {
+        box.hidden = false
+        box.innerHTML = '<small>Đang che danh tính G3 và gửi tới VNPT SmartBot…</small>'
+      }
+      const out = await api('vnpt/smartbot/test', {
+        botId: form?.botId?.value?.trim() || '',
+        text: form?.text?.value?.trim() || '',
+      })
+      if (box) {
+        box.hidden = false
+        box.innerHTML = `<b>VNPT SmartBot (${out.ms} ms)</b>
+          <div>Câu sau khi che G3: <code>${esc(out.redactedText)}</code></div>
+          <div>Phản hồi: <b>${esc(out.reply)}</b></div>`
+      }
+      toast(`VNPT SmartBot đã phản hồi (${out.ms} ms)`)
       break
     }
     case 'hispush': {
@@ -1257,6 +1366,7 @@ async function run(action, id) {
       modal(
         'Cài đặt',
         `<label class="toggle"><input id="sound" type="checkbox" ${sound ? 'checked' : ''}>Đọc lời trợ lý trong cuộc gọi</label>
+      ${data.voice.tts ? voiceOptionsHtml() : ''}
       <p>${voiceInfo()}</p><p class="hint">CareLoop 0.4 · 4 khối dịch vụ MVP (27 thành phần kiến trúc, 60 hồ sơ mẫu, 450 câu thử). Chỉ dùng dữ liệu giả.</p>`,
       )
       break
@@ -1301,6 +1411,9 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
   if (e.target.id === 'roster-form') return dispatch('saveroster', '')
   if (e.target.id === 'smartreader-form') return dispatch('smartreader', '')
+  if (e.target.id === 'tts-test-form') return dispatch('testtts', '')
+  if (e.target.id === 'ekyc-form') return dispatch('ekycverify', '')
+  if (e.target.id === 'smartbot-form') return dispatch('smartbottest', '')
   dispatch(e.target.id === 'manual' ? 'save' : 'reply', e.target.dataset.id)
 })
 document.addEventListener('input', (e) => {
@@ -1317,6 +1430,14 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'sound') {
     sound = e.target.checked
     localStorage.sound = sound
+  }
+  if (e.target.id === 'tts-region') {
+    ttsRegion = e.target.value
+    localStorage.ttsRegion = ttsRegion
+  }
+  if (e.target.id === 'tts-speed') {
+    ttsSpeed = Number(e.target.value) || 1
+    localStorage.ttsSpeed = String(ttsSpeed)
   }
 })
 dialog.addEventListener('close', stopAudio)

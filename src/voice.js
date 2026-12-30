@@ -61,6 +61,30 @@ async function bytes(r, max) {
 }
 const ALLOWED_TTS_ORIGINS = new Set(['https://idg-obs.vnpt.vn', 'https://ic-smartvoice.vnpt.vn'])
 
+export const TTS_VOICES = [
+  { id: 'female_north', label: 'Nữ miền Bắc (VNPT)', dialect: 'Bắc' },
+  { id: 'male_north', label: 'Nam miền Bắc (VNPT)', dialect: 'Bắc' },
+  { id: 'female_central', label: 'Nữ miền Trung (VNPT)', dialect: 'Trung' },
+  { id: 'male_central', label: 'Nam miền Trung (VNPT)', dialect: 'Trung' },
+  { id: 'female_south', label: 'Nữ miền Nam (VNPT)', dialect: 'Nam' },
+  { id: 'male_south', label: 'Nam miền Nam (VNPT)', dialect: 'Nam' },
+]
+
+const VALID_VOICE_IDS = new Set(TTS_VOICES.map((v) => v.id))
+
+export function resolveVoiceRegion(value, fallback = 'female_north') {
+  const clean = typeof value === 'string' ? value.trim() : ''
+  if (VALID_VOICE_IDS.has(clean)) return clean
+  const fb = typeof fallback === 'string' ? fallback.trim() : ''
+  return VALID_VOICE_IDS.has(fb) ? fb : 'female_north'
+}
+
+export function resolveVoiceSpeed(value) {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return 1
+  return Math.round(Math.min(1.2, Math.max(0.8, n)) * 100) / 100
+}
+
 export function smartVoice(env, request = fetch) {
   const missing = {}
   function credentials(kind) {
@@ -136,10 +160,13 @@ export function smartVoice(env, request = fetch) {
       ),
     )
   }
-  async function synthesize(text) {
+  async function synthesize(text, options = {}) {
     if (!text || text.length > 500) throw fault(400, 'Câu đọc không hợp lệ.')
-    if (cache.has(text)) return cache.get(text)
-    if (inFlight.has(text)) return inFlight.get(text)
+    const region = resolveVoiceRegion(options.region, env.VNPT_TTS_REGION)
+    const speed = resolveVoiceSpeed(options.speed)
+    const cacheKey = `${region}|${speed}|${text}`
+    if (cache.has(cacheKey)) return cache.get(cacheKey)
+    if (inFlight.has(cacheKey)) return inFlight.get(cacheKey)
     const promise = speech.run(() =>
       run(
         tts,
@@ -147,9 +174,9 @@ export function smartVoice(env, request = fetch) {
         { 'Content-Type': 'application/json' },
         JSON.stringify({
           text,
-          region: env.VNPT_TTS_REGION || 'female_north',
+          region,
           model: 'news',
-          speed: 1,
+          speed,
           audio_format: 'wav',
           text_split: false,
         }),
@@ -172,17 +199,17 @@ export function smartVoice(env, request = fetch) {
             size -= cache.get(first).length
             cache.delete(first)
           }
-          cache.set(text, audio)
+          cache.set(cacheKey, audio)
           size += audio.length
           return audio
         },
       ),
     )
-    inFlight.set(text, promise)
+    inFlight.set(cacheKey, promise)
     try {
       return await promise
     } finally {
-      inFlight.delete(text)
+      inFlight.delete(cacheKey)
     }
   }
   return {
@@ -191,6 +218,8 @@ export function smartVoice(env, request = fetch) {
     info: () => ({
       stt: !!stt,
       tts: !!tts,
+      defaultRegion: resolveVoiceRegion(env.VNPT_TTS_REGION),
+      voices: TTS_VOICES,
       missing,
       recognition: recognition.stats,
       speech: speech.stats,

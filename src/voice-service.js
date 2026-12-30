@@ -1,15 +1,22 @@
 import http from 'node:http'
-import { smartVoice, maxWav, fault, limiter } from './voice.js'
+import { smartVoice, maxWav, fault, limiter, TTS_VOICES, resolveVoiceRegion } from './voice.js'
 export function voiceClient(env) {
   if (!env.VOICE_URL) return smartVoice(env)
   if (!env.INTERNAL_KEY) throw Error('Missing INTERNAL_KEY')
-  let config = { stt: false, tts: false }
+  let config = {
+    stt: false,
+    tts: false,
+    defaultRegion: resolveVoiceRegion(env.VNPT_TTS_REGION),
+    voices: TTS_VOICES,
+  }
   const stt = limiter(6),
     tts = limiter(4)
-  async function request(path, body) {
+  async function request(path, body, contentType) {
+    const headers = { authorization: 'Bearer ' + env.INTERNAL_KEY }
+    if (contentType) headers['content-type'] = contentType
     const r = await fetch(env.VOICE_URL + path, {
       method: body ? 'POST' : 'GET',
-      headers: { authorization: 'Bearer ' + env.INTERNAL_KEY },
+      headers,
       redirect: 'error',
       signal: AbortSignal.timeout(11500),
       body,
@@ -23,6 +30,8 @@ export function voiceClient(env) {
         config = {
           stt: value.stt === true,
           tts: value.tts === true,
+          defaultRegion: resolveVoiceRegion(value.defaultRegion, env.VNPT_TTS_REGION),
+          voices: TTS_VOICES,
           missing: Object.fromEntries(
             ['stt', 'tts'].map((k) => [
               k,
@@ -34,13 +43,23 @@ export function voiceClient(env) {
         }
       })
       .catch(() => {
-        config = { stt: false, tts: false }
+        config = {
+          stt: false,
+          tts: false,
+          defaultRegion: resolveVoiceRegion(env.VNPT_TTS_REGION),
+          voices: TTS_VOICES,
+        }
       })
   update()
   setInterval(update, 10000).unref()
   return {
     transcribe: (b) => stt.run(() => request('/stt', b)),
-    synthesize: (t) => tts.run(() => request('/tts', t)),
+    synthesize: (t, options = {}) =>
+      tts.run(() =>
+        options && (options.region || options.speed)
+          ? request('/tts', JSON.stringify({ text: t, ...options }), 'application/json')
+          : request('/tts', t),
+      ),
     info: () => ({ ...config, recognition: stt.stats, speech: tts.stats }),
   }
 }
@@ -65,7 +84,10 @@ export function serveVoice(env) {
       }
       const body = Buffer.concat(chunks)
       if (req.url === '/stt') res.end(JSON.stringify(await voice.transcribe(body)))
-      else res.end(await voice.synthesize(body.toString()))
+      else if (req.headers['content-type'] === 'application/json') {
+        const parsed = JSON.parse(body.toString())
+        res.end(await voice.synthesize(parsed.text, { region: parsed.region, speed: parsed.speed }))
+      } else res.end(await voice.synthesize(body.toString()))
     } catch (e) {
       res.writeHead(e.status || 502)
       res.end()

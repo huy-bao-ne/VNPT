@@ -58,16 +58,32 @@ test('TTS v2 gộp yêu cầu, cache âm thanh, không gửi token tới kho t�
   assert.equal(requests[1].redirect, 'error')
   assert.doesNotMatch(JSON.stringify(v.info()), /stoken|ttoken|tkey|skey/)
 
-  // Chấp nhận cả miền ic-smartvoice.vnpt.vn thực tế của VNPT TTS v2
-  const v2 = smartVoice(env, async (url) =>
-    typeof url === 'string'
-      ? result({
-          code: 'success',
-          playlist: [{ audio_link: 'https://ic-smartvoice.vnpt.vn/voice-v2/sample.wav' }],
-        })
-      : new Response(audio),
+  // Chấp nhận cả miền ic-smartvoice.vnpt.vn thực tế của VNPT TTS v2 và tách cache theo vùng miền + tốc độ
+  const seenPayloads = []
+  const v2 = smartVoice(env, async (url, options) => {
+    if (typeof url === 'string') {
+      seenPayloads.push(JSON.parse(options.body))
+      return result({
+        code: 'success',
+        playlist: [{ audio_link: 'https://ic-smartvoice.vnpt.vn/voice-v2/sample.wav' }],
+      })
+    }
+    return new Response(audio)
+  })
+  assert.deepEqual(
+    await v2.synthesize('Xin chào bác.', { region: 'female_south', speed: 0.9 }),
+    audio,
   )
-  assert.deepEqual(await v2.synthesize('Xin chào bác.'), audio)
+  assert.deepEqual(
+    await v2.synthesize('Xin chào bác.', { region: 'female_central', speed: 1.5 }),
+    audio,
+  )
+  assert.equal(seenPayloads.length, 2)
+  assert.equal(seenPayloads[0].region, 'female_south')
+  assert.equal(seenPayloads[0].speed, 0.9)
+  assert.equal(seenPayloads[1].region, 'female_central')
+  assert.equal(seenPayloads[1].speed, 1.2)
+  assert.equal(v2.info().voices.length, 6)
 })
 test('Thiếu token, lỗi upstream và URL audio ngoài miền được phép', async () => {
   await assert.rejects(smartVoice({}).synthesize('test'), { status: 503 })

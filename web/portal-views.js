@@ -266,23 +266,24 @@ function connectionPanel(setup, { icon, esc, btn }) {
   const status = {
     configured: 'Đủ cấu hình',
     configured_tokens: 'Đủ 3/3 khóa',
-    live_url: 'Đã nối API',
+    live_url: 'Sẵn sàng gọi thật',
     partial: 'Thiếu một phần',
     missing: 'Chưa có khóa',
     unavailable: 'Chờ dịch vụ thoại',
   }
+  const daysTag = (d) => (typeof d === 'number' ? ` · Còn ${d} ngày` : '')
   function voiceCard(kind, name, symbol, description) {
-    const { state, missing } = setup[kind]
+    const { state, missing, remainingDays } = setup[kind]
     return `<article>
     <div class="link-status">${icon(symbol, 21)}<span class="key-state ${state === 'configured' ? 'saved' : ''}">${status[state]}</span></div>
     <h3>SmartVoice · ${kind.toUpperCase()}</h3>
     <p>${name}</p>
-    <small>${state === 'configured' ? (kind === 'tts' ? 'Đủ ba trường cấu hình (giọng đọc VNPT TTS v2).' : 'Đủ ba trường cấu hình. Chưa xác minh với VNPT.') : state === 'unavailable' ? 'Chưa nhận được cấu hình từ tiến trình thoại.' : description}</small>
+    <small>${state === 'configured' ? (kind === 'tts' ? 'Đủ 3/3 khóa TTS v2 · 6 giọng Bắc/Trung/Nam' + daysTag(remainingDays) + '.' : 'Đủ ba trường cấu hình. Chưa xác minh với VNPT.') : state === 'unavailable' ? 'Chưa nhận được cấu hình từ tiến trình thoại.' : description}</small>
     ${kind === 'tts' && state === 'configured' ? `<div style="margin-top:10px">${btn('testtts', 'Nghe thử giọng VNPT thật', 'Volume2', 'btn wide')}</div>` : ''}
     ${missing.length ? `<details><summary>Thiếu ${missing.length}/3 trường</summary>${missing.map((k) => `<code>VNPT_${kind.toUpperCase()}_${esc(k)}</code>`).join('')}<small>Điền vào .env trên máy chủ rồi khởi động lại dịch vụ thoại.</small></details>` : ''}
    </article>`
   }
-  function tokenCard(key, title, subtitle, symbol, prefix, urlKey, missingHint) {
+  function tokenCard(key, title, subtitle, symbol, prefix, urlKey, missingHint, readyNote) {
     const item = setup[key] || {
       state: 'missing',
       missing: ['TOKEN_ID', 'TOKEN_KEY', 'ACCESS_TOKEN'],
@@ -293,12 +294,19 @@ function connectionPanel(setup, { icon, esc, btn }) {
     <div class="link-status">${icon(symbol, 21)}<span class="key-state ${saved ? 'saved' : ''}">${status[item.state]}</span></div>
     <h3>${esc(title)}</h3>
     <p>${esc(subtitle)}</p>
-    <small>${item.state === 'live_url' ? 'Đã cấu hình đủ 3 khóa và địa chỉ API.' : item.state === 'configured_tokens' ? `Đã nạp đủ 3/3 khóa trong .env. Cần bổ sung ${urlKey} để gọi endpoint thật.` : missingHint}</small>
+    <small>${item.state === 'live_url' ? (readyNote || 'Đã cấu hình đủ 3 khóa và endpoint API') + daysTag(item.remainingDays) + '.' : item.state === 'configured_tokens' ? `Đã nạp đủ 3/3 khóa trong .env${daysTag(item.remainingDays)}. Cần bổ sung ${urlKey} để gọi endpoint thật.` : missingHint}</small>
     ${item.missing.length ? `<details><summary>Thiếu ${item.missing.length}/3 trường</summary>${item.missing.map((k) => `<code>${esc(prefix + k)}</code>`).join('')}<small>Điền vào .env trên máy chủ rồi khởi động lại.</small></details>` : ''}
    </article>`
   }
   return `<section class="card connection-panel" aria-label="Cấu hình tích hợp VNPT">
-   <div class="between"><h2>Cấu hình tích hợp</h2><a class="btn" href="https://console-vnface.vnpt.vn/vi/dashboard" target="_blank" rel="noopener noreferrer">Mở cổng vnFace ${icon('SquareArrowOutUpRight', 15)}</a></div>
+   <div class="between" style="gap:10px;flex-wrap:wrap">
+     <h2>Cấu hình tích hợp</h2>
+     <div class="actions" style="flex-wrap:wrap">
+       ${btn('vnpthealth', 'Kiểm tra kết nối thật VNPT', 'Activity', 'btn primary')}
+       <a class="btn" href="https://console-vnface.vnpt.vn/vi/dashboard" target="_blank" rel="noopener noreferrer">Mở cổng vnFace ${icon('SquareArrowOutUpRight', 15)}</a>
+     </div>
+   </div>
+   <div id="vnpt-health-out" class="vnpt-live-box" hidden aria-live="polite"></div>
    <div class="connection-grid">
    <article>
     <div class="link-status">${icon('ShieldCheck', 21)}<span class="key-state ${stored ? 'saved' : ''}">${stored ? 'Đã lưu mã hóa' : storage === 'missing' ? 'Chưa lưu khóa' : 'Kho không khả dụng'}</span></div>
@@ -311,10 +319,10 @@ function connectionPanel(setup, { icon, esc, btn }) {
    ${voiceCard('stt', 'Chuyển giọng nói thành chữ', 'Mic', 'Có thể nhập lời kể bằng bàn phím hoặc micro trình duyệt.')}
    ${voiceCard('tts', 'Đọc lời trợ lý thành tiếng', 'Volume2', 'Có thể dùng giọng đọc của trình duyệt nếu được hỗ trợ.')}
    ${tokenCard('smartReader', 'VNPT SmartReader', 'OCR đơn thuốc & sổ khám', 'FileText', 'VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL', 'Hiện dùng OCR tiếng Việt cục bộ trên máy chủ.')}
-   ${tokenCard('ekyc', 'VNPT eKYC', 'Xác thực danh tính & Liveness', 'UserRoundCheck', 'VNPT_EKYC_', 'VNPT_EKYC_URL', 'Sẵn sàng gắn bước xác thực CCCD nhân sự / người bệnh.')}
-   ${tokenCard('smartBot', 'VNPT SmartBot', 'Định tuyến kịch bản hội thoại', 'MessageSquareText', 'VNPT_SMARTBOT_', 'VNPT_SMARTBOT_URL', 'Sẵn sàng kết nối luồng kịch bản hội thoại ngoại trú.')}
+   ${tokenCard('ekyc', 'VNPT eKYC', 'Xác thực danh tính & Liveness', 'UserRoundCheck', 'VNPT_EKYC_', 'VNPT_EKYC_URL', 'Sẵn sàng gắn bước xác thực CCCD nhân sự / người bệnh.', 'Đủ 3/3 khóa · Kết nối trực tiếp api.idg.vnpt.vn (addFile, card/liveness, ocr/id, face/compare)')}
+   ${tokenCard('smartBot', 'VNPT SmartBot', 'Định tuyến kịch bản hội thoại', 'MessageSquareText', 'VNPT_SMARTBOT_', 'VNPT_SMARTBOT_BOT_ID', 'Sẵn sàng kết nối luồng kịch bản hội thoại ngoại trú.', 'Đủ 3/3 khóa và Bot ID · Kết nối assistant-stream.vnpt.vn')}
    </div>
-   <div class="connection-note">${icon('CircleHelp', 16)}<span>Trạng thái dựa trên cấu hình cục bộ. Khóa vnFace được lưu riêng, không dùng cho SmartVoice.</span></div>
+   <div class="connection-note">${icon('CircleHelp', 16)}<span>Trạng thái dựa trên cấu hình cục bộ. Bấm “Kiểm tra kết nối thật VNPT” để gọi trực tiếp API và đo độ trễ thực tế.</span></div>
  </section>`
 }
 
@@ -371,8 +379,78 @@ export function renderVnptPage(ctx, helpers) {
         </div>
       </section>
       <section class="card detail">
-        <div class="panel-title"><h2>Thao tác VNPT HIS & vnCallbot</h2></div>
+        <div class="panel-title"><h2>Trung tâm chạy thử API VNPT thật</h2></div>
         <div class="detail-body">
+          <div class="vnpt-lab-block">
+            <h3>${icon('Volume2', 16)} VNPT SmartVoice TTS · 6 giọng 3 miền</h3>
+            <form id="tts-test-form" class="gov-form">
+              <div class="vnpt-two-col">
+                <label>Vùng miền & giọng đọc
+                  <select name="region" id="tts-region-pick">
+                    ${(
+                      ctx.voice?.voices || [
+                        { id: 'female_north', label: 'Nữ miền Bắc (VNPT)' },
+                        { id: 'male_north', label: 'Nam miền Bắc (VNPT)' },
+                        { id: 'female_central', label: 'Nữ miền Trung (VNPT)' },
+                        { id: 'male_central', label: 'Nam miền Trung (VNPT)' },
+                        { id: 'female_south', label: 'Nữ miền Nam (VNPT)' },
+                        { id: 'male_south', label: 'Nam miền Nam (VNPT)' },
+                      ]
+                    )
+                      .map(
+                        (v) =>
+                          `<option value="${esc(v.id)}" ${v.id === (ctx.voice?.defaultRegion || 'female_north') ? 'selected' : ''}>${esc(v.label)}</option>`,
+                      )
+                      .join('')}
+                  </select>
+                </label>
+                <label>Tốc độ đọc
+                  <select name="speed" id="tts-speed-pick">
+                    <option value="0.9">0,9x · Chậm rõ cho người cao tuổi</option>
+                    <option value="1" selected>1,0x · Chuẩn</option>
+                    <option value="1.1">1,1x · Nhanh nhẹ</option>
+                  </select>
+                </label>
+              </div>
+              <label>Câu đọc thử (gọi trực tiếp api.idg.vnpt.vn)
+                <input name="text" maxlength="400" value="Xin chào bác, cháu là trợ lý CareLoop gọi từ phòng khám ngoại trú để hỏi thăm sức khỏe hôm nay ạ.">
+              </label>
+              <button class="btn primary wide" type="submit">${icon('Volume2', 17)} Phát giọng thật VNPT SmartVoice</button>
+            </form>
+          </div>
+
+          <div class="vnpt-lab-block">
+            <h3>${icon('UserRoundCheck', 16)} VNPT eKYC · Xác thực giấy tờ & Liveness</h3>
+            <p class="hint" style="margin:4px 0 10px">Gọi thật <code>file-service/v1/addFile</code>, <code>card/liveness</code>, tùy chọn <code>ocr/id</code> và <code>face/compare</code>. Không lưu ảnh hoặc số CCCD thô trong CareLoop.</p>
+            <div class="vnpt-actions" style="margin-bottom:10px">
+              ${btn('ekycsample', 'Chạy thử VNPT eKYC thật (ảnh mẫu)', 'ShieldCheck', 'btn wide')}
+            </div>
+            <form id="ekyc-form" class="gov-form">
+              <div class="vnpt-two-col">
+                <label>Ảnh mặt trước CCCD / giấy tờ<input type="file" name="front" accept="image/png,image/jpeg,image/webp"></label>
+                <label>Ảnh mặt sau (tùy chọn · bật OCR)<input type="file" name="back" accept="image/png,image/jpeg,image/webp"></label>
+              </div>
+              <label>Ảnh chân dung (tùy chọn · bật so khớp 1:1)<input type="file" name="face" accept="image/png,image/jpeg,image/webp"></label>
+              <button class="btn wide" type="submit">${icon('UserRoundCheck', 17)} Xác thực ảnh qua VNPT eKYC</button>
+            </form>
+            <div id="ekyc-result" class="vnpt-live-box" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="vnpt-lab-block">
+            <h3>${icon('MessageSquareText', 16)} VNPT SmartBot · Hội thoại đã che G3</h3>
+            <form id="smartbot-form" class="gov-form">
+              <label>Bot ID (để trống nếu đã đặt VNPT_SMARTBOT_BOT_ID trong .env)
+                <input name="botId" maxlength="100" placeholder="Nhập Bot ID tạo trên cổng VNPT SmartBot">
+              </label>
+              <label>Câu thử nghiệm (tự động che họ tên, SĐT trước khi gửi)
+                <input name="text" maxlength="400" value="Cháu ơi bác Nguyễn Văn An muốn hỏi lịch tái khám tuần này" required>
+              </label>
+              <button class="btn wide" type="submit">${icon('Send', 16)} Gửi thử VNPT SmartBot</button>
+            </form>
+            <div id="smartbot-result" class="vnpt-live-box" hidden aria-live="polite"></div>
+          </div>
+
+          <h3>Thao tác VNPT HIS & vnCallbot</h3>
           <div class="vnpt-actions">
             ${btn('hispull', 'Đồng bộ lịch hẹn từ VNPT HIS', 'RefreshCw', 'btn primary wide')}
             ${btn('vncallbot', 'Đẩy chiến dịch S1 sang VNPT vnCallbot', 'PhoneForwarded', 'btn wide')}

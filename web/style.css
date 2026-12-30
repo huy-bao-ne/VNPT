@@ -1789,6 +1789,45 @@ body:has(dialog[open]) {
   display: grid;
   gap: 8px;
 }
+.vnpt-lab-block {
+  border: 1px solid #dfe8f6;
+  background: #f9fbff;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+}
+.vnpt-lab-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+}
+.vnpt-two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+.vnpt-live-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #f1f6ff;
+  border: 1px solid #d3e2fb;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.health-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-top: 1px solid #e0e9f7;
+}
+.health-line:first-of-type {
+  margin-top: 6px;
+}
 .detail-actions .btn + .btn {
   margin-top: 8px;
 }

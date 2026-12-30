@@ -8,7 +8,11 @@ CareLoop thay bệnh viện gọi điện hỏi thăm định kỳ bằng tiến
 
 ## v0.4.0
 
-**Hệ sinh thái VNPT → Cấu hình tích hợp** hiển thị riêng kho khóa vnFace, SmartVoice STT và SmartVoice TTS. Trạng thái dựa vào cấu hình cục bộ. Chưa xác nhận quyền API thực tế. [Cách nhập khóa trên Windows](deploy/README.md#khóa-vnface-và-smartvoice).
+**Hệ sinh thái VNPT → Cấu hình tích hợp & Trung tâm chạy thử API VNPT thật** hiển thị riêng trạng thái cấu hình và số ngày còn lại của khóa cho **vnFace**, **SmartVoice STT/TTS**, **SmartReader**, **VNPT eKYC** và **VNPT SmartBot**, kèm nút **Kiểm tra kết nối thật VNPT** (`POST /api/vnpt/health`) để gọi trực tiếp máy chủ VNPT AI và đo độ trễ thực tế:
+- **VNPT SmartVoice TTS v2** hỗ trợ đầy đủ **6 giọng đọc 3 miền** (`female_north`, `male_north`, `female_central`, `male_central`, `female_south`, `male_south`) và tốc độ `0,9x`–`1,1x` cho người cao tuổi, dùng trực tiếp trong cuộc gọi mô phỏng, đọc lại ca và phòng thử giọng (`POST /api/vnpt/smartvoice/test`).
+- **VNPT eKYC** (`src/vnpt/ekyc.js`, `POST /api/vnpt/ekyc/verify`) gọi trực tiếp `file-service/v1/addFile`, `ai/v1/card/liveness`, `ai/v1/ocr/id`, `ai/v1/face/liveness` và `ai/v1/face/compare` có chữ ký số IDG; luôn che số CCCD và không lưu ảnh giấy tờ thô trong CareLoop.
+- **VNPT SmartBot** (`src/vnpt/smartbot.js`, `POST /api/vnpt/smartbot/test`) luôn chạy cổng che danh tính G3 trước khi gửi câu thoại tới `assistant-stream.vnpt.vn/v1/conversation` (hỗ trợ cả JSON và SSE).
+- [Cách nhập khóa trên Windows](deploy/README.md#khóa-vnface-và-smartvoice).
 
 **Người bệnh → Nhật ký 60 ngày** cho phép nhập cân nặng và giờ ngủ, đối chiếu số đo từ lời kể, xem trung bình hai tuần và lập phiếu theo dõi. Số liệu minh họa nằm trong chế độ riêng. Mỗi tuần cần ít nhất 4 ngày có số đo để so sánh. Mốc cá nhân lấy 21 ngày có số đo kể từ lần đổi thuốc hoặc liều gần nhất. Đây là tính năng minh họa, chưa được thẩm định lâm sàng.
 
