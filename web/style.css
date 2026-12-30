@@ -1912,6 +1912,45 @@ body:has(dialog[open]) {
   color: #2f4b7c;
   font-weight: 550;
 }
+.outbound-monitor {
+  background: #ebfbf3;
+  border: 1.5px solid #9be5c4;
+  border-radius: 12px;
+  padding: 13px;
+  margin: 10px 0 12px;
+  display: grid;
+  gap: 8px;
+}
+.outbound-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #065f46;
+  font-size: 14px;
+}
+.outbound-status i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25);
+  flex-shrink: 0;
+}
+.outbound-monitor small {
+  margin: 0;
+  color: #047857;
+  line-height: 1.45;
+}
+.sim-helper-box {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed #d3dff2;
+}
+.sim-helper-title {
+  margin: 0 0 8px;
+  color: #5b6d89;
+  font-weight: 600;
+}
 .flow-picker {
   display: grid;
   gap: 10px;

@@ -35,13 +35,17 @@ const END_LABELS = {
   confirmed: 'Tuyệt vời! Bác đã xác nhận được hỗ trợ xong.',
 }
 
+const urlPerson = Number(new URLSearchParams(location.search).get('person'))
 const state = {
   session: null,
   people: [],
   voice: { tts: false, stt: false, defaultRegion: 'female_north', voices: [] },
   voiceBrandname: 'BV_NGOAITRU',
   revision: 0,
-  personId: Number(localStorage.patientPersonId) || 1,
+  personId:
+    (Number.isInteger(urlPerson) && urlPerson > 0
+      ? urlPerson
+      : Number(localStorage.patientPersonId)) || 1,
   ttsEnabled: localStorage.patientSound !== 'false',
   ttsRegion: localStorage.patientTtsRegion || '',
   ttsSpeed: Number(localStorage.patientTtsSpeed) || 0.9,

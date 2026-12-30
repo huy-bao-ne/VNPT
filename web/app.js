@@ -75,6 +75,7 @@ let data,
   level = 'all',
   query = '',
   call,
+  callPollTimer,
   busy = false,
   reader,
   recognition,
@@ -597,12 +598,16 @@ function preCallBanner(p, c) {
   return `<div class="precall-note">${icon('Pill', 15)} A1/A6 gợi ý: Đơn ${esc(p.med)} ước tính còn ~${left} viên cho ${p.days} ngày tới hẹn — nên nhắc bác đếm lại thuốc.</div>`
 }
 function conversation(c, speak = false, highlightTurn = 0) {
+  clearInterval(callPollTimer)
   recording = null
   call = c
   const p = person(c.person),
     active = !phases[c.phase]
   const related = c.caseId || data.cases.find((x) => x.callId === c.id)?.id || c.parent
-  const title = c.parent ? 'Gọi lại xác nhận' : 'Cuộc gọi hỏi thăm'
+  const isCallback = Boolean(c.parent)
+  const title = isCallback
+    ? 'Đang gọi tới ' + p.name + ' (#' + c.id + ')'
+    : 'Cuộc gọi hỏi thăm #' + c.id
   const who = active
     ? `<div class="between">${identity(p)}${ib('audio', sound ? 'Volume2' : 'VolumeX', sound ? 'Tắt đọc lời trợ lý' : 'Bật đọc lời trợ lý')}</div>`
     : identity(p)
@@ -626,31 +631,40 @@ function conversation(c, speak = false, highlightTurn = 0) {
         </div>
       </div>`
     : ''
+  const outboundMonitor =
+    isCallback && active
+      ? `<div class="outbound-monitor">
+          <div class="outbound-status"><i></i><b>Đã đổ chuông tới điện thoại Bác ${esc(p.name)}</b></div>
+          <small>Chờ người bệnh nghe máy và xác nhận. Màn hình này tự cập nhật trực tiếp theo câu trả lời của bác.</small>
+          <a class="btn primary wide" href="/patient?person=${c.person}" target="_blank" rel="noopener">${icon('PhoneCall', 17)} Mở điện thoại Bác ${esc(p.name)} để nghe máy ↗</a>
+        </div>`
+      : ''
   modal(
-    title + ' #' + c.id,
+    title,
     `${who}
-    <div class="brandname-banner">${icon('PhoneCall', 15)} <span><b>${esc(data.voiceBrandname || 'BV_NGOAITRU')}</b> · VNPT Voice Brandname (VinaPhone) · Hiện tên cơ sở y tế thay số lạ</span></div>
-    <div class="engine">${icon('AudioLines', 16)} ${data.voice.stt ? 'VNPT SmartVoice STT' : 'Micro trình duyệt'} · ${data.voice.tts ? 'VNPT SmartVoice TTS' : 'Giọng trình duyệt'} · ${data.chatModel ? 'VNPT GenAI / LLM' : 'AI phân loại ý định'}</div>
+    <div class="brandname-banner">${icon('PhoneCall', 15)} <span><b>${esc(data.voiceBrandname || 'BV_NGOAITRU')}</b> · VNPT Voice Brandname · Hiện tên phòng khám trên máy người bệnh</span></div>
+    ${outboundMonitor}
     ${preCallBanner(p, c)}
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
-          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'CareLoop' + (t.decision?.source === 'llm' ? ' · LLM' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Dự phòng' : '') + (t.decision?.note ? ' · A5' : '') : 'Người nghe'}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' : esc(p.name)}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
       )
       .join('')}</div>
     ${
       active
-        ? `<div class="choices">${choices(p)
-            .map((s, i) => btn('choice', esc(s), '', 'chip', i))
-            .join('')}</div>
-    <form id="reply"><input autocomplete="off" maxlength="500" id="text" required placeholder="Nhập lời người nghe…" aria-label="Lời người nghe">
+        ? `<div class="${isCallback ? 'sim-helper-box' : ''}">
+    ${isCallback ? `<small class="sim-helper-title">Hoặc đóng vai Bác ${esc(p.name)} trả lời nhanh ngay tại đây (khi chỉ test trên 1 màn hình):</small>` : ''}
+    <div class="choices">${choices(p)
+      .map((s, i) => btn('choice', esc(s), '', 'chip', i))
+      .join('')}</div>
+    <form id="reply"><input autocomplete="off" maxlength="500" id="text" required placeholder="Nhập lời Bác ${esc(p.name)} trả lời…" aria-label="Lời người nghe">
     ${ib('mic', 'Mic', 'Dùng micro cho dữ liệu giả lập')}<button aria-label="Gửi" class="btn primary">${icon('Send')}</button></form>
-    ${c.phase !== 'verify' ? '<label class="toggle"><input id="retain" type="checkbox"> Đồng ý lưu bản ghi lượt này nếu mở ca</label>' : ''}
-    <small id="mic-note">${data.voice.stt ? 'Bấm micro để ghi và gửi âm thanh đến VNPT.' : 'Chọn lưu để thu âm cục bộ rồi tự nhập lời. Nếu không, micro dùng dịch vụ trình duyệt.'}</small>
+    ${c.phase !== 'verify' && !isCallback ? '<label class="toggle"><input id="retain" type="checkbox"> Đồng ý lưu bản ghi lượt này nếu mở ca</label>' : ''}
     <div class="between bottom">
-      ${btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}
+      ${isCallback ? '<span></span>' : btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}
       <div class="actions">${canMiss ? btn('noanswer', 'Không bắt máy', 'ClockAlert', 'btn') : ''}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>
-    </div>`
+    </div></div>`
         : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>
            ${s4Controls}
            ${c.turns.map((t, i) => (t.observation ? btn('draft-measure', 'Đối chiếu lượt ' + (i + 1) + ' · ' + t.observation.value + ' ' + t.observation.unit, 'Activity', 'btn wide', i + 1) : '')).join('')}
@@ -663,8 +677,23 @@ function conversation(c, speak = false, highlightTurn = 0) {
   const focused = highlightTurn ? $(`[data-turn="${highlightTurn}"]`) : null
   if (focused) focused.scrollIntoView({ block: 'center' })
   else $('.chat').scrollTop = $('.chat').scrollHeight
-  if (active) $('#text').focus({ preventScroll: true })
-  if (speak && sound) read(c.turns.at(-1).text)
+  if (active && !isCallback) $('#text').focus({ preventScroll: true })
+  if (speak && sound && !isCallback) read(c.turns.at(-1).text)
+  if (active && isCallback) {
+    callPollTimer = setInterval(async () => {
+      if (!dialog.open || !call || call.id !== c.id || busy) return
+      try {
+        const latest = await api('calls/' + c.id)
+        if (
+          latest?.call &&
+          (latest.call.turns.length !== call.turns.length || latest.call.phase !== call.phase)
+        ) {
+          if (phases[latest.call.phase]) await refresh()
+          conversation(latest.call, false)
+        }
+      } catch {}
+    }, 1500)
+  }
 }
 function stopAudio() {
   if (recognition) {
@@ -1522,7 +1551,10 @@ document.addEventListener('change', (e) => {
     localStorage.ttsSpeed = String(ttsSpeed)
   }
 })
-dialog.addEventListener('close', stopAudio)
+dialog.addEventListener('close', () => {
+  clearInterval(callPollTimer)
+  stopAudio()
+})
 window.speechSynthesis?.getVoices()
 async function signIn() {
   const current = await api('session')
