@@ -1,0 +1,76 @@
+# Triển khai 4 khối dịch vụ MVP CareLoop theo Mục 5.3 của đề xuất (VNPT Cloud / Máy chủ trong nước)
+services:
+  # Khối 1: Ứng dụng gọi, điều phối phiên S1-S4, các tác vụ A1-A6, cổng thoại G1 (SmartVoice) và che danh tính G3
+  block1-call-agent:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      CARELOOP_BLOCK: call-agent
+      PORT: '3211'
+      VNPT_STT_TOKEN_ID: ${VNPT_STT_TOKEN_ID:-}
+      VNPT_STT_TOKEN_KEY: ${VNPT_STT_TOKEN_KEY:-}
+      VNPT_STT_ACCESS_TOKEN: ${VNPT_STT_ACCESS_TOKEN:-}
+      VNPT_TTS_TOKEN_ID: ${VNPT_TTS_TOKEN_ID:-}
+      VNPT_TTS_TOKEN_KEY: ${VNPT_TTS_TOKEN_KEY:-}
+      VNPT_TTS_ACCESS_TOKEN: ${VNPT_TTS_ACCESS_TOKEN:-}
+      CARELOOP_MODEL: ${CARELOOP_MODEL:-}
+      CARELOOP_CHAT_MODEL: ${CARELOOP_CHAT_MODEL:-}
+    depends_on:
+      - block4-postgres
+      - block4-seaweedfs
+
+  # Khối 2: Cổng API G2 & quản lý chính sách C1 (tương thích WSO2 API Manager / kiểm chứng JWT Scope theo openapi/careloop-v1.yaml)
+  block2-api-gateway:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports:
+      - '127.0.0.1:3210:3210'
+    environment:
+      CARELOOP_BLOCK: gateway
+      PORT: '3210'
+      CARELOOP_JWT_SECRET: ${CARELOOP_JWT_SECRET:-replace-in-production}
+    volumes:
+      - ../openapi/careloop-v1.yaml:/app/openapi/careloop-v1.yaml:ro
+      - careloop_data:/app/data
+    depends_on:
+      - block1-call-agent
+      - block3-records-portal
+
+  # Khối 3: Dịch vụ hồ sơ R1, quản lý ca S5, gửi thông báo S6, quét bảng Outbox mỗi giây và cổng web điều dưỡng
+  block3-records-portal:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    environment:
+      CARELOOP_BLOCK: records-portal
+      PORT: '3212'
+    volumes:
+      - careloop_data:/app/data
+    depends_on:
+      - block4-postgres
+      - block4-seaweedfs
+
+  # Khối 4a: PostgreSQL tách hai schema (d1_identity và d2_clinical) với hai tài khoản riêng biệt
+  block4-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: careloop
+      POSTGRES_USER: careloop_admin
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-careloop_local_only}
+    volumes:
+      - ./sql/init-schemas.sql:/docker-entrypoint-initdb.d/01-init-schemas.sql:ro
+      - pg_data:/var/lib/postgresql/data
+
+  # Khối 4b: Kho đối tượng tương thích S3 (SeaweedFS Apache 2.0, thay thế MinIO đã ngừng bảo trì) cho tệp ghi âm mã hóa D3
+  block4-seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    command: 'server -s3 -dir=/data'
+    volumes:
+      - s3_audio:/data
+
+volumes:
+  careloop_data:
+  pg_data:
+  s3_audio:

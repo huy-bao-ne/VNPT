@@ -11,7 +11,7 @@ const path = join(dir, 'bench.sqlite')
 const { db } = createStore(path, false)
 db.exec(`BEGIN;
  WITH RECURSIVE nums(n) AS (SELECT 13 UNION ALL SELECT n+1 FROM nums WHERE n<10000)
- INSERT INTO people(id,name,year,sex,med,daily,days,relative,lookup) SELECT n,'Khách mẫu '||n,1954,'Nữ','Amlodipin',1,7,0,'khach mau '||n||' nb-'||printf('%04d',n) FROM nums;
+ INSERT OR IGNORE INTO people(id,name,year,sex,med,daily,days,relative,lookup) SELECT n,'Khách mẫu '||n,1954,'Nữ','Amlodipin',1,7,0,'khach mau '||n||' nb-'||printf('%04d',n) FROM nums;
  WITH RECURSIVE nums(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM nums WHERE n<100000)
  INSERT INTO calls(person,created,phase,turns) SELECT (n%10000)+1,unixepoch()*1000-(100001-n)*60000,CASE WHEN n%5=0 THEN 'case' ELSE 'done' END,'[]' FROM nums;
  INSERT INTO cases(person,callId,issue,priority,detail,quote,created,deadline,status,taken,closed)

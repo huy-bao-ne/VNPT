@@ -1,79 +1,55 @@
-# CareLoop · Bản thử cổng điều dưỡng
+# CareLoop · Trợ lý thoại AI và cổng điều dưỡng theo dõi sau khám
 
-Bản thử cho đội 2 Con Báo UIT, VNPT AI Hackathon Track 1. Phạm vi là vòng hỏi thăm người bệnh ngoại trú sau khám, phát hiện vấn đề, tiếp nhận và gọi lại xác nhận kết quả theo mục 5.3 của đề xuất.
+Bản MVP Vòng 2 của đội **2 Con Báo UIT** (VNPT AI Hackathon Track 1). Hiện thực hóa kiến trúc 4 khối dịch vụ (27 thành phần chức năng), 60 hồ sơ mạn tính và bộ 450 câu thử theo đề xuất.
 
-**Chỉ dùng hồ sơ, số đo và lời thoại giả.** Không có cuộc gọi, SMS hay tín hiệu cấp cứu thật. Bộ luật minh họa có thể nhận sai hoặc bỏ sót. Không dùng bản này để theo dõi sức khỏe hay ra quyết định y tế.
+**Chỉ dùng hồ sơ, số đo và lời thoại giả lập.** Không thực hiện cuộc gọi viễn thông, SMS hay tín hiệu cấp cứu thật. Không dùng bản này để theo dõi sức khỏe hay ra quyết định y tế.
 
 ## Chạy trên máy
 
-Cần Node.js 24 trở lên. Trên Windows có thể mở `CareLoop.cmd`, hoặc cài gói và chạy từ PowerShell rồi truy cập [CareLoop](http://127.0.0.1:3210):
+Cần Node.js 24 trở lên. Mở `CareLoop.cmd` trên Windows hoặc chạy từ PowerShell rồi truy cập [http://127.0.0.1:3210](http://127.0.0.1:3210):
 
 ```powershell
 npm.cmd ci
 npm.cmd start
 ```
 
-Dữ liệu mẫu khởi tạo một lần trong `data/demo.sqlite`. Để mở một phiên sạch ở cổng khác mà vẫn giữ bản cũ:
+Triển khai theo mô hình 4 khối container (Ứng dụng gọi & Agent, Cổng API G2, Hồ sơ & Cổng web, PostgreSQL tách 2 schema + SeaweedFS S3):
 
 ```powershell
-$env:PORT = "3211"
-$env:CARELOOP_DB = "data/demo-$([DateTime]::Now.Ticks).sqlite"
-node server.js
+docker compose -f deploy/docker-compose.yml up --build
 ```
 
-## Kịch bản trình diễn khoảng 2–3 phút
+## Các phân hệ trên cổng web
 
-1. Chọn **Mô phỏng cuộc gọi** và hồ sơ Nguyễn Thị Lan (chú ý dòng gợi ý đếm thuốc trước cuộc gọi). Bấm **Bắt đầu cuộc gọi**, chọn **1954**. Thử nhập sai năm sinh hai lần ở cuộc khác để xem cách dừng xác minh mà không nhắc tới bệnh hay thuốc.
-2. Chọn **Chiều mang dép thấy hơi chật.** Trợ lý hỏi lại, chọn **Chân bác sưng lên.** Mở ca vừa tạo, xem **Phiếu tóm tắt A4** bên dưới thông tin ca và bấm vào một dòng tóm tắt để nhảy tới đúng lượt lời thoại gốc.
-3. Bấm **Tiếp nhận ca** rồi **Gọi lại xác nhận**, xác minh năm sinh. Chọn **Chưa được hỗ trợ.** để thấy ca vẫn mở, sau đó gọi lại và chọn **Đã được hỗ trợ rồi.** để đóng ca (hoặc đóng thủ công kèm lý do cụ thể).
-4. Mở cuộc mới và bấm **Phím 5 · Báo khẩn** ngay ở bước hỏi năm sinh. Mở nhật ký ca để xem thông báo mô phỏng cho người trực và người thân (nếu hồ sơ có đồng ý), cùng cảnh báo dự phòng tự động sau 45 giây chưa nhận ca.
-5. Thử câu đếm thuốc **Còn hai viên, tuần sau con bác mới về.** hoặc đọc huyết áp **Huyết áp sáng nay 165/98.** Mở mục **Người bệnh**, chọn hồ sơ **Trần Văn Minh (`NB-0002`)** để xem mốc riêng 21 lần đo đầu và cảnh báo xu hướng tăng chậm theo CUSUM (`h = 10`).
-6. Mở cuộc gọi mới và bấm **Không bắt máy** qua các lượt gọi nhắc liên tiếp để xem 4 bậc xử lý gọi nhỡ S1 (hẹn 15 phút, 60 phút kèm SMS, nhắn người thân chưa phải báo khẩn, và mở ca sau 2 ngày).
+1. **Tổng quan & Quản lý ca (`S5`, `A4`):** Hàng đợi ưu tiên có hạn xử lý (90 giây ca khẩn, 2 giờ ưu tiên, 24 giờ thường), **Phiếu tóm tắt A4** gắn từng dòng với lượt lời thoại gốc, tiếp nhận ca và gọi lại xác nhận trước khi đóng.
+2. **Người bệnh — 60 hồ sơ mẫu (`R1`, `D1/D2`, `S3`, `A6`, `G2`):** Tách kho danh tính `D1` với kho lâm sàng ẩn danh `D2` (`pseudoId`), biểu đồ huyết áp khóa mốc 21 lần đo đầu kèm thống kê **CUSUM (`h = 10`)**, ước tính thuốc `A6` trước cuộc gọi, và mô phỏng nhận số đo từ máy đo / đồng hồ thông minh qua cổng `G2`.
+3. **Lịch gọi S1 & Thông báo S6 (`Outbox N1`):** Lập lịch theo nhóm nguy cơ (2 cuộc/tuần hoặc 1 cuộc/tuần), hàng đợi 4 bậc gọi nhỡ S1 (15 phút, 60 phút kèm SMS, nhắn người thân chưa phải báo khẩn, mở ca sau 2 ngày) và hộp thư thông báo ghi cùng giao dịch qua bảng `Outbox`.
+4. **Kho D1–D3 & Khóa (`D3`, `C3`, `S4`, `G2`):** Mỗi đoạn ghi âm mã hóa **AES-256-GCM** bằng một khóa 256-bit riêng; hỗ trợ giải mã có kiểm quyền kèm ghi `audit_log` và **Hủy khóa C3** (crypto-shredding) khiến tệp mã hóa không thể mở lại. Liên hệ khẩn của phiên gọi chỉ giữ tạm trong RAM của `S4`.
+5. **Phác đồ lâm sàng `C4`:** Duyệt phiên bản ngưỡng cảnh báo và bộ câu hỏi bác sĩ cho 4 nhóm bệnh (`THA-v2.1`, `STM-v1.4`, `DTD-v1.8`, `COPD-v1.2`), cấu hình lịch trực chính, trực dự phòng 45 giây, trạm y tế xã và tên hiển thị `Voice Brandname`.
+6. **Đo kiểm & 27 khối (`O1/O2`):** Chạy trực tiếp bộ **450 câu thử** (300 khẩn, 150 phủ định/mơ hồ tách riêng 3 vùng Bắc, Trung, Nam), kiểm chứng che danh tính `G3` trên 50 tên thuốc/bệnh, theo dõi ngưỡng chạy nháp `0,5s -> 0,7s` + câu đệm trung tính, xuất `/metrics` chuẩn Prometheus và `/openapi.yaml` chuẩn OpenAPI 3.1 cho WSO2.
 
-## Cấu trúc
+## Cấu trúc thư mục
 
-| Thành phần                        | Chức năng                                                                                          |
-| --------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `server.js`                       | Máy chủ HTTP nội bộ trên `127.0.0.1`, phục vụ giao diện, API ca trực và cổng thoại                 |
-| `web/`                            | Giao diện điều dưỡng tiếng Việt, ghi âm WAV 16 kHz hoặc Web Speech, danh sách ca và hồ sơ          |
-| `src/dialogue.js`                 | Xác minh năm sinh, luật khẩn S2 tách vế phủ định/mơ hồ, đếm thuốc A6, xử lý gọi lại                |
-| `src/assistant.js`                | Phân loại ý định A2 (TF-IDF cục bộ hoặc LLM), chặn câu hỏi đổi liều/kê đơn, kiểm tra nền A5        |
-| `src/safety.js`                   | Che danh tính G3 (họ tên không dấu/lệch âm, địa chỉ, SĐT, giữ tên thuốc) và kiểm tra khẩn A3       |
-| `src/cusum.js`                    | Khóa mốc huyết áp 21 lần đầu, xét ngưỡng tuyệt đối, tính CUSUM (`h = 10`) và ước tính thuốc A6     |
-| `src/summary.js`                  | Lập phiếu tóm tắt A4 gắn từng dòng với lượt lời thoại gốc và hàm đối chiếu sai lệch                |
-| `src/voice.js`                    | Kết nối VNPT SmartVoice STT v3 và TTS v2, kiểm tra định dạng WAV, giới hạn luồng và cache âm thanh |
-| `src/store.js`                    | 12 hồ sơ mạn tính và chuỗi huyết áp mẫu trên SQLite WAL, quản lý ca, sự kiện S4 và gọi nhỡ S1      |
-| `src/database.js`, `src/views.js` | Hàng đợi worker tách luồng ghi ưu tiên việc khẩn và 2 luồng đọc phân trang                         |
-| `src/alerts.js`                   | Tiến trình con quét ca khẩn mỗi giây, ghi cảnh báo dự phòng một lần sau 45 giây                    |
-| `tests/`                          | Kiểm thử luồng nghiệp vụ, SmartVoice, bộ chỉ tiêu mục 4.3, trình duyệt và chịu tải                 |
+| Đường dẫn                                       | Nội dung                                                                                               |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `server.js`                                     | Cổng HTTP nội bộ (`127.0.0.1`), điều phối phiên gọi, kiểm quyền JWT G2 và phục vụ giao diện            |
+| `datasets/`                                     | `profiles-60.js` (60 hồ sơ & đơn mẫu) và `sentences-450.js` (450 câu thử Bắc · Trung · Nam)            |
+| `src/dialogue.js`, `src/assistant.js`           | Xác minh năm sinh, luật khẩn `S2` tách vế, đếm thuốc `A6`, chọn nhánh `A2` và đối chiếu nền `A5`       |
+| `src/safety.js`                                 | Che danh tính `G3` (khớp không dấu/lệch âm, giữ 50 tên thuốc/bệnh) và nhánh `A3` theo JSON Schema      |
+| `src/cusum.js`, `src/summary.js`                | Mốc huyết áp 21 lần đầu, thống kê `S3` CUSUM (`h = 10`), phiếu tóm tắt `A4` dẫn câu gốc                |
+| `src/voice.js`                                  | Kết nối VNPT SmartVoice STT v3 và TTS v2, kiểm tra WAV 16 kHz, giới hạn luồng và bộ đệm                |
+| `src/security/`                                 | `tokens.js` (JWT G2 & gói phiên RAM), `emergency-vault.js` (S4 RAM), `audio-vault.js` (D3 AES-256-GCM) |
+| `src/clinical/`                                 | `governance.js` (4 phác đồ C4 & ca trực) và `scheduler.js` (lịch gọi S1 & bài toán đơn vị)             |
+| `src/observability/`                            | `metrics.js` (độ trễ P50/P95, chạy nháp, `/metrics` Prometheus) và `benchmark.js` (kiểm định 450 câu)  |
+| `src/store.js`, `src/views.js`, `src/alerts.js` | Kho dữ liệu D1/D2/D3, bảng `Outbox`, nhật ký kiểm toán và tiến trình con `S4` quét mỗi giây            |
+| `web/`                                          | Giao diện điều dưỡng (`app.js`, `portal-views.js`, `voice-client.js`, `style.css`)                     |
+| `openapi/careloop-v1.yaml`                      | Đặc tả OpenAPI 3.1 giữ nguyên tên quyền (scopes) cho cổng WSO2 API Manager                             |
+| `deploy/`                                       | `docker-compose.yml` 4 khối MVP, `Dockerfile` và `sql/init-schemas.sql` tách 2 schema PostgreSQL       |
+| `tests/`                                        | Kiểm thử nghiệp vụ, SmartVoice, kiến trúc bảo mật D1–D3/G2, bộ 450 câu, trình duyệt và chịu tải        |
 
-### API cục bộ
+## Cấu hình tùy chọn & Kiểm thử
 
-Gửi JSON với `Content-Type: application/json` (riêng `/api/voice/stt` nhận `audio/wav` PCM mono 16-bit, 16 kHz).
-
-| Phương thức và đường dẫn        | Nội dung                                                                                |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| `GET /api/state`                | Danh sách hồ sơ, cuộc gọi, ca đang lọc, thống kê 5 ngày và nhật ký gần đây              |
-| `GET /api/status`               | Trạng thái cấu hình SmartVoice, LLM và độ bận của các hàng đợi worker                   |
-| `GET /api/people/:id`           | Chi tiết hồ sơ, ước tính thuốc A6, chuỗi huyết áp, chỉ số CUSUM và lịch sử ca           |
-| `GET /api/cases/:id`            | Thông tin ca, phiếu tóm tắt A4 dẫn câu gốc và nhật ký sự kiện                           |
-| `POST /api/calls`               | `{"person":1}` để gọi hỏi thăm, hoặc `{"parent":36}` để gọi lại xác nhận ca đã nhận     |
-| `GET /api/calls/:id`            | Trạng thái, các lượt lời thoại và phiếu tóm tắt của một cuộc gọi                        |
-| `POST /api/calls/:id/turn`      | `{"text":"1954","version":1}` gửi lượt trả lời mới theo số phần tử hiện tại của `turns` |
-| `POST /api/calls/:id/no-answer` | `{}` ghi nhận lượt gọi không bắt máy và tăng bậc nhắc gọi S1                            |
-| `POST /api/calls/:id/end`       | `{}` kết thúc cuộc gọi đang mở                                                          |
-| `POST /api/cases/:id/take`      | `{}` điều dưỡng tiếp nhận ca                                                            |
-| `POST /api/cases/:id/close`     | `{"note":"Đã xác nhận tại quầy."}` đóng ca thủ công với lý do từ 8 đến 500 ký tự        |
-| `POST /api/voice/stt`           | Nhận dữ liệu nhị phân WAV 16 kHz, trả về `{"transcript":"..."}` qua VNPT SmartVoice     |
-| `POST /api/voice/tts`           | `{"callId":1,"version":1}` hoặc `{"caseId":1}` trả về âm thanh WAV từ VNPT SmartVoice   |
-
-### SmartVoice và mô hình cục bộ tùy chọn
-
-Sao chép `.env.example` thành `.env` trên máy cá nhân để điền khóa `VNPT_STT_*` và `VNPT_TTS_*` khi thử giọng thật của VNPT SmartVoice (không đưa `.env` vào Git). Khi chưa điền khóa, giao diện tự dùng giọng đọc và micro của trình duyệt.
-
-Mặc định phần hội thoại và kiểm tra an toàn chạy bằng luật cùng bộ phân loại cục bộ. Nếu có máy chủ tương thích OpenAI JSON Schema tại `http://127.0.0.1:11434/v1/chat/completions`, có thể đặt `CARELOOP_MODEL` (cho A3) và `CARELOOP_CHAT_MODEL` (cho A2). Mô hình chỉ trả nhãn JSON để chọn nhánh câu đã duyệt, không phát câu tự sinh; quá thời gian chờ hoặc sai schema đều quay về luồng cục bộ.
-
-### Kiểm thử
+Sao chép `.env.example` thành `.env` khi thử khóa thật của VNPT SmartVoice (`VNPT_STT_*`, `VNPT_TTS_*`) hoặc mô hình JSON Schema cục bộ tại `127.0.0.1:11434` (`CARELOOP_MODEL`, `CARELOOP_CHAT_MODEL`).
 
 ```powershell
 npm.cmd test
@@ -81,12 +57,4 @@ npm.cmd run test:ui
 npm.cmd run test:load
 ```
 
-`npm.cmd test` chạy toàn bộ kiểm thử luồng nghiệp vụ, tích hợp SmartVoice và bộ đánh giá kỹ thuật theo mục 4.3. `test:ui` chạy Playwright Core trên Microsoft Edge có sẵn (đổi bằng `BROWSER_CHANNEL`, đặt `SHOTS=1` để xuất ảnh vào `test-results/`).
-
-## Việc tiếp theo cho đội
-
-1. Nối đường gọi SIP/Voice Brandname thử nghiệm khi được cấp đầu số, lưu tệp âm thanh mã hóa theo từng lượt với hạn tự xóa và đo độ trễ thực tế trên đường thoại.
-2. Mở rộng bộ câu thử theo ba vùng giọng Bắc, Trung, Nam với bản thu âm người cao tuổi thật có đồng ý.
-3. Hoàn thiện lớp phân quyền WSO2/Keycloak và tách ba kho dữ liệu riêng (danh tính, sức khỏe, ghi âm) trước khi thử nghiệm lâm sàng. Không mở cổng bản demo này ra mạng công cộng.
-
-Giao diện dùng Inter (OFL 1.1) và Lucide (ISC, kèm điều khoản MIT cho phần kế thừa).
+Giao diện dùng Inter (OFL 1.1) và Lucide (ISC/MIT).

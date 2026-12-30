@@ -1504,6 +1504,181 @@ body:has(dialog[open]) {
   flex-wrap: wrap;
   gap: 8px;
 }
+.mono {
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  color: #3b527e;
+}
+.brandname-pill {
+  background: #eaf0ff;
+  color: #2c54d8;
+  font-size: 11.5px;
+  font-weight: 630;
+  padding: 3px 9px;
+  border-radius: 100px;
+}
+.sub-stat {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted);
+  margin-left: auto;
+  text-align: right;
+  max-width: 58%;
+}
+.table-wrap {
+  max-height: 70dvh;
+  overflow: auto;
+}
+.sched-row,
+.clip-row,
+.arch-row {
+  display: grid;
+  align-items: center;
+  gap: 12px;
+  padding: 14px var(--px);
+  border-bottom: 1px solid #edf0f5;
+}
+.sched-row {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto;
+}
+.clip-row {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-inline: 0;
+}
+.arch-row {
+  grid-template-columns: 46px minmax(0, 1fr) auto;
+}
+.arch-code {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border-radius: 9px;
+  background: #eaf0ff;
+  color: #2850d4;
+  font-weight: 700;
+  font-size: 13px;
+}
+.sched-who {
+  min-width: 0;
+}
+.sched-who b,
+.audit-item b {
+  display: block;
+  font-size: 13.5px;
+}
+.audit-list {
+  display: grid;
+  gap: 10px;
+  max-height: 62dvh;
+  overflow: auto;
+}
+.audit-item {
+  border: 1px solid #e6ecf7;
+  background: #fafcff;
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.audit-item p {
+  font-size: 12.5px;
+  color: #2b3b57;
+  margin: 5px 0;
+}
+.proto-card {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 14px;
+  background: #fcfdff;
+}
+.proto-card > .between {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.q-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: #3d4e6b;
+}
+.q-list li {
+  margin: 4px 0;
+}
+.gov-form {
+  display: grid;
+  gap: 11px;
+}
+.gov-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 560;
+  color: #364663;
+}
+.gov-form input,
+.gov-form textarea {
+  width: 100%;
+  margin: 0;
+}
+.split-stores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 10px 0;
+}
+.split-stores > div,
+.device-box {
+  border: 1px solid #e2e9f7;
+  background: #f7f9fe;
+  border-radius: 10px;
+  padding: 9px 11px;
+}
+.split-stores b {
+  font-size: 13px;
+}
+.d3-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 11.5px;
+  font-weight: 570;
+  color: #1e56c8;
+  background: #e6eeff;
+  padding: 6px 10px;
+  border-radius: 8px;
+  width: 100%;
+  justify-content: center;
+}
+.d3-pill.shredded {
+  background: #ffeaed;
+  color: #c92d42;
+}
+a.btn {
+  text-decoration: none;
+  color: var(--ink);
+}
+@media (max-width: 760px) {
+  .brandname-pill {
+    display: none;
+  }
+  .sched-row {
+    grid-template-columns: 1fr auto;
+  }
+  .sched-next {
+    grid-column: 1/-1;
+  }
+  .arch-row {
+    grid-template-columns: 42px 1fr;
+  }
+  .arch-row .pill {
+    grid-column: 1/-1;
+  }
+  .split-stores {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 520px) {
   .vitals-grid {
     grid-template-columns: 1fr;

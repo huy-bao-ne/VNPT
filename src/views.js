@@ -1,6 +1,7 @@
 import { normalize } from './dialogue.js'
 import { analyzeReadings, estimateMedication } from './cusum.js'
 import { buildSummary, verifySummary } from './summary.js'
+import { buildScheduleView } from './clinical/scheduler.js'
 
 export function createViews(db) {
   const one = (sql, ...args) => db.prepare(sql).get(...args)
@@ -39,13 +40,23 @@ export function createViews(db) {
   }
 
   const getPerson = (id) => one('SELECT * FROM people WHERE id=?', id)
+
   function attachSummary(item) {
     if (!item?.callId) return item
     const rawCall = one('SELECT id,phase,parent,turns FROM calls WHERE id=?', item.callId)
     if (!rawCall) return item
     const parsed = { ...rawCall, turns: JSON.parse(rawCall.turns) }
     const summary = buildSummary(parsed, item)
-    return { ...item, summary, summaryVerified: verifySummary(parsed, summary).valid }
+    const clip = one(
+      'SELECT c.clipId,c.algorithm,c.encryptedBytes,k.destroyedAt FROM d3_clips c LEFT JOIN d3_keys k ON k.clipId=c.clipId WHERE c.caseId=? LIMIT 1',
+      item.id,
+    )
+    return {
+      ...item,
+      summary,
+      summaryVerified: verifySummary(parsed, summary).valid,
+      audioClip: clip || null,
+    }
   }
 
   function timeline(id) {
@@ -56,13 +67,35 @@ export function createViews(db) {
       item: enriched,
       person: getPerson(item.person),
       events: all('SELECT * FROM events WHERE caseId=? ORDER BY id DESC LIMIT 100', id),
+      notifications: all(
+        'SELECT * FROM notifications WHERE caseId=? ORDER BY id DESC LIMIT 20',
+        id,
+      ),
     }
   }
 
   function profile(id, offset = 0) {
     const person = getPerson(id)
     if (!person) throw Object.assign(Error('Không tìm thấy hồ sơ'), { status: 404 })
-    const series = all('SELECT at,sys,dia,callId FROM readings WHERE person=? ORDER BY at,id', id)
+    const d1 = one('SELECT * FROM d1_identity WHERE id=?', id)
+    const d2 = person.pseudoId
+      ? one('SELECT * FROM d2_clinical WHERE pseudoId=?', person.pseudoId)
+      : null
+    const proto = one(
+      'SELECT * FROM clinical_protocols WHERE code=?',
+      person.protocol || 'THA-v2.1',
+    )
+    const customLimits = proto
+      ? {
+          safeSys: [proto.safeSysMin, proto.safeSysMax],
+          alertSys: [proto.alertSysMin, proto.alertSysMax],
+          urgentSys: [proto.urgentSysMin, proto.urgentSysMax],
+        }
+      : {}
+    const series = all(
+      'SELECT at,sys,dia,pulse,weight,source,callId FROM readings WHERE person=? ORDER BY at,id',
+      id,
+    )
     const lastAnswered =
       one(
         "SELECT max(id) m FROM calls WHERE person=? AND phase NOT IN ('missed','verify','ended')",
@@ -71,7 +104,9 @@ export function createViews(db) {
     const missedStreak = count("calls WHERE person=? AND id>? AND phase='missed'", id, lastAnswered)
     return {
       person,
-      vitals: analyzeReadings(series),
+      separatedStores: { d1, d2 },
+      protocol: proto ? { ...proto, questions: JSON.parse(proto.questions) } : null,
+      vitals: analyzeReadings(series, customLimits),
       readings: series.slice(-28),
       medication: estimateMedication(person),
       missedStreak,
@@ -82,6 +117,58 @@ export function createViews(db) {
       ),
       total: count('cases WHERE person=?', id),
     }
+  }
+
+  function schedule() {
+    const allPeople = all('SELECT * FROM people ORDER BY id')
+    const recentCalls = all(
+      'SELECT id,person,created,phase,parent FROM calls ORDER BY id DESC LIMIT 500',
+    )
+    const openCases = all(
+      "SELECT id,person,priority,status,issue FROM cases WHERE status!='closed'",
+    )
+    const notifications = all('SELECT * FROM notifications ORDER BY id DESC LIMIT 25')
+    return {
+      ...buildScheduleView(allPeople, recentCalls, openCases),
+      notifications,
+    }
+  }
+
+  function governance() {
+    const protocols = all('SELECT * FROM clinical_protocols ORDER BY code').map((r) => ({
+      ...r,
+      questions: JSON.parse(r.questions || '[]'),
+    }))
+    const roster = Object.fromEntries(
+      all('SELECT key,value FROM clinical_config').map((r) => [r.key, r.value]),
+    )
+    return { protocols, roster }
+  }
+
+  function vault() {
+    const clips = all(
+      `SELECT c.*, k.destroyedAt,
+        (SELECT issue FROM cases WHERE cases.id=c.caseId) AS issue
+       FROM d3_clips c
+       LEFT JOIN d3_keys k ON k.clipId=c.clipId
+       ORDER BY c.createdAt DESC, c.clipId DESC
+       LIMIT 30`,
+    )
+    const audits = all('SELECT * FROM audit_log ORDER BY id DESC LIMIT 35')
+    const outboxStats = {
+      pending: count("outbox WHERE status='pending'"),
+      dispatched: count("outbox WHERE status='dispatched'"),
+    }
+    const storeCounts = {
+      d1Records: count('d1_identity'),
+      d2Records: count('d2_clinical'),
+      d3Clips: count('d3_clips'),
+      d3ActiveKeys: count('d3_keys WHERE destroyedAt IS NULL'),
+      d3ShreddedKeys: count('d3_keys WHERE destroyedAt IS NOT NULL'),
+      notifications: count('notifications'),
+      audits: count('audit_log'),
+    }
+    return { clips, audits, outboxStats, storeCounts }
   }
 
   function snapshot(params = {}) {
@@ -144,15 +231,17 @@ export function createViews(db) {
     const cases = table === 'cases' ? list.map(attachSummary) : [],
       calls = table === 'calls' ? list : []
     const roster = table === 'people' ? list : all('SELECT * FROM people ORDER BY id LIMIT 20')
-    const people = new Map(roster.map((p) => [p.id, p]))
+    const peopleMap = new Map(roster.map((p) => [p.id, p]))
     for (const c of [...cases, ...calls])
-      if (!people.has(c.person)) people.set(c.person, getPerson(c.person))
+      if (!peopleMap.has(c.person)) peopleMap.set(c.person, getPerson(c.person))
     const values = metrics()
+    const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
     return {
       now: Date.now(),
       revision: revision(),
       values,
-      people: [...people.values()],
+      voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
+      people: [...peopleMap.values()],
       catalog: roster.map((p) => p.id),
       cases,
       calls,
@@ -172,5 +261,5 @@ export function createViews(db) {
       db.exec('COMMIT')
     }
   }
-  return { state, revision, timeline, profile }
+  return { state, revision, timeline, profile, schedule, governance, vault }
 }

@@ -1,5 +1,12 @@
 import { recordVoice, playVoice } from './voice-client.js'
+import {
+  renderSchedulePage,
+  renderVaultPage,
+  renderGovernancePage,
+  renderBenchmarkPage,
+} from './portal-views.js'
 import icons from './icons.js'
+
 const $ = (s) => document.querySelector(s)
 const dialog = $('dialog')
 const icon = (name, size = 18) =>
@@ -23,7 +30,8 @@ const when = (ms) => time(ms) + ' · ' + short(ms)
 let index = 1,
   seq = 0,
   searchTimer,
-  extraPeople = new Map()
+  extraPeople = new Map(),
+  subViewData = null
 const person = (id) => data.people.find((p) => p.id === id) || extraPeople.get(id)
 const age = (p) => Number(date(Date.now(), { year: 'numeric' })) - p.year + ' tuổi'
 const priority = ['Khẩn cấp', 'Ưu tiên', 'Thường']
@@ -41,7 +49,11 @@ const nav = [
   ['home', 'LayoutDashboard', 'Tổng quan'],
   ['cases', 'Inbox', 'Quản lý ca'],
   ['people', 'Users', 'Người bệnh'],
+  ['schedule', 'CalendarClock', 'Lịch gọi S1'],
   ['history', 'History', 'Lịch sử gọi'],
+  ['vault', 'ShieldCheck', 'Kho D1–D3 & Khóa'],
+  ['governance', 'Stethoscope', 'Phác đồ C4'],
+  ['benchmark', 'ListChecks', 'Đo kiểm & 27 khối'],
 ]
 let data,
   selected,
@@ -70,6 +82,9 @@ const avatar = (p) =>
     .join('')}</span>`
 const identity = (p) =>
   `<span class="identity">${avatar(p)}<span><b>${p.name}</b><small>${p.sex} · ${age(p)}</small></span></span>`
+
+const viewHelpers = { esc, icon, btn, when, pid, code }
+
 function toast(message) {
   if (dialog.open) {
     const feedback = $('.feedback')
@@ -103,6 +118,7 @@ async function go(next, tab = 'open', id) {
   level = 'all'
   query = ''
   selected = id
+  subViewData = null
   document.body.classList.remove('show-menu')
   index = 1
   await refresh()
@@ -113,11 +129,11 @@ function chrome() {
   $('aside').innerHTML = `<div class="brand"><img src="/logo.svg" alt="">CareLoop</div>
     <nav>${nav.map(([id, i, label]) => btn('go', label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''), i, 'nav ' + (page === id ? 'current' : ''), id)).join('')}${btn('monitor', 'Vận hành', 'Activity', 'nav')}</nav>
     <div class="side-bottom">
-    <div class="demo"><b>${icon('FlaskConical', 16)} Chế độ mô phỏng</b><small>Chỉ dùng dữ liệu mẫu.<br>Không gọi điện thật.</small>
+    <div class="demo"><b>${icon('FlaskConical', 16)} Chế độ mô phỏng</b><small>60 hồ sơ · 450 câu thử.<br>Không gọi điện thật.</small>
     <svg viewBox="0 0 200 45" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 13 }, (_, j) => `<path d="M-5 ${18 + j * 2} Q40 ${1 + j * 4} 91 ${25 + j} T205 ${3 + j * 3}" stroke="#527dfa" stroke-width="1" fill="none" opacity=".21"/>`).join('')}</svg></div>
     ${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav')}${btn('settings', 'Cài đặt', 'Settings', 'nav')}</div>`
   $('header').innerHTML =
-    `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú</div>
+    `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">${esc(data.voiceBrandname || 'BV_NGOAITRU')}</span></div>
     <div class="toolbar right"><span class="online"><i></i>Đang trực</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
     <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">MA</span><span>Minh Anh<small>Điều dưỡng</small></span>${icon('ChevronDown', 16)}</button></div>`
 }
@@ -169,9 +185,24 @@ function render() {
     month: 'long',
     year: 'numeric',
   })
-  $('main').innerHTML =
-    `<div class="heading"><div><h1>${title}</h1><div class="date">${icon('CalendarDays', 16)}${today[0].toUpperCase() + today.slice(1)}</div></div>
-    ${btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary')}</div>
+  const headerHtml = `<div class="heading"><div><h1>${title}</h1><div class="date">${icon('CalendarDays', 16)}${today[0].toUpperCase() + today.slice(1)}</div></div>
+    ${btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary')}</div>`
+
+  if (['schedule', 'vault', 'governance', 'benchmark'].includes(page)) {
+    const bodyHtml = !subViewData
+      ? empty('Đang tải phân hệ…')
+      : page === 'schedule'
+        ? renderSchedulePage(subViewData, viewHelpers)
+        : page === 'vault'
+          ? renderVaultPage(subViewData, viewHelpers)
+          : page === 'governance'
+            ? renderGovernancePage(subViewData, viewHelpers)
+            : renderBenchmarkPage(subViewData, viewHelpers)
+    $('main').innerHTML = headerHtml + bodyHtml
+    return
+  }
+
+  $('main').innerHTML = `${headerHtml}
     ${page === 'home' ? metrics() : ''}
     ${
       ['home', 'cases'].includes(page)
@@ -180,7 +211,7 @@ function render() {
     <div id="tools" hidden>${searchField()}<select id="level" aria-label="Mức ưu tiên"><option value="all">Mọi mức</option>${priority.map((s, i) => '<option value="' + i + '">' + s + '</option>').join('')}</select></div>
     <div class="tabs">${[['open', 'Tất cả'], ['new', 'Chờ tiếp nhận'], ['taken', 'Đang xử lý'], ...(page === 'cases' ? [['closed', 'Đã đóng']] : [])].map(([id, t]) => btn('tab', t, '', 'tab', id)).join('')}</div>
     <div id="rows"></div><div id="pager"></div></section><section class="card detail" id="detail"></section></div>`
-        : `<section class="card catalog"><div class="panel-title"><h2>${page === 'people' ? 'Hồ sơ mẫu' : 'Nhật ký cuộc gọi'}</h2>${searchField()}</div><div id="rows"></div><div id="pager"></div></section>`
+        : `<section class="card catalog"><div class="panel-title"><h2>${page === 'people' ? 'Hồ sơ người bệnh (60 mẫu)' : 'Nhật ký cuộc gọi'}</h2>${searchField()}</div><div id="rows"></div><div id="pager"></div></section>`
     }`
   $('#query').value = query
   if ($('#level')) {
@@ -190,9 +221,10 @@ function render() {
   rows()
 }
 function searchField() {
-  return `<label class="search">${icon('Search', 16)}<input id="query" maxlength="80" placeholder="Tìm người bệnh, mã số…" aria-label="Tìm kiếm"></label>`
+  return `<label class="search">${icon('Search', 16)}<input id="query" maxlength="80" placeholder="Tìm người bệnh, mã NB / PS…" aria-label="Tìm kiếm"></label>`
 }
 function rows() {
+  if (!['home', 'cases', 'people', 'history'].includes(page)) return
   const pages = Math.ceil(data.total / data.limit)
   $('#pager').innerHTML =
     pages > 1
@@ -205,7 +237,7 @@ function rows() {
             .map(person)
             .map(
               (p) =>
-                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span>${pid(p.id)}<small>${esc(p.condition || 'Ngoại trú')}</small></span><span>${p.opened} ca đang mở</span>${icon('ChevronRight')}</button>`,
+                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span>${pid(p.id)} · <span class="mono">${esc(p.pseudoId || '')}</span><small>${esc(p.condition || 'Ngoại trú')}</small></span><span>${p.opened} ca mở · ${p.mode === 'extended' ? 'Thiết bị G2' : 'Cơ bản'}</span>${icon('ChevronRight')}</button>`,
             )
         : data.calls.map(
             (c) =>
@@ -267,12 +299,18 @@ function detail() {
     return
   }
   const p = person(c.person)
+  const clipBadge = c.audioClip
+    ? c.audioClip.destroyedAt
+      ? `<div class="d3-pill shredded">${icon('ShieldCheck', 14)} Kho D3: Đã hủy khóa C3 (${esc(c.audioClip.clipId)})</div>`
+      : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} Nghe tệp mã hóa D3 (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
+    : ''
   $('#detail').innerHTML =
     `<div class="panel-title"><h2>Chi tiết ca</h2><button class="case-id" data-do="timeline" data-id="${c.id}">#${code(c.id)} ${icon('ArrowUpRight', 15)}</button></div>
     <div class="detail-body">
     <div class="between"><button data-do="person" data-id="${p.id}">${identity(p)}</button>${badge(c)}</div>
     <div class="quote"><div class="quote-title">${icon('AudioLines', 17)} Lời kể người bệnh</div><p>“${esc(c.quote)}”</p>
       <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng tổng hợp'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lại</span></button>
+      ${clipBadge}
     </div>
     <div class="facts">
     <div>${icon('ClipboardList', 16)} Vấn đề <b>${esc(c.issue)}</b></div>
@@ -328,6 +366,7 @@ async function timeline(id) {
 async function profile(id, offset = 0) {
   const {
     person: p,
+    separatedStores,
     vitals,
     readings = [],
     medication,
@@ -359,6 +398,12 @@ async function profile(id, offset = 0) {
           )}</div>
         </div>`
       : ''
+  const storeSplit = separatedStores?.d2
+    ? `<div class="split-stores">
+        <div><small>Kho D1 (Danh tính)</small><b>${esc(p.phone || '090xxxxxxx')}</b><small>${esc(p.address || 'Địa chỉ mẫu')}</small></div>
+        <div><small>Kho D2 (Ẩn danh)</small><b class="mono">${esc(p.pseudoId)}</b><small>Phác đồ ${esc(p.protocol || 'THA-v2.1')} · ${p.mode === 'extended' ? 'Thiết bị G2' : 'Cơ bản'}</small></div>
+      </div>`
+    : ''
   const medBlock = medication
     ? `<div class="hint ${medication.lowBeforeVisit ? 'warn-box' : ''}">
         <b>A6 · Đơn mẫu ${esc(p.med)} (${p.daily} viên/ngày):</b> Cấp ${medication.dispensed} viên cách đây ${medication.elapsed} ngày — ước tính còn <b>~${medication.estimatedLeft} viên</b> cho <b>${p.days} ngày</b> tới lịch tái khám.${medication.lowBeforeVisit ? ' Cần nhắc người bệnh đếm lại thuốc trong cuộc gọi.' : ''}
@@ -368,8 +413,16 @@ async function profile(id, offset = 0) {
     'Hồ sơ ' + pid(id),
     `${identity(p)}
     <p>Năm sinh mẫu <b>${p.year}</b> · Bệnh mạn tính: <b>${esc(p.condition || 'Tăng huyết áp')}</b> · Tái khám sau <b>${p.days} ngày</b></p>
+    ${storeSplit}
     ${medBlock}
     ${vitalsBlock}
+    <div class="device-box">
+      <small><b>Chế độ mở rộng (G2):</b> Mô phỏng nhận số đo từ máy đo huyết áp hoặc đồng hồ thông minh tại nhà</small>
+      <div class="actions" style="margin-top:7px;flex-wrap:wrap">
+        ${btn('device', 'Máy đo: 126/78 (ổn)', 'Activity', 'chip', `${id}-126-78-bp_monitor`)}
+        ${btn('device', 'Đồng hồ: 168/102 (cao)', 'HeartPulse', 'chip', `${id}-168-102-smartwatch`)}
+      </div>
+    </div>
     <p>${p.relative ? `Đã đồng ý báo người thân khi có ca khẩn (${esc(p.relativeName || 'đã đăng ký')}).` : 'Chưa cho phép báo người thân.'}${missedStreak ? ` · Đang có <b>${missedStreak} lượt</b> chưa bắt máy (S1).` : ''}</p>
     ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary wide', id)}
     <h3>Lịch sử ca</h3>${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}`,
@@ -442,7 +495,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
   modal(
     title + ' #' + c.id,
     `${who}
-    <div class="engine">${icon('AudioLines', 16)} ${data.voice.stt ? 'VNPT STT' : 'Micro trình duyệt'} · ${data.voice.tts ? 'VNPT TTS' : 'Giọng trình duyệt'} · ${data.chatModel ? 'LLM cục bộ' : 'AI phân loại ý định'}</div>
+    <div class="engine">${icon('AudioLines', 16)} ${esc(data.voiceBrandname || 'BV_NGOAITRU')} · ${data.voice.stt ? 'VNPT STT' : 'Micro trình duyệt'} · ${data.voice.tts ? 'VNPT TTS' : 'Giọng trình duyệt'} · ${data.chatModel ? 'LLM cục bộ' : 'AI phân loại ý định'}</div>
     ${preCallBanner(p, c)}
     <div class="chat" aria-live="polite">${c.turns
       .map(
@@ -460,7 +513,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     <small id="mic-note">${data.voice.stt ? 'Bấm micro để ghi và gửi âm thanh đến VNPT.' : 'Micro có thể gửi âm thanh đến dịch vụ của trình duyệt.'}</small>
     <div class="between bottom">
       ${btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}
-      <div class="actions">${canMiss ? btn('noanswer', 'Không bắt máy', 'PhoneMissed' in icons ? 'PhoneMissed' : 'ClockAlert', 'btn') : ''}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>
+      <div class="actions">${canMiss ? btn('noanswer', 'Không bắt máy', 'ClockAlert', 'btn') : ''}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>
     </div>`
         : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>
            ${c.summary?.length ? summaryBox(c.id, c.summary, c.summaryVerified) : ''}
@@ -482,11 +535,27 @@ function stopAudio() {
   }
   if (reader) {
     reader.abort?.()
+    reader.pause?.()
     reader = null
     window.speechSynthesis?.cancel()
   }
   $('.player')?.classList.remove('playing')
   if ($('.play')) $('.play').innerHTML = icon('Play', 13)
+}
+async function playEncryptedClip(clipId) {
+  stopAudio()
+  const r = await fetch('/api/audio/' + encodeURIComponent(clipId))
+  if (!r.ok) throw Error((await r.json()).error)
+  const url = URL.createObjectURL(await r.blob())
+  const audio = new Audio(url)
+  reader = audio
+  audio.onended = () => {
+    URL.revokeObjectURL(url)
+    if (reader === audio) reader = null
+  }
+  await audio.play()
+  toast('Đã giải mã AES-256-GCM và ghi nhật ký kiểm toán G2 (' + clipId + ')')
+  if (page === 'vault') await refresh()
 }
 function read(text, playerCaseId = 0) {
   stopAudio()
@@ -594,11 +663,19 @@ function voiceInfo() {
 }
 async function refresh(partial = false) {
   const ticket = ++seq
-  const result = await api('state?' + new URLSearchParams({ page, filter, level, q: query, index }))
+  const statePage = ['home', 'cases', 'people', 'history'].includes(page) ? page : 'home'
+  const jobs = [
+    api('state?' + new URLSearchParams({ page: statePage, filter, level, q: query, index })),
+  ]
+  if (['schedule', 'vault', 'governance', 'benchmark'].includes(page)) {
+    jobs.push(api(page))
+  }
+  const [result, sub] = await Promise.all(jobs)
   if (ticket !== seq) return
   data = result
+  if (sub) subViewData = sub
   index = data.current
-  if (!partial) return render()
+  if (!partial || ['schedule', 'vault', 'governance', 'benchmark'].includes(page)) return render()
   chrome()
   if (page === 'home') $('.metrics').outerHTML = metrics()
   rows()
@@ -626,14 +703,36 @@ async function monitor() {
      r.chatModel ? 'Đã bật LLM + đối chiếu nền' : 'TF-IDF cục bộ + đối chiếu nền',
    ],
    ['Kiểm tra khẩn (S2 + A3)', r.modelEnabled ? 'Luật S2 + mô hình A3' : 'Luật S2 song song S4'],
-   ['Che danh tính (G3)', 'Khớp tên/lệch âm + giữ tên thuốc'],
-   ['Xu hướng chậm (S3)', 'Ngưỡng tuyệt đối + CUSUM (h=10)'],
+   [
+     'Phiên RAM (R1 / S4)',
+     `${r.security.tokens.activeCallSessionsInRam} gói phiên · ${r.security.s4RamVault.urgentHeldInRam} ca khẩn giữ RAM`,
+   ],
+   [
+     'Độ trễ lượt xử lý (O1)',
+     `P50 ${r.telemetry.latencyMs.p50}ms · P95 ${r.telemetry.latencyMs.p95}ms`,
+   ],
  ]
    .map(([s, v]) => `<div>${s}<b>${v}</b></div>`)
    .join('')}</div>
  <h3>Tải tại thời điểm đo</h3>
  ${load('Đọc dữ liệu', r.storage.read)}${load('Ghi dữ liệu', r.storage.write)}${load('AI', r.ai)}${load('SmartVoice STT', r.voice.recognition)}${load('SmartVoice TTS', r.voice.speech)}
- <p class="hint">Số liệu tính từ khi khởi động. Cấu hình có token chưa xác nhận kết nối thành công.</p>${btn('monitor', 'Đo lại', 'RefreshCw', 'btn wide')}`,
+ <p class="hint">Số liệu tính từ khi khởi động. Xuất chuẩn Prometheus tại <b>/metrics</b>.</p>${btn('monitor', 'Đo lại', 'RefreshCw', 'btn wide')}`,
+  )
+}
+async function editProtocolModal(protoCode) {
+  const gov = subViewData?.protocols ? subViewData : await api('governance')
+  const p = gov.protocols.find((x) => x.code === protoCode)
+  if (!p) return
+  modal(
+    'Duyệt ngưỡng phác đồ ' + p.code,
+    `<form id="proto-form" data-id="${esc(p.code)}" class="gov-form">
+      <p class="sub">${esc(p.disease)} · Phiên bản hiện hành <b>v${esc(p.version)}</b></p>
+      <label>Ngưỡng tâm thu mở ca ưu tiên (mmHg)<input type="number" name="alertSysMax" min="135" max="175" value="${p.alertSysMax}" required></label>
+      <label>Ngưỡng tâm thu báo khẩn cấp (mmHg)<input type="number" name="urgentSysMax" min="165" max="210" value="${p.urgentSysMax}" required></label>
+      <label>Ngưỡng tích lũy CUSUM (h)<input type="number" name="cusumH" min="5" max="16" value="${p.cusumH}" required></label>
+      <label>Bộ câu hỏi bác sĩ duyệt (mỗi dòng 1 câu)<textarea name="questions" required>${esc(p.questions.join('\n'))}</textarea></label>
+      <button class="btn primary wide" type="submit">Duyệt phiên bản v${(Number(p.version) + 0.1).toFixed(1)}</button>
+    </form>`,
   )
 }
 async function turn(text) {
@@ -660,6 +759,67 @@ async function run(action, id) {
     case 'monitor':
       await monitor()
       break
+    case 'rerunbench':
+      await refresh()
+      toast('Đã chạy lại bộ kiểm định 450 câu thử')
+      break
+    case 'playclip':
+      await playEncryptedClip(id)
+      break
+    case 'shredclip':
+      await api('audio/' + encodeURIComponent(id) + '/shred', {})
+      await refresh()
+      toast('Đã hủy khóa OpenBao C3 cho ' + id)
+      break
+    case 'editproto':
+      await editProtocolModal(id)
+      break
+    case 'saveproto': {
+      const form = $('#proto-form')
+      const questions = form.questions.value
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean)
+      await api('governance', {
+        protocol: {
+          code: id,
+          alertSysMax: Number(form.alertSysMax.value),
+          urgentSysMax: Number(form.urgentSysMax.value),
+          cusumH: Number(form.cusumH.value),
+          questions,
+        },
+      })
+      dialog.close()
+      await refresh()
+      toast('Đã duyệt phiên bản phác đồ mới cho ' + id)
+      break
+    }
+    case 'saveroster': {
+      const form = $('#roster-form')
+      const roster = Object.fromEntries(new FormData(form).entries())
+      await api('governance', { roster })
+      await refresh()
+      toast('Đã cập nhật lịch trực và Voice Brandname')
+      break
+    }
+    case 'device': {
+      const [pidNum, sys, dia, source] = id.split('-')
+      const out = await api('devices/readings', {
+        person: Number(pidNum),
+        sys: Number(sys),
+        dia: Number(dia),
+        pulse: Number(sys) > 155 ? 92 : 73,
+        source,
+      })
+      await refresh()
+      await profile(Number(pidNum))
+      toast(
+        out.caseId
+          ? `Thiết bị G2 đã mở ca cảnh báo ${code(out.caseId)}`
+          : `Đã ghi nhận số đo ${sys}/${dia} mmHg từ thiết bị G2`,
+      )
+      break
+    }
     case 'more':
       await profile(...id.split('-').map(Number))
       break
@@ -759,7 +919,10 @@ async function run(action, id) {
         'calls',
         action === 'start' ? { person: n || Number($('#person').value) } : { parent: n },
       )
-      extraPeople.set(c.person, person(c.person))
+      if (!person(c.person)) {
+        const prof = await api('people/' + c.person)
+        extraPeople.set(c.person, prof.person)
+      } else extraPeople.set(c.person, person(c.person))
       await refresh()
       conversation(c, true)
       break
@@ -835,17 +998,18 @@ async function run(action, id) {
       modal(
         'Cài đặt',
         `<label class="toggle"><input id="sound" type="checkbox" ${sound ? 'checked' : ''}>Đọc lời trợ lý trong cuộc gọi</label>
-      <p>${voiceInfo()}</p><p class="hint">CareLoop 0.3 · Chỉ dùng dữ liệu giả. Xem trạng thái SmartVoice, G3, CUSUM và AI trong mục Vận hành.</p>`,
+      <p>${voiceInfo()}</p><p class="hint">CareLoop 0.4 · 4 khối dịch vụ MVP (27 thành phần kiến trúc, 60 hồ sơ mẫu, 450 câu thử). Chỉ dùng dữ liệu giả.</p>`,
       )
       break
     case 'help':
       modal(
         'Dùng thử CareLoop',
-        `<ol><li>Chọn <b>Mô phỏng cuộc gọi</b> và một hồ sơ giả. Nhập năm sinh hoặc thử bấm <b>Không bắt máy</b> nhiều lần để xem bậc leo thang S1.</li>
-      <li>Thử nói về đôi dép chật, số viên thuốc, hoặc báo huyết áp (vd 165/98). Phím 5 mở ca khẩn ở bất kỳ lượt nào.</li>
-      <li>Mở ca và xem <b>Phiếu tóm tắt A4</b> gắn từng dòng với lượt lời thoại gốc. Bấm vào dòng tóm tắt để nhảy tới đúng câu gốc.</li>
-      <li>Tiếp nhận ca rồi <b>Gọi lại xác nhận</b>. Mở <b>Hồ sơ người bệnh</b> (như NB-0002) để xem mốc riêng 21 lần đo và biểu đồ CUSUM (h=10).</li></ol>
-      <p class="hint">Chỉ dùng dữ liệu giả. Luật minh họa chưa được kiểm định y khoa. Hệ thống không cung cấp dịch vụ cấp cứu.</p>`,
+        `<ol><li><b>Tổng quan & Quản lý ca:</b> Mô phỏng cuộc gọi, xem <b>Phiếu tóm tắt A4</b> dẫn từng câu gốc, tiếp nhận và gọi lại xác nhận trước khi đóng ca.</li>
+      <li><b>Người bệnh (60 hồ sơ):</b> Xem tách kho <b>D1 / D2 (pseudoId)</b>, biểu đồ huyết áp + <b>CUSUM (h=10)</b>, ước tính thuốc <b>A6</b> và gửi thử số đo từ đồng hồ thông minh qua cổng <b>G2</b>.</li>
+      <li><b>Lịch gọi S1:</b> Xem hàng đợi gọi định kỳ (2 cuộc/tuần vs 1 cuộc/tuần), 4 bậc gọi nhỡ S1 và hộp thư thông báo <b>Outbox / S6</b>.</li>
+      <li><b>Kho D1–D3 & Khóa:</b> Giải mã nghe tệp ghi âm <b>AES-256-GCM</b>, thử <b>Hủy khóa OpenBao C3</b> và kiểm tra nhật ký kiểm toán <b>G2/R1</b>.</li>
+      <li><b>Phác đồ C4 & Đo kiểm:</b> Duyệt phiên bản ngưỡng lâm sàng, cập nhật lịch trực/Voice Brandname và chạy bộ kiểm định <b>450 câu thử 3 miền</b>.</li></ol>
+      <p class="hint">Chỉ dùng dữ liệu giả. Hệ thống không cung cấp dịch vụ cấp cứu thật.</p>`,
       )
       break
   }
@@ -871,6 +1035,8 @@ document.addEventListener('click', (e) => {
 })
 document.addEventListener('submit', (e) => {
   e.preventDefault()
+  if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
+  if (e.target.id === 'roster-form') return dispatch('saveroster', '')
   dispatch(e.target.id === 'manual' ? 'save' : 'reply', e.target.dataset.id)
 })
 document.addEventListener('input', (e) => {

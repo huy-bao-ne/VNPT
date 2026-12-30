@@ -1,0 +1,157 @@
+openapi: 3.1.0
+info:
+  title: CareLoop G2 API Gateway Specification (WSO2 / JWT Compatible)
+  version: 0.4.0
+  description: >
+    Đặc tả API cổng G2 của CareLoop cho Vòng 2 VNPT AI Hackathon.
+    Giữ nguyên tên quyền (scopes) để chuyển đổi trực tiếp giữa lớp kiểm JWT nội bộ và WSO2 API Manager + Keycloak.
+servers:
+  - url: http://127.0.0.1:3210
+    description: Máy chủ MVP cục bộ / VNPT Cloud
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >
+        Scopes: cases:read, cases:write, records:clinical, identity:read,
+        audio:decrypt, schedule:manage, governance:write, call:session, device:ingest
+
+paths:
+  /api/auth/token:
+    post:
+      summary: Cấp JWT theo vai trò (mô phỏng C2 Keycloak / WSO2 Token Issuer)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                actor: { type: string }
+                role: { type: string, enum: [nurse, doctor, call_agent, device_gateway] }
+      responses:
+        '200': { description: Đã cấp JWT kèm scopes theo vai trò }
+
+  /api/state:
+    get:
+      summary: Bảng tổng quan ca trực, người bệnh và lịch sử gọi
+      security: [{ bearerAuth: ['cases:read'] }]
+      responses:
+        '200': { description: Dữ liệu phân trang theo bộ lọc }
+
+  /api/people/{id}:
+    get:
+      summary: Hồ sơ người bệnh qua R1 (tách kho D1 danh tính và D2 lâm sàng ẩn danh)
+      security: [{ bearerAuth: ['records:clinical'] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Hồ sơ kèm chuỗi huyết áp, CUSUM h=10 và ước tính thuốc A6 }
+
+  /api/calls:
+    post:
+      summary: Khởi tạo phiên gọi hỏi thăm hoặc gọi lại xác nhận (nạp gói RAM tối thiểu cho G3/S2/S4)
+      security: [{ bearerAuth: ['call:session'] }]
+      responses:
+        '201': { description: Đã mở phiên gọi và phát lời chào xác minh }
+
+  /api/calls/{id}/turn:
+    post:
+      summary: Xử lý một lượt lời thoại (S2 tách vế, A2/A3 song song qua G3, A5 chạy nền, A6 đếm thuốc)
+      security: [{ bearerAuth: ['call:session'] }]
+      responses:
+        '200': { description: Trạng thái phiên gọi mới và mã ca nếu có }
+
+  /api/calls/{id}/no-answer:
+    post:
+      summary: Ghi nhận lượt gọi không bắt máy theo 4 bậc leo thang S1
+      security: [{ bearerAuth: ['call:session'] }]
+      responses:
+        '200': { description: Đã cập nhật bậc nhắc gọi S1 và đẩy sự kiện vào Outbox }
+
+  /api/cases/{id}/take:
+    post:
+      summary: Điều dưỡng tiếp nhận ca và giải phóng liên hệ khẩn trong RAM S4
+      security: [{ bearerAuth: ['cases:write'] }]
+      responses:
+        '200': { description: Đã nhận ca }
+
+  /api/cases/{id}/close:
+    post:
+      summary: Đóng ca thủ công có lý do kiểm toán (8–500 ký tự)
+      security: [{ bearerAuth: ['cases:write'] }]
+      responses:
+        '200': { description: Đã đóng ca }
+
+  /api/devices/readings:
+    post:
+      summary: Nhận số đo sinh hiệu từ đồng hồ thông minh hoặc máy đo tại nhà (Chế độ mở rộng qua G2)
+      security: [{ bearerAuth: ['device:ingest'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [person, sys, dia]
+              properties:
+                person: { type: integer }
+                sys: { type: integer }
+                dia: { type: integer }
+                pulse: { type: integer }
+                weight: { type: number }
+                source: { type: string, enum: [bp_monitor, smartwatch] }
+      responses:
+        '201': { description: Đã ghi số đo, đánh giá ngưỡng + CUSUM và mở ca nếu bất thường }
+
+  /api/audio/{clipId}:
+    get:
+      summary: Giải mã đoạn ghi âm AES-256-GCM từ kho D3 bằng khóa C3 và ghi nhật ký kiểm toán
+      security: [{ bearerAuth: ['audio:decrypt'] }]
+      responses:
+        '200': { description: Dữ liệu âm thanh audio/wav }
+        '410': { description: Khóa giải mã C3 đã bị hủy hoặc hết hạn }
+
+  /api/audio/{clipId}/shred:
+    post:
+      summary: Hủy khóa giải mã của một đoạn ghi âm trong C3 (Crypto-shredding OpenBao)
+      security: [{ bearerAuth: ['governance:write'] }]
+      responses:
+        '200': { description: Đã hủy khóa vĩnh viễn }
+
+  /api/schedule:
+    get:
+      summary: Lịch gọi định kỳ S1, hàng đợi gọi nhắc và nhật ký thông báo S6
+      security: [{ bearerAuth: ['schedule:manage'] }]
+      responses:
+        '200': { description: Lịch gọi trên 60 hồ sơ }
+
+  /api/governance:
+    get:
+      summary: Đọc bộ câu hỏi, ngưỡng cảnh báo phiên bản hóa và danh sách phân ca trực (C4)
+      security: [{ bearerAuth: ['records:clinical'] }]
+      responses:
+        '200': { description: Danh sách 4 phác đồ và lịch trực }
+    post:
+      summary: Bác sĩ / trưởng ca duyệt phiên bản ngưỡng lâm sàng hoặc cập nhật lịch trực (C4)
+      security: [{ bearerAuth: ['governance:write'] }]
+      responses:
+        '200': { description: Đã lưu phiên bản mới và ghi kiểm toán }
+
+  /api/benchmark:
+    get:
+      summary: Chạy trực tiếp bộ kiểm định 450 câu 3 miền, G3 50 tên thuốc, CUSUM h=10 và ma trận 27 thành phần
+      responses:
+        '200': { description: Báo cáo đo kiểm kỹ thuật theo mục 4.3 }
+
+  /metrics:
+    get:
+      summary: Xuất chỉ số vận hành và độ trễ chuẩn Prometheus (O1)
+      responses:
+        '200': { description: Prometheus text exposition format }
