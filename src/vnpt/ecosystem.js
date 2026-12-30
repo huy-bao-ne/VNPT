@@ -9,36 +9,8 @@
 
 import { normalize } from '../dialogue.js'
 
-export const PAPER_PRESCRIPTION_SAMPLES = [
-  {
-    id: 'rx-lan',
-    personId: 1,
-    title: 'Đơn ngoại trú · Nguyễn Thị Lan (THA độ 2)',
-    rawText:
-      'BỆNH VIỆN ĐA KHOA KHU VỰC - VNPT HIS\nHọ tên: Nguyễn Thị Lan (1954)\nChẩn đoán: Tăng huyết áp độ 2\n1. Amlodipin 5mg - SL: 30 viên - Uống sáng 1 viên/ngày\nHẹn tái khám sau: 7 ngày',
-  },
-  {
-    id: 'rx-minh',
-    personId: 2,
-    title: 'Sổ khám tim mạch · Trần Văn Minh (Suy tim nhẹ)',
-    rawText:
-      'PHÒNG KHÁM TIM MẠCH - VNPT HIS\nHọ tên: Trần Văn Minh (1958)\nChẩn đoán: Tăng huyết áp, suy tim nhẹ\n1. Losartan 50mg - SL: 30 viên - Uống 1 viên/ngày\nHẹn tái khám sau: 6 ngày',
-  },
-  {
-    id: 'rx-hong',
-    personId: 3,
-    title: 'Đơn nội tiết · Lê Thị Hồng (Đái tháo đường típ 2)',
-    rawText:
-      'KHOA NỘI TIẾT - VNPT HIS\nHọ tên: Lê Thị Hồng (1951)\nChẩn đoán: Đái tháo đường típ 2\n1. Metformin 850mg - SL: 60 viên - Uống 2 viên/ngày sau ăn\nHẹn tái khám sau: 5 ngày',
-  },
-  {
-    id: 'rx-hoa',
-    personId: 7,
-    title: 'Đơn xuất viện · Đặng Thị Hoa (Suy tim, phù chân)',
-    rawText:
-      'KHOA TIM MẠCH LÃO KHOA - VNPT HIS\nHọ tên: Đặng Thị Hoa (1950)\nChẩn đoán: Suy tim, theo dõi phù ngoại biên\n1. Furosemid 40mg - SL: 30 viên - Uống sáng 1 viên/ngày\nHẹn tái khám sau: 5 ngày',
-  },
-]
+import { PRESCRIPTIONS } from '../../datasets/index.js'
+export const PAPER_PRESCRIPTION_SAMPLES = PRESCRIPTIONS
 
 const KNOWN_DRUGS = [
   'Amlodipin',
@@ -65,17 +37,28 @@ export function parseSmartReaderPrescription(rawText) {
     throw err
   }
   const norm = normalize(text)
-  const med = KNOWN_DRUGS.find((d) => norm.includes(normalize(d))) || 'Amlodipin'
-  const qtyMatch =
-    norm.match(/(?:sl|so luong|cap|tong)[:\s]*(\d{1,3})\s*vien/) ||
-    norm.match(/\b(\d{2,3})\s*vien\b/)
-  const dailyMatch = norm.match(/(\d)\s*vien\s*(?:\/|moi )?\s*ngay/)
-  const daysMatch = norm.match(/(?:tai kham|hen kham|lich hen)[^0-9]{0,20}(\d{1,2})\s*ngay/)
+  const meds = KNOWN_DRUGS.filter((d) => new RegExp('\\b' + normalize(d) + '\\b').test(norm))
+  const med = meds.length === 1 ? meds[0] : null
+  const qtyMatch = norm.match(/(?:sl|so luong|cap|tong)[:\s]*(\d{1,4})\s*vien/)
+  const dailyMatch = norm.match(/\b(\d{1,3})\s*vien\s*(?:\/|moi )?\s*ngay/)
+  const daysMatch = norm.match(/(?:tai kham|hen kham|lich hen)[^0-9]{0,20}(\d{1,3})\s*ngay/)
   const diagMatch = text.match(/Chẩn đoán\s*:\s*([^\n]+)/i)
 
-  const dispensed = qtyMatch ? Math.min(180, Math.max(1, Number(qtyMatch[1]))) : 30
-  const daily = dailyMatch ? Math.min(6, Math.max(1, Number(dailyMatch[1]))) : 1
-  const days = daysMatch ? Math.min(60, Math.max(1, Number(daysMatch[1]))) : 7
+  const dispensed = Number(qtyMatch?.[1]),
+    daily = Number(dailyMatch?.[1]),
+    days = Number(daysMatch?.[1])
+  if (
+    !med ||
+    !(dispensed > 0 && dispensed <= 180 && daily > 0 && daily <= 6 && days > 0 && days <= 60) ||
+    norm.match(/\b\d+\s*vien\s*(?:\/|moi )?\s*ngay/g)?.length !== 1
+  ) {
+    throw Object.assign(
+      Error(
+        'Cần một thuốc nhận diện được, số lượng cấp, số viên mỗi ngày và ngày tái khám rõ ràng. Chưa cập nhật hồ sơ.',
+      ),
+      { status: 422 },
+    )
+  }
   const condition = diagMatch ? diagMatch[1].trim().slice(0, 80) : null
 
   return {
@@ -84,11 +67,17 @@ export function parseSmartReaderPrescription(rawText) {
     daily,
     days,
     condition,
-    confidence: 0.97,
+    confidence: null,
     engine: 'VNPT SmartReader OCR',
   }
 }
 
+function unavailable(service) {
+  return Object.assign(
+    new Error(service + ' chưa xác nhận thành công. Kiểm tra kết nối và quyền truy cập.'),
+    { status: 502 },
+  )
+}
 export function createVnptEcosystem(env = {}, request = fetch) {
   const has = (...keys) => keys.every((k) => Boolean(env[k]?.trim()))
 
@@ -168,10 +157,12 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         })
         if (res.ok) {
           const out = await res.json()
-          const ocrText = out?.object?.text || rawText
+          const ocrText = out?.object?.text?.trim()
+          if (!ocrText) throw unavailable('SmartReader')
           return { ...parseSmartReaderPrescription(ocrText), mode: 'vnpt_live_api' }
         }
       } catch {}
+      throw unavailable('SmartReader')
     }
     return { ...parseSmartReaderPrescription(rawText), mode: 'vnpt_sandbox' }
   }
@@ -206,43 +197,84 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         })
         if (res.ok) {
           const data = await res.json().catch(() => ({}))
-          mode = 'vnpt_his_live'
-          if (data.receiptId) receiptId = data.receiptId
+          if (typeof data.receiptId === 'string' && data.receiptId) {
+            receiptId = data.receiptId
+            mode = 'vnpt_his_live'
+          }
         }
       } catch {}
     }
+    if (config.his && mode !== 'vnpt_his_live') throw unavailable('VNPT HIS')
     return { receiptId, mode, payload }
   }
 
-  // VNPT vnCallbot adapter: đẩy lô lịch gọi định kỳ S1 kèm VNPT Voice Brandname.
-  async function dispatchVnCallbotCampaign(items, brandname) {
-    const campaignId = `VNCB-${Date.now().toString(36).toUpperCase()}`
-    const batch = items.slice(0, 15).map((it) => ({
+  // The hospital gateway must implement the CareLoop contract documented in deploy/README.md.
+  async function pullFromHis() {
+    if (!config.his) return { mode: 'vnpt_his_sandbox', rows: [] }
+    try {
+      const rows = []
+      let cursor = ''
+      const seen = new Set()
+      do {
+        if (seen.has(cursor) || seen.size >= 500) throw unavailable('VNPT HIS')
+        seen.add(cursor)
+        const url = new URL(env.VNPT_HIS_URL.trim().replace(/\/$/, '') + '/outpatient/appointments')
+        if (cursor) url.searchParams.set('cursor', cursor)
+        const res = await request(url, {
+          redirect: 'error',
+          headers: { 'X-API-Key': env.VNPT_HIS_API_KEY.trim() },
+          signal: AbortSignal.timeout(6000),
+        })
+        if (!res.ok) throw unavailable('VNPT HIS')
+        const data = await res.json()
+        if (!Array.isArray(data.items) || rows.length + data.items.length > 50000)
+          throw unavailable('VNPT HIS')
+        rows.push(...data.items)
+        cursor = data.nextCursor || ''
+      } while (cursor)
+      return { mode: 'vnpt_his_live', rows }
+    } catch {
+      throw unavailable('VNPT HIS')
+    }
+  }
+
+  async function dispatchVnCallbotCampaign(items, brandname, id) {
+    const campaignId = id || 'VNCB-' + crypto.randomUUID()
+    const batch = items.map((it) => ({
       pseudoId: it.pseudoId,
       personId: it.personId,
       voiceBrandname: brandname || config.voiceBrandname,
       cadence: it.cadenceLabel,
       reason: it.nextAction,
+      dueAt: it.dueAt,
     }))
-    let mode = 'vncallbot_sandbox'
+    const mode = config.vnCallbot ? 'vncallbot_live' : 'vncallbot_sandbox'
     if (config.vnCallbot) {
-      try {
-        const res = await request(env.VNPT_VNCALLBOT_URL.trim() + '/campaigns', {
-          method: 'POST',
-          redirect: 'error',
-          signal: AbortSignal.timeout(6000),
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + env.VNPT_VNCALLBOT_TOKEN.trim(),
-          },
-          body: JSON.stringify({
-            campaignId,
-            brandname: brandname || config.voiceBrandname,
-            calls: batch,
-          }),
-        })
-        if (res.ok) mode = 'vncallbot_live'
-      } catch {}
+      for (let i = 0; i < batch.length; i += 100) {
+        const key = campaignId + '-' + i / 100
+        try {
+          const res = await request(env.VNPT_VNCALLBOT_URL.trim() + '/campaigns', {
+            method: 'POST',
+            redirect: 'error',
+            signal: AbortSignal.timeout(6000),
+            headers: {
+              'Content-Type': 'application/json',
+              Authorization: 'Bearer ' + env.VNPT_VNCALLBOT_TOKEN.trim(),
+              'Idempotency-Key': key,
+            },
+            body: JSON.stringify({
+              campaignId: key,
+              brandname: brandname || config.voiceBrandname,
+              calls: batch.slice(i, i + 100),
+            }),
+          })
+          if (!res.ok) throw Error()
+          const data = await res.json()
+          if (data.queuedCalls !== Math.min(100, batch.length - i)) throw Error()
+        } catch {
+          throw unavailable('vnCallbot, lô ' + (i / 100 + 1))
+        }
+      }
     }
     return {
       campaignId,
@@ -265,8 +297,8 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       },
       {
         code: 'VNPT GenAI',
-        layer: 'Mô hình ngôn ngữ (A2, A4)',
-        role: 'Phân loại ý định chọn nhánh câu đã duyệt & tóm tắt dẫn câu gốc (dự phòng Qwen3 trên VNPT Cloud GPU)',
+        layer: 'Mô hình ngôn ngữ (A2)',
+        role: 'Phân loại ý định chọn nhánh câu đã duyệt (dự phòng Qwen3 trên VNPT Cloud GPU)',
         connected: config.genAi,
         endpoint: env.VNPT_GENAI_URL?.trim() || 'VNPT GenAI API / VNPT Cloud GPU Qwen3',
         sovereign: 'Che danh tính G3 trước khi gửi mô hình',
@@ -291,7 +323,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         code: 'VNPT Voice Brandname',
         layer: 'Đường gọi hiển thị tên (VinaPhone)',
         role: `Hiện tên "${rosterBrandname || config.voiceBrandname}" thay cho số lạ để người cao tuổi yên tâm nghe máy`,
-        connected: true,
+        connected: false,
         endpoint: `VinaPhone SIP / Voice Brandname (${rosterBrandname || config.voiceBrandname})`,
         sovereign: 'Chống giả mạo cuộc gọi lừa đảo',
       },
@@ -307,9 +339,9 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         code: 'VNPT Cloud Tier III & S3',
         layer: 'Hạ tầng chủ quyền (D1, D2, D3, GPU)',
         role: `8 trung tâm dữ liệu Tier III tại Việt Nam (${config.cloudRegion}), kho ghi âm AES-256-GCM chuẩn S3 (${config.s3Bucket})`,
-        connected: true,
+        connected: false,
         endpoint: config.s3Endpoint,
-        sovereign: '100% dữ liệu y tế lưu trú tại Việt Nam',
+        sovereign: 'D3 lưu tệp mã hóa trên ổ đĩa máy chủ',
       },
     ]
   }
@@ -319,6 +351,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     invokeGenAi,
     scanPrescription,
     pushSummaryToHis,
+    pullFromHis,
     dispatchVnCallbotCampaign,
     servicesMatrix,
     samples: PAPER_PRESCRIPTION_SAMPLES,

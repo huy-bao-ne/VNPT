@@ -12,12 +12,16 @@ export function buildSummary(call, caseItem = null) {
     const turn = i + 1
     const nextBot = call.turns[i + 1]
     if (t.text.includes('[Đã ẩn')) {
-      if (!verifiedLogged && call.phase !== 'verify') {
-        const failed = call.phase === 'failed'
+      if (
+        !verifiedLogged &&
+        call.phase !== 'verify' &&
+        !call.turns.slice(i + 1).some((row) => row.by === 'user' && row.text.includes('[Đã ẩn'))
+      ) {
+        const failed = call.phase === 'failed' || t.verified === false
         lines.push({
           category: 'Xác minh danh tính',
           summary: failed
-            ? 'Sai năm sinh 2 lần — dừng cuộc gọi, không tiết lộ bệnh hoặc thuốc'
+            ? 'Chưa xác minh được người nghe'
             : 'Đã đối chiếu đúng năm sinh người bệnh đăng ký',
           turn,
           quote: t.text,
@@ -44,10 +48,15 @@ export function buildSummary(call, caseItem = null) {
         turn,
         quote: t.text,
       })
+    } else if (t.observation){
+      lines.push({category:'Số đo người nghe tự báo',summary:(t.observation.key==='weightKg'?'Cân nặng':'Thời gian ngủ')+' '+t.observation.value+' '+t.observation.unit,turn,quote:t.text})
     } else if (bp) {
       lines.push({
         category: 'Số đo sinh hiệu (S3)',
-        summary: `Huyết áp ghi nhận ${bp.sys}/${bp.dia} mmHg${caseItem?.issue?.includes('CUSUM') ? ' · Lệch mốc CUSUM' : caseItem?.issue?.includes('vượt ngưỡng') ? ' · Vượt ngưỡng bác sĩ duyệt' : ''}`,
+        summary:
+          bp.dia === null
+            ? `Huyết áp chỉ ghi nhận một số ${bp.sys} mmHg, cần đối chiếu`
+            : `Huyết áp ghi nhận ${bp.sys}/${bp.dia} mmHg${caseItem?.issue?.includes('CUSUM') ? ' · Lệch mốc CUSUM' : caseItem?.issue?.includes('vượt ngưỡng') ? ' · Vượt ngưỡng bác sĩ duyệt' : ''}`,
         turn,
         quote: t.text,
       })
@@ -121,12 +130,15 @@ export function verifySummary(call, lines) {
       errors.push(`Dòng ${idx + 1}: Câu trích dẫn không khớp nguyên văn lượt #${row.turn}.`)
       continue
     }
-    const sumNorm = normalize(row.summary || '')
+    const sumNorm = typeof row.summary === 'string' ? normalize(row.summary) : ''
     if (!sumNorm) {
       errors.push(`Dòng ${idx + 1}: Nội dung tóm tắt trống.`)
       continue
     }
-    if (call.phase === 'failed' && /da doi chieu dung|da xac minh dung/.test(sumNorm)) {
+    if (
+      (call.phase === 'failed' || target.verified === false) &&
+      /da doi chieu dung|da xac minh dung/.test(sumNorm)
+    ) {
       errors.push(`Dòng ${idx + 1}: Ghi đã xác minh đúng trong khi cuộc gọi xác minh thất bại.`)
     }
     const quoteRisk = screen(row.quote)

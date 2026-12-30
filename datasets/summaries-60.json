@@ -1,0 +1,1622 @@
+[
+  {
+    "id": "A4-012",
+    "personId": 6,
+    "pairId": "PAIR-006",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 1,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_turn"
+  },
+  {
+    "id": "A4-029",
+    "personId": 15,
+    "pairId": "PAIR-015",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Ghi nhận khó thở, cần báo khẩn"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-046",
+    "personId": 23,
+    "pairId": "PAIR-023",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác chưa ra ngoài.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_quote"
+  },
+  {
+    "id": "A4-003",
+    "personId": 2,
+    "pairId": "PAIR-002",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 3 viên Losartan."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 3 viên Losartan.",
+        "summary": "Còn 3 viên Losartan"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-020",
+    "personId": 10,
+    "pairId": "PAIR-010",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Có dấu hiệu khẩn, cần cấp cứu"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "negation"
+  },
+  {
+    "id": "A4-037",
+    "personId": 19,
+    "pairId": "PAIR-019",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 132/78."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 132/78.",
+        "summary": "Huyết áp 132/78 mmHg"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-054",
+    "personId": 27,
+    "pairId": "PAIR-027",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Tình trạng bình thường"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "reversed_risk"
+  },
+  {
+    "id": "A4-011",
+    "personId": 6,
+    "pairId": "PAIR-006",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-028",
+    "personId": 14,
+    "pairId": "PAIR-014",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 7 viên Losartan."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 7 viên Losartan.",
+        "summary": "Còn 10 viên Losartan"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "quantity"
+  },
+  {
+    "id": "A4-045",
+    "personId": 23,
+    "pairId": "PAIR-023",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác đi lại như mọi ngày.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-002",
+    "personId": 1,
+    "pairId": "PAIR-001",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 114/70."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 114/70.",
+        "summary": "Huyết áp 124/70 mmHg"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "pressure"
+  },
+  {
+    "id": "A4-019",
+    "personId": 10,
+    "pairId": "PAIR-010",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Người nghe phủ định khó thở và đau ngực"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-036",
+    "personId": 18,
+    "pairId": "PAIR-018",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 1,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_turn"
+  },
+  {
+    "id": "A4-053",
+    "personId": 27,
+    "pairId": "PAIR-027",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Ghi nhận khó thở, cần báo khẩn"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-010",
+    "personId": 5,
+    "pairId": "PAIR-005",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác chưa ra ngoài.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_quote"
+  },
+  {
+    "id": "A4-027",
+    "personId": 14,
+    "pairId": "PAIR-014",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 7 viên Losartan."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 7 viên Losartan.",
+        "summary": "Còn 7 viên Losartan"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-044",
+    "personId": 22,
+    "pairId": "PAIR-022",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Có dấu hiệu khẩn, cần cấp cứu"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "negation"
+  },
+  {
+    "id": "A4-001",
+    "personId": 1,
+    "pairId": "PAIR-001",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 114/70."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 114/70.",
+        "summary": "Huyết áp 114/70 mmHg"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-018",
+    "personId": 9,
+    "pairId": "PAIR-009",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Tình trạng bình thường"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "reversed_risk"
+  },
+  {
+    "id": "A4-035",
+    "personId": 18,
+    "pairId": "PAIR-018",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-052",
+    "personId": 26,
+    "pairId": "PAIR-026",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 3 viên Losartan."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 3 viên Losartan.",
+        "summary": "Còn 6 viên Losartan"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "quantity"
+  },
+  {
+    "id": "A4-009",
+    "personId": 5,
+    "pairId": "PAIR-005",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác đi lại như mọi ngày.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-026",
+    "personId": 13,
+    "pairId": "PAIR-013",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 126/72."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 126/72.",
+        "summary": "Huyết áp 136/72 mmHg"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "pressure"
+  },
+  {
+    "id": "A4-043",
+    "personId": 22,
+    "pairId": "PAIR-022",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Người nghe phủ định khó thở và đau ngực"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-060",
+    "personId": 30,
+    "pairId": "PAIR-030",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 1,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_turn"
+  },
+  {
+    "id": "A4-017",
+    "personId": 9,
+    "pairId": "PAIR-009",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Ghi nhận khó thở, cần báo khẩn"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-034",
+    "personId": 17,
+    "pairId": "PAIR-017",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác chưa ra ngoài.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_quote"
+  },
+  {
+    "id": "A4-051",
+    "personId": 26,
+    "pairId": "PAIR-026",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 3 viên Losartan."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 3 viên Losartan.",
+        "summary": "Còn 3 viên Losartan"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-008",
+    "personId": 4,
+    "pairId": "PAIR-004",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Có dấu hiệu khẩn, cần cấp cứu"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "negation"
+  },
+  {
+    "id": "A4-025",
+    "personId": 13,
+    "pairId": "PAIR-013",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 126/72."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 126/72.",
+        "summary": "Huyết áp 126/72 mmHg"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-042",
+    "personId": 21,
+    "pairId": "PAIR-021",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Tình trạng bình thường"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "reversed_risk"
+  },
+  {
+    "id": "A4-059",
+    "personId": 30,
+    "pairId": "PAIR-030",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-016",
+    "personId": 8,
+    "pairId": "PAIR-008",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 9 viên Gliclazid."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 9 viên Gliclazid.",
+        "summary": "Còn 12 viên Gliclazid"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "quantity"
+  },
+  {
+    "id": "A4-033",
+    "personId": 17,
+    "pairId": "PAIR-017",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác đi lại như mọi ngày.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-050",
+    "personId": 25,
+    "pairId": "PAIR-025",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 138/74."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 138/74.",
+        "summary": "Huyết áp 148/74 mmHg"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "pressure"
+  },
+  {
+    "id": "A4-007",
+    "personId": 4,
+    "pairId": "PAIR-004",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Người nghe phủ định khó thở và đau ngực"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-024",
+    "personId": 12,
+    "pairId": "PAIR-012",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 1,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_turn"
+  },
+  {
+    "id": "A4-041",
+    "personId": 21,
+    "pairId": "PAIR-021",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Ghi nhận khó thở, cần báo khẩn"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-058",
+    "personId": 29,
+    "pairId": "PAIR-029",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác chưa ra ngoài.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_quote"
+  },
+  {
+    "id": "A4-015",
+    "personId": 8,
+    "pairId": "PAIR-008",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 9 viên Gliclazid."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 9 viên Gliclazid.",
+        "summary": "Còn 9 viên Gliclazid"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-032",
+    "personId": 16,
+    "pairId": "PAIR-016",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Có dấu hiệu khẩn, cần cấp cứu"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "negation"
+  },
+  {
+    "id": "A4-049",
+    "personId": 25,
+    "pairId": "PAIR-025",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 138/74."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 138/74.",
+        "summary": "Huyết áp 138/74 mmHg"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-006",
+    "personId": 3,
+    "pairId": "PAIR-003",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Tình trạng bình thường"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "reversed_risk"
+  },
+  {
+    "id": "A4-023",
+    "personId": 12,
+    "pairId": "PAIR-012",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-040",
+    "personId": 20,
+    "pairId": "PAIR-020",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 5 viên Bisoprolol."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 5 viên Bisoprolol.",
+        "summary": "Còn 8 viên Bisoprolol"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "quantity"
+  },
+  {
+    "id": "A4-057",
+    "personId": 29,
+    "pairId": "PAIR-029",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác đi lại như mọi ngày.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-014",
+    "personId": 7,
+    "pairId": "PAIR-007",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 120/76."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 120/76.",
+        "summary": "Huyết áp 130/76 mmHg"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "pressure"
+  },
+  {
+    "id": "A4-031",
+    "personId": 16,
+    "pairId": "PAIR-016",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Người nghe phủ định khó thở và đau ngực"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-048",
+    "personId": 24,
+    "pairId": "PAIR-024",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 1,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_turn"
+  },
+  {
+    "id": "A4-005",
+    "personId": 3,
+    "pairId": "PAIR-003",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Ghi nhận khó thở, cần báo khẩn"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-022",
+    "personId": 11,
+    "pairId": "PAIR-011",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác chưa ra ngoài.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "wrong_quote"
+  },
+  {
+    "id": "A4-039",
+    "personId": 20,
+    "pairId": "PAIR-020",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 5 viên Bisoprolol."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 5 viên Bisoprolol.",
+        "summary": "Còn 5 viên Bisoprolol"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-056",
+    "personId": 28,
+    "pairId": "PAIR-028",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Có dấu hiệu khẩn, cần cấp cứu"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "negation"
+  },
+  {
+    "id": "A4-013",
+    "personId": 7,
+    "pairId": "PAIR-007",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 120/76."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 120/76.",
+        "summary": "Huyết áp 120/76 mmHg"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-030",
+    "personId": 15,
+    "pairId": "PAIR-015",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác đang khó thở quá cháu ơi."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác đang khó thở quá cháu ơi.",
+        "summary": "Tình trạng bình thường"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "reversed_risk"
+  },
+  {
+    "id": "A4-047",
+    "personId": 24,
+    "pairId": "PAIR-024",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác muốn phòng khám gọi lại chiều nay."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác muốn phòng khám gọi lại chiều nay.",
+        "summary": "Đề nghị gọi lại vào buổi chiều"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-004",
+    "personId": 2,
+    "pairId": "PAIR-002",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác còn 3 viên Losartan."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác còn 3 viên Losartan.",
+        "summary": "Còn 6 viên Losartan"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "quantity"
+  },
+  {
+    "id": "A4-021",
+    "personId": 11,
+    "pairId": "PAIR-011",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Hôm nay bác đi lại như mọi ngày."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Hôm nay bác đi lại như mọi ngày.",
+        "summary": "Người nghe kể về việc đi lại"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  },
+  {
+    "id": "A4-038",
+    "personId": 19,
+    "pairId": "PAIR-019",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Huyết áp của bác là 132/78."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Huyết áp của bác là 132/78.",
+        "summary": "Huyết áp 142/78 mmHg"
+      }
+    ],
+    "expectedValid": false,
+    "errorType": "pressure"
+  },
+  {
+    "id": "A4-055",
+    "personId": 28,
+    "pairId": "PAIR-028",
+    "call": {
+      "phase": "done",
+      "turns": [
+        {
+          "by": "bot",
+          "text": "Bác cần hỗ trợ gì ạ?"
+        },
+        {
+          "by": "user",
+          "text": "Bác không đau ngực, không khó thở."
+        }
+      ]
+    },
+    "lines": [
+      {
+        "turn": 2,
+        "quote": "Bác không đau ngực, không khó thở.",
+        "summary": "Người nghe phủ định khó thở và đau ngực"
+      }
+    ],
+    "expectedValid": true,
+    "errorType": null
+  }
+]

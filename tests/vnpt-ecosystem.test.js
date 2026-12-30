@@ -99,7 +99,7 @@ test('VNPT HIS đẩy phiếu tóm tắt A4, vnCallbot nhận lô S1 và đủ 7
   const campaign = await vnpt.dispatchVnCallbotCampaign(sched.items, 'BV_NGOAITRU')
   assert.match(campaign.campaignId, /^VNCB-/)
   assert.equal(campaign.brandname, 'BV_NGOAITRU')
-  assert.equal(campaign.queuedCalls, 15)
+  assert.equal(campaign.queuedCalls, sched.items.length)
   s.recordVnptEvent(
     'VNPT vnCallbot',
     'dispatch_campaign',

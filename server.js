@@ -1,3 +1,9 @@
+import {recognizePrescription} from './src/ocr.js'
+import {parseSmartReaderPrescription} from './src/vnpt/ecosystem.js'
+import { access } from './src/security/access.js'
+import { voiceClient } from './src/voice-service.js'
+import { jobsClient, maxPendingTurns } from './src/jobs.js'
+import { randomUUID } from 'node:crypto'
 // Máy chủ trung tâm CareLoop × VNPT (chỉ lắng nghe trên 127.0.0.1 với CSP chặt).
 // Điều phối cổng API G2 (kiểm quyền JWT), phiên gọi S2/G3/A2/A3 song song, kho RAM S4,
 // hàng đợi SQLite worker ưu tiên việc khẩn, 7 dịch vụ hệ sinh thái VNPT và giám sát Prometheus O1.
@@ -9,11 +15,11 @@ import { parseEnv } from 'node:util'
 import * as icons from 'lucide'
 import { active } from './src/store.js'
 import { database } from './src/database.js'
-import { smartVoice, limiter, fault, maxWav } from './src/voice.js'
+import { limiter, fault, maxWav, validateWav } from './src/voice.js'
 import { chat } from './src/assistant.js'
 import { screen } from './src/dialogue.js'
 import { assess } from './src/safety.js'
-import { createTokenManager } from './src/security/tokens.js'
+
 import { createEmergencyVault } from './src/security/emergency-vault.js'
 import { createMetricsRegistry } from './src/observability/metrics.js'
 import {
@@ -30,17 +36,29 @@ const env =
   process.env.CARELOOP_TEST === '1'
     ? {}
     : {
-        ...(existsSync(root + '.env') ? parseEnv(readFileSync(root + '.env', 'utf8')) : {}),
+        ...(process.env.CARELOOP_SKIP_ENV !== '1' && existsSync(root + '.env')
+          ? parseEnv(readFileSync(root + '.env', 'utf8'))
+          : {}),
         ...process.env,
       }
 const model = env.CARELOOP_MODEL,
   chatModel = env.CARELOOP_CHAT_MODEL
-const { write, read, stats } = await database(path)
-const voice = smartVoice(env),
+const { write, read, stats } = await database(path, env.DATABASE_URL)
+const jobs = jobsClient(env)
+const voice = voiceClient(env),
   vnpt = createVnptEcosystem(env),
   upload = limiter(8),
-  ai = limiter(4)
-const tokens = createTokenManager(env.CARELOOP_JWT_SECRET || 'careloop-local-dev-secret-2026')
+  ai = limiter(jobs ? maxPendingTurns : 4)
+const { tokens, authorize, secure, login } = access(env)
+const ocr=limiter(1)
+const reviews = new Map()
+setInterval(() => {
+  for (const [id, r] of reviews) if (r.expires < Date.now()) reviews.delete(id)
+}, 30000).unref()
+const samples = new Map()
+setInterval(() => {
+  for (const [k, v] of samples) if (v.expires < Date.now()) samples.delete(k)
+}, 10000).unref()
 const emergencyVault = createEmergencyVault()
 const metrics = createMetricsRegistry()
 
@@ -81,26 +99,9 @@ setInterval(async () => {
   }
 }, 1000).unref()
 
-// Kiểm tra quyền truy cập qua JWT cổng G2 (WSO2/Keycloak compatible).
-// Khi chạy demo cục bộ trên trình duyệt không kèm header Authorization, dùng phiên điều dưỡng mặc định.
-function authorize(req, requiredScope) {
-  const auth = req.headers.authorization
-  if (!auth) return { sub: 'ĐD. Minh Anh', role: 'doctor', localDefault: true }
-  const raw = auth.replace(/^Bearer\s+/i, '').trim()
-  const ver = tokens.verifyJwt(raw, requiredScope)
-  if (!ver.ok)
-    throw fault(
-      ver.reason === 'forbidden' ? 403 : 401,
-      'Token G2 không đủ quyền (' + requiredScope + ').',
-    )
-  return ver.claims
-}
-
 // Khởi tạo phiên gọi mới: ghi vào SQLite, nạp liên hệ khẩn tạm vào RAM S4 và cấp gói che danh tính tối thiểu cho G3.
 async function startCallSession(personId, parentId) {
-  const call = await mutate('start', [personId, parentId])
-  const ctx = await write('context', [call.id])
-  const p = ctx.person
+  const { call, person: p } = await mutate('startSession', [personId, parentId])
   const s4Tok = emergencyVault.stage(call.id, p)
   tokens.openCallSession(call.id, p, s4Tok)
   return call
@@ -115,14 +116,21 @@ async function processTurn(id, data) {
   const { text, version } = data
   if (typeof text !== 'string' || !text.trim() || text.length > 500 || !Number.isInteger(version))
     throw fault(400, 'Lời thoại không hợp lệ.')
+  const sample = samples.get(data.recording)
+  const wav =
+    sample?.id === id && sample.version === version && sample.expires > Date.now()
+      ? sample.buffer
+      : null
+
   if (screen(text) === 'urgent') {
-    const res = await mutate('respond', [id, text, version], true)
+    const res = await mutate('respond', [id, text, version, null, null, wav], true)
+    if (wav) samples.delete(data.recording)
     if (res.caseId) emergencyVault.promoteUrgent(id, res.caseId)
     tokens.closeCallSession(id)
     metrics.recordTurn(performance.now() - t0, { urgent: true })
     return res
   }
-  const { call, person } = await write('context', [id])
+  const { call, person } = await write('turnContext', [id])
   if (!active.includes(call.phase) || version !== call.turns.length)
     throw fault(409, 'Cuộc gọi đã thay đổi.')
   // Ưu tiên hồ sơ che danh tính tối thiểu từ RAM của phiên gọi (R1 -> G3) nếu đang có trong RAM
@@ -133,28 +141,32 @@ async function processTurn(id, data) {
   if (call.phase !== 'verify') {
     try {
       ;[signal, decision] = await ai.run(() =>
-        Promise.all([
-          assess(call, redactTarget, text, model),
-          chat(
-            call,
-            redactTarget,
-            text,
-            chatModel,
-            fetch,
-            vnpt.config.genAi ? vnpt.invokeGenAi : null,
-          ),
-        ]),
+        jobs
+          ? jobs.decide(call, redactTarget, text)
+          : Promise.all([
+              assess(call, redactTarget, text, model),
+              chat(
+                call,
+                redactTarget,
+                text,
+                chatModel,
+                fetch,
+                vnpt.config.genAi ? vnpt.invokeGenAi : null,
+              ),
+            ]),
       )
     } catch (e) {
-      if (e.status !== 429) throw e
+      if (!jobs && e.status !== 429) throw e
       decision = await chat(call, redactTarget, text, null)
     }
   }
-  const res = await mutate('respond', [id, text, version, signal, decision], signal === 'urgent')
-  if (res.caseId && (signal === 'urgent' || res.phase === 'case')) {
-    const cRow = await write('getCase', [res.caseId])
-    if (cRow?.priority === 0) emergencyVault.promoteUrgent(id, res.caseId)
-  }
+  const res = await mutate(
+    'respond',
+    [id, text, version, signal, decision, wav],
+    signal === 'urgent',
+  )
+  if (wav) samples.delete(data.recording)
+  if (res.priority === 0) emergencyVault.promoteUrgent(id, res.caseId)
   if (!active.includes(res.phase)) {
     emergencyVault.releaseCall(id)
     tokens.closeCallSession(id)
@@ -180,6 +192,9 @@ for (const name of [
   'index.html',
   'app.js',
   'portal-views.js',
+  'data-room.js',
+  'prescription.js',
+  'wellness.js',
   'voice-client.js',
   'style.css',
   'logo.svg',
@@ -234,6 +249,7 @@ files.set('/icons.js', ['text/javascript', 'export default ' + JSON.stringify(sv
 
 const server = http.createServer(async (req, res) => {
   const send = (status, obj, routeTag = 'api') => {
+    if ([429, 503].includes(status)) res.setHeader('Retry-After', '1')
     metrics.recordHttp(req.method, routeTag, status)
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
     res.end(JSON.stringify(obj ?? { ok: true }))
@@ -242,7 +258,7 @@ const server = http.createServer(async (req, res) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader(
     'Content-Security-Policy',
-    "default-src 'self'; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+    "default-src 'self'; img-src 'self' blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
   )
   const port = server.address().port
   if (
@@ -254,16 +270,73 @@ const server = http.createServer(async (req, res) => {
     const parsed = new URL(req.url, 'http://localhost')
     const url = parsed.pathname
     const params = Object.fromEntries(parsed.searchParams)
+    if (req.method === 'GET' && url === '/api/session') {
+      let actor
+      try {
+        actor = authorize(req, 'cases:read')
+      } catch {}
+      return send(200, { secure, role: actor?.role || null })
+    }
+    if (req.method === 'POST' && url === '/api/logout') {
+      res.setHeader('Set-Cookie', 'careloop=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+      return send(200, { ok: true })
+    }
+    if ((url.startsWith('/api/') && url !== '/api/auth/token') || url === '/metrics') {
+      const scope =
+        url === '/api/devices/readings' && req.headers.authorization
+          ? 'device:ingest'
+          : url.startsWith('/api/audio/')
+            ? 'audio:decrypt'
+            : url.startsWith('/api/people/') ||
+                (url.startsWith('/api/calls/') && req.method === 'GET')
+              ? 'records:clinical'
+              : req.method === 'POST'
+                ? 'cases:write'
+                : 'cases:read'
+      authorize(req, scope)
+    }
 
+    if(req.method==='POST'&&url==='/api/prescriptions/ocr'){
+      authorize(req,'records:clinical')
+      if(req.headers['content-type']!=='image/png') throw fault(415,'Cần gửi ảnh PNG.')
+      const result=await ocr.run(async()=>recognizePrescription(await receive(req,6*1024*1024)))
+      return send(200,result,'/api/prescriptions/ocr')
+    }
+    if(req.method==='GET'&&url.startsWith('/api/prescriptions/image/')){
+      authorize(req,'records:clinical')
+      const sample=vnpt.samples.find(row=>String(row.personId)===url.split('/').at(-1))
+      if(!sample)throw fault(404,'Không có ảnh mẫu.')
+      const filename='rx-'+String(sample.personId).padStart(3,'0')+'.png'
+      const image=readFileSync(root+'datasets/prescription-images/'+filename)
+      res.writeHead(200,{'Content-Type':'image/png','Content-Disposition':'inline; filename="'+filename+'"','Content-Length':image.length})
+      return res.end(image)
+    }
     if (
       req.method === 'POST' &&
       url === '/api/voice/stt' &&
       req.headers['content-type'] === 'audio/wav'
     ) {
-      if (!voice.info().stt) throw fault(503, 'Chưa cấu hình STT.')
+      const local = params.local === 'yes' && params.retain === 'yes' && Number(params.version) > 1
+      if (!local && !voice.info().stt) throw fault(503, 'Chưa cấu hình STT.')
       return send(
         200,
-        await upload.run(async () => voice.transcribe(await receive(req, maxWav))),
+        await upload.run(async () => {
+          const buffer = await receive(req, maxWav)
+          validateWav(buffer)
+          const result = local ? { transcript: '' } : await voice.transcribe(buffer)
+          if (params.retain === 'yes' && Number(params.version) > 1 && samples.size < 24) {
+            const recording = randomUUID()
+            samples.set(recording, {
+              buffer,
+              id: Number(params.id),
+              version: Number(params.version),
+              expires: Date.now() + 90000,
+            })
+            return { ...result, recording }
+          }
+          if (local) throw fault(429, 'Bộ nhớ tạm đang đầy. Vui lòng thử lại.')
+          return result
+        }),
         '/api/voice/stt',
       )
     }
@@ -287,6 +360,7 @@ const server = http.createServer(async (req, res) => {
           {
             revision,
             storage: stats,
+            queue: jobs ? (jobs.ready() ? 'redis' : 'offline') : 'local',
             ai: ai.stats,
             voice: voice.info(),
             security: { tokens: tokens.stats(), s4RamVault: emergencyVault.stats() },
@@ -314,67 +388,8 @@ const server = http.createServer(async (req, res) => {
       }
       if (url === '/api/schedule') {
         authorize(req, 'schedule:manage')
-        return send(200, await read('schedule', []), '/api/schedule')
+        return send(200, await read('schedule', [params.index || 1]), '/api/schedule')
       }
-      if (url === '/api/vnpt/smartreader/scan') {
-        authorize(req, 'records:clinical')
-        const sample = vnpt.samples.find((s) => s.id === data.sampleId)
-        const rawText =
-          typeof data.rawText === 'string' && data.rawText.trim() ? data.rawText : sample?.rawText
-        const personId = Number.isInteger(data.personId) ? data.personId : sample?.personId || 1
-        const extracted = await vnpt.scanPrescription(rawText)
-        const applied = await mutate('applySmartReader', [personId, extracted, extracted.mode])
-        return send(200, { ...applied, mode: extracted.mode }, '/api/vnpt/smartreader')
-      }
-
-      if (url === '/api/vnpt/his/push-summary') {
-        authorize(req, 'cases:write')
-        const caseId = Number(data.caseId)
-        if (!Number.isSafeInteger(caseId)) throw fault(400, 'Thiếu mã ca cần đẩy sang VNPT HIS.')
-        const tl = await read('timeline', [caseId])
-        const pushed = await vnpt.pushSummaryToHis(tl.item, tl.person, tl.item.summary || [])
-        await mutate('recordVnptEvent', [
-          'VNPT HIS',
-          'push_a4_summary',
-          pushed.receiptId,
-          pushed.mode,
-          `Đã đẩy phiếu tóm tắt A4 của CA-${String(caseId).padStart(4, '0')} (${tl.person.pseudoId}) về VNPT HIS · Mã ${pushed.receiptId}`,
-          caseId,
-        ])
-        return send(200, pushed, '/api/vnpt/his/push')
-      }
-
-      if (url === '/api/vnpt/his/pull') {
-        authorize(req, 'records:clinical')
-        const refId = 'HIS-SYNC-' + Date.now().toString(36).toUpperCase()
-        await mutate('recordVnptEvent', [
-          'VNPT HIS',
-          'pull_appointments',
-          refId,
-          vnpt.config.his ? 'vnpt_his_live' : 'vnpt_his_sandbox',
-          'Đồng bộ lịch tái khám và đơn thuốc ngoại trú cho 60 hồ sơ từ VNPT HIS.',
-        ])
-        return send(200, { receiptId: refId, syncedProfiles: 60 }, '/api/vnpt/his/pull')
-      }
-
-      if (url === '/api/vnpt/vncallbot/dispatch') {
-        authorize(req, 'schedule:manage')
-        const sched = await read('schedule', [])
-        const gov = await read('governance', [])
-        const dispatched = await vnpt.dispatchVnCallbotCampaign(
-          sched.items,
-          gov.roster?.voiceBrandname,
-        )
-        await mutate('recordVnptEvent', [
-          'VNPT vnCallbot',
-          'dispatch_campaign',
-          dispatched.campaignId,
-          dispatched.mode,
-          `Đẩy chiến dịch ${dispatched.campaignId} gồm ${dispatched.queuedCalls} lượt gọi S1 qua VNPT vnCallbot (${dispatched.brandname}).`,
-        ])
-        return send(200, dispatched, '/api/vnpt/vncallbot')
-      }
-
       if (url === '/api/governance') {
         authorize(req, 'records:clinical')
         return send(200, await read('governance', []), '/api/governance')
@@ -391,11 +406,19 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/vnpt') {
         authorize(req, 'records:clinical')
         const ov = await read('vnptOverview', [])
+        const worker = await jobs?.workerInfo()
+        const services = vnpt.servicesMatrix(ov.voiceBrandname)
+        for (const service of services) {
+          if (service.code === 'VNPT SmartVoice')
+            service.connected = voice.info().stt || voice.info().tts
+          if (jobs && service.code === 'VNPT vnCallbot') service.connected = !!worker?.vnCallbot
+          if (jobs && service.code === 'VNPT GenAI') service.connected = !!worker?.genAi
+        }
         return send(
           200,
           {
             ...ov,
-            services: vnpt.servicesMatrix(ov.voiceBrandname),
+            services,
             cloud: {
               region: vnpt.config.cloudRegion,
               s3Endpoint: vnpt.config.s3Endpoint,
@@ -407,13 +430,13 @@ const server = http.createServer(async (req, res) => {
         )
       }
       if (url === '/api/datasets') {
-        return send(200, getDatasetsCatalog(params.name), '/api/datasets')
+        return send(200, getDatasetsCatalog(params.name, params), '/api/datasets')
       }
       if (url === '/api/benchmark') {
         return send(
           200,
           {
-            report: runLiveBenchmark(),
+            report: params.run === '1' ? runLiveBenchmark() : null,
             architecture: ARCHITECTURE_27,
             datasetsCatalog: getDatasetsCatalog(),
             telemetry: metrics.snapshot(),
@@ -446,17 +469,16 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && req.headers['content-type'] === 'application/json') {
       const data = JSON.parse((await receive(req, 8192)).toString())
-      if (!data || typeof data !== 'object') return send(400, { error: 'Dữ liệu không hợp lệ.' })
+      if (!data || typeof data !== 'object' || Array.isArray(data))
+        return send(400, { error: 'Dữ liệu không hợp lệ.' })
 
       if (url === '/api/auth/token') {
-        const role = ['nurse', 'doctor', 'call_agent', 'device_gateway'].includes(data.role)
-          ? data.role
-          : 'nurse'
-        const actor =
-          typeof data.actor === 'string' && data.actor.trim()
-            ? data.actor.trim().slice(0, 60)
-            : 'ĐD. Minh Anh'
-        return send(200, { token: tokens.issueRoleToken(actor, role), role }, '/api/auth/token')
+        const credentials = login(data, req.socket.remoteAddress)
+        res.setHeader(
+          'Set-Cookie',
+          'careloop=' + credentials.token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800',
+        )
+        return send(200, credentials, '/api/auth/token')
       }
 
       if (url === '/api/voice/tts') {
@@ -480,14 +502,65 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/smartreader/scan') {
-        authorize(req, 'records:clinical')
+        const actor = authorize(req, 'records:clinical')
         const sample = vnpt.samples.find((s) => s.id === data.sampleId)
-        const rawText =
-          typeof data.rawText === 'string' && data.rawText.trim() ? data.rawText : sample?.rawText
-        const personId = Number.isInteger(data.personId) ? data.personId : sample?.personId || 1
-        const extracted = await vnpt.scanPrescription(rawText)
-        const applied = await mutate('applySmartReader', [personId, extracted, extracted.mode])
-        return send(200, { ...applied, mode: extracted.mode }, '/api/vnpt/smartreader')
+        if (!sample) throw fault(422, 'Chọn hồ sơ cần đối chiếu.')
+        const rawText = typeof data.rawText === 'string' ? data.rawText.trim() : sample.rawText
+        const before = await write('profile', [sample.personId])
+        if (
+          !before ||
+          !rawText
+            .split(/\r?\n/)
+            .some((line) => line.trim() === 'Họ tên: ' + before.name + ' (' + before.year + ')')
+        )
+          throw fault(422, 'Tên hoặc năm sinh trên đơn chưa khớp hồ sơ đã chọn.')
+        // Local OCR and manual corrections never trigger a remote call.
+        const extracted=data.local===true?
+          {...parseSmartReaderPrescription(rawText),mode:'offline_review',engine:'Đọc cục bộ'}:
+          await vnpt.scanPrescription(rawText)
+        const reviewId = randomUUID()
+        if (reviews.size >= 128) throw fault(429, 'Quá nhiều đơn đang chờ đối chiếu.')
+        const { id, name, year, pseudoId, med, daily, dispensed, days, condition, elapsedDays } =
+          before
+        const previous = {
+          id,
+          name,
+          year,
+          pseudoId,
+          med,
+          daily,
+          dispensed,
+          days,
+          condition,
+          elapsedDays,
+        }
+        reviews.set(reviewId, {
+          owner: actor.jti,
+          before: previous,
+          extracted,
+          expires: Date.now() + 300000,
+        })
+        return send(
+          200,
+          { reviewId, previous, extracted, mode: extracted.mode },
+          '/api/vnpt/smartreader/scan',
+        )
+      }
+      if (url === '/api/vnpt/smartreader/confirm') {
+        const actor = authorize(req, 'records:clinical')
+        const review = reviews.get(data.reviewId)
+        if (!review || review.expires < Date.now() || review.owner !== actor.jti)
+          throw fault(409, 'Phiếu đã hết hạn hoặc không thuộc phiên này. Đọc lại đơn.')
+        if (data.confirmed !== true || data.personId !== review.before.id)
+          throw fault(422, 'Chưa xác nhận đúng hồ sơ.')
+        reviews.delete(data.reviewId)
+        const applied = await mutate('applySmartReader', [
+          review.before.id,
+          review.extracted,
+          review.extracted.mode,
+          { before: review.before, actor: actor.sub, role: actor.role },
+        ])
+        return send(200, applied, '/api/vnpt/smartreader/confirm')
       }
 
       if (url === '/api/vnpt/his/push-summary') {
@@ -495,6 +568,8 @@ const server = http.createServer(async (req, res) => {
         const caseId = Number(data.caseId)
         if (!Number.isSafeInteger(caseId)) throw fault(400, 'Thiếu mã ca cần đẩy sang VNPT HIS.')
         const tl = await read('timeline', [caseId])
+        if (!tl.item.summaryVerified)
+          throw fault(422, 'Phiếu chưa khớp lời gốc. Kiểm tra lại trước khi chuyển HIS.')
         const pushed = await vnpt.pushSummaryToHis(tl.item, tl.person, tl.item.summary || [])
         await mutate('recordVnptEvent', [
           'VNPT HIS',
@@ -509,31 +584,37 @@ const server = http.createServer(async (req, res) => {
 
       if (url === '/api/vnpt/his/pull') {
         authorize(req, 'records:clinical')
-        const refId = 'HIS-SYNC-' + Date.now().toString(36).toUpperCase()
+        const refId = 'HIS-SYNC-' + randomUUID()
+        const { mode, rows } = await vnpt.pullFromHis()
+        const syncedProfiles = rows.length ? await mutate('importHis', [rows]) : 0
         await mutate('recordVnptEvent', [
           'VNPT HIS',
           'pull_appointments',
           refId,
-          vnpt.config.his ? 'vnpt_his_live' : 'vnpt_his_sandbox',
-          'Đồng bộ lịch tái khám và đơn thuốc ngoại trú cho 60 hồ sơ từ VNPT HIS.',
+          mode,
+          mode.endsWith('sandbox')
+            ? 'Chưa kết nối HIS. Không thay đổi dữ liệu.'
+            : 'Đã cập nhật ' + syncedProfiles + ' hồ sơ.',
         ])
-        return send(200, { receiptId: refId, syncedProfiles: 60 }, '/api/vnpt/his/pull')
+        return send(200, { mode, syncedProfiles, receiptId: refId }, '/api/vnpt/his/pull')
       }
 
       if (url === '/api/vnpt/vncallbot/dispatch') {
         authorize(req, 'schedule:manage')
         const sched = await read('schedule', [])
         const gov = await read('governance', [])
-        const dispatched = await vnpt.dispatchVnCallbotCampaign(
-          sched.items,
-          gov.roster?.voiceBrandname,
-        )
+        const items = sched.items.filter((i) => i.state !== 'case_opened')
+        const brand = gov.roster?.voiceBrandname
+        if (vnpt.config.vnCallbot && !jobs) throw fault(503, 'Chế độ gọi thật cần hàng đợi Redis.')
+        const dispatched = jobs
+          ? await jobs.enqueue(items, brand)
+          : await vnpt.dispatchVnCallbotCampaign(items, brand)
         await mutate('recordVnptEvent', [
           'VNPT vnCallbot',
           'dispatch_campaign',
           dispatched.campaignId,
           dispatched.mode,
-          `Đẩy chiến dịch ${dispatched.campaignId} gồm ${dispatched.queuedCalls} lượt gọi S1 qua VNPT vnCallbot (${dispatched.brandname}).`,
+          `Chiến dịch ${dispatched.campaignId} · ${dispatched.mode} · ${items.length} hồ sơ.`,
         ])
         return send(200, dispatched, '/api/vnpt/vncallbot')
       }
@@ -543,9 +624,15 @@ const server = http.createServer(async (req, res) => {
         return send(200, await mutate('updateGovernance', [data]), '/api/governance')
       }
 
+      if(url==='/api/wellness'||url==='/api/wellness/review'){
+        const actor=authorize(req,'records:clinical')
+        if(!Number.isSafeInteger(data.person)||data.person<1)throw fault(400,'Thiếu mã hồ sơ.')
+        const out=url.endsWith('/review')?await mutate('requestReview',[data.person,actor]):await mutate('addWellness',[data,actor])
+        return send(200,out,url)
+      }
       if (url === '/api/devices/readings') {
-        if (req.headers.authorization) authorize(req, 'device:ingest')
-        const out = await mutate('ingestDeviceReading', [data])
+        const actor=authorize(req,req.headers.authorization?'device:ingest':'cases:write')
+        const out = await mutate('ingestDeviceReading', [data,actor])
         metrics.incDevice()
         return send(201, out, '/api/devices/readings')
       }
@@ -612,10 +699,16 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-server.maxConnections = 512
+server.maxConnections = 2048
 server.requestTimeout = 15000
 server.headersTimeout = 12000
-server.listen(Number(process.env.PORT ?? 3210), '127.0.0.1', () => {
+server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '127.0.0.1', () => {
+  if (env.DATABASE_URL) {
+    if (env.EXTERNAL_ALERTS !== '1')
+      setInterval(() => write('escalate', [], true).catch(() => {}), 1000).unref()
+    console.log('CareLoop http://127.0.0.1:' + server.address().port)
+    return
+  }
   const worker = fork(new URL('./src/alerts.js', import.meta.url), [path], { env: {} })
   worker.on('exit', () => {
     if (server.listening) {

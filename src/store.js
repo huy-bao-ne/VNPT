@@ -1,3 +1,4 @@
+import {parseDay,valuesOf,wellnessView} from './clinical/wellness.js'
 import { DatabaseSync } from 'node:sqlite'
 import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
@@ -34,47 +35,50 @@ export function connect(path) {
 
 // S4 leo thang sau 45 giây + N1 quét bảng outbox mỗi giây thay cho NATS (Mục 5.3).
 export function escalate(db, now = Date.now()) {
-  const overdue = db
-    .prepare(
-      `SELECT id,person FROM cases
-       WHERE priority=0 AND status='new' AND created<=?
-       AND NOT EXISTS (SELECT 1 FROM events e WHERE e.caseId=cases.id AND e.action='backup')
-       LIMIT 100`,
-    )
-    .all(now - 45000)
-
-  if (overdue.length) {
-    const insEvent = db.prepare(
-      "INSERT OR IGNORE INTO events(caseId,at,action,note) VALUES(?,?,'backup','Báo người trực dự phòng và trạm y tế (mô phỏng)')",
-    )
-    const hasOutbox = db
-      .prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name='outbox'")
-      .get().n
-    const insOutbox = hasOutbox
-      ? db.prepare(
-          "INSERT INTO outbox(at,topic,refId,payload,status) VALUES(?,'urgent.backup',?,?,'pending')",
-        )
-      : null
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    const overdue = db
+      .prepare(
+        `SELECT id,person FROM cases
+      WHERE priority=0 AND status='new' AND created<=?
+      AND NOT EXISTS (SELECT 1 FROM events e WHERE e.caseId=cases.id AND e.action='backup')
+      ORDER BY created LIMIT 100`,
+      )
+      .all(now - 45000)
     for (const row of overdue) {
-      insEvent.run(row.id, now)
-      if (insOutbox) {
-        insOutbox.run(now, row.id, JSON.stringify({ caseId: row.id, person: row.person }))
-      }
+      const ins = db
+        .prepare(
+          "INSERT OR IGNORE INTO events(caseId,at,action,note) SELECT id,?,'backup','Báo người trực dự phòng và trạm y tế (mô phỏng)' FROM cases WHERE id=? AND status='new'",
+        )
+        .run(now, row.id)
+      if (ins.changes)
+        db.prepare(
+          "INSERT INTO outbox(at,topic,refId,payload,status) VALUES(?,'urgent.backup',?,?,'pending')",
+        ).run(now, row.id, JSON.stringify({ caseId: row.id, person: row.person }))
     }
+    flushOutbox(db, now)
+    db.exec('COMMIT')
+  } catch (e) {
+    db.exec('ROLLBACK')
+    throw e
   }
-  flushOutbox(db, now)
 }
 
 export function flushOutbox(db, now = Date.now()) {
-  const exists = db
-    .prepare("SELECT count(*) n FROM sqlite_master WHERE type='table' AND name='outbox'")
-    .get().n
-  if (!exists) return 0
   const pending = db
     .prepare("SELECT * FROM outbox WHERE status='pending' ORDER BY id LIMIT 100")
     .all()
   if (!pending.length) return 0
 
+  const roster = {
+    ...DEFAULT_ROSTER,
+    ...Object.fromEntries(
+      db
+        .prepare('SELECT key,value FROM clinical_config')
+        .all()
+        .map((x) => [x.key, x.value]),
+    ),
+  }
   const mark = db.prepare("UPDATE outbox SET status='dispatched',dispatchedAt=? WHERE id=?")
   const notify = db.prepare(
     'INSERT INTO notifications(at,channel,recipient,caseId,callId,consentChecked,message) VALUES(?,?,?,?,?,?,?)',
@@ -89,7 +93,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'On-Call SIP/Web',
-        data.primaryNurse || DEFAULT_ROSTER.primaryNurse,
+        roster.primaryNurse,
         job.refId,
         data.callId || null,
         1,
@@ -103,14 +107,14 @@ export function flushOutbox(db, now = Date.now()) {
           job.refId,
           data.callId || null,
           1,
-          `Báo khẩn đã kiểm quyền đồng ý: Người thân cần hỗ trợ y tế, gọi 115 hoặc ${DEFAULT_ROSTER.hospitalHotline}.`,
+          `Báo khẩn đã kiểm quyền đồng ý: Người thân cần hỗ trợ y tế, gọi 115 hoặc ${roster.hospitalHotline}.`,
         )
       }
     } else if (job.topic === 'urgent.backup') {
       notify.run(
         now,
         'Dự phòng 45s & Trạm Y tế',
-        `${DEFAULT_ROSTER.backupNurse} · ${DEFAULT_ROSTER.healthStation}`,
+        `${roster.backupNurse} · ${roster.healthStation}`,
         job.refId,
         null,
         1,
@@ -124,7 +128,7 @@ export function flushOutbox(db, now = Date.now()) {
         null,
         job.refId,
         1,
-        `[${DEFAULT_ROSTER.voiceBrandname}] Phòng khám gọi hỏi thăm bác chưa được, hệ thống sẽ gọi lại sau 60 phút.`,
+        `[${roster.voiceBrandname}] Phòng khám gọi hỏi thăm bác chưa được, hệ thống sẽ gọi lại sau 60 phút.`,
       )
     } else if (job.topic === 's1.relative_non_urgent') {
       notify.run(
@@ -140,7 +144,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Cổng thiết bị G2',
-        DEFAULT_ROSTER.primaryNurse,
+        roster.primaryNurse,
         job.refId,
         null,
         1,
@@ -150,7 +154,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Lịch gọi lại 2 phút (S4)',
-        DEFAULT_ROSTER.primaryNurse,
+        roster.primaryNurse,
         job.refId,
         data.callId || null,
         1,
@@ -160,7 +164,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Rớt máy khẩn 45s (S4)',
-        DEFAULT_ROSTER.primaryNurse,
+        roster.primaryNurse,
         job.refId,
         data.callId || null,
         1,
@@ -170,7 +174,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Nối dây trực & 115 (S4)',
-        `${DEFAULT_ROSTER.primaryNurse} · ${DEFAULT_ROSTER.healthStation}`,
+        `${roster.primaryNurse} · ${roster.healthStation}`,
         job.refId,
         data.callId || null,
         1,
@@ -222,12 +226,13 @@ function ensureColumns(db) {
   }
 }
 
-export function createStore(path = ':memory:', seed = true, clock = Date.now) {
-  const db = connect(path)
+export function createStore(path = ':memory:', seed = true, clock = Date.now, connection = null) {
+  const db = connection || connect(path)
   const audioDir = path === ':memory:' ? null : join(dirname(path), 'd3-audio')
   const audioVault = createAudioVault(audioDir)
 
-  db.exec(`CREATE TABLE IF NOT EXISTS calls(
+  if (!connection)
+    db.exec(`CREATE TABLE IF NOT EXISTS calls(
     id INTEGER PRIMARY KEY, person INTEGER NOT NULL, created INTEGER NOT NULL, phase TEXT NOT NULL,
     failures INTEGER DEFAULT 0, turns TEXT NOT NULL, parent INTEGER REFERENCES cases(id));
     CREATE TABLE IF NOT EXISTS cases(
@@ -311,6 +316,14 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       sys INTEGER NOT NULL,dia INTEGER NOT NULL,callId INTEGER,
       pulse INTEGER DEFAULT 74,weight REAL DEFAULT 0,source TEXT DEFAULT 'call'
     );
+    CREATE TABLE IF NOT EXISTS wellness(
+      person BIGINT NOT NULL REFERENCES people(id), metric TEXT NOT NULL, day BIGINT NOT NULL,
+      amount DOUBLE PRECISION NOT NULL, origin TEXT NOT NULL, entered BIGINT NOT NULL,
+      PRIMARY KEY(person,metric,day)
+    );
+    CREATE INDEX IF NOT EXISTS wellness_by_day ON wellness(person,day);
+    CREATE TABLE IF NOT EXISTS wellness_reset(person BIGINT PRIMARY KEY,changed BIGINT NOT NULL);
+    CREATE TABLE IF NOT EXISTS baseline_resets(person INTEGER PRIMARY KEY,after_id INTEGER NOT NULL);
     CREATE INDEX IF NOT EXISTS readings_person ON readings(person,at,id);
     CREATE INDEX IF NOT EXISTS people_lookup ON people(lookup);
     CREATE INDEX IF NOT EXISTS queue_open ON cases(priority,created DESC,id DESC) WHERE status!='closed';
@@ -321,6 +334,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     CREATE INDEX IF NOT EXISTS cases_taken ON cases(taken);
     CREATE INDEX IF NOT EXISTS calls_created ON calls(created);
     CREATE INDEX IF NOT EXISTS calls_person ON calls(person,id DESC);
+    CREATE INDEX IF NOT EXISTS last_answer ON calls(person,id DESC) WHERE phase NOT IN ('missed','verify','ended');
+    CREATE INDEX IF NOT EXISTS missed_index ON calls(person,id DESC) WHERE phase='missed';
+    CREATE INDEX IF NOT EXISTS clip_case ON d3_clips(caseId);
     CREATE INDEX IF NOT EXISTS callback_index ON calls(parent,phase);
     CREATE INDEX IF NOT EXISTS event_log ON events(caseId,id DESC);
     CREATE TABLE IF NOT EXISTS changes(id INTEGER PRIMARY KEY,v INTEGER NOT NULL);
@@ -328,13 +344,24 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     CREATE TRIGGER IF NOT EXISTS new_call AFTER INSERT ON calls BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_call AFTER UPDATE ON calls BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_event AFTER INSERT ON events BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS wellness_add AFTER INSERT ON wellness BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS wellness_edit AFTER UPDATE ON wellness BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_reading AFTER INSERT ON readings BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_key AFTER UPDATE ON d3_keys BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_proto AFTER UPDATE ON clinical_protocols BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_cfg AFTER INSERT ON clinical_config BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_vnpt_log AFTER INSERT ON vnpt_logs BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     `)
-  ensureColumns(db)
+  if (!connection) {
+    ensureColumns(db)
+    if (
+      !db
+        .prepare('PRAGMA table_info(d3_clips)')
+        .all()
+        .some((c) => c.name === 'origin')
+    )
+      db.exec("ALTER TABLE d3_clips ADD COLUMN origin TEXT DEFAULT 'demo'")
+  }
 
   const rosterToLoad = PROFILES_60
   const upsertPerson = db.prepare(
@@ -342,28 +369,18 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       id,name,year,sex,med,daily,days,relative,lookup,pseudoId,condition,protocol,
       dispensed,elapsedDays,relativeName,phone,relPhone,address,region,mode,followTier
     ) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    ON CONFLICT(id) DO UPDATE SET
-      pseudoId=excluded.pseudoId,condition=excluded.condition,protocol=excluded.protocol,
-      dispensed=excluded.dispensed,elapsedDays=excluded.elapsedDays,relativeName=excluded.relativeName,
-      phone=excluded.phone,relPhone=excluded.relPhone,address=excluded.address,
-      region=excluded.region,mode=excluded.mode,followTier=excluded.followTier`,
+    ON CONFLICT(id) DO UPDATE SET pseudoId=excluded.pseudoId WHERE people.pseudoId IS NULL OR people.pseudoId=''`,
   )
   const upsertD1 = db.prepare(
     `INSERT INTO d1_identity(id,pseudoId,name,phone,address,relative,relativeName,relPhone,consentAudio)
      VALUES(?,?,?,?,?,?,?,?,1)
-     ON CONFLICT(id) DO UPDATE SET
-       pseudoId=excluded.pseudoId,phone=excluded.phone,address=excluded.address,
-       relativeName=excluded.relativeName,relPhone=excluded.relPhone`,
+     ON CONFLICT(id) DO NOTHING`,
   )
   const upsertD2 = db.prepare(
     `INSERT INTO d2_clinical(pseudoId,year,sex,condition,protocol,med,daily,days,dispensed,elapsedDays,region,mode,followTier)
      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
-     ON CONFLICT(pseudoId) DO UPDATE SET
-       condition=excluded.condition,protocol=excluded.protocol,
-       dispensed=excluded.dispensed,elapsedDays=excluded.elapsedDays,
-       mode=excluded.mode,followTier=excluded.followTier`,
+     ON CONFLICT(pseudoId) DO NOTHING`,
   )
-
   db.exec('BEGIN IMMEDIATE')
   try {
     for (const p of rosterToLoad) {
@@ -488,12 +505,14 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
   function sealTurnClip(personRow, callId, caseId, turnIndex, quoteText, now, wavBuf = null) {
     const clipId = `clip-${callId}-${turnIndex}`
     if (one('SELECT 1 FROM d3_clips WHERE clipId=?', clipId)) return clipId
-    const buf = wavBuf || synthesizeDemoWav(quoteText, 900)
+    if (!one('SELECT consentAudio FROM d1_identity WHERE id=?', personRow.id)?.consentAudio)
+      return null
+    const buf = wavBuf ? Buffer.from(wavBuf) : synthesizeDemoWav(quoteText, 900)
     const meta = audioVault.seal(clipId, buf, now)
     const pseudoId = personRow?.pseudoId || `PS-${String(personRow?.id || 0).padStart(6, '0')}`
     run(
-      `INSERT INTO d3_clips(clipId,pseudoId,callId,caseId,turnIndex,algorithm,sizeBytes,encryptedBytes,createdAt,expiresAt)
-       VALUES(?,?,?,?,?,?,?,?,?,?)`,
+      `INSERT INTO d3_clips(clipId,pseudoId,callId,caseId,turnIndex,algorithm,sizeBytes,encryptedBytes,createdAt,expiresAt,origin)
+       VALUES(?,?,?,?,?,?,?,?,?,?,?)`,
       meta.clipId,
       pseudoId,
       callId,
@@ -504,6 +523,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       meta.encryptedBytes,
       meta.createdAt,
       meta.expiresAt,
+      wavBuf ? 'microphone' : 'demo',
     )
     run(
       `INSERT INTO d3_keys(clipId,keyHex,ivHex,createdAt,expiresAt,destroyedAt)
@@ -535,7 +555,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       parent,
     )
 
-  function open(person, callId, now, issue, quote, priority, detail = '', recordClip = true) {
+  function open(person, callId, now, issue, quote, priority, detail = '', recordClip = false) {
     const p = profile(person)
     const id = run(
       `INSERT INTO cases(person,callId,created,deadline,issue,quote,priority,detail) VALUES(?,?,?,?,?,?,?,?)`,
@@ -548,7 +568,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       priority,
       detail,
     )
-    event(id, now, 'open', 'Mở ca từ cuộc gọi #' + callId)
+    event(id,now,'open',callId?'Mở ca từ cuộc gọi #'+callId:'Mở ca từ nhật ký theo dõi')
     if (recordClip && p) {
       sealTurnClip(p, callId, id, 2, quote, now)
     }
@@ -634,16 +654,6 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
         }
       }
       if (one('SELECT count(*) n FROM calls').n) {
-        // Nếu CSDL cũ chưa có đoạn ghi âm mẫu trong kho D3 thì khởi tạo cho 8 ca mở gần nhất
-        if (!one('SELECT count(*) n FROM d3_clips').n) {
-          const recentCases = all(
-            "SELECT * FROM cases WHERE status!='closed' ORDER BY id DESC LIMIT 8",
-          )
-          for (const cs of recentCases) {
-            const p = profile(cs.person)
-            if (p) sealTurnClip(p, cs.callId, cs.id, 2, cs.quote, cs.created)
-          }
-        }
         return
       }
       // Dữ liệu diễn thử trong 7 khoảng 24 giờ gần nhất (giữ nguyên 92 cuộc gọi lịch sử trên 12 hồ sơ đầu).
@@ -699,10 +709,25 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       flushOutbox(db, now)
     })
 
+  function resetIfChanged(previous, updated) {
+    if (
+      normalize(previous.med || '') === normalize(updated.med) &&
+      previous.daily === updated.daily
+    )
+      return
+    run('INSERT INTO wellness_reset(person,changed) VALUES(?,?) ON CONFLICT(person) DO UPDATE SET changed=excluded.changed',previous.id,clock())
+    const last = one('SELECT COALESCE(max(id),0) last FROM readings WHERE person=?', previous.id)
+    run(
+      'INSERT INTO baseline_resets(person,after_id) VALUES(?,?) ON CONFLICT(person) DO UPDATE SET after_id=excluded.after_id',
+      previous.id,
+      last.last,
+    )
+  }
   function protocolLimits(protocolCode) {
     const row = one('SELECT * FROM clinical_protocols WHERE code=?', protocolCode || 'THA-v2.1')
     if (!row) return {}
     return {
+      cusumH: row.cusumH,
       safeSys: [row.safeSysMin, row.safeSysMax],
       alertSys: [row.alertSysMin, row.alertSysMax],
       urgentSys: [row.urgentSysMin, row.urgentSysMax],
@@ -739,7 +764,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     })
   }
 
-  function respond(id, text, version, signal = null, decision = null) {
+  function respond(id, text, version, signal = null, decision = null, wav = null) {
     return tx(() => {
       const c = getCall(id)
       expect(
@@ -755,7 +780,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       let readingStatus = null
       if (c.phase !== 'verify') {
         const bp = parseBloodPressure(text)
-        if (bp) {
+        if (bp && bp.dia !== null) {
           run(
             "INSERT INTO readings(person,at,sys,dia,callId,source) VALUES(?,?,?,?,?,'call')",
             c.person,
@@ -765,7 +790,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
             id,
           )
           const series = all(
-            'SELECT at,sys,dia FROM readings WHERE person=? ORDER BY at,id',
+            'SELECT at,sys,dia FROM readings r WHERE person=? AND id>COALESCE((SELECT after_id FROM baseline_resets WHERE person=r.person),0) ORDER BY at,id',
             c.person,
           )
           readingStatus = analyzeReadings(series, protocolLimits(p.protocol))
@@ -774,6 +799,32 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
 
       const base = step(c, p, text, signal, readingStatus),
         next = dialogueBranch(c, p, text, base, decision)
+      if (c.phase === 'verify' && next.phase === 'ask') {
+        const protocol = one(
+          'SELECT questions,version FROM clinical_protocols WHERE code=?',
+          p.protocol,
+        )
+        const prompts = JSON.parse(protocol?.questions || '[]').filter(
+          (q) => typeof q === 'string' && q.trim(),
+        )
+        if (prompts.length) {
+          const previous = one(
+            "SELECT turns FROM calls WHERE person=? AND id<? AND phase NOT IN ('failed','verify','missed','ended') AND parent IS NULL ORDER BY id DESC LIMIT 1",
+            c.person,
+            c.id,
+          )
+          const lastPrompt = previous
+            ? JSON.parse(previous.turns).find((row) => row.protocol?.code === p.protocol)
+            : null
+          const prompt =
+            prompts[
+              (prompts.findIndex((q) => 'Cảm ơn bác. ' + q === lastPrompt?.text) + 1) %
+                prompts.length
+            ]
+          next.reply = 'Cảm ơn bác. ' + prompt
+          next.protocol = { code: p.protocol, version: protocol.version }
+        }
+      }
       if (decision?.note && next.phase === 'case' && !next.detail?.includes('A5:')) {
         next.detail = (next.detail ? next.detail + ' · ' : '') + decision.note
       }
@@ -787,8 +838,17 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       const verifying = c.phase === 'verify' && next.phase !== 'case'
       const userTurnIndex = c.turns.length + 1
       c.turns.push(
-        { ...msg('user', verifying ? '[Đã ẩn câu trả lời xác minh]' : text), signal },
-        { ...msg('bot', next.reply), decision },
+        {
+          ...msg('user', verifying ? '[Đã ẩn câu trả lời xác minh]' : text),
+          signal,
+          ...(next.observation?{observation:{...next.observation,at:now}}:{}),
+          ...(verifying ? { verified: ['ask', 'callback'].includes(next.phase) } : {}),
+        },
+        {
+          ...msg('bot', next.reply),
+          decision,
+          ...(next.protocol ? { protocol: next.protocol } : {}),
+        },
       )
       run(
         'UPDATE calls SET phase=?, failures=?,turns=? WHERE id=?',
@@ -800,14 +860,14 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       let caseId = c.parent
       if (next.phase === 'case') {
         caseId = open(c.person, id, now, next.issue, text, next.priority, next.detail, false)
-        sealTurnClip(p, id, caseId, userTurnIndex, text, now)
+        if (wav && c.phase !== 'verify') sealTurnClip(p, id, caseId, userTurnIndex, text, now, wav)
       }
       if (next.phase === 'confirmed')
         close(c.parent, now, 'confirm', 'Người bệnh xác nhận đã được hỗ trợ trong cuộc gọi #' + id)
       if (c.parent && ['failed', 'pending', 'case'].includes(next.phase))
         event(c.parent, now, 'pending', 'Chưa xác nhận được kết quả. Giữ ca mở.')
       flushOutbox(db, now)
-      return { ...getCall(id), caseId }
+      return { ...getCall(id), caseId, priority: next.priority }
     })
   }
 
@@ -900,17 +960,72 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
   }
 
   // Chế độ mở rộng qua cổng G2: nhận số đo từ đồng hồ thông minh hoặc máy đo huyết áp tại nhà.
-  function ingestDeviceReading({
-    person: personId,
-    sys,
-    dia,
-    pulse = 74,
-    weight = 0,
-    source = 'bp_monitor',
-  }) {
-    return tx(() => {
-      const p = profile(personId)
-      expect(p, 'Không tìm thấy hồ sơ người bệnh.', 404)
+  function saveWellness(person,data,actor,now,origin){
+    const values=valuesOf(data)
+    const day=parseDay(data.date,now)
+    const written=[]
+    for(const [key,value] of Object.entries(values)){
+      const existing=one('SELECT amount,origin FROM wellness WHERE person=? AND metric=? AND day=?',person.id,key,day)
+      if(existing&&existing.amount===value)continue
+      if(existing&&['manual','call'].includes(origin)&&data.replace!==true)throw Object.assign(Error('Ngày này đã có số liệu. Chọn xác nhận sửa để thay giá trị.'),{status:409})
+      if(['manual','call'].includes(existing?.origin)&&!['manual','call'].includes(origin))continue
+      run('INSERT INTO wellness(person,metric,day,amount,origin,entered) VALUES(?,?,?,?,?,?) ON CONFLICT(person,metric,day) DO UPDATE SET amount=excluded.amount,origin=excluded.origin,entered=excluded.entered',person.id,key,day,value,origin,now)
+      audit(now,actor.sub,actor.role,['manual','call'].includes(origin)?'records:clinical':'device:ingest',existing?'wellness_correct':'wellness_create',person.pseudoId||String(person.id),[day,key,existing?.amount??'—',value,origin].join(' · '))
+      written.push(key)
+    }
+    return written
+  }
+
+  function addWellness(data,actor){
+    return tx(()=>{
+      const person=profile(data.person)
+      expect(person,'Không tìm thấy hồ sơ.',404)
+      expect(Object.keys(valuesOf(data)).length,'Cần nhập cân nặng hoặc số giờ ngủ.')
+      const now=clock()
+      let origin='manual'
+      if(data.callId!==undefined){
+        const c=getCall(data.callId)
+        const draft=c.turns[data.turn-1]?.observation
+        expect(c.person===person.id&&draft&&data[draft.key]===draft.value&&Object.keys(valuesOf(data)).length===1,'Số đo không còn khớp lời kể gốc.',409)
+        origin='call'
+        audit(now,actor.sub,actor.role,'records:clinical','confirm_spoken_measure',person.pseudoId,'Cuộc gọi #'+c.id+' · Lượt '+data.turn)
+      }
+      return {written:saveWellness(person,data,actor,now,origin)}
+    })
+  }
+  function requestReview(personId,actor){
+    return tx(()=>{
+      const person=profile(personId)
+      expect(person,'Không tìm thấy hồ sơ.',404)
+      const now=clock(),issue='Đối chiếu cân nặng và giấc ngủ'
+      const existing=one("SELECT id FROM cases WHERE person=? AND issue=? AND status!='closed' ORDER BY id DESC LIMIT 1",personId,issue)
+      if(existing)return {caseId:existing.id,created:false}
+      const view=wellnessView(db,personId,protocolLimits(person.protocol).cusumH,now)
+      const values=view.metrics.filter(m=>m.latest!==null).map(m=>m.label+' ('+m.latestDay+'): '+m.latest+' '+m.unit+(m.change===null?'':' · Chênh hai tuần '+(m.change>0?'+':'')+m.change+' '+m.unit))
+      expect(values.length,'Chỉ tạo phiếu khi hồ sơ có số đo đã lưu.')
+      const id=open(personId,null,now,issue,values.join('. '),2,'Nhân viên yêu cầu đối chiếu số liệu trong nhật ký 60 ngày.')
+      audit(now,actor.sub,actor.role,'cases:write','wellness_request',String(id),issue)
+      flushOutbox(db,now)
+      return {caseId:id,created:true}
+    })
+  }
+  function ingestDeviceReading(data,actor={sub:'Cổng thiết bị',role:'device_gateway'}){
+    const {person:personId,sys,dia,pulse,source='bp_monitor'}=data
+    return tx(()=>{
+      const p=profile(personId)
+      expect(p,'Không tìm thấy hồ sơ người bệnh.',404)
+      const values=valuesOf(data)
+      const weight=values.weightKg||0
+      const now=clock()
+      const cleanSource=['smartwatch','scale','bp_monitor'].includes(source)?source:'bp_monitor'
+      const hasBp=sys!==undefined||dia!==undefined
+      expect(hasBp||Object.keys(values).length,'Không có số đo hợp lệ.')
+      if(hasBp&&data.date!==undefined)expect(parseDay(data.date,now)===parseDay(undefined,now),'Chỉ nhận huyết áp theo thời điểm hiện tại.')
+      const written=Object.keys(values).length?saveWellness(p,data,actor,now,cleanSource):[]
+      run("UPDATE people SET mode='extended' WHERE id=?", personId)
+      if (p.pseudoId) run("UPDATE d2_clinical SET mode='extended' WHERE pseudoId=?", p.pseudoId)
+      if(!hasBp)return {written,caseId:null}
+      if(pulse!==undefined)expect(Number.isInteger(pulse)&&pulse>0&&pulse<=350,'Mạch không hợp lệ.')
       expect(
         Number.isInteger(sys) &&
           Number.isInteger(dia) &&
@@ -921,21 +1036,20 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
           sys > dia,
         'Chỉ số huyết áp từ thiết bị không hợp lệ.',
       )
-      const cleanSource = source === 'smartwatch' ? 'smartwatch' : 'bp_monitor'
-      const now = clock()
-      run("UPDATE people SET mode='extended' WHERE id=?", personId)
-      if (p.pseudoId) run("UPDATE d2_clinical SET mode='extended' WHERE pseudoId=?", p.pseudoId)
       run(
         'INSERT INTO readings(person,at,sys,dia,pulse,weight,source) VALUES(?,?,?,?,?,?,?)',
         personId,
         now,
         sys,
         dia,
-        Number(pulse) || 74,
+        pulse??null,
         Number(weight) || 0,
         cleanSource,
       )
-      const series = all('SELECT at,sys,dia FROM readings WHERE person=? ORDER BY at,id', personId)
+      const series = all(
+        'SELECT at,sys,dia FROM readings r WHERE person=? AND id>COALESCE((SELECT after_id FROM baseline_resets WHERE person=r.person),0) ORDER BY at,id',
+        personId,
+      )
       const analysis = analyzeReadings(series, protocolLimits(p.protocol))
       const sourceLabel = cleanSource === 'smartwatch' ? 'Đồng hồ thông minh' : 'Máy đo tại nhà'
       audit(
@@ -945,7 +1059,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
         'device:ingest',
         'ingest_vitals',
         p.pseudoId || `NB-${personId}`,
-        `${sys}/${dia} mmHg · mạch ${pulse}`,
+        `${sys}/${dia} mmHg`+(pulse?' · mạch '+pulse:''),
       )
 
       let caseId = null
@@ -957,7 +1071,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
             : analysis.status === 'threshold'
               ? `Thiết bị báo huyết áp vượt ngưỡng (${sys}/${dia} mmHg)`
               : `Xu hướng huyết áp tăng chậm từ thiết bị (CUSUM ${analysis.cusum}/${analysis.threshold})`
-        const quote = `[${sourceLabel}] Huyết áp ${sys}/${dia} mmHg, mạch ${pulse} lần/phút${weight ? `, cân nặng ${weight} kg` : ''}.`
+        const quote = `[${sourceLabel}] Huyết áp ${sys}/${dia} mmHg${pulse?', mạch '+pulse+' lần/phút':''}${weight ? `, cân nặng ${weight} kg` : ''}.`
         const callId = insertCall(personId, now, 'case', [
           msg('bot', `Ghi nhận dữ liệu tự động qua cổng G2 (${sourceLabel}).`),
           msg('user', quote),
@@ -982,7 +1096,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
         })
         flushOutbox(db, now)
       }
-      return { vitals: analysis, caseId }
+      return { vitals: analysis, caseId,written }
     })
   }
 
@@ -1023,7 +1137,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
         'governance:write',
         'crypto_shred_c3',
         clipId,
-        'Hủy khóa AES-256-GCM (OpenBao C3) — vô hiệu hóa vĩnh viễn tệp ghi âm',
+        'Đã xóa khóa AES-256-GCM trong cơ sở dữ liệu C3',
       )
       return { clipId, destroyedAt: now }
     })
@@ -1165,10 +1279,19 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     })
   }
 
-  function applySmartReader(personId, parsed, mode = 'vnpt_sandbox') {
+  function applySmartReader(personId, parsed, mode = 'vnpt_sandbox', pending = null) {
     return tx(() => {
       const p = profile(personId)
       expect(p, 'Không tìm thấy hồ sơ người bệnh.', 404)
+      if (pending)
+        expect(
+          ['med', 'daily', 'dispensed', 'days', 'elapsedDays', 'condition', 'pseudoId'].every(
+            (k) => pending.before[k] === p[k],
+          ),
+          'Hồ sơ đã thay đổi. Vui lòng đọc lại đơn.',
+          409,
+        )
+      resetIfChanged(p, parsed)
       const now = clock()
       run(
         'UPDATE people SET med=?,daily=?,dispensed=?,days=?,elapsedDays=0,condition=COALESCE(?,condition) WHERE id=?',
@@ -1195,7 +1318,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       run(
         'INSERT INTO vnpt_logs(at,service,action,refId,mode,detail) VALUES(?,?,?,?,?,?)',
         now,
-        'VNPT SmartReader',
+        mode==='offline_review'?'Đối chiếu cục bộ':'VNPT SmartReader',
         'ocr_prescription',
         refId,
         mode,
@@ -1203,10 +1326,10 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
       )
       audit(
         now,
-        'VNPT SmartReader OCR',
-        'nurse',
+        pending?.actor || 'VNPT SmartReader OCR',
+        pending?.role || 'nurse',
         'records:clinical',
-        'vnpt_smartreader_sync',
+        mode==='offline_review'?'offline_prescription_confirm':'vnpt_smartreader_sync',
         p.pseudoId || refId,
         detail,
       )
@@ -1236,7 +1359,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
 
   function readings(personId) {
     return all(
-      'SELECT at,sys,dia,pulse,weight,source,callId FROM readings WHERE person=? ORDER BY at,id',
+      'SELECT at,sys,dia,pulse,weight,source,callId FROM readings r WHERE person=? AND id>COALESCE((SELECT after_id FROM baseline_resets WHERE person=r.person),0) ORDER BY at,id',
       personId,
     )
   }
@@ -1256,16 +1379,57 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     state,
     getCall,
     profile,
+    protocolLimits,
     getCase,
     readings,
     start,
     respond,
     noAnswer,
-    ingestDeviceReading,
+    addWellness,requestReview,ingestDeviceReading,
     openAudioClip,
     shredAudioKey,
     updateGovernance,
     applySmartReader,
+    importHis(rows) {
+      return tx(() => {
+        let updated = 0
+        for (const row of rows) {
+          const p = one('SELECT id,pseudoId,med,daily FROM people WHERE pseudoId=?', row.pseudoId)
+          expect(
+            p &&
+              row.pseudoId &&
+              typeof row.med === 'string' &&
+              row.med.trim() &&
+              row.med.length <= 120 &&
+              Number.isInteger(row.daily) &&
+              row.daily > 0 &&
+              Number.isInteger(row.days) &&
+              row.days >= 0 &&
+              Number.isInteger(row.dispensed) &&
+              row.dispensed >= 0 &&
+              Number.isInteger(row.elapsedDays) &&
+              row.elapsedDays >= 0,
+            'Bản ghi HIS không hợp lệ hoặc chưa ghép hồ sơ.',
+            422,
+          )
+          resetIfChanged(p, row)
+          for (const table of ['people', 'd2_clinical'])
+            run(
+              'UPDATE ' +
+                table +
+                ' SET med=?,daily=?,days=?,dispensed=?,elapsedDays=? WHERE pseudoId=?',
+              row.med,
+              row.daily,
+              row.days,
+              row.dispensed,
+              row.elapsedDays,
+              row.pseudoId,
+            )
+          updated++
+        }
+        return updated
+      })
+    },
     recordVnptEvent,
     handleEmergencyContext,
     take: (id) => tx(() => take(id, clock())),

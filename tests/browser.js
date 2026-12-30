@@ -6,8 +6,25 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createInterface } from 'node:readline'
 const dir = await mkdtemp(join(tmpdir(), 'careloop-'))
+const secure = process.argv.includes('--secure')
+const password = crypto.randomUUID()
+const safeEnv = Object.fromEntries(
+  Object.entries(process.env).filter(([k]) => !k.startsWith('VNPT_') && !k.startsWith('CARELOOP_')),
+)
 const server = spawn(process.execPath, ['server.js'], {
-  env: { ...process.env, CARELOOP_TEST: '1', PORT: '0', CARELOOP_DB: join(dir, 'ui.db') },
+  env: {
+    ...safeEnv,
+    CARELOOP_TEST: secure ? '0' : '1',
+    CARELOOP_SKIP_ENV: '1',
+    BIND_HOST: '127.0.0.1',
+    DATABASE_URL: '',
+    REDIS_URL: '',
+    VOICE_URL: '',
+    CARELOOP_DOCTOR_PASSWORD: password,
+    CARELOOP_NURSE_PASSWORD: password,
+    PORT: '0',
+    CARELOOP_DB: join(dir, 'ui.db'),
+  },
   stdio: ['ignore', 'pipe', 'inherit'],
 })
 let browser
@@ -32,6 +49,20 @@ try {
   await page.goto(line.split(' ')[1])
   const click = (t) => page.getByRole('button', { name: t, exact: true }).first().click()
   const check = (t) => page.getByText(t, { exact: true }).first().waitFor()
+  if (secure) {
+    const login = async (role) => {
+      await page.selectOption('#login select', role)
+      await page.fill('#login input', password)
+      await click('Đăng nhập')
+      await check('Tổng quan ca trực')
+    }
+    await login('doctor')
+    await click('Phác đồ C4')
+    await page.locator('[data-do=editproto]').first().waitFor()
+    await page.locator('button.profile').click()
+    await click('Đăng xuất')
+    await login('nurse')
+  }
   await check('Tổng quan ca trực')
   await page.evaluate(() => document.fonts.ready)
   async function snapshot(w, h) {
@@ -105,13 +136,14 @@ try {
   await click('Lịch gọi S1')
   await check('Lịch gọi định kỳ & Gọi nhắc S1')
   await click('Kho D1–D3 & Khóa')
-  await check('Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · VNPT Cloud S3)')
+  await check('Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · ổ đĩa máy chủ)')
   await click('Phác đồ C4')
   await check('Bộ câu hỏi & Ngưỡng cảnh báo lâm sàng có phiên bản (C4)')
   await click('Hệ sinh thái VNPT')
   await check('Nền tảng VNPT AI & Hạ tầng chủ quyền (Hình 5)')
   await click('Đồng bộ lịch hẹn từ VNPT HIS')
-  await click('Quét VNPT SmartReader & Cập nhật đơn A6')
+  await click('Đọc và đối chiếu đơn')
+  await click('Xác nhận đúng hồ sơ')
   await click('Đo kiểm & 27 khối')
   await check('Ma trận 27 thành phần chức năng (4 khối chạy MVP)')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

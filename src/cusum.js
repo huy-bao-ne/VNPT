@@ -28,13 +28,14 @@ export function parseBloodPressure(text) {
   const single = lower.match(/(?:huyết áp|huyet ap)[^0-9]{0,20}\b(1[6-9]\d|2[0-5]\d|[6-8]\d)\b/)
   if (single) {
     const sys = Number(single[1])
-    return { sys, dia: Math.round(sys * 0.6) }
+    return { sys, dia: null }
   }
   return null
 }
 
 export function analyzeReadings(readings, custom = {}) {
   const lim = { ...DEFAULT_LIMITS, ...custom }
+  const threshold = Number.isFinite(custom.cusumH) && custom.cusumH > 0 ? custom.cusumH : CUSUM_H
   if (!Array.isArray(readings) || !readings.length) {
     return {
       count: 0,
@@ -42,7 +43,7 @@ export function analyzeReadings(readings, custom = {}) {
       baseline: null,
       latest: null,
       cusum: 0,
-      threshold: CUSUM_H,
+      threshold,
       direction: 'none',
       status: 'normal',
       alertIndex: -1,
@@ -89,7 +90,7 @@ export function analyzeReadings(readings, custom = {}) {
       baseline: null,
       latest,
       cusum: 0,
-      threshold: CUSUM_H,
+      threshold,
       direction: 'none',
       status,
       alertIndex: status !== 'normal' ? readings.length - 1 : -1,
@@ -109,11 +110,11 @@ export function analyzeReadings(readings, custom = {}) {
     const z = (readings[i].sys - meanSys) / sdSys
     sPlus = Math.max(0, sPlus + z - CUSUM_K)
     sMinus = Math.max(0, sMinus - z - CUSUM_K)
-    if (alertIndex === -1 && Math.max(sPlus, sMinus) >= CUSUM_H) alertIndex = i
+    if (alertIndex === -1 && Math.max(sPlus, sMinus) >= threshold) alertIndex = i
   }
   const cusum = Math.round(Math.max(sPlus, sMinus) * 10) / 10
   const direction = sPlus >= sMinus ? (cusum > 0 ? 'up' : 'none') : 'down'
-  if (status === 'normal' && cusum >= CUSUM_H) status = 'drift'
+  if (status === 'normal' && cusum >= threshold) status = 'drift'
 
   return {
     count: readings.length,
@@ -125,7 +126,7 @@ export function analyzeReadings(readings, custom = {}) {
     },
     latest,
     cusum,
-    threshold: CUSUM_H,
+    threshold,
     direction,
     status,
     alertIndex,

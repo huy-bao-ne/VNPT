@@ -1,0 +1,15 @@
+**
+!package.json
+!package-lock.json
+!server.js
+!datasets/
+!datasets/**
+!web/
+!web/**
+!openapi/
+!openapi/**
+!src/
+!src/**
+!deploy/
+!deploy/sql/
+!deploy/sql/runtime.sql

@@ -1,3 +1,4 @@
+import { wav as encodeWav } from '../web/voice-client.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createStore } from '../src/store.js'
@@ -20,7 +21,7 @@ import {
 } from '../datasets/index.js'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 
-test('Toàn bộ 6 bộ dataset chuẩn không trùng lặp và vượt mọi chỉ tiêu mục 4.3 (kèm đối chứng 40 hội thoại)', () => {
+test('Danh mục dữ liệu, các phép đo văn bản và chuỗi giả lập', () => {
   assert.equal(PROFILES_60.length, 60)
   assert.equal(SENTENCES_450.length, 450)
   assert.equal(new Set(SENTENCES_450.map((x) => x.text)).size, 450)
@@ -53,7 +54,17 @@ test('Toàn bộ 6 bộ dataset chuẩn không trùng lặp và vượt mọi ch
   assert.equal(report.ablation40.careLoopCorrect, 40)
   assert(report.ablation40.careLoopCorrect > report.ablation40.baselineCorrect)
   assert.equal(ARCHITECTURE_27.length, 27)
-  assert.equal(getDatasetsCatalog().datasets.length, 6)
+  assert.equal(getDatasetsCatalog().datasets.length, 13)
+  assert.equal(getDatasetsCatalog().planned, 210)
+  assert.equal(
+    getDatasetsCatalog('verification_30').data.filter((x) => x.listener === 'other').length,
+    15,
+  )
+  assert.equal(
+    getDatasetsCatalog('emergencies_50').data.filter((x) => x.scenario === 'dropped').length,
+    10,
+  )
+  assert.equal(getDatasetsCatalog('summaries_60').data.filter((x) => x.expectedValid).length, 30)
 })
 
 test('Xử lý đầy đủ 5 nhánh khẩn cấp S4 (ở một mình, nhường dây gọi 115, rớt máy 45s, quá 45s đọc 115)', (t) => {
@@ -91,17 +102,20 @@ test('Tách kho D1/D2 bằng pseudoId, mã hóa ghi âm D3 AES-256-GCM và hủy
 
   // Mở ca mới tạo tệp âm thanh mã hóa riêng trong D3
   const call = s.start(1)
-  const out = s.respond(call.id, '5', 1)
+  s.respond(call.id, '1954', 1)
+  const source = Buffer.from(encodeWav(new Float32Array(8000).fill(0.125)))
+  const out = s.respond(call.id, '5', 3, null, null, source)
   const vaultInfo = v.vault()
   const clip = vaultInfo.clips.find((c) => c.caseId === out.caseId)
   assert(clip, 'Ca mới phải có đoạn ghi âm mã hóa trong kho D3')
   assert.equal(clip.algorithm, 'AES-256-GCM')
 
   const wav = s.openAudioClip(clip.clipId, 'ĐD. Minh Anh', 'nurse')
+  assert.deepEqual(wav, source)
   assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
   assert.equal(wav.toString('ascii', 8, 12), 'WAVE')
 
-  // Hủy khóa C3 (Crypto-shredding OpenBao) -> không thể giải mã nữa (HTTP 410)
+  // Hủy khóa C3 -> không thể giải mã nữa (HTTP 410)
   s.shredAudioKey(clip.clipId, 'BS. Trần Quốc Bảo')
   assert.throws(() => s.openAudioClip(clip.clipId), { status: 410 })
 })

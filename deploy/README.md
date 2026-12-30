@@ -1,0 +1,80 @@
+# CareLoop v0.4.0 · Hướng dẫn chạy thử
+
+Dùng Node.js 24 trở lên. Chạy lệnh tại thư mục chứa `package.json`. Sau khi giải nén mã nguồn, chạy `npm.cmd ci` một lần. Trên Linux có thể thay `npm.cmd` bằng `npm`. Chọn một chế độ vì cả ba cùng dùng cổng 3210.
+
+## Cụm Windows x64
+
+Trên máy đã có công cụ trong `data/tools`, mở **CareLoop-Cluster.cmd** hoặc chạy `npm.cmd run cluster`. Khi thấy dòng “CareLoop v0.4 ready”, mở http://127.0.0.1:3210. Khi đã có cụm đang chạy, bấm lại tệp CMD sẽ mở trình duyệt.
+
+- Chọn **Điều dưỡng** và dùng giá trị sau dấu bằng ở dòng `CARELOOP_NURSE_PASSWORD` trong `data/cluster.env`.
+- Chọn **Bác sĩ** và dùng `CARELOOP_DOCTOR_PASSWORD` để sửa phác đồ hoặc hủy khóa ghi âm. Dùng nút tài khoản ở góc trên để đăng xuất.
+- Dùng Ctrl+C tại cửa sổ đang chạy hoặc `npm.cmd run cluster:stop` từ cửa sổ khác. Giữ nguyên `data/cluster.env` sau lần khởi tạo đầu tiên. Tệp này cũng chứa mật khẩu cơ sở dữ liệu và khóa nội bộ. Không gửi tệp cho người khác.
+- Dữ liệu thử lưu ở `data/native04`. Gateway dùng cổng 3210, voice 3211, PostgreSQL 55435, Redis 56405. Tất cả chỉ lắng nghe trên 127.0.0.1.
+
+### Chuẩn bị công cụ trên máy Windows mới
+
+Bản ZIP chỉ chứa mã nguồn. Chỉ cần phần này khi chưa có PostgreSQL và Redis trong `data/tools`. Các lệnh dưới đây dùng bản Redis do cộng đồng đóng gói cho Windows để thử cục bộ.
+
+```powershell
+New-Item -ItemType Directory -Force data/tools | Out-Null
+npm.cmd install --prefix data/tools --ignore-scripts --no-audit --no-fund @embedded-postgres/windows-x64@16.16.0-beta.19
+$url = 'https://github.com/redis-windows/redis-windows/releases/download/8.12.2/Redis-8.12.2-Windows-x64-msys2.zip'
+Invoke-WebRequest -Uri $url -OutFile data/tools/redis.zip
+if ((Get-FileHash data/tools/redis.zip -Algorithm SHA256).Hash -ne '885BBE7C561448D65B7330A74B173A215A9003EF6299EAF765D6E0F9F775C16A') { throw 'Sai mã kiểm tra Redis' }
+Expand-Archive -LiteralPath data/tools/redis.zip -DestinationPath data/tools/redis
+npm.cmd run cluster
+```
+
+## Docker Compose
+
+```powershell
+npm.cmd run config
+docker compose --env-file data/cluster.env -f deploy/docker-compose.yml up -d --build
+docker compose --env-file data/cluster.env -f deploy/docker-compose.yml ps
+docker compose --env-file data/cluster.env -f deploy/docker-compose.yml down
+```
+
+Dòng cuối dùng để dừng sau khi thử. Nếu đã điền thông tin VNPT trong `.env`, thêm `--env-file .env` **trước** `--env-file data/cluster.env`. Bản Docker có volume riêng. Schema đang dùng là `deploy/sql/runtime.sql`. Không chạy `init-schemas.sql` của thiết kế cũ. Cấu hình Compose chưa được chạy trên máy kiểm thử Windows do thiếu Docker.
+
+## SQLite ngoại tuyến
+
+Mở **CareLoop.cmd** hoặc chạy `npm.cmd start`. Trình duyệt tự mở phiên điều dưỡng khi chạy ngoại tuyến và chưa bật mật khẩu. Để bắt buộc đăng nhập, đặt `CARELOOP_SECURE=1` và mật khẩu riêng từng vai trò dài tối thiểu 12 ký tự trong `.env`. Bảng hồ sơ và cuộc gọi nằm ở `data/demo.sqlite`. Cụm PostgreSQL khởi tạo độc lập với 60 hồ sơ mẫu. Không tự nhập hồ sơ SQLite cũ.
+
+## Kiểm tra trong 3 phút
+
+1. Mở **Phác đồ C4**, chỉnh lịch trực chính và dự phòng. Mở **Mô phỏng cuộc gọi**, nhấn phím 5. Xem lịch sử ca và tên người nhận. Nếu chưa tiếp nhận, sau 45 giây kiểm tra báo dự phòng. Không có SMS hay cuộc gọi cấp cứu thật.
+2. Tạo cuộc gọi khác, xác minh năm sinh. Chọn lưu đoạn ghi âm cho lượt hiện tại, cấp quyền micro, nói và dừng. Nếu chưa có STT thì nhập lời vừa nói. Khi lượt này mở ca và hồ sơ cho phép ghi âm, vào **Kho D1–D3 & Khóa** và chọn **Nghe micro**. Nhãn **Âm mẫu** dành cho dữ liệu khởi tạo. Ca mới chỉ nhập chữ không sinh tệp âm thanh.
+3. Mở **Hệ sinh thái VNPT**, chọn đơn mẫu, đọc và đối chiếu, xác nhận đúng hồ sơ rồi khởi động lại và kiểm tra đơn. Khi không có kết nối HIS, thao tác đồng bộ báo 0 hồ sơ. Mở **Lịch gọi S1** và chuyển trang để xem đủ danh sách.
+
+## Dịch vụ và giới hạn
+
+- Gateway quản lý phiên, phân quyền và hồ sơ. Luồng dữ liệu có một luồng ghi ưu tiên ca khẩn và hai luồng đọc mỗi tiến trình. Hàng chờ có giới hạn và trả 503 khi đầy. PostgreSQL dùng khóa giao dịch để tuần tự hóa các lượt ghi nghiệp vụ. Chưa kiểm chứng khả năng mở rộng nhiều gateway. Các phiên ghi âm tạm thời nằm trong RAM của gateway hiện tại.
+- Voice chuyển WAV mono 16 kHz 16 bit sang SmartVoice STT và gửi câu do hệ thống chọn sang TTS. Điền riêng ba thông số của từng bộ STT và TTS trong `.env.example` vào `.env` rồi khởi động lại. Chưa có token thật. Khi dùng trình duyệt để nhận giọng nói, trình duyệt có thể sử dụng dịch vụ riêng. Chỉ thử bằng dữ liệu giả.
+- AI nhận văn bản đã qua bước che định danh qua BullMQ. Khi hàng đợi bận hoặc AI dừng, ứng dụng dùng phân loại cục bộ. Phím 5 bỏ qua hàng đợi AI. Tiến trình cảnh báo kiểm tra các ca cần báo tiếp mỗi giây. Thông báo vẫn mô phỏng.
+- Khi bấm gửi lịch, BullMQ xếp việc theo từng hồ sơ và thời điểm, kiểm tra lại lần gọi gần nhất trước khi gửi, giới hạn 10 việc mỗi giây và tối đa 4 lần thử. Khi chuyển cấu hình giữa giả lập và thật, các việc cũ khác chế độ bị bỏ qua. Đây là lịch theo đợt, chưa có tổng đài nhận cuộc gọi hay đồng bộ kết quả từ nhà mạng.
+- Adapter HIS dự kiến GET `/outpatient/appointments?cursor=...` trả về `{items, nextCursor}`. Mỗi bản ghi cần `pseudoId, med, days, daily, elapsedDays, dispensed`. Chỉ cập nhật hồ sơ đã ghép mã, lỗi sẽ hoàn tác cả đợt. POST `/outpatient/summaries` cần trả `receiptId`. Adapter vnCallbot dự kiến POST `/campaigns` với `Idempotency-Key` và số `queuedCalls` được xác nhận. Cần đối chiếu hợp đồng HIS, vnCallbot và GenAI của đơn vị triển khai trước khi dùng thật.
+- Tệp D3 được mã hóa trên ổ đĩa, khóa nằm trong cơ sở dữ liệu. D1 và D2 là bảng logic, bảng people vẫn có cả thông tin định danh và lâm sàng. Tài khoản dùng chung theo vai trò. Bản này chỉ phục vụ hackathon với dữ liệu mẫu.
+
+## Kiểm thử và cách đọc số đo
+
+Số liệu dưới đây thuộc bản v0.4 trước khi bổ sung Kho dữ liệu. Bản cập nhật chưa chạy lại các phép đo.
+
+```powershell
+npm.cmd test
+npm.cmd run test:ui
+npm.cmd run test:ui -- --secure
+npm.cmd run test:voice
+$env:LOAD_USERS='1000'
+$env:LOAD_ROUNDS='5'
+npm.cmd run test:load
+```
+
+Bài giao diện dùng Microsoft Edge. Để thử cụm, đặt `DATABASE_URL` và `REDIS_URL` trong môi trường tiến trình tới **hai dịch vụ thử riêng trên 127.0.0.1**. Tài khoản PostgreSQL cần quyền tạo database. Chạy `npm.cmd run test:cluster -- --load`. Bài này tạo database và tiền tố Redis ngẫu nhiên, dọn dữ liệu thử khi kết thúc, chạy bốn tiến trình và dừng AI để kiểm tra dự phòng.
+
+| Bài thử trên máy Windows | Kết quả một lần chạy |
+| --- | --- |
+| PostgreSQL 16 + Redis, 1.000 máy khách đồng thời | 1.800 yêu cầu thành công trong 3,178 giây. P95 phím 5 đạt 27 ms, tiếp nhận 38 ms, mở cuộc gọi 2.021 ms |
+| SQLite, 1.000 máy khách, 5 vòng | 10.000 yêu cầu thành công trong 8,304 giây, không thử lại. P95 phím 5 đạt 186 ms |
+| SmartVoice giả lập thêm 25 ms mỗi yêu cầu đến nhà cung cấp | 1.000 STT và 1.000 TTS thành công, tối đa 6 STT và 4 TTS đồng thời. P95 lần lượt 35 và 69 ms |
+
+Hai bài HTTP dùng khoảng 10.000 hồ sơ và 100.000 cuộc gọi lịch sử giả lập, cùng một phiên điều dưỡng. P95 đo từng loại yêu cầu ở phía máy khách. Kết quả không đại diện cho 1.000 cuộc gọi thoại đồng thời, tải kéo dài, độ chính xác lâm sàng hoặc độ trễ dịch vụ VNPT thực tế.

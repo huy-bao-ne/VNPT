@@ -54,7 +54,12 @@ export function createTokenManager(secret = randomBytes(32)) {
       if (expected.length !== actual.length || !timingSafeEqual(expected, actual))
         throw Error('bad_sig')
       const claims = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'))
-      if (claims.exp && claims.exp < Math.floor(Date.now() / 1000)) throw Error('expired')
+      if (
+        claims.iss !== 'careloop-g2-gateway' ||
+        !Number.isFinite(claims.exp) ||
+        claims.exp <= Math.floor(Date.now() / 1000)
+      )
+        throw Error('expired')
       if (requiredScope && !claims.scopes?.includes(requiredScope)) throw Error('forbidden')
       verified++
       return { ok: true, claims }
@@ -66,7 +71,7 @@ export function createTokenManager(secret = randomBytes(32)) {
 
   function issueRoleToken(actor, role = 'nurse', ttlSec = 3600) {
     const scopes = ROLE_SCOPES[role] || ROLE_SCOPES.nurse
-    return signJwt({ sub: actor, role, scopes }, ttlSec)
+    return signJwt({ sub: actor, role, scopes, jti: randomBytes(16).toString('hex') }, ttlSec)
   }
 
   // R1 tạo gói dữ liệu tối thiểu cho đúng phiên gọi trong RAM: chỉ giữ chuỗi cần che và mã băm năm sinh.

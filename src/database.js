@@ -4,15 +4,21 @@
 import { Worker } from 'node:worker_threads'
 import { fault } from './voice.js'
 
-async function pool(path, writer, n) {
+async function pool(path, writer, n, url) {
   const idle = [],
     urgent = [],
     normal = []
   const stats = { busy: 0, waiting: 0, rejected: 0, workers: n }
   function schedule() {
     while (idle.length && (urgent.length || normal.length)) {
-      const worker = idle.pop()
       const job = urgent.shift() || normal.shift()
+      if (Date.now() > job.deadline) {
+        stats.rejected++
+        stats.waiting--
+        job.reject(fault(503, 'Hết thời gian xếp hàng.'))
+        continue
+      }
+      const worker = idle.pop()
       stats.busy++
       stats.waiting--
       worker.once('message', ({ value, error, status }) => {
@@ -27,7 +33,7 @@ async function pool(path, writer, n) {
   }
   for (let i = 0; i < n; i++) {
     const worker = new Worker(new URL('./db-worker.js', import.meta.url), {
-      workerData: { path, writer },
+      workerData: { path, writer, url },
       env: {},
     })
     await new Promise((resolve, reject) => {
@@ -38,21 +44,25 @@ async function pool(path, writer, n) {
     idle.push(worker)
   }
   function submit(method, args, priority = false) {
-    if (stats.waiting >= (priority ? 256 : 192)) {
+    if (stats.waiting >= (priority ? 1280 : 1024)) {
       stats.rejected++
       return Promise.reject(fault(503, 'Hàng đợi đang đầy. Vui lòng thử lại.'))
     }
     return new Promise((resolve, reject) => {
       const queue = priority ? urgent : normal
-      queue.push({ resolve, reject, method, args })
+      queue.push({ resolve, reject, method, args, deadline: Date.now() + 8000 })
       stats.waiting++
       schedule()
     })
   }
   return { submit, stats }
 }
-export async function database(path) {
-  const w = await pool(path, true, 1),
-    r = await pool(path, false, 2)
-  return { write: w.submit, read: r.submit, stats: { read: r.stats, write: w.stats } }
+export async function database(path, url) {
+  const w = await pool(path, true, 1, url),
+    r = await pool(path, false, 2, url)
+  return {
+    write: w.submit,
+    read: r.submit,
+    stats: { read: r.stats, write: w.stats, backend: url ? 'postgres' : 'sqlite' },
+  }
 }

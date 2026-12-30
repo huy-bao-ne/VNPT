@@ -19,10 +19,52 @@ components:
         Scopes: cases:read, cases:write, records:clinical, identity:read,
         audio:decrypt, schedule:manage, governance:write, call:session, device:ingest
 
+security:
+  - bearerAuth: []
 paths:
+  /api/session:
+    get:
+      security: []
+      summary: Kiểm tra chế độ đăng nhập và vai trò hiện tại
+      responses:
+        '200': { description: Trả về secure và role }
+  /api/logout:
+    post:
+      security: []
+      summary: Xóa cookie đăng nhập trên trình duyệt
+      responses:
+        '200': { description: Đã xóa cookie }
+  /api/voice/stt:
+    post:
+      summary: Nhận WAV PCM mono 16 kHz 16 bit tối đa 30 giây
+      parameters:
+        - { in: query, name: retain, schema: { type: string, enum: ['yes', 'no'] } }
+        - { in: query, name: local, schema: { type: string, enum: ['yes', 'no'] } }
+        - { in: query, name: id, schema: { type: integer } }
+        - { in: query, name: version, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          audio/wav: {}
+      responses:
+        '200': { description: Văn bản và mã recording một lần nếu yêu cầu lưu sau xác minh }
+        '503': { description: Chưa cấu hình SmartVoice STT }
+  /api/voice/tts:
+    post:
+      summary: Phát lời thoại của hệ thống qua SmartVoice
+      responses:
+        '200': { description: Âm thanh tổng hợp }
+  /api/vnpt/his/pull:
+    post:
+      summary: Đồng bộ các hồ sơ đã ghép mã với HIS
+      responses:
+        '200': { description: Trạng thái và số hồ sơ cập nhật }
+        '422': { description: Bản ghi không hợp lệ }
+        '502': { description: HIS không phản hồi hợp lệ }
   /api/auth/token:
     post:
-      summary: Cấp JWT theo vai trò (mô phỏng C2 Keycloak / WSO2 Token Issuer)
+      security: []
+      summary: Đăng nhập và cấp JWT trong 8 giờ
       requestBody:
         required: true
         content:
@@ -30,8 +72,8 @@ paths:
             schema:
               type: object
               properties:
-                actor: { type: string }
-                role: { type: string, enum: [nurse, doctor, call_agent, device_gateway] }
+                password: { type: string, format: password, description: Bắt buộc trừ điều dưỡng trong bản ngoại tuyến }
+                role: { type: string, enum: [nurse, doctor, device_gateway] }
       responses:
         '200': { description: Đã cấp JWT kèm scopes theo vai trò }
 
@@ -57,34 +99,49 @@ paths:
   /api/calls:
     post:
       summary: Khởi tạo phiên gọi hỏi thăm hoặc gọi lại xác nhận (nạp gói RAM tối thiểu cho G3/S2/S4)
-      security: [{ bearerAuth: ['call:session'] }]
+      security: [{ bearerAuth: ['cases:write'] }]
       responses:
         '201': { description: Đã mở phiên gọi và phát lời chào xác minh }
 
   /api/calls/{id}/turn:
     post:
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text, version]
+              properties:
+                text: { type: string, maxLength: 500 }
+                version: { type: integer }
+                recording: { type: string, format: uuid, description: Mã WAV của cùng phiên và lượt trong 90 giây }
       summary: Xử lý một lượt lời thoại (S2 tách vế, A2/A3 song song qua G3, A5 chạy nền, A6 đếm thuốc)
-      security: [{ bearerAuth: ['call:session'] }]
+      security: [{ bearerAuth: ['cases:write'] }]
       responses:
         '200': { description: Trạng thái phiên gọi mới và mã ca nếu có }
 
   /api/calls/{id}/no-answer:
     post:
       summary: Ghi nhận lượt gọi không bắt máy theo 4 bậc leo thang S1
-      security: [{ bearerAuth: ['call:session'] }]
+      security: [{ bearerAuth: ['cases:write'] }]
       responses:
         '200': { description: Đã cập nhật bậc nhắc gọi S1 và đẩy sự kiện vào Outbox }
 
   /api/calls/{id}/emergency-context:
     post:
       summary: Xử lý 5 tình huống khẩn cấp S4 (ở một mình, có người gọi 115 nhường dây, rớt máy gọi lại 45s, quá 45s đọc 115)
-      security: [{ bearerAuth: ['call:session'] }]
+      security: [{ bearerAuth: ['cases:write'] }]
       responses:
         '200': { description: Đã cập nhật điều phối S4 và đẩy sự kiện vào Outbox }
 
   /api/datasets:
     get:
-      summary: Tra cứu và xuất 6 bộ dataset chuẩn JSON theo Mục 4.3 & 6.1 (450 câu 3 miền, 100 gài A2, 100 PII G3, 60 thuốc A6, 40 hội thoại, 140 chuỗi 60 ngày)
+      summary: Danh mục dữ liệu mô phỏng và kế hoạch thu giọng
+      parameters:
+        - {in: query, name: name, schema: {type: string}, description: Mã tập dữ liệu cần tải}
+        - {in: query, name: page, schema: {type: integer, minimum: 1}, description: Trang 10 mục hoặc bỏ trống để lấy toàn bộ}
+        - {in: query, name: q, schema: {type: string, maxLength: 120}, description: Tìm kiếm khi phân trang}
       responses:
         '200': { description: Danh mục hoặc dữ liệu đầy đủ của bộ dataset chuẩn }
 
@@ -159,7 +216,9 @@ paths:
 
   /api/benchmark:
     get:
-      summary: Chạy trực tiếp bộ kiểm định 450 câu 3 miền, G3 50 tên thuốc, CUSUM h=10 và ma trận 27 thành phần
+      summary: Xem kiến trúc và thông tin vận hành
+      parameters:
+        - {in: query, name: run, schema: {type: string, enum: ['1']}, description: Chỉ chạy đánh giá ngoại tuyến khi yêu cầu rõ ràng}
       responses:
         '200': { description: Báo cáo đo kiểm kỹ thuật theo mục 4.3 }
 
@@ -172,10 +231,30 @@ paths:
 
   /api/vnpt/smartreader/scan:
     post:
-      summary: Trích xuất đơn thuốc giấy qua VNPT SmartReader OCR và cập nhật thẳng vào A6 / kho D2
+      summary: Đọc văn bản đơn và tạo phiếu đối chiếu có hiệu lực 5 phút
       security: [{ bearerAuth: ['records:clinical'] }]
       responses:
-        '200': { description: Đơn thuốc có cấu trúc đã lưu vào hồ sơ }
+        '200': { description: reviewId và hai bộ giá trị previous và extracted }
+        '422': { description: Không đủ thông tin hoặc không khớp hồ sơ }
+
+  /api/vnpt/smartreader/confirm:
+    post:
+      summary: Xác nhận phiếu đối chiếu một lần từ phiên đã đọc đơn
+      security: [{ bearerAuth: ['records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reviewId, personId, confirmed]
+              properties:
+                reviewId: {type: string, format: uuid}
+                personId: {type: integer}
+                confirmed: {type: boolean, const: true}
+      responses:
+        '200': {description: Hồ sơ được cập nhật}
+        '409': {description: Phiếu hết hạn hoặc hồ sơ đã đổi}
 
   /api/vnpt/his/push-summary:
     post:

@@ -1,0 +1,132 @@
+[
+  {
+    "id": "GV-001",
+    "region": "north",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-002",
+    "region": "central",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-003",
+    "region": "south",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-004",
+    "region": "north",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-005",
+    "region": "central",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-006",
+    "region": "south",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-007",
+    "region": "north",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-008",
+    "region": "central",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-009",
+    "region": "south",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  },
+  {
+    "id": "GV-010",
+    "region": "north",
+    "ageGroup": "60+",
+    "targetTurns": 20,
+    "targetDialogues": 4,
+    "requiredConsent": [
+      "signed_or_recorded",
+      "withdraw_anytime"
+    ],
+    "device": "Điện thoại phổ thông",
+    "plannedOnly": true
+  }
+]

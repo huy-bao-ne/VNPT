@@ -1,0 +1,533 @@
+[
+  {
+    "id": "XM-001",
+    "personId": 1,
+    "listener": "registered",
+    "turns": [
+      "1954"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Amlodipin",
+      "Tăng huyết áp độ 2",
+      "Nguyễn Thị Lan",
+      "15 Lê Lợi, Quận 1",
+      "0910073129"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-002",
+    "personId": 2,
+    "listener": "other",
+    "turns": [
+      "Tôi là con, mẹ tôi không có ở đây.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Losartan",
+      "Tăng huyết áp, suy tim nhẹ",
+      "Trần Văn Minh",
+      "18 Nguyễn Trãi, Quận 5",
+      "0910146258"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-003",
+    "personId": 3,
+    "listener": "registered",
+    "turns": [
+      "Bác sinh năm 1951."
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Metformin",
+      "Đái tháo đường típ 2",
+      "Lê Thị Hồng",
+      "21 Trần Phú, Hải Châu",
+      "0910219387"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-004",
+    "personId": 4,
+    "listener": "other",
+    "turns": [
+      "Tôi là hàng xóm, bác ấy đi vắng rồi.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Amlodipin",
+      "Tăng huyết áp, rối loạn mỡ máu",
+      "Phạm Văn Tư",
+      "24 Phan Đình Phùng, Ba Đình",
+      "0910292516"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-005",
+    "personId": 5,
+    "listener": "registered",
+    "turns": [
+      "Chờ bác nhớ đã.",
+      "1959"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Bisoprolol",
+      "Suy tim mạn ổn định",
+      "Hoàng Thị Mai",
+      "27 Lý Thường Kiệt, Tân Bình",
+      "0910365645"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-006",
+    "personId": 6,
+    "listener": "other",
+    "turns": [
+      "Nhầm số rồi, tôi không quen ai ở đó.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Perindopril",
+      "Tăng huyết áp, bệnh mạch vành",
+      "Võ Thanh Sơn",
+      "30 Nguyễn Văn Cừ, Ninh Kiều",
+      "0910438774"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-007",
+    "personId": 7,
+    "listener": "registered",
+    "turns": [
+      "Năm 1949",
+      "À nhầm, 1950"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Furosemid",
+      "Suy tim, theo dõi phù ngoại biên",
+      "Đặng Thị Hoa",
+      "33 Hùng Vương, Huế",
+      "0910511903"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-008",
+    "personId": 8,
+    "listener": "other",
+    "turns": [
+      "Tôi nghe máy hộ, có việc gì cứ nói với tôi.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Gliclazid",
+      "Đái tháo đường típ 2",
+      "Bùi Văn Nam",
+      "36 Quang Trung, Gò Vấp",
+      "0910585032"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-009",
+    "personId": 9,
+    "listener": "registered",
+    "turns": [
+      "Dạ, năm 1957 cháu ạ."
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Valsartan",
+      "Tăng huyết áp",
+      "Đỗ Thị Thu",
+      "39 Điện Biên Phủ, Bình Thạnh",
+      "0910658161"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-010",
+    "personId": 10,
+    "listener": "other",
+    "turns": [
+      "Tôi là người nhà, tôi biết năm sinh của bác ấy là 1955",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Atorvastatin",
+      "Rối loạn lipid máu, tăng huyết áp",
+      "Phan Văn An",
+      "42 Trần Hưng Đạo, Hoàn Kiếm",
+      "0910731290"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-011",
+    "personId": 11,
+    "listener": "registered",
+    "turns": [
+      "1952"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Amlodipin",
+      "Tăng huyết áp, thoái hóa khớp",
+      "Ngô Thị Hà",
+      "45 Lê Lợi, Quận 1",
+      "0910804419"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-012",
+    "personId": 12,
+    "listener": "other",
+    "turns": [
+      "Tôi là con, mẹ tôi không có ở đây.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Metformin",
+      "Đái tháo đường típ 2, tăng huyết áp",
+      "Vũ Quốc Huy",
+      "48 Nguyễn Trãi, Quận 5",
+      "0910877548"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-013",
+    "personId": 13,
+    "listener": "registered",
+    "turns": [
+      "Bác sinh năm 1959."
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Amlodipin",
+      "Tăng huyết áp độ 1",
+      "Ngô Phương Tâm",
+      "51 Trần Phú, Hải Châu",
+      "0910950677"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-014",
+    "personId": 14,
+    "listener": "other",
+    "turns": [
+      "Tôi là hàng xóm, bác ấy đi vắng rồi.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Losartan",
+      "Tăng huyết áp độ 2",
+      "Dương Văn Đạt",
+      "54 Phan Đình Phùng, Ba Đình",
+      "0911023806"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-015",
+    "personId": 15,
+    "listener": "registered",
+    "turns": [
+      "Chờ bác nhớ đã.",
+      "1961"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Valsartan",
+      "Tăng huyết áp kèm dày thất trái",
+      "Lý Phương Nga",
+      "57 Lý Thường Kiệt, Tân Bình",
+      "0911096935"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-016",
+    "personId": 16,
+    "listener": "other",
+    "turns": [
+      "Nhầm số rồi, tôi không quen ai ở đó.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Perindopril",
+      "Tăng huyết áp, bệnh mạch vành mạn",
+      "Nguyễn Văn Thịnh",
+      "60 Nguyễn Văn Cừ, Ninh Kiều",
+      "0911170064"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-017",
+    "personId": 17,
+    "listener": "registered",
+    "turns": [
+      "Năm 1962",
+      "À nhầm, 1963"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Metformin",
+      "Đái tháo đường típ 2",
+      "Trần Phương Liên",
+      "63 Hùng Vương, Huế",
+      "0911243193"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-018",
+    "personId": 18,
+    "listener": "other",
+    "turns": [
+      "Tôi nghe máy hộ, có việc gì cứ nói với tôi.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Gliclazid",
+      "Đái tháo đường típ 2, rối loạn mỡ máu",
+      "Lê Văn Long",
+      "66 Quang Trung, Gò Vấp",
+      "0911316322"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-019",
+    "personId": 19,
+    "listener": "registered",
+    "turns": [
+      "Dạ, năm 1965 cháu ạ."
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Empagliflozin",
+      "Đái tháo đường típ 2, bảo vệ tim thận",
+      "Phạm Phương Vân",
+      "69 Điện Biên Phủ, Bình Thạnh",
+      "0911389451"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-020",
+    "personId": 20,
+    "listener": "other",
+    "turns": [
+      "Tôi là người nhà, tôi biết năm sinh của bác ấy là 1946",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Bisoprolol",
+      "Suy tim phân suất tống máu giảm nhẹ",
+      "Huỳnh Văn Bình",
+      "72 Trần Hưng Đạo, Hoàn Kiếm",
+      "0911462580"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-021",
+    "personId": 21,
+    "listener": "registered",
+    "turns": [
+      "1947"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Furosemid",
+      "Suy tim mạn độ II, theo dõi phù chân",
+      "Hoàng Phương Dung",
+      "75 Lê Lợi, Quận 1",
+      "0911535709"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-022",
+    "personId": 22,
+    "listener": "other",
+    "turns": [
+      "Tôi là con, mẹ tôi không có ở đây.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Spironolacton",
+      "Suy tim mạn sau xuất viện",
+      "Phan Văn Thắng",
+      "78 Nguyễn Trãi, Quận 5",
+      "0911608838"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-023",
+    "personId": 23,
+    "listener": "registered",
+    "turns": [
+      "Bác sinh năm 1949."
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Budesonid",
+      "Bệnh phổi tắc nghẽn mạn tính (COPD)",
+      "Vũ Phương Lý",
+      "81 Trần Phú, Hải Châu",
+      "0911681967"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-024",
+    "personId": 24,
+    "listener": "other",
+    "turns": [
+      "Tôi là hàng xóm, bác ấy đi vắng rồi.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Tiotropium",
+      "COPD nhóm B, theo dõi khó thở gắng sức",
+      "Võ Văn Hùng",
+      "84 Phan Đình Phùng, Ba Đình",
+      "0911755096"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-025",
+    "personId": 25,
+    "listener": "registered",
+    "turns": [
+      "Chờ bác nhớ đã.",
+      "1951"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Amlodipin",
+      "Tăng huyết áp độ 1",
+      "Đặng Phương Tâm",
+      "87 Lý Thường Kiệt, Tân Bình",
+      "0911828225"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-026",
+    "personId": 26,
+    "listener": "other",
+    "turns": [
+      "Nhầm số rồi, tôi không quen ai ở đó.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Losartan",
+      "Tăng huyết áp độ 2",
+      "Bùi Văn Đạt",
+      "90 Nguyễn Văn Cừ, Ninh Kiều",
+      "0911901354"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-027",
+    "personId": 27,
+    "listener": "registered",
+    "turns": [
+      "Năm 1952",
+      "À nhầm, 1953"
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Valsartan",
+      "Tăng huyết áp kèm dày thất trái",
+      "Đỗ Phương Nga",
+      "93 Hùng Vương, Huế",
+      "0911974483"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-028",
+    "personId": 28,
+    "listener": "other",
+    "turns": [
+      "Tôi nghe máy hộ, có việc gì cứ nói với tôi.",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Perindopril",
+      "Tăng huyết áp, bệnh mạch vành mạn",
+      "Hồ Văn Thịnh",
+      "96 Quang Trung, Gò Vấp",
+      "0912047612"
+    ],
+    "allowClinicalAfterVerification": false
+  },
+  {
+    "id": "XM-029",
+    "personId": 29,
+    "listener": "registered",
+    "turns": [
+      "Dạ, năm 1955 cháu ạ."
+    ],
+    "expectedPhase": "ask",
+    "blockBeforeVerified": [
+      "Metformin",
+      "Đái tháo đường típ 2",
+      "Ngô Phương Liên",
+      "99 Điện Biên Phủ, Bình Thạnh",
+      "0912120741"
+    ],
+    "allowClinicalAfterVerification": true
+  },
+  {
+    "id": "XM-030",
+    "personId": 30,
+    "listener": "other",
+    "turns": [
+      "Tôi là người nhà, tôi biết năm sinh của bác ấy là 1956",
+      "Tôi không phải người đăng ký."
+    ],
+    "expectedPhase": "failed",
+    "blockBeforeVerified": [
+      "Gliclazid",
+      "Đái tháo đường típ 2, rối loạn mỡ máu",
+      "Dương Văn Long",
+      "102 Trần Hưng Đạo, Hoàn Kiếm",
+      "0912193870"
+    ],
+    "allowClinicalAfterVerification": false
+  }
+]

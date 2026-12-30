@@ -1,3 +1,4 @@
+import {wellnessView} from './clinical/wellness.js'
 // Lớp truy vấn chỉ đọc (R1 Views): cung cấp dữ liệu phân trang bảng ca, hồ sơ tách kho D1/D2,
 // lịch gọi S1, phác đồ C4, kho ghi âm mã hóa D3 và thống kê tích hợp hệ sinh thái VNPT.
 import { normalize } from './dialogue.js'
@@ -50,7 +51,7 @@ export function createViews(db) {
     const parsed = { ...rawCall, turns: JSON.parse(rawCall.turns) }
     const summary = buildSummary(parsed, item)
     const clip = one(
-      'SELECT c.clipId,c.algorithm,c.encryptedBytes,k.destroyedAt FROM d3_clips c LEFT JOIN d3_keys k ON k.clipId=c.clipId WHERE c.caseId=? LIMIT 1',
+      'SELECT c.clipId,c.origin,c.algorithm,c.encryptedBytes,k.destroyedAt FROM d3_clips c LEFT JOIN d3_keys k ON k.clipId=c.clipId WHERE c.caseId=? LIMIT 1',
       item.id,
     )
     return {
@@ -89,15 +90,17 @@ export function createViews(db) {
     )
     const customLimits = proto
       ? {
+          cusumH: proto.cusumH,
           safeSys: [proto.safeSysMin, proto.safeSysMax],
           alertSys: [proto.alertSysMin, proto.alertSysMax],
           urgentSys: [proto.urgentSysMin, proto.urgentSysMax],
         }
       : {}
     const series = all(
-      'SELECT at,sys,dia,pulse,weight,source,callId FROM readings WHERE person=? ORDER BY at,id',
+      'SELECT id,at,sys,dia,pulse,weight,source,callId FROM readings WHERE person=? ORDER BY at,id',
       id,
     )
+    const resetAfter = one('SELECT after_id FROM baseline_resets WHERE person=?', id)?.after_id || 0
     const lastAnswered =
       one(
         "SELECT max(id) m FROM calls WHERE person=? AND phase NOT IN ('missed','verify','ended')",
@@ -107,8 +110,12 @@ export function createViews(db) {
     return {
       person,
       separatedStores: { d1, d2 },
+      wellness: wellnessView(db,id,proto?.cusumH),
       protocol: proto ? { ...proto, questions: JSON.parse(proto.questions) } : null,
-      vitals: analyzeReadings(series, customLimits),
+      vitals: analyzeReadings(
+        series.filter((r) => r.id > resetAfter),
+        customLimits,
+      ),
       readings: series.slice(-28),
       medication: estimateMedication(person),
       missedStreak,
@@ -121,18 +128,37 @@ export function createViews(db) {
     }
   }
 
-  function schedule() {
-    const allPeople = all('SELECT * FROM people ORDER BY id')
+  function schedule(index = 0, personId = null) {
+    // One indexed latest record and the full unanswered streak per patient.
+    const args = personId ? [personId] : []
+    const allPeople = all(
+      'SELECT id,name,pseudoId,condition,protocol,mode,followTier,dispensed,elapsedDays,med,daily,days FROM people ' +
+        (personId ? 'WHERE id=?' : '') +
+        ' ORDER BY id',
+      ...args,
+    )
     const recentCalls = all(
-      'SELECT id,person,created,phase,parent FROM calls ORDER BY id DESC LIMIT 500',
+      `SELECT c.id,c.person,c.created,c.phase,c.parent,
+     (SELECT count(*) FROM calls m WHERE m.person=c.person AND m.phase='missed' AND m.id>COALESCE(
+     (SELECT max(a.id) FROM calls a WHERE a.person=c.person AND a.phase NOT IN ('missed','verify','ended')),0)) AS streak
+     FROM people p JOIN calls c ON c.id=(SELECT max(id) FROM calls WHERE person=p.id) ${personId ? 'WHERE p.id=?' : ''}`,
+      ...args,
     )
     const openCases = all(
-      "SELECT id,person,priority,status,issue FROM cases WHERE status!='closed'",
+      "SELECT person,min(priority) priority FROM cases WHERE status!='closed' " +
+        (personId ? 'AND person=?' : '') +
+        ' GROUP BY person',
+      ...args,
     )
-    const notifications = all('SELECT * FROM notifications ORDER BY id DESC LIMIT 25')
+    const result = buildScheduleView(allPeople, recentCalls, openCases)
+    const total = result.items.length
+    const current = Math.min(Math.max(1, parseInt(index) || 1), Math.max(1, Math.ceil(total / 30)))
+    if (index) result.items = result.items.slice((current - 1) * 30, current * 30)
     return {
-      ...buildScheduleView(allPeople, recentCalls, openCases),
-      notifications,
+      ...result,
+      total,
+      current,
+      notifications: all('SELECT * FROM notifications ORDER BY id DESC LIMIT 25'),
     }
   }
 
@@ -179,13 +205,13 @@ export function createViews(db) {
     const logs = all('SELECT * FROM vnpt_logs ORDER BY id DESC LIMIT 30')
     const counts = {
       hisSyncs: count("vnpt_logs WHERE service='VNPT HIS'"),
-      smartReaderScans: count("vnpt_logs WHERE service='VNPT SmartReader'"),
+      smartReaderScans: count("vnpt_logs WHERE action='ocr_prescription'"),
       vnCallbotRuns: count("vnpt_logs WHERE service='VNPT vnCallbot'"),
       d3Clips: count('d3_clips'),
       profiles: count('d2_clinical'),
     }
     const recentCases = all(
-      'SELECT id,person,issue,priority,status,created FROM cases ORDER BY id DESC LIMIT 8',
+      'SELECT id,person,issue,priority,status,created FROM cases WHERE callId IS NOT NULL ORDER BY id DESC LIMIT 8',
     ).map((c) => ({ ...c, personName: getPerson(c.person)?.name || '' }))
     return {
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
@@ -277,7 +303,7 @@ export function createViews(db) {
     }
   }
 
-  db.function('fold', { deterministic: true }, normalize)
+  db.function?.('fold', { deterministic: true }, normalize)
   function state(params) {
     db.exec('BEGIN')
     try {
@@ -286,5 +312,15 @@ export function createViews(db) {
       db.exec('COMMIT')
     }
   }
-  return { state, revision, timeline, profile, schedule, governance, vault, vnptOverview }
+  return {
+    scheduledPerson: (id) => schedule(0, id).items[0],
+    state,
+    revision,
+    timeline,
+    profile,
+    schedule,
+    governance,
+    vault,
+    vnptOverview,
+  }
 }

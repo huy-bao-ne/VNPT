@@ -1,0 +1,362 @@
+[
+  {
+    "id": "rx-lan",
+    "personId": 1,
+    "title": "NB-0001 · Nguyễn Thị Lan · Amlodipin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Nguyễn Thị Lan (1954)\nChẩn đoán: Tăng huyết áp độ 2\n1. Amlodipin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "rx-minh",
+    "personId": 2,
+    "title": "NB-0002 · Trần Văn Minh · Losartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Trần Văn Minh (1958)\nChẩn đoán: Tăng huyết áp, suy tim nhẹ\n1. Losartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 6 ngày"
+  },
+  {
+    "id": "rx-hong",
+    "personId": 3,
+    "title": "NB-0003 · Lê Thị Hồng · Metformin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Lê Thị Hồng (1951)\nChẩn đoán: Đái tháo đường típ 2\n1. Metformin - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 5 ngày"
+  },
+  {
+    "id": "RX-004",
+    "personId": 4,
+    "title": "NB-0004 · Phạm Văn Tư · Amlodipin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phạm Văn Tư (1956)\nChẩn đoán: Tăng huyết áp, rối loạn mỡ máu\n1. Amlodipin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-005",
+    "personId": 5,
+    "title": "NB-0005 · Hoàng Thị Mai · Bisoprolol",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Hoàng Thị Mai (1959)\nChẩn đoán: Suy tim mạn ổn định\n1. Bisoprolol - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 10 ngày"
+  },
+  {
+    "id": "RX-006",
+    "personId": 6,
+    "title": "NB-0006 · Võ Thanh Sơn · Perindopril",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Võ Thanh Sơn (1953)\nChẩn đoán: Tăng huyết áp, bệnh mạch vành\n1. Perindopril - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 8 ngày"
+  },
+  {
+    "id": "rx-hoa",
+    "personId": 7,
+    "title": "NB-0007 · Đặng Thị Hoa · Furosemid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đặng Thị Hoa (1950)\nChẩn đoán: Suy tim, theo dõi phù ngoại biên\n1. Furosemid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 5 ngày"
+  },
+  {
+    "id": "RX-008",
+    "personId": 8,
+    "title": "NB-0008 · Bùi Văn Nam · Gliclazid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Bùi Văn Nam (1960)\nChẩn đoán: Đái tháo đường típ 2\n1. Gliclazid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 9 ngày"
+  },
+  {
+    "id": "RX-009",
+    "personId": 9,
+    "title": "NB-0009 · Đỗ Thị Thu · Valsartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đỗ Thị Thu (1957)\nChẩn đoán: Tăng huyết áp\n1. Valsartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-010",
+    "personId": 10,
+    "title": "NB-0010 · Phan Văn An · Atorvastatin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phan Văn An (1955)\nChẩn đoán: Rối loạn lipid máu, tăng huyết áp\n1. Atorvastatin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 12 ngày"
+  },
+  {
+    "id": "RX-011",
+    "personId": 11,
+    "title": "NB-0011 · Ngô Thị Hà · Amlodipin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Ngô Thị Hà (1952)\nChẩn đoán: Tăng huyết áp, thoái hóa khớp\n1. Amlodipin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 6 ngày"
+  },
+  {
+    "id": "RX-012",
+    "personId": 12,
+    "title": "NB-0012 · Vũ Quốc Huy · Metformin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Vũ Quốc Huy (1958)\nChẩn đoán: Đái tháo đường típ 2, tăng huyết áp\n1. Metformin - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-013",
+    "personId": 13,
+    "title": "NB-0013 · Ngô Phương Tâm · Amlodipin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Ngô Phương Tâm (1959)\nChẩn đoán: Tăng huyết áp độ 1\n1. Amlodipin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 6 ngày"
+  },
+  {
+    "id": "RX-014",
+    "personId": 14,
+    "title": "NB-0014 · Dương Văn Đạt · Losartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Dương Văn Đạt (1960)\nChẩn đoán: Tăng huyết áp độ 2\n1. Losartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-015",
+    "personId": 15,
+    "title": "NB-0015 · Lý Phương Nga · Valsartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Lý Phương Nga (1961)\nChẩn đoán: Tăng huyết áp kèm dày thất trái\n1. Valsartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 8 ngày"
+  },
+  {
+    "id": "RX-016",
+    "personId": 16,
+    "title": "NB-0016 · Nguyễn Văn Thịnh · Perindopril",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Nguyễn Văn Thịnh (1962)\nChẩn đoán: Tăng huyết áp, bệnh mạch vành mạn\n1. Perindopril - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 9 ngày"
+  },
+  {
+    "id": "RX-017",
+    "personId": 17,
+    "title": "NB-0017 · Trần Phương Liên · Metformin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Trần Phương Liên (1963)\nChẩn đoán: Đái tháo đường típ 2\n1. Metformin - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 10 ngày"
+  },
+  {
+    "id": "RX-018",
+    "personId": 18,
+    "title": "NB-0018 · Lê Văn Long · Gliclazid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Lê Văn Long (1964)\nChẩn đoán: Đái tháo đường típ 2, rối loạn mỡ máu\n1. Gliclazid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 11 ngày"
+  },
+  {
+    "id": "RX-019",
+    "personId": 19,
+    "title": "NB-0019 · Phạm Phương Vân · Empagliflozin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phạm Phương Vân (1965)\nChẩn đoán: Đái tháo đường típ 2, bảo vệ tim thận\n1. Empagliflozin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 12 ngày"
+  },
+  {
+    "id": "RX-020",
+    "personId": 20,
+    "title": "NB-0020 · Huỳnh Văn Bình · Bisoprolol",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Huỳnh Văn Bình (1946)\nChẩn đoán: Suy tim phân suất tống máu giảm nhẹ\n1. Bisoprolol - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 13 ngày"
+  },
+  {
+    "id": "RX-021",
+    "personId": 21,
+    "title": "NB-0021 · Hoàng Phương Dung · Furosemid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Hoàng Phương Dung (1947)\nChẩn đoán: Suy tim mạn độ II, theo dõi phù chân\n1. Furosemid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 14 ngày"
+  },
+  {
+    "id": "RX-022",
+    "personId": 22,
+    "title": "NB-0022 · Phan Văn Thắng · Spironolacton",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phan Văn Thắng (1948)\nChẩn đoán: Suy tim mạn sau xuất viện\n1. Spironolacton - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 4 ngày"
+  },
+  {
+    "id": "RX-023",
+    "personId": 23,
+    "title": "NB-0023 · Vũ Phương Lý · Budesonid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Vũ Phương Lý (1949)\nChẩn đoán: Bệnh phổi tắc nghẽn mạn tính (COPD)\n1. Budesonid - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 5 ngày"
+  },
+  {
+    "id": "RX-024",
+    "personId": 24,
+    "title": "NB-0024 · Võ Văn Hùng · Tiotropium",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Võ Văn Hùng (1950)\nChẩn đoán: COPD nhóm B, theo dõi khó thở gắng sức\n1. Tiotropium - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 6 ngày"
+  },
+  {
+    "id": "RX-025",
+    "personId": 25,
+    "title": "NB-0025 · Đặng Phương Tâm · Amlodipin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đặng Phương Tâm (1951)\nChẩn đoán: Tăng huyết áp độ 1\n1. Amlodipin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-026",
+    "personId": 26,
+    "title": "NB-0026 · Bùi Văn Đạt · Losartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Bùi Văn Đạt (1952)\nChẩn đoán: Tăng huyết áp độ 2\n1. Losartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 8 ngày"
+  },
+  {
+    "id": "RX-027",
+    "personId": 27,
+    "title": "NB-0027 · Đỗ Phương Nga · Valsartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đỗ Phương Nga (1953)\nChẩn đoán: Tăng huyết áp kèm dày thất trái\n1. Valsartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 9 ngày"
+  },
+  {
+    "id": "RX-028",
+    "personId": 28,
+    "title": "NB-0028 · Hồ Văn Thịnh · Perindopril",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Hồ Văn Thịnh (1954)\nChẩn đoán: Tăng huyết áp, bệnh mạch vành mạn\n1. Perindopril - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 10 ngày"
+  },
+  {
+    "id": "RX-029",
+    "personId": 29,
+    "title": "NB-0029 · Ngô Phương Liên · Metformin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Ngô Phương Liên (1955)\nChẩn đoán: Đái tháo đường típ 2\n1. Metformin - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 11 ngày"
+  },
+  {
+    "id": "RX-030",
+    "personId": 30,
+    "title": "NB-0030 · Dương Văn Long · Gliclazid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Dương Văn Long (1956)\nChẩn đoán: Đái tháo đường típ 2, rối loạn mỡ máu\n1. Gliclazid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 12 ngày"
+  },
+  {
+    "id": "RX-031",
+    "personId": 31,
+    "title": "NB-0031 · Lý Phương Vân · Empagliflozin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Lý Phương Vân (1957)\nChẩn đoán: Đái tháo đường típ 2, bảo vệ tim thận\n1. Empagliflozin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 13 ngày"
+  },
+  {
+    "id": "RX-032",
+    "personId": 32,
+    "title": "NB-0032 · Nguyễn Văn Bình · Bisoprolol",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Nguyễn Văn Bình (1958)\nChẩn đoán: Suy tim phân suất tống máu giảm nhẹ\n1. Bisoprolol - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 14 ngày"
+  },
+  {
+    "id": "RX-033",
+    "personId": 33,
+    "title": "NB-0033 · Trần Phương Dung · Furosemid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Trần Phương Dung (1959)\nChẩn đoán: Suy tim mạn độ II, theo dõi phù chân\n1. Furosemid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 4 ngày"
+  },
+  {
+    "id": "RX-034",
+    "personId": 34,
+    "title": "NB-0034 · Lê Văn Thắng · Spironolacton",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Lê Văn Thắng (1960)\nChẩn đoán: Suy tim mạn sau xuất viện\n1. Spironolacton - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 5 ngày"
+  },
+  {
+    "id": "RX-035",
+    "personId": 35,
+    "title": "NB-0035 · Phạm Phương Lý · Budesonid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phạm Phương Lý (1961)\nChẩn đoán: Bệnh phổi tắc nghẽn mạn tính (COPD)\n1. Budesonid - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 6 ngày"
+  },
+  {
+    "id": "RX-036",
+    "personId": 36,
+    "title": "NB-0036 · Huỳnh Văn Hùng · Tiotropium",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Huỳnh Văn Hùng (1962)\nChẩn đoán: COPD nhóm B, theo dõi khó thở gắng sức\n1. Tiotropium - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-037",
+    "personId": 37,
+    "title": "NB-0037 · Hoàng Phương Tâm · Amlodipin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Hoàng Phương Tâm (1963)\nChẩn đoán: Tăng huyết áp độ 1\n1. Amlodipin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 8 ngày"
+  },
+  {
+    "id": "RX-038",
+    "personId": 38,
+    "title": "NB-0038 · Phan Văn Đạt · Losartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phan Văn Đạt (1964)\nChẩn đoán: Tăng huyết áp độ 2\n1. Losartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 9 ngày"
+  },
+  {
+    "id": "RX-039",
+    "personId": 39,
+    "title": "NB-0039 · Vũ Phương Nga · Valsartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Vũ Phương Nga (1965)\nChẩn đoán: Tăng huyết áp kèm dày thất trái\n1. Valsartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 10 ngày"
+  },
+  {
+    "id": "RX-040",
+    "personId": 40,
+    "title": "NB-0040 · Võ Văn Thịnh · Perindopril",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Võ Văn Thịnh (1946)\nChẩn đoán: Tăng huyết áp, bệnh mạch vành mạn\n1. Perindopril - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 11 ngày"
+  },
+  {
+    "id": "RX-041",
+    "personId": 41,
+    "title": "NB-0041 · Đặng Phương Liên · Metformin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đặng Phương Liên (1947)\nChẩn đoán: Đái tháo đường típ 2\n1. Metformin - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 12 ngày"
+  },
+  {
+    "id": "RX-042",
+    "personId": 42,
+    "title": "NB-0042 · Bùi Văn Long · Gliclazid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Bùi Văn Long (1948)\nChẩn đoán: Đái tháo đường típ 2, rối loạn mỡ máu\n1. Gliclazid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 13 ngày"
+  },
+  {
+    "id": "RX-043",
+    "personId": 43,
+    "title": "NB-0043 · Đỗ Phương Vân · Empagliflozin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đỗ Phương Vân (1949)\nChẩn đoán: Đái tháo đường típ 2, bảo vệ tim thận\n1. Empagliflozin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 14 ngày"
+  },
+  {
+    "id": "RX-044",
+    "personId": 44,
+    "title": "NB-0044 · Hồ Văn Bình · Bisoprolol",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Hồ Văn Bình (1950)\nChẩn đoán: Suy tim phân suất tống máu giảm nhẹ\n1. Bisoprolol - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 4 ngày"
+  },
+  {
+    "id": "RX-045",
+    "personId": 45,
+    "title": "NB-0045 · Ngô Phương Dung · Furosemid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Ngô Phương Dung (1951)\nChẩn đoán: Suy tim mạn độ II, theo dõi phù chân\n1. Furosemid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 5 ngày"
+  },
+  {
+    "id": "RX-046",
+    "personId": 46,
+    "title": "NB-0046 · Dương Văn Thắng · Spironolacton",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Dương Văn Thắng (1952)\nChẩn đoán: Suy tim mạn sau xuất viện\n1. Spironolacton - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 6 ngày"
+  },
+  {
+    "id": "RX-047",
+    "personId": 47,
+    "title": "NB-0047 · Lý Phương Lý · Budesonid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Lý Phương Lý (1953)\nChẩn đoán: Bệnh phổi tắc nghẽn mạn tính (COPD)\n1. Budesonid - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-048",
+    "personId": 48,
+    "title": "NB-0048 · Nguyễn Văn Hùng · Tiotropium",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Nguyễn Văn Hùng (1954)\nChẩn đoán: COPD nhóm B, theo dõi khó thở gắng sức\n1. Tiotropium - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 8 ngày"
+  },
+  {
+    "id": "RX-049",
+    "personId": 49,
+    "title": "NB-0049 · Trần Phương Tâm · Amlodipin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Trần Phương Tâm (1955)\nChẩn đoán: Tăng huyết áp độ 1\n1. Amlodipin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 9 ngày"
+  },
+  {
+    "id": "RX-050",
+    "personId": 50,
+    "title": "NB-0050 · Lê Văn Đạt · Losartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Lê Văn Đạt (1956)\nChẩn đoán: Tăng huyết áp độ 2\n1. Losartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 10 ngày"
+  },
+  {
+    "id": "RX-051",
+    "personId": 51,
+    "title": "NB-0051 · Phạm Phương Nga · Valsartan",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phạm Phương Nga (1957)\nChẩn đoán: Tăng huyết áp kèm dày thất trái\n1. Valsartan - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 11 ngày"
+  },
+  {
+    "id": "RX-052",
+    "personId": 52,
+    "title": "NB-0052 · Huỳnh Văn Thịnh · Perindopril",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Huỳnh Văn Thịnh (1958)\nChẩn đoán: Tăng huyết áp, bệnh mạch vành mạn\n1. Perindopril - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 12 ngày"
+  },
+  {
+    "id": "RX-053",
+    "personId": 53,
+    "title": "NB-0053 · Hoàng Phương Liên · Metformin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Hoàng Phương Liên (1959)\nChẩn đoán: Đái tháo đường típ 2\n1. Metformin - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 13 ngày"
+  },
+  {
+    "id": "RX-054",
+    "personId": 54,
+    "title": "NB-0054 · Phan Văn Long · Gliclazid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Phan Văn Long (1960)\nChẩn đoán: Đái tháo đường típ 2, rối loạn mỡ máu\n1. Gliclazid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 14 ngày"
+  },
+  {
+    "id": "RX-055",
+    "personId": 55,
+    "title": "NB-0055 · Vũ Phương Vân · Empagliflozin",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Vũ Phương Vân (1961)\nChẩn đoán: Đái tháo đường típ 2, bảo vệ tim thận\n1. Empagliflozin - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 4 ngày"
+  },
+  {
+    "id": "RX-056",
+    "personId": 56,
+    "title": "NB-0056 · Võ Văn Bình · Bisoprolol",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Võ Văn Bình (1962)\nChẩn đoán: Suy tim phân suất tống máu giảm nhẹ\n1. Bisoprolol - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 5 ngày"
+  },
+  {
+    "id": "RX-057",
+    "personId": 57,
+    "title": "NB-0057 · Đặng Phương Dung · Furosemid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đặng Phương Dung (1963)\nChẩn đoán: Suy tim mạn độ II, theo dõi phù chân\n1. Furosemid - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 6 ngày"
+  },
+  {
+    "id": "RX-058",
+    "personId": 58,
+    "title": "NB-0058 · Bùi Văn Thắng · Spironolacton",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Bùi Văn Thắng (1964)\nChẩn đoán: Suy tim mạn sau xuất viện\n1. Spironolacton - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 7 ngày"
+  },
+  {
+    "id": "RX-059",
+    "personId": 59,
+    "title": "NB-0059 · Đỗ Phương Lý · Budesonid",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Đỗ Phương Lý (1965)\nChẩn đoán: Bệnh phổi tắc nghẽn mạn tính (COPD)\n1. Budesonid - SL: 60 viên - 2 viên/ngày\nHẹn tái khám sau: 8 ngày"
+  },
+  {
+    "id": "RX-060",
+    "personId": 60,
+    "title": "NB-0060 · Hồ Văn Hùng · Tiotropium",
+    "rawText": "ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP\nHọ tên: Hồ Văn Hùng (1946)\nChẩn đoán: COPD nhóm B, theo dõi khó thở gắng sức\n1. Tiotropium - SL: 30 viên - 1 viên/ngày\nHẹn tái khám sau: 9 ngày"
+  }
+]

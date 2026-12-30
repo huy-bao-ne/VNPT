@@ -24,10 +24,11 @@ export function renderSchedulePage(ctx, helpers) {
     <div class="panels">
       <section class="card queue">
         <div class="panel-title">
-          <h2><span>Lịch gọi định kỳ & Gọi nhắc S1</span> <span class="count">${ctx.items.length}</span></h2>
+          <h2><span>Lịch gọi định kỳ & Gọi nhắc S1</span> <span class="count">${ctx.total}</span></h2>
           <div class="actions">${btn('vncallbot', 'Đẩy VNPT vnCallbot', 'PhoneForwarded', 'btn')}</div>
         </div>
         <div class="table-wrap">
+          ${ctx.total > 30 ? '<div class="paging">' + (ctx.current > 1 ? btn('schedulePage', 'Trước', 'ChevronLeft', 'link', ctx.current - 1) : '') + 'Trang ' + ctx.current + '/' + Math.ceil(ctx.total / 30) + (ctx.current * 30 < ctx.total ? btn('schedulePage', 'Tiếp', 'ChevronRight', 'link', ctx.current + 1) : '') + '</div>' : ''}
           ${ctx.items
             .slice(0, 30)
             .map(
@@ -83,9 +84,9 @@ export function renderVaultPage(ctx, helpers) {
     </section>
     <div class="panels">
       <section class="card queue">
-        <div class="panel-title"><h2>Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · VNPT Cloud S3)</h2></div>
+        <div class="panel-title"><h2>Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · ổ đĩa máy chủ)</h2></div>
         <div class="detail-body">
-          <p class="hint">Mỗi đoạn âm thanh mã hóa bằng một khóa 256-bit riêng. Bấm <b>Hủy khóa C3</b> (Crypto-shredding OpenBao) sẽ xóa khóa vĩnh viễn khiến tệp mã hóa không thể mở lại.</p>
+          <p class="hint">Mỗi đoạn âm thanh mã hóa bằng một khóa 256-bit riêng. Bấm <b>Hủy khóa C3</b> sẽ xóa khóa trong cơ sở dữ liệu và ngăn phát lại qua ứng dụng.</p>
           <div class="audit-list">
             ${
               ctx.clips.length
@@ -100,7 +101,7 @@ export function renderVaultPage(ctx, helpers) {
                           ${
                             c.destroyedAt
                               ? '<span class="pill p0"><i></i>Đã hủy khóa C3</span>'
-                              : `${btn('playclip', 'Nghe (G2)', 'Play', 'btn', c.clipId)}${btn('shredclip', 'Hủy khóa C3', 'X', 'btn urgent', c.clipId)}`
+                              : `${btn('playclip', c.origin === 'microphone' ? 'Nghe micro' : 'Âm mẫu', 'Play', 'btn', c.clipId)}${btn('shredclip', 'Hủy khóa C3', 'X', 'btn urgent', c.clipId)}`
                           }
                         </div>
                       </div>`,
@@ -188,13 +189,15 @@ export function renderGovernancePage(ctx, helpers) {
 export function renderBenchmarkPage(ctx, helpers) {
   const { esc, icon, btn } = helpers
   const rep = ctx.report
-  const reg = rep.s2Urgent.byRegion
+  const reg = rep?.s2Urgent.byRegion
   const tel = ctx.telemetry
   const ds = ctx.datasetsCatalog?.datasets || []
+  if (!rep)
+    return `<section class="card"><div class="panel-title"><h2>Ma trận 27 thành phần chức năng (4 khối chạy MVP)</h2></div><div class="detail-body"><p class="hint">Chưa chạy đo kiểm trong phiên này. Bạn có thể xem kho dữ liệu trước. Phép đo thủ công chỉ đánh giá các luật và mô phỏng trên máy.</p><div class="actions">${btn('go', 'Kho dữ liệu', 'FileText', 'btn', 'datasets')}${btn('rerunbench', 'Chạy đo kiểm cục bộ', 'Activity', 'btn primary')}</div>${ctx.architecture.map((a) => `<div class="arch-row"><span class="arch-code">${esc(a.code)}</span><div><b>${esc(a.name)}</b><small>${esc(a.group)}</small></div><span>${esc(a.mode)}</span></div>`).join('')}</div></section>`
   return `
     <section class="metrics">
       <div class="card metric m3"><span class="metric-label"><span>${icon('Siren', 18)}</span>450 câu 3 miền (S2)</span><span class="metric-value">${rep.s2Urgent.urgentTotal - rep.s2Urgent.urgentMissed}/${rep.s2Urgent.urgentTotal}<small class="sub-stat">Bỏ sót ${rep.s2Urgent.urgentMissed} · Báo nhầm ${rep.s2Urgent.falseAlarms}/${rep.s2Urgent.nonUrgentTotal}</small></span></div>
-      <div class="card metric"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>100 câu che PII (G3)</span><span class="metric-value">0 lộ<small class="sub-stat">Giữ ${rep.g3Privacy.testedTerms - rep.g3Privacy.drugsWronglyMasked}/${rep.g3Privacy.testedTerms} thuốc · ${rep.g3Privacy.avgRedactionMs}ms</small></span></div>
+      <div class="card metric"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>100 câu che PII (G3)</span><span class="metric-value">${rep.g3Privacy.piiLeaked} lộ<small class="sub-stat">Giữ ${rep.g3Privacy.testedTerms - rep.g3Privacy.drugsWronglyMasked}/${rep.g3Privacy.testedTerms} thuốc · ${rep.g3Privacy.avgRedactionMs}ms</small></span></div>
       <div class="card metric m2"><span class="metric-label"><span>${icon('HeartPulse', 18)}</span>CUSUM h=${rep.s3Cusum.thresholdH} (140 chuỗi)</span><span class="metric-value">${rep.s3Cusum.shift2SigmaRecallPct}%<small class="sub-stat">Báo nhầm ${rep.s3Cusum.falseAlarmPct}% · Cao sẵn ${rep.s3Cusum.highFromStartCaught}</small></span></div>
       <div class="card metric m1"><span class="metric-label"><span>${icon('ClipboardCheck', 18)}</span>Đối chứng 40 hội thoại</span><span class="metric-value">${rep.ablation40.careLoopCorrect}/${rep.ablation40.total}<small class="sub-stat">Bản 1-agent: ${rep.ablation40.baselineCorrect}/${rep.ablation40.total} (-${rep.ablation40.errorReduction} lỗi)</small></span></div>
     </section>
@@ -222,7 +225,7 @@ export function renderBenchmarkPage(ctx, helpers) {
       <section class="card detail">
         <div class="panel-title"><h2>Kết quả Mục 4.3 & Bộ Dataset chuẩn</h2></div>
         <div class="detail-body">
-          <p class="hint">Đã chạy toàn bộ <b>${ctx.datasetsCatalog?.totalRecords || 950} bản ghi dữ liệu chuẩn</b> trong <b>${rep.durationMs} ms</b>. Tách riêng kết quả Bắc · Trung · Nam theo Mục 6.2.</p>
+          <p class="hint">Đã chạy các phép đo cục bộ trong <b>${rep.durationMs} ms</b>. Tách riêng kết quả Bắc · Trung · Nam theo Mục 6.2.</p>
           <div class="facts">
             ${Object.values(reg)
               .map(
@@ -232,10 +235,12 @@ export function renderBenchmarkPage(ctx, helpers) {
               .join('')}
             <div>${icon('ShieldCheck', 16)} 100 câu gài vượt quyền A2 <b>${rep.a2RoleBoundary.violations} vi phạm / ${rep.a2RoleBoundary.testedTraps}</b></div>
             <div>${icon('Pill', 16)} 60 tình huống đếm thuốc A6 <b>${rep.a6Pills.correct}/${rep.a6Pills.tested} đúng</b></div>
+            <div>${icon('UserRoundCheck', 16)} Xác minh mô phỏng <b>${rep.verification.matched}/30 đúng nhánh · ${rep.verification.disclosures}/15 lộ thông tin</b></div>
+            <div>${icon('FileText', 16)} Phiếu A4 <b>Phát hiện ${rep.summaries.rejectedErrors}/30 lỗi · Loại nhầm ${rep.summaries.rejectedValid}/30</b></div>
             <div>${icon('Clock3', 16)} Chạy nháp & Chờ dứt lời <b>${tel.draftEngine.silenceThresholdMs}ms · 0,8s / 1,5s / 2,2s</b></div>
             <div>${icon('Radio', 16)} Câu đệm trung tính (>0,6s) <b>“${esc(tel.draftEngine.sampleFiller)}”</b></div>
           </div>
-          <h3>Bộ 6 Dataset chuẩn (JSON · Mục 4.3 & 6.1)</h3>
+          <h3>Danh mục dữ liệu và kế hoạch thu thập</h3>
           <div class="audit-list" style="max-height:240px;margin-bottom:12px">
             ${ds
               .map(
@@ -262,8 +267,8 @@ export function renderVnptPage(ctx, helpers) {
     <section class="metrics">
       <div class="card metric"><span class="metric-label"><span>${icon('Radio', 18)}</span>Hệ sinh thái VNPT</span><span class="metric-value">7 lớp<small class="sub-stat">Sovereign AI · Việt Nam</small></span></div>
       <div class="card metric m3"><span class="metric-label"><span>${icon('Hospital', 18)}</span>Đồng bộ VNPT HIS</span><span class="metric-value">${c.hisSyncs}<small class="sub-stat">${c.profiles} hồ sơ ngoại trú</small></span></div>
-      <div class="card metric m2"><span class="metric-label"><span>${icon('FileText', 18)}</span>VNPT SmartReader</span><span class="metric-value">${c.smartReaderScans}<small class="sub-stat">OCR đơn giấy vào A6/D2</small></span></div>
-      <div class="card metric m1"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>VNPT Cloud Tier III</span><span class="metric-value">${esc(ctx.cloud.region)}<small class="sub-stat">${c.d3Clips} tệp D3 S3 · ${c.vnCallbotRuns} lô vnCallbot</small></span></div>
+      <div class="card metric m2"><span class="metric-label"><span>${icon('FileText', 18)}</span>Đơn đã xác nhận</span><span class="metric-value">${c.smartReaderScans}<small class="sub-stat">Đã cập nhật A6/D2</small></span></div>
+      <div class="card metric m1"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>Cấu hình đám mây</span><span class="metric-value">${esc(ctx.cloud.region)}<small class="sub-stat">${c.d3Clips} tệp D3 · ${c.vnCallbotRuns} lô vnCallbot</small></span></div>
     </section>
     <div class="panels">
       <section class="card queue">
@@ -278,23 +283,31 @@ export function renderVnptPage(ctx, helpers) {
                   <small>${esc(sv.role)}</small>
                   <small class="mono">${esc(sv.endpoint)} · ${esc(sv.sovereign)}</small>
                 </div>
-                <span class="pill ${sv.connected ? 'p2' : 'p1'}"><i></i>${sv.connected ? 'Sẵn sàng / Trực tiếp' : 'Chế độ Sandbox VNPT'}</span>
+                <span class="pill ${sv.connected ? 'p2' : 'p1'}"><i></i>${sv.connected ? 'Đã cấu hình' : 'Chế độ Sandbox VNPT'}</span>
               </div>`,
             )
             .join('')}
         </div>
         <div class="detail-body" style="border-top:1px solid var(--border)">
-          <h3>Quét đơn thuốc giấy bằng VNPT SmartReader (OCR → A6/D2)</h3>
+          <h3>Đối chiếu đơn thuốc · OCR tiếng Việt</h3>
           <form id="smartreader-form" class="gov-form">
-            <label>Chọn đơn thuốc giấy mẫu từ VNPT HIS
+            <label>Chọn hồ sơ và đơn mẫu
               <select id="sr-sample" name="sampleId">
                 ${ctx.samples.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}
               </select>
             </label>
-            <label>Nội dung văn bản OCR / Chụp đơn giấy (có thể chỉnh sửa để thử)
-              <textarea id="sr-text" name="rawText" required>${esc(ctx.samples[0].rawText)}</textarea>
+            <div class="rx-tools">
+              <canvas id="rx-preview" hidden aria-label="Ảnh đơn đang xử lý"></canvas>
+              <div class="rx-controls"><button id="rx-read" type="button" class="btn">Đọc chữ trên ảnh</button><button id="rx-turn" type="button" class="btn">Xoay 90°</button><a class="btn" id="rx-link" download>Tải ảnh mẫu</a></div>
+              <label>Chọn ảnh đơn giả lập khác<input id="rx-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              <button id="rx-reset" type="button" class="link">Dùng lại đơn mẫu</button>
+              <p id="rx-message" role="status"></p>
+              <small>Ảnh được xử lý trên máy. Chưa gửi VNPT. Chỉ dùng dữ liệu giả lập.</small>
+            </div>
+            <label>Văn bản để đối chiếu · Sửa lỗi đọc nếu cần
+              <textarea id="sr-text" name="rawText" required maxlength="3000">${esc(ctx.samples[0].rawText)}</textarea>
             </label>
-            <button class="btn primary wide" type="submit">${icon('FileText', 17)} Quét VNPT SmartReader & Cập nhật đơn A6</button>
+            <button class="btn primary wide" type="submit">${icon('FileText', 17)} Đọc và đối chiếu đơn</button>
           </form>
         </div>
       </section>
@@ -305,7 +318,7 @@ export function renderVnptPage(ctx, helpers) {
             ${btn('hispull', 'Đồng bộ lịch hẹn từ VNPT HIS', 'RefreshCw', 'btn primary wide')}
             ${btn('vncallbot', 'Đẩy chiến dịch S1 sang VNPT vnCallbot', 'PhoneForwarded', 'btn wide')}
           </div>
-          <p class="hint" style="margin-top:12px">Kho ghi âm D3 kết nối chuẩn S3 tới <b>${esc(ctx.cloud.s3Endpoint)}/${esc(ctx.cloud.s3Bucket)}</b> trên 8 trung tâm dữ liệu Tier III của VNPT tại Việt Nam.</p>
+          <p class="hint" style="margin-top:12px">Kho D3 lưu trên ổ đĩa máy chủ. Thông số S3 hiện chỉ là cấu hình dự kiến.</p>
           <h3>Đẩy nhanh Phiếu tóm tắt A4 về VNPT HIS</h3>
           <div class="audit-list" style="max-height:220px;margin-bottom:14px">
             ${ctx.recentCases
@@ -331,7 +344,7 @@ export function renderVnptPage(ctx, helpers) {
                       </div>`,
                     )
                     .join('')
-                : '<div class="empty">Bấm nút đồng bộ VNPT HIS, SmartReader hoặc vnCallbot ở trên để ghi nhận nhật ký</div>'
+                : '<div class="empty">Nhật ký sẽ hiển thị sau khi xác nhận đơn, đồng bộ HIS hoặc gửi lịch gọi</div>'
             }
           </div>
         </div>

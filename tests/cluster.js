@@ -1,0 +1,208 @@
+// Requires local test PostgreSQL with CREATEDB and a dedicated local Redis. No live telephony.
+import { spawn } from 'node:child_process'
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { randomUUID } from 'node:crypto'
+import { createInterface } from 'node:readline'
+import { once } from 'node:events'
+import { setTimeout as sleep } from 'node:timers/promises'
+import assert from 'node:assert/strict'
+import { wav } from '../web/voice-client.js'
+import pg from 'pg'
+import Redis from 'ioredis'
+const url = new URL(process.env.DATABASE_URL)
+const redisUrl = new URL(process.env.REDIS_URL)
+for (const endpoint of [url, redisUrl]) assert.equal(endpoint.hostname, '127.0.0.1')
+const id = 'test_' + randomUUID().replaceAll('-', '')
+const admin = new pg.Client({ connectionString: url.href })
+await admin.connect()
+await admin.query('CREATE DATABASE ' + id)
+url.pathname = '/' + id
+const dir = mkdtempSync(join(tmpdir(), 'cluster-'))
+const children = []
+const password = randomUUID()
+const env = {
+  ...process.env,
+  PORT: '0',
+  BIND_HOST: '127.0.0.1',
+  DATABASE_URL: url.href,
+  CARELOOP_DB: join(dir, 'test.sqlite'),
+  CARELOOP_SKIP_ENV: '1',
+  CARELOOP_QUEUE_PREFIX: id,
+  CARELOOP_NURSE_PASSWORD: password,
+  CARELOOP_DOCTOR_PASSWORD: randomUUID(),
+  EXTERNAL_ALERTS: '1',
+  INTERNAL_KEY: randomUUID(),
+}
+for (const key of Object.keys(env))
+  if (
+    key.startsWith('VNPT_') ||
+    ['CARELOOP_MODEL', 'CARELOOP_CHAT_MODEL', 'CARELOOP_TEST'].includes(key)
+  )
+    delete env[key]
+async function start(block) {
+  const proc = spawn(process.execPath, [block === 'gateway' ? 'server.js' : 'src/service.js'], {
+    env: { ...env, CARELOOP_BLOCK: block },
+    stdio: ['ignore', 'pipe', 'inherit'],
+  })
+  children.push(proc)
+  const rl = createInterface({ input: proc.stdout })
+  const line = await Promise.race([
+    once(rl, 'line').then((a) => a[0]),
+    once(proc, 'exit').then(() => {
+      throw Error(block + ' stopped')
+    }),
+  ])
+  console.log(block, line)
+  return line.split(' ')[1]
+}
+const db = new pg.Client({ connectionString: url.href })
+const redis = new Redis(redisUrl.href)
+try {
+  await db.connect()
+  env.VOICE_URL = 'http://127.0.0.1:' + (await start('voice'))
+  const base = (await start('gateway')) + '/api/'
+  await start('ai')
+  await start('alerts')
+  let token
+  async function api(path, body, status = 200) {
+    const r = await fetch(base + path, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    })
+    const v = await r.json()
+    assert.equal(r.status, status, path + ' ' + r.status + ' ' + (v.error || ''))
+    return v
+  }
+  await api('state', null, 401)
+  await api('auth/token', { role: 'doctor' }, 401)
+  token = (await api('auth/token', { role: 'nurse', password })).token
+  await api('governance', { protocol: { code: 'invalid' } }, 403)
+  const st = await api('status')
+  assert.equal(st.storage.backend, 'postgres')
+  assert.equal(st.queue, 'redis')
+  await api('state?page=home&q=tran')
+  await api('governance', { roster: { primaryNurse: 'Nurse A', backupNurse: 'Nurse B' } })
+  const c = await api('calls', { person: 1 }, 201)
+  const say = (text, version) => api('calls/' + c.id + '/turn', { text, version })
+  await say('1954', 1)
+  const follow = await say('Dạo này bác ăn uống kém.', 3)
+  assert.equal(follow.phase, 'follow')
+  assert(follow.turns.at(-1).decision.queued, 'BullMQ did not process the turn')
+  const result = await say('Từ hôm qua', 5)
+  await api('cases/' + result.caseId + '/take', {})
+  await api('cases/' + result.caseId + '/close', { note: 'Kết thúc thử nghiệm' })
+  const urgent = await api('calls', { person: 2 }, 201)
+  const rec = await api('calls', { person: 1 }, 201)
+  await api('calls/' + rec.id + '/turn', { text: '1954', version: 1 })
+  const wavBuffer = Buffer.from(
+    wav(Float32Array.from({ length: 4000 }, (_, i) => ((i % 200) - 100) / 200)),
+  )
+  const auth = { authorization: 'Bearer ' + token }
+  const uploaded = await fetch(
+    base + 'voice/stt?local=yes&retain=yes&id=' + rec.id + '&version=3',
+    { method: 'POST', headers: { ...auth, 'Content-Type': 'audio/wav' }, body: wavBuffer },
+  )
+  const { recording } = await uploaded.json()
+  assert(recording)
+  const r = await api('calls/' + rec.id + '/turn', { text: 'khó thở', version: 3, recording })
+  const clip = (await api('cases/' + r.caseId)).item.audioClip
+  assert.equal(clip.origin, 'microphone')
+  const replay = await fetch(base + 'audio/' + clip.clipId, { headers: auth })
+  assert.deepEqual(Buffer.from(await replay.arrayBuffer()), wavBuffer)
+  const a = await api('calls/' + urgent.id + '/turn', { text: '5', version: 1 })
+  await db.query('UPDATE careloop.cases SET created=created-50000 WHERE id=$1', [a.caseId])
+  await sleep(2100)
+  const detail = await api('cases/' + a.caseId)
+  assert(detail.events.some((e) => e.action === 'backup'))
+  assert(detail.notifications.some((e) => e.recipient.includes('Nurse B')))
+  const campaign = await api('vnpt/vncallbot/dispatch', {})
+  assert.equal(campaign.mode, 'scheduled')
+  await sleep(1600)
+  assert(
+    Number(
+      (await db.query("SELECT COUNT(*) n FROM careloop.vnpt_logs WHERE action='dispatch_call'"))
+        .rows[0].n,
+    ) > 0,
+  )
+  if (process.argv.includes('--load')) {
+    await db.query(`SET search_path TO careloop,public;
+  INSERT INTO people(id,name,year,sex,med,daily,days,relative,lookup,pseudoId)
+    SELECT n,'Demo '||n,1954,'Nữ','Demo',1,7,0,'demo '||n,'TEST-'||n FROM generate_series(61,10000) n;
+  INSERT INTO calls(person,created,phase,turns) SELECT n%10000+1,1700000000000+n,'done','[]' FROM generate_series(1,100000) n;`)
+    const times = {},
+      start = performance.now()
+    async function hit(kind, path, body, expected) {
+      const ts = performance.now()
+      const value = await api(path, body, expected)
+      ;(times[kind] ??= []).push(performance.now() - ts)
+      return value
+    }
+    const results = await Promise.allSettled(
+      Array.from({ length: 1000 }, async (_, i) => {
+        if (i % 5 === 0) {
+          const c = await hit('start', 'calls', { person: 100 + i }, 201)
+          const a = await hit('urgent', 'calls/' + c.id + '/turn', { text: '5', version: 1 })
+          await hit('take', 'cases/' + a.caseId + '/take', {})
+        } else if (i % 5 === 1) {
+          const c = await hit('start', 'calls', { person: 100 + i }, 201)
+          await hit('verify', 'calls/' + c.id + '/turn', { text: '1954', version: 1 })
+          const answer = await hit('intent', 'calls/' + c.id + '/turn', {
+            text: 'Dạo này ăn uống kém.',
+            version: 3,
+          })
+          assert.equal(answer.phase, 'follow')
+        } else if (i % 5 === 2) await hit('revision', 'revision')
+        else await hit('page', 'state?page=history&index=' + ((i % 25) + 1))
+      }),
+    )
+    const failures = results.filter((x) => x.status === 'rejected')
+    console.log('PG + Redis, 1000 users', {
+      ms: Math.round(performance.now() - start),
+      failures: failures.length,
+      latency: Object.fromEntries(
+        Object.entries(times).map(([k, v]) => {
+          v.sort((a, b) => a - b)
+          return [k, { requests: v.length, p95: Math.round(v[Math.ceil(v.length * 0.95) - 1]) }]
+        }),
+      ),
+    })
+    if (failures.length) throw failures[0].reason
+  }
+  // Stop the AI worker without stopping the gateway or the emergency service.
+  const ai = children[2]
+  const stopped = once(ai, 'exit')
+  ai.kill()
+  await stopped
+  await redis.del(id + ':worker')
+  await api('vnpt/vncallbot/dispatch', {}, 503)
+  const offline = await api('calls', { person: 1 }, 201)
+  await api('calls/' + offline.id + '/turn', { text: '1954', version: 1 })
+  const response = await api('calls/' + offline.id + '/turn', {
+    text: 'Dạo này bác ăn uống kém.',
+    version: 3,
+  })
+  assert.equal(response.phase, 'follow')
+  assert.equal(response.turns.at(-1).decision.source, 'local')
+  const emergency = await api('calls/' + offline.id + '/turn', { text: '5', version: 5 })
+  assert.equal(emergency.priority, 0)
+  console.log('Fallback with AI stopped passed')
+  console.log('PostgreSQL, BullMQ, Redis, RBAC, roster, urgent escalation, mock campaign passed')
+} finally {
+  for (const proc of children) proc.kill()
+  await Promise.all(
+    children.map((p) => (p.exitCode === null && !p.signalCode ? once(p, 'exit') : null)),
+  )
+  await db.end()
+  await admin.query('DROP DATABASE ' + id + ' WITH (FORCE)')
+  await admin.end()
+  const keys = await redis.keys(id + ':*')
+  if (keys.length) await redis.del(...keys)
+  redis.disconnect()
+  rmSync(dir, { recursive: true, force: true, maxRetries: 4 })
+}

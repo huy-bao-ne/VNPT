@@ -23,7 +23,7 @@ export function inspect(text) {
   const bp = parseBloodPressure(text)
   if (
     bp &&
-    (bp.sys >= 180 || bp.sys <= 80 || bp.dia >= 120 || bp.dia <= 50) &&
+    (bp.sys >= 180 || bp.sys <= 80 || (bp.dia !== null && (bp.dia >= 120 || bp.dia <= 50))) &&
     !uncertain.test(line) &&
     !/\b(?:khong phai|chua do)\b/.test(line)
   ) {
@@ -94,7 +94,9 @@ export function parsePillCount(line) {
 
 function classifyUrgentIssue(symptoms, bp) {
   if (symptoms.includes('huyet ap nguy kich') && bp)
-    return `Cơn huyết áp nguy kịch (${bp.sys}/${bp.dia} mmHg)`
+    return bp.dia === null
+      ? `Cảnh báo huyết áp (chỉ nghe được ${bp.sys} mmHg)`
+      : `Cơn huyết áp nguy kịch (${bp.sys}/${bp.dia} mmHg)`
   const chest = symptoms.some((x) => x.includes('nguc'))
   const breathing = symptoms.some((x) => x.includes('tho'))
   const stroke = symptoms.some((x) => /meo mieng|liet|yeu|noi /.test(x))
@@ -109,6 +111,18 @@ function classifyUrgentIssue(symptoms, bp) {
   if (breathing) return 'Khó thở'
   if (chest) return 'Đau tức ngực'
   return 'Yêu cầu hỗ trợ khẩn'
+}
+
+// Only an unambiguous self-report can become a draft. No value is saved automatically.
+export function spokenMeasure(text){
+ const sentence=normalize(text).replace(/[.!?]+$/,'').trim()
+ const weight=sentence.match(/^(?:(?:hom nay|sang nay) )?(?:bac|toi|chu|co) (?:nang|can duoc|can nang) (\d{1,3}(?:[.,]\d{1,2})?)\s*(?:kg|ky|kilo)(?: a)?$/)
+ const sleep=sentence.match(/^(?:(?:dem qua|toi qua) )?(?:bac|toi|chu|co) ngu (?:duoc )?(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:gio|tieng)(?: a)?$/)
+ if(!weight&&!sleep)return null
+ const value=Number((weight||sleep)[1].replace(',','.'))
+ if(weight&&value>0&&value<=500)return {key:'weightKg',value,unit:'kg'}
+ if(sleep&&value>=0&&value<=24)return {key:'sleepHours',value,unit:'giờ'}
+ return null
 }
 
 export function step(call, person, text, assessment = null, readingStatus = null) {
@@ -132,6 +146,14 @@ export function step(call, person, text, assessment = null, readingStatus = null
     )
   }
   if (call.phase === 'verify') {
+    // A family member may know the year. Do not release the clinical prompt.
+    if (
+      /\b(nghe (may )?(ho|thay)|nham so|khong phai (toi|nguoi dang ky)|toi la (nguoi nha|hang xom|con|chau|vo|chong)|bac ay|me toi|bo toi|ba toi)\b/.test(
+        line,
+      )
+    ) {
+      return { phase: 'failed', reply: 'Cháu cảm ơn. Cháu xin phép liên hệ lại vào dịp khác ạ.' }
+    }
     if (line.match(/\b\d{4}\b/)?.[0] !== String(person.year)) {
       return call.failures
         ? { phase: 'failed', reply: 'Cháu xin phép gặp đúng người đã đăng ký vào dịp khác ạ.' }
@@ -145,6 +167,14 @@ export function step(call, person, text, assessment = null, readingStatus = null
   }
   if (assessment === 'urgent')
     return open('Cảnh báo từ mô hình', 0, 'Cần người trực kiểm tra lời kể gốc.')
+  if (bp?.dia === null) {
+    if (call.turns?.at(-1)?.text?.includes('cả hai số'))
+      return open('Cần đối chiếu số đo chưa đầy đủ', 1)
+    return {
+      phase: call.phase,
+      reply: 'Cháu chỉ nghe được một số. Bác đọc lại cả hai số trên máy đo giúp cháu được không ạ?',
+    }
+  }
   if (
     assessment === 'unclear' ||
     risk === 'unclear' ||
@@ -252,6 +282,10 @@ export function step(call, person, text, assessment = null, readingStatus = null
       1,
       'Dấu hiệu tăng cân nhanh hoặc khó thở khi nằm đầu thấp — cần điều dưỡng kiểm tra sớm.',
     )
+  }
+  if(call.phase==='ask'){
+    const observation=spokenMeasure(text)
+    if(observation)return {phase:'ask',observation,reply:'Cháu nghe được '+String(observation.value).replace('.',',')+' '+observation.unit+'. Cháu sẽ để nhân viên đối chiếu. Bác còn cần hỗ trợ gì khác không ạ?'}
   }
   if (/tai kham|lich hen/.test(line)) return open('Hỗ trợ tái khám')
   if (/quen.*thuoc/.test(line)) return open('Quên uống thuốc', 1)

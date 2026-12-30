@@ -27,28 +27,42 @@ let failed = 0
 try {
   const [line] = await once(createInterface({ input: server.stdout }), 'line')
   const base = line.split(' ')[1] + '/api/'
-  const workers = 50,
-    iterations = 20
+  const token = (
+    await (
+      await fetch(base + 'auth/token', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{"role":"nurse"}',
+      })
+    ).json()
+  ).token
+  const workers = Number(process.env.LOAD_USERS || 50),
+    iterations = Number(process.env.LOAD_ROUNDS || 20)
+  const shed = {}
+  let inflight = 0,
+    peak = 0
   const times = {},
     responses = {}
   let peakBytes = 0
-  async function hit(kind, url, data) {
-    const start = performance.now()
+  async function hit(kind, url, data, attempt = 0, start = performance.now()) {
+    peak = Math.max(peak, ++inflight)
     const r = await fetch(base + url, {
-      ...(data
-        ? {
-            method: 'POST',
-            body: JSON.stringify(data),
-            headers: { 'Content-Type': 'application/json' },
-          }
-        : {}),
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      method: data ? 'POST' : 'GET',
+      body: data ? JSON.stringify(data) : undefined,
       signal: AbortSignal.timeout(10000),
     })
     const raw = await r.text()
+    inflight--
+    if ([429, 503].includes(r.status) && attempt < 8) {
+      shed[kind] = (shed[kind] || 0) + 1
+      await new Promise((resolve) => setTimeout(resolve, 1000 + Math.random() * 600))
+      return hit(kind, url, data, attempt + 1, start)
+    }
     if (kind === 'page') peakBytes = Math.max(peakBytes, Buffer.byteLength(raw))
     responses[r.status] = (responses[r.status] || 0) + 1
     ;(times[kind] ??= []).push(performance.now() - start)
-    if (!r.ok) throw Error('HTTP ' + r.status)
+    if (!r.ok) throw Error(kind + ' HTTP ' + r.status)
     return JSON.parse(raw)
   }
   const start = performance.now()
@@ -58,7 +72,7 @@ try {
         try {
           switch ((j + i) % 5) {
             case 0: {
-              const c = await hit('start', 'calls', { person: 1 })
+              const c = await hit('start', 'calls', { person: 100 + i })
               await hit('verify', 'calls/' + c.id + '/turn', { text: '1954', version: 1 })
               const answer = await hit('intent', 'calls/' + c.id + '/turn', {
                 text: 'Dạo này ăn uống kém.',
@@ -69,7 +83,7 @@ try {
               break
             }
             case 1: {
-              const c = await hit('start', 'calls', { person: 1 })
+              const c = await hit('start', 'calls', { person: 100 + i })
               const a = await hit('urgent', 'calls/' + c.id + '/turn', { text: '5', version: 1 })
               if (!a.caseId) throw Error('no emergency case')
               await hit('take', 'cases/' + a.caseId + '/take', {})
@@ -95,6 +109,8 @@ try {
       {
         workers,
         iterations,
+        peak,
+        shed,
         duration,
         requestsPerSecond: Math.round(
           Object.values(responses).reduce((a, b) => a + b, 0) / duration,

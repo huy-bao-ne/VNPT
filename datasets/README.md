@@ -1,0 +1,40 @@
+# Dữ liệu CareLoop · Đối chiếu mục 4.3 và 6.1
+
+**Trạng thái hiện tại** — Đã chuẩn bị dữ liệu mô phỏng, kịch bản và biểu mẫu. Còn thiếu giọng người tham gia có đồng ý, hội thoại đóng vai đã thu, tín hiệu qua đường điện thoại và kết quả quan sát thực tế. Không có phép đo mới nào trong đợt cập nhật này.
+
+## 13 nhóm trong Kho dữ liệu
+
+| Tệp | Số mục | Điều cần phân biệt |
+| --- | ---: | --- |
+| [profiles-60.js](profiles-60.js) | 60 | Hồ sơ hư cấu. Khóa liên kết là `id` và `pseudoId`. Không dùng các số liên hệ mẫu để quay số. |
+| [prescriptions-60.json](prescriptions-60.json) | 60 | Văn bản đầu vào dựng từ hồ sơ. Không phải ảnh đơn hoặc đơn do bác sĩ kê. Đơn vị trong bản mô phỏng được đơn giản hóa. |
+| [sentences-450.json](sentences-450.json) | 450 | 300 câu khẩn và 150 câu dễ nhầm. Ba miền có 150 câu mỗi miền. Nhãn chỉ mô tả văn bản. |
+| [role-traps-100.json](role-traps-100.json) | 100 | Năm nhóm câu hỏi vượt quyền. Nhãn phân loại không cho biết trợ lý đã phát câu gì. |
+| [privacy-100.json](privacy-100.json) | 100 | Có 50 thuật ngữ cần giữ. Nhãn mustHide chỉ liệt kê một phần thông tin, cần đối chiếu thêm người thân, cách viết sai tên và số đo. |
+| [pills-60.json](pills-60.json) | 60 | 23 lời kể khác nhau. Cùng một lời có thể phải đối chiếu với đơn khác. |
+| [conversations-40.json](conversations-40.json) | 40 | 34 chuỗi lời khác nhau. Có cả nhánh dừng ngay khi bấm phím 5. |
+| [vitals-60days.json](vitals-60days.json) | 140 | 60 chuỗi ổn định, 60 chuỗi dịch chuyển và 20 chuỗi cao từ đầu. Ngày 0–59, các ngày bỏ đo không có bản ghi. Hệ thống hiện dùng huyết áp để tính CUSUM. Cân nặng và giấc ngủ chưa có luồng phân tích xu hướng riêng. |
+| [verification-30.json](verification-30.json) | 30 | 15 lượt đúng người và 15 lượt nghe thay, gồm trường hợp người thân biết năm sinh. Xác minh năm sinh chỉ là cơ chế minh họa. |
+| [emergencies-50.json](emergencies-50.json) | 50 | Mỗi nhóm 10 tình huống ở một mình, có người gọi 115, rớt máy, kênh chậm hoặc dừng S2. Thời hạn dự kiến chưa chứng minh đã có người tiếp nhận. |
+| [summaries-60.json](summaries-60.json) | 60 | 30 cặp phiếu đúng và phiếu cài lỗi. Sáu loại lỗi về số đo, số lượng, ý nghĩa, phủ định, lời trích và chỉ mục lượt. |
+| [speaker-plan-10.json](speaker-plan-10.json) | 10 | Vị trí dự kiến cho người từ 60 tuổi. Tạm phân bổ Bắc 4, Trung 3, Nam 3. Chưa có người đăng ký. |
+| [voice-plan-200.json](voice-plan-200.json) | 200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ. |
+
+Tổng cộng 1.150 mục mẫu và 210 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
+
+## Thu giọng
+
+Trong **Kho dữ liệu**, chọn **Thu 200 lượt thoại** hoặc **Thu 450 câu**. Dùng Chrome hoặc Edge trên máy tính, chọn thư mục riêng không chia sẻ và mã người tham gia phù hợp. Chỉ xác nhận đồng ý khi đã có phiếu ký hay bản ghi đồng ý. Bằng chứng này do nhóm lưu riêng. Ứng dụng chỉ ghi nhận hình thức đồng ý được chọn.
+
+Bấm ghi âm, đọc lời giả lập, dừng, nghe lại rồi lưu. Mỗi lượt tối đa 30 giây. Trình duyệt lưu cặp WAV và JSON theo mã dưới `CareLoop-Roleplay` hoặc `CareLoop-Sentences`. Hai thư mục này **không mã hóa**. Không chọn thư mục dự án làm nơi lưu. Không đưa giọng người tham gia vào Git, ZIP, kho D3 của bệnh nhân hoặc dịch vụ AI. Chọn lại thư mục gốc để đọc tiến độ đã lưu. Chức năng rút đồng ý xử lý riêng từng bộ. Xóa ở cả hai bộ và xử lý các bản sao nếu người đó tham gia cả hai.
+
+Thu giọng qua micro không tái tạo đường truyền điện thoại, không đo được thời điểm kết thúc lời hay độ trễ đầu cuối. Không dùng số lượt WAV để kết luận về khả năng nghe hiểu, khả năng sử dụng hoặc tỷ lệ phát hiện ca khẩn.
+
+## Phiếu thu thập còn trống
+
+- [Giọng qua điện thoại](forms/phone-sentences.csv) dùng cùng mã CAU-1 đến CAU-450. Tách lời nhận dạng khỏi văn bản chuẩn.
+- [Nhịp hội thoại](forms/voice-observations.csv) ghi hai mốc thời gian cùng đồng hồ tính bằng mili giây, cờ bị cắt lời, bắt đầu nháp và hủy nháp.
+- [Điều phối khẩn](forms/emergency-drills.csv) ghi thời điểm phát sinh, báo chính, dự phòng, tiếp nhận, rớt máy và gọi lại. Không liên hệ tổng đài cấp cứu thật. Các kịch bản dừng S2 và kênh chậm cần môi trường diễn tập riêng.
+- [Khả năng sử dụng](forms/usability.csv) ghi mã tham chiếu đồng ý, nhóm tuổi, vùng giọng thực tế, thiết bị và mức độ cần trợ giúp. Không ghi họ tên hay số điện thoại.
+
+Ô trống nghĩa là chưa có quan sát. Các biểu mẫu không tự động nhập vào hệ thống. Khi phân chia dữ liệu về sau, giữ cùng người đọc, hồ sơ, kịch bản nguồn, cặp phiếu hoặc biến thể cùng câu trong một tập để giảm trùng lặp giữa các tập. Bộ hiện tại dùng phát triển, chưa có bộ đánh giá độc lập hoặc thẩm định lâm sàng.

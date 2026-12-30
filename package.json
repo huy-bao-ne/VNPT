@@ -1,6 +1,6 @@
 {
   "name": "careloop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "engines": {
     "node": ">=24"
@@ -11,11 +11,21 @@
     "test:eval": "node --test tests/evaluation.test.js",
     "test:ui": "node tests/browser.js",
     "test:load": "node tests/load.js",
-    "format": "prettier --write ."
+    "format": "prettier --write src web tests server.js deploy/config.js",
+    "test:cluster": "node tests/cluster.js",
+    "test:voice": "node tests/voice-load.js",
+    "cluster": "node deploy/local.js",
+    "cluster:stop": "node deploy/local.js --stop",
+    "config": "node deploy/config.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "6.0.1",
-    "lucide": "1.96.0"
+    "@tesseract.js-data/vie": "^1.0.0",
+    "bullmq": "6.9.8",
+    "ioredis": "6.2.0",
+    "lucide": "1.96.0",
+    "pg": "8.23.1",
+    "tesseract.js": "^7.0.0"
   },
   "private": true,
   "devDependencies": {

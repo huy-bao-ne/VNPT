@@ -73,7 +73,7 @@ export function createAudioVault(storageDir = null) {
 
   function unseal(clipId, keyRecord, now = Date.now()) {
     if (!keyRecord || keyRecord.destroyedAt || !keyRecord.keyHex) {
-      const err = new Error('Khóa OpenBao (C3) đã hủy — đoạn ghi âm không thể khôi phục.')
+      const err = new Error('Khóa C3 đã hủy. Ứng dụng không thể phát lại đoạn ghi âm.')
       err.status = 410
       throw err
     }

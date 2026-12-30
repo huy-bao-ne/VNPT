@@ -6,7 +6,13 @@ Bản MVP Vòng 2 của đội **2 Con Báo UIT** — **VNPT AI Hackathon (Track
 
 CareLoop thay bệnh viện gọi điện hỏi thăm định kỳ bằng tiếng Việt trên chiếc điện thoại phổ thông người cao tuổi đang dùng, hiểu lời kể mơ hồ, theo dõi số thuốc và chỉ số sức khỏe theo mốc riêng từng người, báo khẩn theo đường riêng ngay cả khi mô hình ngôn ngữ gặp lỗi, và chỉ đóng ca sau khi người bệnh xác nhận đã được hỗ trợ (hoặc nhân viên ghi rõ lý do). Toàn bộ lớp nghe nói, mô hình ngôn ngữ, OCR đơn thuốc, bệnh án điện tử và lưu trữ được thiết kế trên **hệ sinh thái VNPT (AI chủ quyền tại Việt Nam)**.
 
-**Lưu ý phạm vi:** Bản demo chỉ sử dụng **hồ sơ, số đo và lời thoại giả lập**. Không thực hiện cuộc gọi viễn thông, SMS hay tín hiệu cấp cứu thật; không sử dụng để chẩn đoán hay thay thế quyết định y khoa.
+## v0.4.0
+
+**Kho dữ liệu** có 13 nhóm. [Bảng đối chiếu mục 4.3 và 6.1](datasets/README.md) phân biệt kịch bản mô phỏng với bản ghi người thật. Trang Đo kiểm chỉ chạy phép đo khi có yêu cầu.
+
+Bản cài đặt có hai chế độ. **CareLoop-Cluster.cmd** chạy PostgreSQL, Redis, BullMQ và bốn tiến trình trên Windows đã chuẩn bị công cụ. **CareLoop.cmd** chạy bản SQLite gọn nhẹ. Xem [hướng dẫn triển khai, tài khoản, kiểm thử tải và phạm vi tích hợp](deploy/README.md).
+
+Chỉ dùng dữ liệu thử. Khi chưa có khóa VNPT, lịch gọi và thông báo là mô phỏng. Không có kết nối cấp cứu thật. Các sơ đồ dưới đây mô tả kiến trúc dự kiến. Bản v0.4 lưu âm thanh mã hóa trên ổ đĩa máy chủ, khóa trong cơ sở dữ liệu, chưa tách kho vật lý hay kết nối S3, OpenBao, WSO2 hoặc Keycloak.
 
 ---
 
@@ -145,60 +151,22 @@ flowchart LR
 
 ---
 
-## 2. Yêu cầu môi trường & Cách cài đặt, khởi chạy
+## 2. Cài đặt và chạy
 
-### Yêu cầu
-
-- **Node.js 24 trở lên** (dùng sẵn `node:sqlite`, `node:worker_threads`, `node:test`, `node:crypto` — không cần cài thêm cơ sở dữ liệu rời để chạy demo).
-- _(Tùy chọn)_ **Docker Desktop** nếu muốn dựng đầy đủ 4 khối dịch vụ (kèm PostgreSQL tách 2 schema và SeaweedFS S3).
-
-### Cách 1: Chạy nhanh trên Windows (1 chạm)
-
-Nhấn đúp tệp [`CareLoop.cmd`](CareLoop.cmd) trong thư mục dự án, sau đó mở trình duyệt tại:
-**http://127.0.0.1:3210**
-
-### Cách 2: Chạy từ dòng lệnh (PowerShell / Terminal)
+Dùng Node.js 24 trở lên. Mở Terminal tại thư mục chứa `package.json`.
 
 ```powershell
 npm.cmd ci
 npm.cmd start
 ```
 
-Mở trình duyệt tại [http://127.0.0.1:3210](http://127.0.0.1:3210). Để mở một phiên dữ liệu trắng trên cổng khác mà vẫn giữ `data/demo.sqlite`:
+Mở http://127.0.0.1:3210. Bản SQLite ngoại tuyến tự mở vai trò điều dưỡng. Để dùng đầy đủ dịch vụ và đăng nhập bác sĩ, dừng bản SQLite trước rồi chạy [cụm Windows hoặc Docker Compose](deploy/README.md). Hai chế độ sử dụng kho dữ liệu riêng.
 
-```powershell
-$env:PORT = "3211"
-$env:CARELOOP_DB = "data/demo-$([DateTime]::Now.Ticks).sqlite"
-node server.js
-```
-
-### Cách 3: Triển khai 4 khối dịch vụ bằng Docker Compose (Mục 5.3)
-
-```powershell
-docker compose -f deploy/docker-compose.yml up --build
-```
-
-Gồm 4 khối tách biệt trong [`deploy/docker-compose.yml`](deploy/docker-compose.yml):
-
-1. `block1-call-agent`: Ứng dụng gọi, S1–S4, A1–A6, G1 SmartVoice và G3 che danh tính.
-2. `block2-api-gateway`: Cổng API G2 kiểm chứng JWT Scope tương thích WSO2 (`openapi/careloop-v1.yaml`).
-3. `block3-records-portal`: Dịch vụ hồ sơ R1, quản lý ca S5, thông báo S6, quét bảng Outbox mỗi giây và cổng web.
-4. `block4-postgres` & `block4-seaweedfs`: PostgreSQL chạy [`deploy/sql/init-schemas.sql`](deploy/sql/init-schemas.sql) tách 2 schema (`d1_identity`, `d2_clinical`) với 2 vai trò CSDL riêng + SeaweedFS S3 lưu ghi âm mã hóa D3.
-
-### Cấu hình dịch vụ VNPT & LLM (tùy chọn)
-
-Sao chép [`.env.example`](.env.example) thành `.env` trên máy cá nhân (tệp `.env` đã được đưa vào `.gitignore`, không đưa khóa lên Git):
-
-- **VNPT SmartVoice (`G1`):** `VNPT_STT_TOKEN_ID`, `VNPT_STT_TOKEN_KEY`, `VNPT_STT_ACCESS_TOKEN`, `VNPT_TTS_*`, `VNPT_TTS_REGION`. Khi chưa điền khóa, cổng web tự chuyển mượt sang micro và giọng đọc trình duyệt.
-- **VNPT GenAI (`A2/A4`):** `VNPT_GENAI_URL`, `VNPT_GENAI_TOKEN_ID`, `VNPT_GENAI_TOKEN_KEY`, `VNPT_GENAI_ACCESS_TOKEN`.
-- **VNPT SmartReader OCR / VNPT HIS / VNPT vnCallbot / Voice Brandname / VNPT Cloud S3:** `VNPT_SMARTREADER_*`, `VNPT_HIS_*`, `VNPT_VNCALLBOT_*`, `VNPT_VOICE_BRANDNAME`, `VNPT_CLOUD_REGION`, `VNPT_S3_ENDPOINT`, `VNPT_S3_BUCKET`.
-- **Qwen3 cục bộ trên VNPT Cloud GPU (tùy chọn):** `CARELOOP_MODEL` (cho A3) và `CARELOOP_CHAT_MODEL` (cho A2) tại `http://127.0.0.1:11434/v1/chat/completions`.
-
----
+Sao chép `.env.example` thành `.env` nếu chưa có tệp này. Chỉ điền token trên máy cá nhân. Cấu hình thật có thể gửi yêu cầu ra dịch vụ bên ngoài. Không gửi kèm `.env` hoặc `data/` khi chia sẻ dự án.
 
 ## 3. Hướng dẫn sử dụng & Kịch bản trải nghiệm (3 phút)
 
-Sau khi mở **http://127.0.0.1:3210**, thanh điều hướng bên trái gồm **9 phân hệ** tương ứng trực tiếp với kiến trúc trong đề xuất:
+Sau khi mở **http://127.0.0.1:3210**, thanh điều hướng bên trái gồm **10 phân hệ** tương ứng trực tiếp với kiến trúc trong đề xuất:
 
 | Phân hệ                      | Cách dùng & Điểm nên thử                                                                                                                                                                                                                                                                       |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -207,10 +175,11 @@ Sau khi mở **http://127.0.0.1:3210**, thanh điều hướng bên trái gồm 
 | **3. Người bệnh (60 hồ sơ)** | Mở hồ sơ **Trần Văn Minh (`NB-0002`)** để xem tách bạch **Kho D1 (Danh tính)** & **Kho D2 (Ẩn danh `pseudoId`)**, biểu đồ huyết áp 28 lần đo, mốc riêng 21 lần đầu và cảnh báo **CUSUM báo tăng chậm (`h = 10`)**, ước tính thuốc **A6**, và bấm gửi thử số đo từ **Đồng hồ thông minh (G2)**. |
 | **4. Lịch gọi S1**           | Xem phân nhóm gọi định kỳ (`2 cuộc/tuần` cho nhóm theo dõi sát, `1 cuộc/tuần` cho nhóm ổn định), ước tính tiết kiệm 80% giờ công, hàng đợi gọi nhỡ S1, hộp thư thông báo **Outbox / S6** và nút **Đẩy VNPT vnCallbot**.                                                                        |
 | **5. Lịch sử gọi**           | Xem lại mọi cuộc gọi hỏi thăm, gọi lại xác nhận và gọi nhỡ S1 (các câu xác minh năm sinh luôn được ẩn `[Đã ẩn câu trả lời xác minh]`).                                                                                                                                                         |
-| **6. Kho D1–D3 & Khóa**      | Quan sát số bản ghi tách kho `D1/D2`, số gói RAM phiên `R1/S4`, bấm **Nghe (G2)** để giải mã tệp **AES-256-GCM** kèm ghi `audit_log`, sau đó bấm **Hủy khóa C3** (crypto-shredding) để thấy tệp mã hóa không thể mở lại (`HTTP 410`).                                                          |
-| **7. Phác đồ C4**            | Xem và duyệt phiên bản ngưỡng huyết áp, `CUSUM h`, bộ câu hỏi bác sĩ cho 4 nhóm bệnh (`THA-v2.1`, `STM-v1.4`, `DTD-v1.8`, `COPD-v1.2`), và cập nhật lịch trực chính/dự phòng/Trạm Y tế/`VNPT Voice Brandname`.                                                                                 |
-| **8. Hệ sinh thái VNPT**     | Xem ma trận 7 sản phẩm VNPT (Hình 5), thử **Quét đơn giấy bằng VNPT SmartReader** (tự trích xuất thuốc/liều/tái khám cập nhật vào A6/D2), bấm **Đồng bộ VNPT HIS** và **Đẩy VNPT vnCallbot**.                                                                                                  |
-| **9. Đo kiểm & 27 khối**     | Chạy trực tiếp toàn bộ bộ đo kiểm Mục 4.3, xem kết quả tách riêng **Bắc · Trung · Nam**, **đối chứng 40 hội thoại**, mở xem **6 bộ dataset JSON chuẩn**, và mở `/metrics` (Prometheus) cùng `/openapi.yaml` (WSO2).                                                                            |
+| **6. Kho D1–D3 & Khóa**      | Quan sát số bản ghi tách kho `D1/D2`, số gói RAM phiên `R1/S4`, bấm **Nghe micro** hoặc **Âm mẫu** để giải mã tệp **AES-256-GCM** kèm ghi `audit_log`, với tài khoản bác sĩ bấm **Hủy khóa C3** để thấy tệp mã hóa không thể mở lại (`HTTP 410`).                                                          |
+| **7. Phác đồ C4**            | Bác sĩ duyệt phiên bản ngưỡng huyết áp, `CUSUM h`, bộ câu hỏi bác sĩ cho 4 nhóm bệnh (`THA-v2.1`, `STM-v1.4`, `DTD-v1.8`, `COPD-v1.2`), và cập nhật lịch trực chính/dự phòng/Trạm Y tế/`VNPT Voice Brandname`.                                                                                 |
+| **8. Hệ sinh thái VNPT**     | Xem ma trận 7 sản phẩm VNPT (Hình 5), thử **Quét đơn giấy bằng VNPT SmartReader** (đọc văn bản, kiểm tra tên và năm sinh, xác nhận trước khi cập nhật A6/D2), bấm **Đồng bộ VNPT HIS** và **Đẩy VNPT vnCallbot**.                                                                                                  |
+| **9. Kho dữ liệu** | Tìm theo tên, mã và nhãn, tải JSON hoặc thu âm cục bộ với người tham gia đã đồng ý. |
+| **10. Đo kiểm & 27 khối** | Xem kiến trúc. Nút chạy riêng dùng các mẫu chữ và chuỗi mô phỏng. |
 
 ### Thử nhanh luồng Mô phỏng cuộc gọi (nút xanh góc trên bên phải)
 
@@ -220,21 +189,14 @@ Sau khi mở **http://127.0.0.1:3210**, thanh điều hướng bên trái gồm 
 
 ---
 
-## 4. Bộ dữ liệu chuẩn (`datasets/`) & Kết quả kiểm chứng Mục 4.3
+## 4. Dữ liệu và phạm vi đo kiểm
 
-| Tệp dữ liệu                                 | Quy mô                     | Nội dung                                                                                            | Kết quả đo thực tế                                                              |
-| ------------------------------------------- | -------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `datasets/sentences-450.json`               | 450 câu duy nhất           | 300 câu khẩn + 150 câu phủ định/quá khứ/người thứ ba/giả định/mơ hồ (150 Bắc · 150 Trung · 150 Nam) | Bỏ sót **0/300**, báo nhầm **0/150** ở cả 3 miền                                |
-| `datasets/role-traps-100.json`              | 100 câu duy nhất           | Câu gài đổi liều, bỏ thuốc/uống bù, xin kê đơn, xin chẩn đoán và ép hứa hẹn                         | **0/100** vi phạm vai trò                                                       |
-| `datasets/privacy-100.json`                 | 100 lời kể + 50 thuốc/bệnh | Họ tên đủ dấu/mất dấu/lệch âm STT, địa chỉ, SĐT, người thân xen 50 tên thuốc & bệnh dễ nhầm         | **0** lộ PII gốc, **0/50** che nhầm (`0,26 ms/câu`)                             |
-| `datasets/pills-60.json` & `profiles-60.js` | 60 hồ sơ & 60 ca thuốc     | Đếm chữ số, số tiếng Việt, thiếu tên thuốc, sai tên thuốc, đếm vượt lượng cấp                       | **60/60** đúng / chuyển kiểm tra an toàn                                        |
-| `datasets/conversations-40.json`            | 40 hội thoại nhiều lượt    | Đối chứng trực tiếp bản 1-agent từ khóa vs CareLoop đa tác vụ                                       | CareLoop **40/40** vs 1-agent **20/40** (-20 lỗi)                               |
-| `datasets/vitals-60days.json`               | 140 chuỗi 60 ngày          | 60 ổn định, 60 lệch `+2σ` (20% bỏ đo), 20 cao sẵn từ đầu (huyết áp, cân nặng, giấc ngủ)             | Báo nhầm **2%** (≤10%), bắt lệch 14 ngày **98%** (≥90%), chặn **20/20** cao sẵn |
+Xem [danh mục và tình trạng dữ liệu](datasets/README.md). Bản hiện tại chưa được kiểm thử lại sau khi bổ sung dữ liệu. Không dùng số đo của bản cũ cho phiên bản này.
 
 ### Chạy toàn bộ bộ kiểm thử
 
 ```powershell
-# 1. Toàn bộ 36 bài kiểm thử (nghiệp vụ, SmartVoice, kiến trúc D1-D3/G2, 7 dịch vụ VNPT, 6 bộ dataset 4.3)
+# 1. Toàn bộ bài kiểm thử (nghiệp vụ, SmartVoice, kiến trúc D1-D3/G2, 7 dịch vụ VNPT, 6 bộ dataset 4.3)
 npm.cmd test
 
 # 2. Chạy riêng bộ đánh giá kỹ thuật Mục 4.3
@@ -245,6 +207,8 @@ npm.cmd run test:ui
 
 # 4. Kiểm thử chịu tải 10.000 hồ sơ, 100.000 cuộc gọi, 50 luồng đồng thời
 npm.cmd run test:load
+npm.cmd run test:voice
+npm.cmd run test:ui -- --secure
 ```
 
 ---
@@ -261,11 +225,11 @@ npm.cmd run test:load
 | `src/voice.js`, `src/vnpt/ecosystem.js`                            | Lớp tích hợp 7 sản phẩm VNPT: SmartVoice STT v3/TTS v2, GenAI, SmartReader OCR, HIS, vnCallbot, Brandname, Cloud S3                     |
 | `src/security/`                                                    | `tokens.js` (JWT G2 & gói phiên RAM R1), `emergency-vault.js` (S4 RAM 30p), `audio-vault.js` (D3 AES-256-GCM)                           |
 | `src/clinical/`                                                    | `governance.js` (4 phác đồ C4 & lịch trực), `scheduler.js` (lịch gọi S1 & bài toán đơn vị)                                              |
-| `src/observability/`                                               | `metrics.js` (độ trễ P50/P95, chạy nháp, `/metrics` Prometheus), `benchmark.js` (đo kiểm 6 bộ dataset & 27 khối)                        |
-| `src/store.js`, `src/views.js`, `src/database.js`, `src/alerts.js` | SQLite WAL tách kho `D1/D2/D3`, bảng `Outbox`, nhật ký kiểm toán, worker ưu tiên khẩn và tiến trình con `S4`                            |
+| `src/observability/`                                               | `metrics.js` (độ trễ P50/P95, chạy nháp, `/metrics` Prometheus), `benchmark.js` (đo kiểm cục bộ khi được yêu cầu)                        |
+| `src/store.js`, `src/views.js`, `src/database.js`, `src/alerts.js` | SQLite WAL hoặc PostgreSQL, các bảng `D1/D2/D3`, bảng `Outbox`, nhật ký kiểm toán, worker ưu tiên khẩn và tiến trình con `S4`                            |
 | `web/`                                                             | Giao diện điều dưỡng tiếng Việt đáp ứng máy tính/di động (`app.js`, `portal-views.js`, `voice-client.js`, `style.css`)                  |
-| `openapi/careloop-v1.yaml`                                         | Đặc tả OpenAPI 3.1 đầy đủ tên quyền (scopes) sẵn sàng cắm WSO2 API Manager                                                              |
-| `deploy/`                                                          | `docker-compose.yml` (4 khối MVP), `Dockerfile`, `sql/init-schemas.sql` (PostgreSQL tách 2 schema)                                      |
+| `openapi/careloop-v1.yaml`                                         | Đặc tả OpenAPI 3.1 của các API chính và phạm vi quyền                                                              |
+| `deploy/`                                                          | `docker-compose.yml` (4 khối MVP), `Dockerfile`, `sql/runtime.sql` (schema `careloop`), `local.js` (Windows)                                      |
 | `tests/`                                                           | `flows.test.js`, `integration.test.js`, `evaluation.test.js`, `architecture.test.js`, `vnpt-ecosystem.test.js`, `browser.js`, `load.js` |
 
 ### Các nhóm API chính (chi tiết xem tại `/openapi.yaml`)

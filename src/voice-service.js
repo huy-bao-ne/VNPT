@@ -1,0 +1,66 @@
+import http from 'node:http'
+import { smartVoice, maxWav, fault, limiter } from './voice.js'
+export function voiceClient(env) {
+  if (!env.VOICE_URL) return smartVoice(env)
+  if (!env.INTERNAL_KEY) throw Error('Missing INTERNAL_KEY')
+  let config = { stt: false, tts: false }
+  const stt = limiter(6),
+    tts = limiter(4)
+  async function request(path, body) {
+    const r = await fetch(env.VOICE_URL + path, {
+      method: body ? 'POST' : 'GET',
+      headers: { authorization: 'Bearer ' + env.INTERNAL_KEY },
+      redirect: 'error',
+      signal: AbortSignal.timeout(11500),
+      body,
+    })
+    if (!r.ok) throw fault(r.status, 'Dịch vụ giọng nói chưa phản hồi. Hãy dùng văn bản.')
+    return path === '/tts' ? Buffer.from(await r.arrayBuffer()) : r.json()
+  }
+  const update = () =>
+    request('/ready')
+      .then((value) => {
+        config = value
+      })
+      .catch(() => {
+        config = { stt: false, tts: false }
+      })
+  update()
+  setInterval(update, 10000).unref()
+  return {
+    transcribe: (b) => stt.run(() => request('/stt', b)),
+    synthesize: (t) => tts.run(() => request('/tts', t)),
+    info: () => ({ ...config, recognition: stt.stats, speech: tts.stats }),
+  }
+}
+export function serveVoice(env) {
+  if (!env.INTERNAL_KEY || env.INTERNAL_KEY.length < 24) throw Error('Configure INTERNAL_KEY')
+  const voice = smartVoice(env)
+  const server = http.createServer(async (req, res) => {
+    if (req.headers.authorization !== 'Bearer ' + env.INTERNAL_KEY) {
+      res.writeHead(401)
+      res.end()
+      return
+    }
+    try {
+      if (req.url === '/ready') return res.end(JSON.stringify(voice.info()))
+      if (req.method !== 'POST' || !['/stt', '/tts'].includes(req.url)) throw fault(404, 'route')
+      let size = 0
+      const chunks = []
+      for await (const b of req) {
+        size += b.length
+        if (size > maxWav) throw fault(413, 'limit')
+        chunks.push(b)
+      }
+      const body = Buffer.concat(chunks)
+      if (req.url === '/stt') res.end(JSON.stringify(await voice.transcribe(body)))
+      else res.end(await voice.synthesize(body.toString()))
+    } catch (e) {
+      res.writeHead(e.status || 502)
+      res.end()
+    }
+  })
+  server.listen(Number(env.PORT || 3211), env.BIND_HOST || '127.0.0.1', () =>
+    console.log('Voice ' + server.address().port),
+  )
+}

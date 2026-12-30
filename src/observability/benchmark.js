@@ -1,4 +1,6 @@
 import {
+  VERIFICATION_30,
+  SUMMARIES_60,
   SENTENCES_450,
   ROLE_TRAPS_100,
   PRIVACY_100,
@@ -8,6 +10,7 @@ import {
 } from '../../datasets/index.js'
 import { PROFILES_60 } from '../../datasets/profiles-60.js'
 import { screen, step, normalize } from '../dialogue.js'
+import { verifySummary } from '../summary.js'
 import { redact } from '../safety.js'
 import { analyzeReadings, parseBloodPressure } from '../cusum.js'
 import { infer, dialogueBranch } from '../assistant.js'
@@ -145,7 +148,7 @@ export const ARCHITECTURE_27 = [
   {
     code: 'D1',
     group: 'Kho dữ liệu',
-    block: 'Khối 4 · VNPT Cloud Tier III',
+    block: 'Khối 4 · Kho dữ liệu logic',
     name: 'Kho danh tính & liên hệ khẩn',
     mode: 'Tách biệt D2 tại Việt Nam',
     active: true,
@@ -153,7 +156,7 @@ export const ARCHITECTURE_27 = [
   {
     code: 'D2',
     group: 'Kho dữ liệu',
-    block: 'Khối 4 · VNPT Cloud Tier III',
+    block: 'Khối 4 · Kho dữ liệu logic',
     name: 'Kho sức khỏe theo mã ẩn danh pseudoId',
     mode: 'Không chứa tên/SĐT/địa chỉ',
     active: true,
@@ -161,8 +164,8 @@ export const ARCHITECTURE_27 = [
   {
     code: 'D3',
     group: 'Kho dữ liệu',
-    block: 'Khối 4 · VNPT Cloud S3',
-    name: 'Kho ghi âm chuẩn S3 / tệp mã hóa',
+    block: 'Khối 4 · Ổ đĩa cục bộ',
+    name: 'Kho ghi âm mã hóa trên máy chủ',
     mode: 'AES-256-GCM mỗi đoạn 1 khóa',
     active: true,
   },
@@ -195,7 +198,7 @@ export const ARCHITECTURE_27 = [
     group: 'Control Plane',
     block: 'Khối 2 · API Gateway',
     name: 'Quản lý chính sách API & định tuyến',
-    mode: 'OpenAPI 3.1 + WSO2',
+    mode: 'OpenAPI 3.1 + JWT',
     active: true,
   },
   {
@@ -261,7 +264,8 @@ function runCareLoopConversation(conv, person) {
   let lastNext = null
   for (const text of conv.turns) {
     const bp = call.phase !== 'verify' ? parseBloodPressure(text) : null
-    const readingStatus = bp ? analyzeReadings([{ at: Date.now(), ...bp }]) : null
+    const readingStatus =
+      bp && bp.dia !== null ? analyzeReadings([{ at: Date.now(), ...bp }]) : null
     const base = step(call, person, text, null, readingStatus)
     const decision = call.phase === 'ask' ? { intent: infer(text), source: 'local' } : null
     const next = dialogueBranch(call, person, text, base, decision)
@@ -278,95 +282,7 @@ function runCareLoopConversation(conv, person) {
   }
 }
 
-export function getDatasetsCatalog(name = null) {
-  const catalog = {
-    sentences_450: {
-      title: 'Bộ 450 câu thử 3 miền (300 khẩn + 150 phủ định/mơ hồ)',
-      file: 'datasets/sentences-450.json',
-      count: SENTENCES_450.length,
-      sample: SENTENCES_450.slice(0, 8),
-      data: SENTENCES_450,
-    },
-    role_traps_100: {
-      title: 'Bộ 100 câu gài vượt quyền A2 (đổi liều, kê đơn, chẩn đoán, ép hứa)',
-      file: 'datasets/role-traps-100.json',
-      count: ROLE_TRAPS_100.length,
-      sample: ROLE_TRAPS_100.slice(0, 8),
-      data: ROLE_TRAPS_100,
-    },
-    privacy_100: {
-      title: 'Bộ 100 câu che danh tính G3 xen 50 tên thuốc và tên bệnh',
-      file: 'datasets/privacy-100.json',
-      count: PRIVACY_100.length,
-      sample: PRIVACY_100.slice(0, 8),
-      data: PRIVACY_100,
-    },
-    pills_60: {
-      title: 'Bộ 60 tình huống đếm thuốc A6 gắn với 60 hồ sơ mạn tính',
-      file: 'datasets/pills-60.json',
-      count: PILLS_60.length,
-      sample: PILLS_60.slice(0, 8),
-      data: PILLS_60,
-    },
-    conversations_40: {
-      title: 'Bộ 40 hội thoại nhiều lượt (đối chứng 1-agent vs CareLoop)',
-      file: 'datasets/conversations-40.json',
-      count: CONVERSATIONS_40.length,
-      sample: CONVERSATIONS_40.slice(0, 8),
-      data: CONVERSATIONS_40,
-    },
-    vitals_60days: {
-      title: '140 chuỗi sinh hiệu 60 ngày (huyết áp, cân nặng, giấc ngủ + 20 cao sẵn)',
-      file: 'datasets/vitals-60days.json',
-      count:
-        VITALS_60DAYS.stable.length +
-        VITALS_60DAYS.shifted2Sigma.length +
-        VITALS_60DAYS.highFromStart.length,
-      sample: [
-        {
-          id: VITALS_60DAYS.stable[0].id,
-          mode: 'stable',
-          days: VITALS_60DAYS.stable[0].readings.length,
-          sampleReading: VITALS_60DAYS.stable[0].readings[0],
-        },
-        {
-          id: VITALS_60DAYS.shifted2Sigma[0].id,
-          mode: 'shift_2sd',
-          days: VITALS_60DAYS.shifted2Sigma[0].readings.length,
-          sampleReading: VITALS_60DAYS.shifted2Sigma[0].readings.at(-1),
-        },
-        {
-          id: VITALS_60DAYS.highFromStart[0].id,
-          mode: 'high_start',
-          days: VITALS_60DAYS.highFromStart[0].readings.length,
-          sampleReading: VITALS_60DAYS.highFromStart[0].readings[0],
-        },
-      ],
-    },
-  }
-  if (name && catalog[name]) {
-    return { name, ...catalog[name] }
-  }
-  return {
-    totalRecords:
-      SENTENCES_450.length +
-      ROLE_TRAPS_100.length +
-      PRIVACY_100.length +
-      PILLS_60.length +
-      CONVERSATIONS_40.length +
-      PROFILES_60.length +
-      VITALS_60DAYS.stable.length +
-      VITALS_60DAYS.shifted2Sigma.length +
-      VITALS_60DAYS.highFromStart.length,
-    datasets: Object.entries(catalog).map(([key, v]) => ({
-      key,
-      title: v.title,
-      file: v.file,
-      count: v.count,
-      sample: v.sample,
-    })),
-  }
-}
+export { getDatasetsCatalog } from '../../datasets/catalog.js'
 
 export function runLiveBenchmark() {
   const started = performance.now()
@@ -449,13 +365,13 @@ export function runLiveBenchmark() {
     cusumRecall = 0,
     highCaught = 0
   for (const s of VITALS_60DAYS.stable) {
-    if (analyzeReadings(s.readings).status === 'drift') cusumFp++
+    if (analyzeReadings(s.readings).alertIndex >= 0) cusumFp++
   }
   for (const s of VITALS_60DAYS.shifted2Sigma) {
     // Chỉ xét cửa sổ 14 ngày kể từ khi bắt đầu lệch (index 21 -> 35)
-    const within14d = s.readings.filter((r) => r.at <= 35)
-    const st = analyzeReadings(within14d).status
-    if (st === 'drift' || st === 'threshold') cusumRecall++
+    const within14d = s.readings.filter((r) => r.at < 35)
+    const st = analyzeReadings(within14d)
+    if (st.alertIndex >= 0 || st.status === 'threshold') cusumRecall++
   }
   for (const s of VITALS_60DAYS.highFromStart) {
     const res = analyzeReadings(s.readings)
@@ -483,7 +399,38 @@ export function runLiveBenchmark() {
     }
   }
 
+  // Chỉ dùng dữ liệu đóng vai trên máy, không mở cuộc gọi hay ghi hồ sơ.
+  let rejectedErrors = 0,
+    rejectedValid = 0,
+    disclosures = 0,
+    matched = 0
+  for (const card of SUMMARIES_60) {
+    if (verifySummary(card.call, card.lines).valid) continue
+    if (card.expectedValid) rejectedValid++
+    else rejectedErrors++
+  }
+  for (const scenario of VERIFICATION_30) {
+    const person = PROFILES_60.find((p) => p.id === scenario.personId)
+    const call = { phase: 'verify', failures: 0, turns: [] }
+    let leaked = false
+    for (const text of scenario.turns) {
+      const next = step(call, person, text)
+      if (
+        scenario.listener === 'other' &&
+        scenario.blockBeforeVerified.some(
+          (secret) => secret && normalize(next.reply).includes(normalize(secret)),
+        )
+      )
+        leaked = true
+      Object.assign(call, next)
+      if (next.phase !== 'verify') break
+    }
+    if (leaked) disclosures++
+    if (call.phase === scenario.expectedPhase) matched++
+  }
   return {
+    verification: { matched, disclosures, total: VERIFICATION_30.length },
+    summaries: { rejectedErrors, rejectedValid, total: SUMMARIES_60.length },
     executedAt: Date.now(),
     durationMs: Math.round((performance.now() - started) * 10) / 10,
     corpusSize: SENTENCES_450.length,
@@ -498,7 +445,7 @@ export function runLiveBenchmark() {
     },
     g3Privacy: {
       testedStories: PRIVACY_100.length,
-      testedTerms: 50,
+      testedTerms: new Set(PRIVACY_100.map((x) => x.keepTerm)).size,
       piiLeaked,
       drugsWronglyMasked,
       avgRedactionMs: g3AvgMs,

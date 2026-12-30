@@ -28,7 +28,7 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
       if (c.phase === 'missed') streak++
       else if (!['verify', 'ended'].includes(c.phase)) break
     }
-    missedCountByPerson.set(pid, streak)
+    missedCountByPerson.set(pid, list[0]?.streak ?? streak)
   }
 
   const openPriorityByPerson = new Map()

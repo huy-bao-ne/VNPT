@@ -1745,3 +1745,247 @@ a.btn {
     padding-top: 12px;
   }
 }
+
+dialog:has(#login) {
+  width: min(430px, calc(100% - 32px));
+}
+#login,
+#login label {
+  display: grid;
+  gap: 10px;
+}
+#login {
+  gap: 20px;
+}
+#login label {
+  font-weight: 600;
+}
+#login select,
+#login input {
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 400;
+  border-radius: 8px;
+  border: 1px solid #cbd8e6;
+  padding: 10px 12px;
+  color: #183759;
+  background: white;
+}
+#login button {
+  min-height: 44px;
+}
+
+/* Danh mục dữ liệu, đối chiếu từng bản ghi và thu giọng đóng vai */
+.data-banner,
+.data-notice,
+.data-search,
+.dataset > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.data-banner,
+.data-notice {
+  padding: 20px 24px;
+  margin-bottom: 14px;
+}
+.data-banner {
+  background: linear-gradient(108deg, #f2f7ff, #fff);
+  border-color: #cddff7;
+}
+.data-banner small,
+.dataset strong,
+.dataset small,
+.script small {
+  color: #205bb0;
+}
+.data-banner small,
+.script small {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.data-banner h2,
+.data-group {
+  margin: 8px 0;
+  font-size: 18px;
+}
+.data-room p,
+.data-notice p {
+  color: #52647a;
+  line-height: 1.6;
+  margin: 5px 0 0;
+  font-size: 14px;
+}
+.data-notice > div {
+  flex: 1 1 250px;
+}
+.data-group {
+  font-size: 16px;
+  margin: 24px 0 12px;
+}
+.dataset-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+}
+.dataset {
+  padding: 19px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+  font: inherit;
+  color: inherit;
+}
+.dataset:hover {
+  border-color: #639cee;
+  box-shadow: 0 4px 14px #185baa12;
+}
+.dataset strong {
+  font-size: 22px;
+}
+.dataset p {
+  margin-bottom: auto;
+}
+.dataset small {
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+}
+dialog.data-dialog {
+  width: min(760px, 96vw);
+}
+.data-dialog select,
+.data-search input {
+  min-width: 0;
+  flex: 1;
+  min-height: 42px;
+  border: 1px solid #cdd9eb;
+  background: white;
+  color: #1e3859;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.data-search {
+  margin: 14px 0;
+  gap: 8px;
+}
+.data-results {
+  max-height: 46dvh;
+  overflow: auto;
+  margin: 12px 0;
+}
+.data-results details {
+  border-top: 1px solid #dae5f2;
+  padding: 13px 3px;
+}
+dialog summary {
+  cursor: pointer;
+  line-height: 1.5;
+}
+dialog pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+  padding: 12px;
+  background: #f4f7fb;
+  border-radius: 8px;
+}
+.data-results summary b {
+  color: #215cad;
+  margin-right: 10px;
+}
+.script {
+  background: #f1f6ff;
+  border-radius: 12px;
+  padding: 20px;
+  line-height: 1.5;
+}
+.script h3 {
+  font-size: 19px;
+  margin-bottom: 0;
+}
+.consent-box {
+  display: grid;
+  gap: 9px;
+  margin: 16px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#roleplay audio {
+  width: 100%;
+}
+#roleplay .actions,
+dialog .actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+#withdraw {
+  color: #a43f40;
+}
+.rx-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1px;
+  background: #e4ebf3;
+  margin: 16px 0;
+}
+.rx-grid > * {
+  padding: 10px;
+  background: #f9fbff;
+  overflow-wrap: anywhere;
+}
+aside nav {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Daily observations and local prescription review */
+.well-summary,.well-card,#daily-entry,.rx-tools {border:1px solid #dbe3ef;border-radius:14px;padding:16px;margin:16px 0;background:#fff;min-width:0}
+.well-values {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.well-summary .well-values>div {background:#f4f7fd;padding:12px;border-radius:10px;margin:14px 0;font-size:13px}
+.well-summary strong,.well-head small {display:block;margin:5px 0}
+.well-summary small,.well-dialog small {color:#59718b}
+dialog.well-dialog {width:min(850px,96vw)}
+.well-head {gap:12px;flex-wrap:wrap}
+#daily-entry {background:#f5f8fd}
+.well-inputs {display:grid;align-items:end;grid-template-columns:1.2fr 1fr 1fr auto;gap:10px}
+.well-inputs label {display:grid;gap:6px;min-width:0;font-size:13px}
+.well-inputs input {border:1px solid #c7d5e6;border-radius:8px;font:inherit;background:white;padding:10px;min-height:42px;width:100%;color:#243e5b}
+.well-inputs button {min-height:42px}
+.well-check {display:flex;align-items:center;gap:7px;font-size:13px;color:#586c81;margin-top:12px}
+.well-card {margin:0;--tone:#205cca}
+.well-card.sleepHours {--tone:#087c76}
+.well-card svg {display:block;width:100%;color:var(--tone)}
+.well-current {font-size:28px;color:var(--tone);font-weight:750;margin:12px 0 0;font-variant-numeric:tabular-nums}
+.well-current small {font-size:13px;font-weight:500}
+.well-empty {padding:16px 0;color:#62748a;font-size:14px;line-height:1.5}
+.well-card dl {display:grid;grid-template-columns:auto auto;margin:14px 0 0;font-size:13px;gap:10px}
+.well-card dt {color:#536985}
+.well-card dd {font-weight:600;text-align:right;margin:0}
+.well-card .well-indicator {background:#eef5fc;padding:10px;border-radius:8px;margin:12px 0 0;font-size:13px;color:#23527e}
+.well-log {overflow:auto;max-height:240px;margin:10px 0}
+.well-log>div {display:grid;grid-template-columns:1fr 1.3fr 1.3fr;border-bottom:1px solid #e1e8f3;gap:8px;font-size:13px;padding:10px 0}
+.rx-tools {background:#f6f9fe;margin:0}
+.rx-tools canvas,#rx-review {width:100%;border-radius:9px;border:1px solid #d6e2f1;background:white}
+.rx-controls {margin:12px 0;display:flex;gap:8px;flex-wrap:wrap}
+.rx-tools input {display:block;max-width:100%;padding:8px 0;font-size:13px}
+.rx-tools #rx-message {line-height:1.6;font-size:13px;color:#244f84;margin:12px 0 6px}
+dialog:has(#rx-review) {width:min(740px,96vw)}
+#smartreader-form textarea {min-height:170px;line-height:1.6}
+#smartreader-form select {max-width:100%;min-width:0;text-overflow:ellipsis}
+#smartreader-form [disabled] {opacity:.55;cursor:wait}
+@media(max-width:720px){
+.well-dialog .well-values {grid-template-columns:1fr}
+.well-inputs{grid-template-columns:1fr 1fr}
+.well-inputs label:first-child,.well-inputs button {grid-column:1/-1}
+.well-summary .between,.well-head {flex-wrap:wrap;gap:8px}
+.well-log>div {font-size:12px}
+}

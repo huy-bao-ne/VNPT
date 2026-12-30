@@ -21,7 +21,7 @@ async function checked(response) {
   if (!response.ok) throw Error((await response.json()).error)
   return response
 }
-export function recordVoice(onText, onError, status) {
+export function recordVoice(onText, onError, status, recordOptions = {}) {
   let recorder, stream, timer
   const controller = new AbortController()
   const signal = controller.signal
@@ -40,22 +40,30 @@ export function recordVoice(onText, onError, status) {
   async function finish(chunks) {
     release()
     if (signal.aborted) return
-    status('Đang nhận dạng bằng VNPT SmartVoice…')
+    status(
+      recordOptions.local === 'yes'
+        ? 'Đang xử lý âm thanh cục bộ…'
+        : 'Đang nhận dạng bằng VNPT SmartVoice…',
+    )
     try {
       const ctx = new OfflineAudioContext(1, 1, 16000)
       const audio = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
       if (audio.length < 3200) throw Error('Câu quá ngắn. Hãy thử lại.')
       const body = wav(audio.getChannelData(0).subarray(0, 480000))
+      if (recordOptions.onWav) {
+        if (!signal.aborted) recordOptions.onWav(new Blob([body], { type: 'audio/wav' }))
+        return
+      }
       const r = await checked(
-        await fetch('/api/voice/stt', {
+        await fetch('/api/voice/stt?' + new URLSearchParams(recordOptions), {
           method: 'POST',
           headers: { 'Content-Type': 'audio/wav' },
           body,
           signal,
         }),
       )
-      const { transcript } = await r.json()
-      if (!signal.aborted) onText(transcript)
+      const { transcript, recording } = await r.json()
+      if (!signal.aborted) onText(transcript, recording)
     } catch (e) {
       if (!signal.aborted) onError(e.message)
     }
@@ -76,7 +84,11 @@ export function recordVoice(onText, onError, status) {
         onError('Lỗi ghi âm.')
       }
       recorder.start()
-      status('Đang ghi âm · Bấm micro để gửi đến VNPT (tối đa 30 giây).')
+      status(
+        recordOptions.local === 'yes'
+          ? 'Đang ghi cục bộ · Bấm micro để dừng.'
+          : 'Đang ghi âm · Bấm micro để gửi đến VNPT (tối đa 30 giây).',
+      )
       timer = setTimeout(stop, 29500)
     } catch {
       release()

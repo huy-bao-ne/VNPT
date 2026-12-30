@@ -1,3 +1,10 @@
+import {diary,dailySummary} from './wellness.js'
+import {mountPrescription,copyPrescription} from './prescription.js'
+import { browse, capture, renderDataRoom } from './data-room.js'
+let lastReport = null
+let session,
+  recording,
+  schedulePage = 1
 import { recordVoice, playVoice } from './voice-client.js'
 import {
   renderSchedulePage,
@@ -55,6 +62,7 @@ const nav = [
   ['vault', 'ShieldCheck', 'Kho D1–D3 & Khóa'],
   ['governance', 'Stethoscope', 'Phác đồ C4'],
   ['vnpt', 'Radio', 'Hệ sinh thái VNPT'],
+  ['datasets', 'FileText', 'Kho dữ liệu'],
   ['benchmark', 'ListChecks', 'Đo kiểm & 27 khối'],
 ]
 let data,
@@ -71,7 +79,9 @@ let data,
 let sound = localStorage.sound === 'true',
   seen = Number(localStorage.seen || 0)
 const btn = (a, t, i, cl = 'btn', id = '') =>
-  `<button class="${cl}" data-do="${a}" data-id="${id}">${i ? icon(i) : ''}${t}</button>`
+  ['shredclip', 'editproto'].includes(a) && session?.role !== 'doctor'
+    ? '<small>Chỉ bác sĩ được thao tác</small>'
+    : `<button class="${cl}" data-do="${a}" data-id="${id}">${i ? icon(i) : ''}${t}</button>`
 const ib = (a, i, title, id = '') =>
   `<button class="ib" data-do="${a}" data-id="${id}" aria-label="${title}" title="${title}">${icon(i, 19)}</button>`
 const badge = (c) => `<span class="pill p${c.priority}"><i></i>${priority[c.priority]}</span>`
@@ -99,7 +109,7 @@ function toast(message) {
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 4000)
 }
-async function api(url, body) {
+async function api(url, body, attempt = 0) {
   const r = await fetch(
     '/api/' + url,
     body
@@ -110,11 +120,20 @@ async function api(url, body) {
         }
       : {},
   )
+  if (r.status === 401 && session && url !== 'auth/token') {
+    location.reload()
+    throw Error('Phiên đã hết hạn.')
+  }
   const out = await r.json()
+  if (!body && r.status === 503 && attempt < 3 && /^(state|revision|calls|cases)/.test(url)) {
+    await new Promise((resolve) => setTimeout(resolve, 1000 + Math.random() * 400))
+    return api(url, body, attempt + 1)
+  }
   if (!r.ok) throw Error(out.error)
   return out
 }
 async function go(next, tab = 'open', id) {
+  schedulePage = 1
   page = next
   filter = tab
   level = 'all'
@@ -132,13 +151,13 @@ function chrome() {
     `<div class="brand"><img src="/logo.svg" alt=""><span>CareLoop<small class="vnpt-sub">Nền tảng VNPT AI</small></span></div>
     <nav>${nav.map(([id, i, label]) => btn('go', label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''), i, 'nav ' + (page === id ? 'current' : ''), id)).join('')}${btn('monitor', 'Vận hành', 'Activity', 'nav')}</nav>
     <div class="side-bottom">
-    <div class="demo"><b>${icon('ShieldCheck', 16)} VNPT Sovereign AI</b><small>VNPT Cloud Tier III · Việt Nam.<br>SmartVoice · GenAI · HIS · S3.</small>
+    <div class="demo"><b>${icon('ShieldCheck', 16)} CareLoop 0.4</b><small>Hồ sơ thử nghiệm.<br>Kiểm tra kết nối ở Vận hành.</small>
     <svg viewBox="0 0 200 45" preserveAspectRatio="none" aria-hidden="true">${Array.from({ length: 13 }, (_, j) => `<path d="M-5 ${18 + j * 2} Q40 ${1 + j * 4} 91 ${25 + j} T205 ${3 + j * 3}" stroke="#527dfa" stroke-width="1" fill="none" opacity=".21"/>`).join('')}</svg></div>
     ${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav')}${btn('settings', 'Cài đặt', 'Settings', 'nav')}</div>`
   $('header').innerHTML =
     `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">VNPT Voice Brandname · ${esc(data.voiceBrandname || 'BV_NGOAITRU')}</span></div>
-    <div class="toolbar right"><span class="online"><i></i>VNPT Cloud · Đang trực</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
-    <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">MA</span><span>Minh Anh<small>Điều dưỡng</small></span>${icon('ChevronDown', 16)}</button></div>`
+    <div class="toolbar right"><span class="online"><i></i>${session.secure ? 'Đang trực' : 'Demo cục bộ'}</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
+    <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">${session.role === 'doctor' ? 'BS' : 'MA'}</span><span>${session.role === 'doctor' ? 'Bác sĩ trực' : 'Minh Anh'}<small>${session.role === 'doctor' ? 'Bác sĩ' : 'Điều dưỡng'}</small></span>${icon('ChevronDown', 16)}</button></div>`
 }
 function spark(values, k) {
   const low = Math.min(...values),
@@ -191,19 +210,22 @@ function render() {
   const headerHtml = `<div class="heading"><div><h1>${title}</h1><div class="date">${icon('CalendarDays', 16)}${today[0].toUpperCase() + today.slice(1)}</div></div>
     ${btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary')}</div>`
 
-  if (['schedule', 'vault', 'governance', 'vnpt', 'benchmark'].includes(page)) {
+  if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
     const bodyHtml = !subViewData
       ? empty('Đang tải phân hệ…')
-      : page === 'schedule'
-        ? renderSchedulePage(subViewData, viewHelpers)
-        : page === 'vault'
-          ? renderVaultPage(subViewData, viewHelpers)
-          : page === 'governance'
-            ? renderGovernancePage(subViewData, viewHelpers)
-            : page === 'vnpt'
-              ? renderVnptPage(subViewData, viewHelpers)
-              : renderBenchmarkPage(subViewData, viewHelpers)
+      : page === 'datasets'
+        ? renderDataRoom(subViewData, viewHelpers)
+        : page === 'schedule'
+          ? renderSchedulePage(subViewData, viewHelpers)
+          : page === 'vault'
+            ? renderVaultPage(subViewData, viewHelpers)
+            : page === 'governance'
+              ? renderGovernancePage(subViewData, viewHelpers)
+              : page === 'vnpt'
+                ? renderVnptPage(subViewData, viewHelpers)
+                : renderBenchmarkPage(subViewData, viewHelpers)
     $('main').innerHTML = headerHtml + bodyHtml
+    if(page==='vnpt'&&subViewData)mountPrescription(subViewData.samples)
     return
   }
 
@@ -307,19 +329,19 @@ function detail() {
   const clipBadge = c.audioClip
     ? c.audioClip.destroyedAt
       ? `<div class="d3-pill shredded">${icon('ShieldCheck', 14)} Kho D3: Đã hủy khóa C3 (${esc(c.audioClip.clipId)})</div>`
-      : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} Nghe tệp mã hóa D3 (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
+      : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} ${c.audioClip.origin === 'microphone' ? 'Nghe bản ghi micro' : 'Âm mẫu mô phỏng'} (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
     : ''
   $('#detail').innerHTML =
     `<div class="panel-title"><h2>Chi tiết ca</h2><button class="case-id" data-do="timeline" data-id="${c.id}">#${code(c.id)} ${icon('ArrowUpRight', 15)}</button></div>
     <div class="detail-body">
     <div class="between"><button data-do="person" data-id="${p.id}">${identity(p)}</button>${badge(c)}</div>
-    <div class="quote"><div class="quote-title">${icon('AudioLines', 17)} Lời kể người bệnh</div><p>“${esc(c.quote)}”</p>
+    <div class="quote"><div class="quote-title">${icon('AudioLines', 17)} ${c.callId?'Lời kể người bệnh':'Nhật ký số đo'}</div><p>“${esc(c.quote)}”</p>
       <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng tổng hợp'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lại</span></button>
       ${clipBadge}
     </div>
     <div class="facts">
     <div>${icon('ClipboardList', 16)} Vấn đề <b>${esc(c.issue)}</b></div>
-    <div>${icon('Clock3', 16)} Thời gian gọi <b>${when(c.created)}</b></div>
+    <div>${icon('Clock3', 16)} ${c.callId?'Thời gian gọi':'Thời gian tạo'} <b>${when(c.created)}</b></div>
     <div>${icon('Timer', 16)} ${c.taken ? 'Tiếp nhận lúc' : 'Hạn tiếp nhận'} <b class="${!c.taken && c.priority === 0 ? 'danger' : ''}">${c.taken ? time(c.taken) : '<span id="due"></span>'}</b></div>
     <div>${icon('UserRound', 16)} Phụ trách <b>${c.taken ? 'Minh Anh' : 'Chưa tiếp nhận'}</b></div>
     </div>
@@ -327,7 +349,7 @@ function detail() {
     ${summaryBox(c.callId, c.summary, c.summaryVerified)}
     <div class="detail-actions">
     ${actions(c)}
-    ${btn('hispush', 'Đẩy phiếu A4 về VNPT HIS', 'Hospital', 'btn wide', c.id)}
+    ${c.callId?btn('hispush', 'Đẩy phiếu A4 về VNPT HIS', 'Hospital', 'btn wide', c.id):btn('daily','Mở nhật ký số đo','Activity','btn wide',c.person)}
     ${btn('timeline', 'Xem nhật ký ca', 'History', 'link wide', c.id)}
     </div>
     </div>`
@@ -365,14 +387,14 @@ async function timeline(id) {
       .filter((e) => e.caseId === id)
       .map((e) => `<div><b>${esc(e.note)}</b><small>${when(e.at)}</small></div>`)
       .join('')}</div>
-    ${btn('call', 'Xem hội thoại gốc', 'MessageSquareText', 'btn wide', c.callId)}
+    ${c.callId?btn('call', 'Xem hội thoại gốc', 'MessageSquareText', 'btn wide', c.callId):btn('daily','Mở nhật ký số đo','Activity','btn wide',c.person)}
     ${btn('focus', 'Mở ca trên bảng điều dưỡng', 'ArrowRight', 'link wide', id)}`,
   )
 }
 async function profile(id, offset = 0) {
   const {
     person: p,
-    separatedStores,
+    separatedStores,wellness,
     vitals,
     readings = [],
     medication,
@@ -388,9 +410,11 @@ async function profile(id, offset = 0) {
         ? '<span class="pill p1"><i></i>Vượt ngưỡng tuyệt đối</span>'
         : vitals?.status === 'drift'
           ? '<span class="pill p1"><i></i>CUSUM báo tăng chậm</span>'
-          : '<span class="pill p2"><i></i>Ổn định theo mốc riêng</span>'
+          : vitals?.baselineLocked
+            ? '<span class="pill p2"><i></i>Ổn định theo mốc riêng</span>'
+            : '<span class="pill p2">Chưa đủ mốc riêng</span>'
   const vitalsBlock =
-    vitals?.latest && readings.length > 1
+    vitals?.latest && readings.length >= 1
       ? `<div class="vitals-card">
           <div class="between"><b>${icon('HeartPulse', 16)} Theo dõi huyết áp & CUSUM (S3)</b>${cusumLabel}</div>
           <div class="vitals-grid">
@@ -403,7 +427,9 @@ async function profile(id, offset = 0) {
             'bp',
           )}</div>
         </div>`
-      : ''
+      : readings.length
+        ? '<p class="hint">Đã đổi đơn. Đang lập mốc mới từ các lần đo tiếp theo. Số đo cũ vẫn được giữ.</p>'
+        : ''
   const storeSplit = separatedStores?.d2
     ? `<div class="split-stores">
         <div><small>Kho D1 (Danh tính)</small><b>${esc(p.phone || '090xxxxxxx')}</b><small>${esc(p.address || 'Địa chỉ mẫu')}</small></div>
@@ -422,6 +448,7 @@ async function profile(id, offset = 0) {
     ${storeSplit}
     ${medBlock}
     ${vitalsBlock}
+    ${dailySummary(wellness,id,viewHelpers)}
     <div class="device-box">
       <small><b>Chế độ mở rộng (G2):</b> Mô phỏng nhận số đo từ máy đo huyết áp hoặc đồng hồ thông minh tại nhà</small>
       <div class="actions" style="margin-top:7px;flex-wrap:wrap">
@@ -460,6 +487,8 @@ function choices(p) {
         'Chiều mang dép thấy hơi chật.',
         'Còn hai viên, tuần sau con bác mới về.',
         'Huyết áp sáng nay 165/98.',
+        'Hôm nay bác nặng 58,2 kg.',
+        'Đêm qua bác ngủ được 6 giờ.',
         'Bác đang đau ngực dữ dội, khó thở quá.',
         'Bác không đau ngực, cũng không khó thở.',
         'Bác muốn đổi lịch tái khám.',
@@ -489,6 +518,7 @@ function preCallBanner(p, c) {
   return `<div class="precall-note">${icon('Pill', 15)} A1/A6 gợi ý: Đơn ${esc(p.med)} ước tính còn ~${left} viên cho ${p.days} ngày tới hẹn — nên nhắc bác đếm lại thuốc.</div>`
 }
 function conversation(c, speak = false, highlightTurn = 0) {
+  recording = null
   call = c
   const p = person(c.person),
     active = !phases[c.phase]
@@ -536,13 +566,15 @@ function conversation(c, speak = false, highlightTurn = 0) {
             .join('')}</div>
     <form id="reply"><input autocomplete="off" maxlength="500" id="text" required placeholder="Nhập lời người nghe…" aria-label="Lời người nghe">
     ${ib('mic', 'Mic', 'Dùng micro cho dữ liệu giả lập')}<button aria-label="Gửi" class="btn primary">${icon('Send')}</button></form>
-    <small id="mic-note">${data.voice.stt ? 'Bấm micro để ghi và gửi âm thanh đến VNPT.' : 'Micro có thể gửi âm thanh đến dịch vụ của trình duyệt.'}</small>
+    ${c.phase !== 'verify' ? '<label class="toggle"><input id="retain" type="checkbox"> Đồng ý lưu bản ghi lượt này nếu mở ca</label>' : ''}
+    <small id="mic-note">${data.voice.stt ? 'Bấm micro để ghi và gửi âm thanh đến VNPT.' : 'Chọn lưu để thu âm cục bộ rồi tự nhập lời. Nếu không, micro dùng dịch vụ trình duyệt.'}</small>
     <div class="between bottom">
       ${btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}
       <div class="actions">${canMiss ? btn('noanswer', 'Không bắt máy', 'ClockAlert', 'btn') : ''}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>
     </div>`
         : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>
            ${s4Controls}
+           ${c.turns.map((t,i)=>t.observation?btn('draft-measure','Đối chiếu lượt '+(i+1)+' · '+t.observation.value+' '+t.observation.unit,'Activity','btn wide',i+1):'').join('')}
            ${c.summary?.length ? summaryBox(c.id, c.summary, c.summaryVerified) : ''}
            ${c.phase === 'missed' && !related ? btn('start', 'Mô phỏng lượt gọi nhắc tiếp theo (S1)', 'PhoneOutgoing', 'btn wide', c.person) : ''}
            ${related ? btn('focus', 'Xem ca ' + code(related), 'ArrowRight', 'btn primary wide', related) : btn('dismiss', 'Hoàn tất', 'Check', 'btn primary wide')}`
@@ -639,22 +671,33 @@ function listen() {
     return
   }
   stopAudio()
-  if (data.voice.stt) {
+  if (data.voice.stt || $('#retain')?.checked) {
     const status = (t) => {
       if ($('#mic-note')) $('#mic-note').textContent = t
     }
     const r = recordVoice(
-      (text) => {
+      (text, clip) => {
+        recording = clip
         if (recognition !== r) return
         recognition = null
         $('#text').value = text
-        status('Kiểm tra bản nhận dạng của VNPT trước khi gửi.')
+        status(
+          text
+            ? 'Kiểm tra bản nhận dạng của VNPT trước khi gửi.'
+            : 'Đã thu âm cục bộ. Gõ lại lời nói rồi gửi trong 90 giây.',
+        )
       },
       (e) => {
         recognition = null
         status(e)
       },
       status,
+      {
+        local: data.voice.stt ? 'no' : 'yes',
+        retain: $('#retain')?.checked ? 'yes' : 'no',
+        id: call.id,
+        version: call.turns.length,
+      },
     )
     recognition = r
     r.start()
@@ -689,20 +732,24 @@ function voiceInfo() {
   )
 }
 async function refresh(partial = false) {
+  if(partial&&page==='vnpt'&&$('#smartreader-form')?.matches('[data-edited="yes"],[data-pending="yes"]'))return
   const ticket = ++seq
   const statePage = ['home', 'cases', 'people', 'history'].includes(page) ? page : 'home'
   const jobs = [
     api('state?' + new URLSearchParams({ page: statePage, filter, level, q: query, index })),
   ]
-  if (['schedule', 'vault', 'governance', 'vnpt', 'benchmark'].includes(page)) {
-    jobs.push(api(page))
+  if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
+    jobs.push(api(page === 'schedule' ? page + '?index=' + schedulePage : page))
   }
   const [result, sub] = await Promise.all(jobs)
   if (ticket !== seq) return
   data = result
-  if (sub) subViewData = sub
+  if (sub) subViewData = page === 'benchmark' ? { ...sub, report: lastReport } : sub
   index = data.current
-  if (!partial || ['schedule', 'vault', 'governance', 'vnpt', 'benchmark'].includes(page))
+  if (
+    !partial ||
+    ['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)
+  )
     return render()
   chrome()
   if (page === 'home') $('.metrics').outerHTML = metrics()
@@ -724,6 +771,15 @@ async function monitor() {
     `<div class="engine">${icon('Activity')} Máy chủ cục bộ · ${time(Date.now())}</div>
  <h3>Kết nối & Lớp an toàn</h3><div class="facts">
  ${[
+   ['Dữ liệu', r.storage.backend === 'postgres' ? 'PostgreSQL' : 'SQLite'],
+   [
+     'Hàng đợi',
+     r.queue === 'redis'
+       ? 'Redis · BullMQ'
+       : r.queue === 'offline'
+         ? 'Mất kết nối Redis'
+         : 'Cục bộ',
+   ],
    ['VNPT nhận dạng (G1)', r.voice.stt ? 'Đã cấu hình' : 'Chưa có token'],
    ['VNPT giọng đọc (G1)', r.voice.tts ? 'Đã cấu hình' : 'Chưa có token'],
    [
@@ -765,7 +821,11 @@ async function editProtocolModal(protoCode) {
 }
 async function turn(text) {
   stopAudio()
-  const c = await api('calls/' + call.id + '/turn', { text, version: call.turns.length })
+  const c = await api('calls/' + call.id + '/turn', {
+    text,
+    version: call.turns.length,
+    recording: $('#retain')?.checked && text === $('#text')?.value ? recording : null,
+  })
   if (phases[c.phase]) {
     selected = c.caseId
     await refresh()
@@ -775,6 +835,14 @@ async function turn(text) {
 async function run(action, id) {
   const n = Number(id)
   switch (action) {
+    case 'schedulePage':
+      schedulePage = n
+      await refresh()
+      break
+    case 'logout':
+      await api('logout', {})
+      location.reload()
+      break
     case 'menu':
       document.body.classList.toggle(innerWidth <= 980 ? 'show-menu' : 'collapsed')
       break
@@ -787,26 +855,20 @@ async function run(action, id) {
     case 'monitor':
       await monitor()
       break
-    case 'rerunbench':
-      await refresh()
-      toast('Đã chạy lại toàn bộ 6 bộ kiểm định mục 4.3')
-      break
-    case 'viewds': {
-      const ds = await api('datasets?name=' + encodeURIComponent(id))
-      const rowsHtml = (ds.sample || [])
-        .map(
-          (row) =>
-            `<div class="audit-item"><p>${esc(row.text || (row.turns ? row.turns.join(' → ') : JSON.stringify(row)))}</p><small class="mono">${esc(row.region || row.category || row.caseType || row.kind || row.mode || '')}${row.keepTerm ? ' · Giữ: ' + esc(row.keepTerm) : ''}${row.expectedOutcome ? ' · Đích: ' + esc(row.expectedOutcome) : ''}</small></div>`,
-        )
-        .join('')
-      modal(
-        ds.title,
-        `<p class="sub">Tệp nguồn <span class="mono">${esc(ds.file)}</span> · Tổng cộng <b>${ds.count}</b> bản ghi chuẩn.</p>
-        <div class="audit-list" style="max-height:48dvh;margin-bottom:14px">${rowsHtml}</div>
-        <a class="btn primary wide" href="/api/datasets?name=${encodeURIComponent(id)}" target="_blank" rel="noopener">${icon('FileText', 17)} Mở toàn bộ JSON (${ds.count} bản ghi)</a>`,
-      )
+    case 'rerunbench': {
+      const measured = await api('benchmark?run=1')
+      lastReport = measured.report
+      subViewData = measured
+      render()
+      toast('Đã hoàn tất các phép đo cục bộ.')
       break
     }
+    case 'viewds':
+      await browse(id, { api, modal, esc, btn })
+      break
+    case 'capture':
+      await capture({ api, modal, esc }, id)
+      break
     case 's4action': {
       const splitIdx = id.indexOf('-')
       const cid = Number(id.slice(0, splitIdx))
@@ -820,40 +882,79 @@ async function run(action, id) {
     case 'hispush': {
       const out = await api('vnpt/his/push-summary', { caseId: n })
       await refresh()
-      toast(`Đã đẩy phiếu tóm tắt A4 về VNPT HIS (${out.receiptId})`)
+      toast(
+        out.mode.endsWith('sandbox')
+          ? 'Mô phỏng đẩy phiếu. Chưa kết nối HIS.'
+          : `Đã đẩy phiếu tóm tắt A4 về VNPT HIS (${out.receiptId})`,
+      )
       break
     }
     case 'hispull': {
       const out = await api('vnpt/his/pull', {})
       await refresh()
-      toast(`Đã đồng bộ ${out.syncedProfiles} hồ sơ lịch hẹn từ VNPT HIS (${out.receiptId})`)
+      toast(
+        out.mode.endsWith('sandbox')
+          ? 'Chưa cấu hình HIS. Không thay đổi hồ sơ.'
+          : `Đã đồng bộ ${out.syncedProfiles} hồ sơ lịch hẹn từ VNPT HIS (${out.receiptId})`,
+      )
       break
     }
     case 'vncallbot': {
       const out = await api('vnpt/vncallbot/dispatch', {})
       await refresh()
-      toast(`Đã đẩy ${out.queuedCalls} lượt gọi S1 sang VNPT vnCallbot (${out.campaignId})`)
+      toast(
+        out.mode === 'scheduled'
+          ? (out.live ? 'Đã gửi lịch cho hàng đợi · ' : 'Mô phỏng trong hàng đợi · ') +
+              out.submitted +
+              ' hồ sơ'
+          : 'Mô phỏng ' + out.queuedCalls + ' lượt. Không gọi điện thật.',
+      )
       break
     }
     case 'smartreader': {
       const form = $('#smartreader-form')
       const out = await api('vnpt/smartreader/scan', {
+        local:true,
         sampleId: form.sampleId.value,
         rawText: form.rawText.value,
       })
-      await refresh()
-      toast(
-        `VNPT SmartReader đã đọc: ${out.extracted.med} (${out.extracted.dispensed} viên · ${out.extracted.daily}v/ngày · tái khám ${out.extracted.days} ngày)`,
+      const p = out.previous,
+        n = out.extracted
+      const fields = [
+        ['Thuốc', 'med'],
+        ['Số lượng cấp', 'dispensed'],
+        ['Số viên mỗi ngày', 'daily'],
+        ['Tái khám sau (ngày)', 'days'],
+        ['Thông tin trên đơn', 'condition'],
+      ]
+      modal(
+        'Đối chiếu trước khi cập nhật',
+        `<p><b>${esc(p.name)} · ${p.year}</b> · ${pid(p.id)}</p>
+        <p class="hint">${out.mode==='offline_review'?'Đối chiếu cục bộ':out.mode.endsWith('sandbox')?'Mẫu mô phỏng':'Kết quả SmartReader'} · Chưa lưu. Xác nhận sẽ tính lại số ngày dùng thuốc từ hôm nay.</p>
+        <canvas id="rx-review" hidden aria-label="Đơn dùng để đối chiếu"></canvas><div class="rx-grid"><b>Thông tin</b><b>Hiện tại</b><b>Đơn mới</b>
+        ${fields.map(([title, key]) => `<span>${title}</span><span>${esc(p[key])}</span><b>${esc(n[key] ?? p[key])}</b>`).join('')}</div>
+        <details><summary>Xem văn bản gốc</summary><pre>${esc(form.rawText.value)}</pre></details>
+        <div class="actions">${btn('dismiss', 'Quay lại', '', 'btn')}${btn('confirmrx', 'Xác nhận đúng hồ sơ', 'Check', 'btn primary', p.id + '@' + out.reviewId)}</div>`,
       )
+      copyPrescription(form)
+      break
+    }
+    case 'confirmrx': {
+      const [person, reviewId] = id.split('@')
+      await api('vnpt/smartreader/confirm', { reviewId, personId: Number(person), confirmed: true })
+      dialog.close()
+      await refresh()
+      toast('Đã cập nhật đơn cho ' + pid(person))
       break
     }
     case 'playclip':
       await playEncryptedClip(id)
       break
     case 'shredclip':
+      if (!confirm('Hủy khóa ghi âm ' + id + '? Bạn sẽ không thể phát lại đoạn này.')) break
       await api('audio/' + encodeURIComponent(id) + '/shred', {})
       await refresh()
-      toast('Đã hủy khóa OpenBao C3 cho ' + id)
+      toast('Đã hủy khóa C3 cho ' + id)
       break
     case 'editproto':
       await editProtocolModal(id)
@@ -884,6 +985,37 @@ async function run(action, id) {
       await api('governance', { roster })
       await refresh()
       toast('Đã cập nhật lịch trực và Voice Brandname')
+      break
+    }
+    case 'draft-measure':{
+      const draft=call.turns[n-1]
+      if(!draft?.observation)break
+      const {person,wellness}=await api('people/'+call.person)
+      const when=new Date(draft.observation.at+7*3600000).toISOString().slice(0,10)
+      if(when<wellness.minimum)throw Error('Chỉ lưu số đo trong 60 ngày gần đây.')
+      diary(person,wellness,false,{modal,esc,btn},{...draft.observation,quote:draft.text,callId:call.id,turn:n,when})
+      break
+    }
+    case 'daily':
+    case 'daily-demo':{
+      const {person,wellness}=await api('people/'+n)
+      diary(person,wellness,action==='daily-demo',{modal,esc,btn})
+      break
+    }
+    case 'daily-save':{
+      const form=new FormData($('#daily-entry'))
+      const values={person:n,date:form.get('date'),replace:form.has('replace')}
+      for(const k of ['weightKg','sleepHours'])if(form.has(k)&&form.get(k)!=='')values[k]=Number(form.get(k))
+      if(form.has('callId')){values.callId=Number(form.get('callId'));values.turn=Number(form.get('turn'))}
+      const out=await api('wellness',values)
+      await run('daily',n)
+      toast(out.written.length?'Đã lưu số đo.':'Không có thay đổi.')
+      break
+    }
+    case 'daily-review':{
+      const result=await api('wellness/review',{person:n})
+      await timeline(result.caseId)
+      toast(result.created?'Đã tạo ca đối chiếu.':'Hồ sơ đã có ca đối chiếu chưa đóng.')
       break
     }
     case 'device': {
@@ -1070,8 +1202,9 @@ async function run(action, id) {
     case 'profile':
       modal(
         'Tài khoản mô phỏng',
-        '<h3>Điều dưỡng Minh Anh</h3><p>Phòng khám Ngoại trú · Đang trực</p>' +
-          btn('mine', 'Xem các ca đang xử lý', 'Inbox', 'btn wide'),
+        `<h3>${session.role === 'doctor' ? 'Bác sĩ trực' : 'Điều dưỡng Minh Anh'}</h3><p>Phòng khám Ngoại trú · Đang trực</p>` +
+          btn('mine', 'Xem các ca đang xử lý', 'Inbox', 'btn wide') +
+          (session.secure ? btn('logout', 'Đăng xuất', '', 'link wide') : ''),
       )
       break
     case 'mine':
@@ -1090,8 +1223,10 @@ async function run(action, id) {
         'Dùng thử CareLoop',
         `<ol><li><b>Tổng quan & Quản lý ca:</b> Mô phỏng cuộc gọi, xem <b>Phiếu tóm tắt A4</b> dẫn từng câu gốc, tiếp nhận và gọi lại xác nhận trước khi đóng ca.</li>
       <li><b>Người bệnh (60 hồ sơ):</b> Xem tách kho <b>D1 / D2 (pseudoId)</b>, biểu đồ huyết áp + <b>CUSUM (h=10)</b>, ước tính thuốc <b>A6</b> và gửi thử số đo từ đồng hồ thông minh qua cổng <b>G2</b>.</li>
+      <li><b>Nhật ký 60 ngày</b> nằm trong từng hồ sơ. Lưu số đo cân nặng hoặc giờ ngủ, đối chiếu theo tuần và tạo ca khi cần.</li>
+      <li><b>Đọc đơn cục bộ</b> trong Hệ sinh thái VNPT. Chọn ảnh mẫu, đọc chữ và xác nhận sau khi đã đối chiếu.</li>
       <li><b>Lịch gọi S1:</b> Xem hàng đợi gọi định kỳ (2 cuộc/tuần vs 1 cuộc/tuần), 4 bậc gọi nhỡ S1 và hộp thư thông báo <b>Outbox / S6</b>.</li>
-      <li><b>Kho D1–D3 & Khóa:</b> Giải mã nghe tệp ghi âm <b>AES-256-GCM</b>, thử <b>Hủy khóa OpenBao C3</b> và kiểm tra nhật ký kiểm toán <b>G2/R1</b>.</li>
+      <li><b>Kho D1–D3 & Khóa:</b> Giải mã nghe tệp ghi âm <b>AES-256-GCM</b>, thử <b>Hủy khóa C3</b> và kiểm tra nhật ký kiểm toán <b>G2/R1</b>.</li>
       <li><b>Phác đồ C4 & Đo kiểm:</b> Duyệt phiên bản ngưỡng lâm sàng, cập nhật lịch trực/Voice Brandname và chạy bộ kiểm định <b>450 câu thử 3 miền</b>.</li></ol>
       <p class="hint">Chỉ dùng dữ liệu giả. Hệ thống không cung cấp dịch vụ cấp cứu thật.</p>`,
       )
@@ -1105,7 +1240,7 @@ async function dispatch(action, id) {
     await run(action, id)
   } catch (error) {
     toast(error.message)
-    if (!dialog.open) await refresh().catch(() => {})
+    if (!dialog.open&&action!=='smartreader') await refresh().catch(() => {})
   } finally {
     busy = false
   }
@@ -1119,6 +1254,8 @@ document.addEventListener('click', (e) => {
 })
 document.addEventListener('submit', (e) => {
   e.preventDefault()
+  if (['login', 'dataset-search'].includes(e.target.id)) return
+  if(e.target.id==='daily-entry')return dispatch('daily-save',e.target.dataset.id)
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
   if (e.target.id === 'roster-form') return dispatch('saveroster', '')
   if (e.target.id === 'smartreader-form') return dispatch('smartreader', '')
@@ -1131,10 +1268,6 @@ document.addEventListener('input', (e) => {
   }
 })
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'sr-sample' && subViewData?.samples) {
-    const picked = subViewData.samples.find((s) => s.id === e.target.value)
-    if (picked && $('#sr-text')) $('#sr-text').value = picked.rawText
-  }
   if (e.target.id === 'level') {
     level = e.target.value
     filterRows()
@@ -1146,7 +1279,36 @@ document.addEventListener('change', (e) => {
 })
 dialog.addEventListener('close', stopAudio)
 window.speechSynthesis?.getVoices()
+async function signIn() {
+  const current = await api('session')
+  if (current.role) return current
+  if (!current.secure) {
+    await api('auth/token', { role: 'nurse' })
+    return { ...current, role: 'nurse' }
+  }
+  return new Promise((resolve) => {
+    modal(
+      'Đăng nhập CareLoop',
+      `<form id="login"><label>Vai trò<select name="role"><option value="nurse">Điều dưỡng</option><option value="doctor">Bác sĩ</option></select></label>
+  <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" class="wide"></label><button class="btn primary wide">Đăng nhập</button></form>`,
+    )
+    dialog.querySelector('[data-do=dismiss]').remove()
+    dialog.oncancel = (e) => e.preventDefault()
+    $('#login').onsubmit = async (e) => {
+      e.preventDefault()
+      try {
+        const result = await api('auth/token', Object.fromEntries(new FormData(e.currentTarget)))
+        dialog.oncancel = null
+        dialog.close()
+        resolve({ ...current, role: result.role })
+      } catch (err) {
+        toast(err.message)
+      }
+    }
+  })
+}
 try {
+  session = await signIn()
   await refresh()
   setInterval(deadline, 1000)
   setInterval(async () => {
