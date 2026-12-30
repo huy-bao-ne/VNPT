@@ -910,7 +910,7 @@ const server = http.createServer(async (req, res) => {
         return send(201, await startCallSession(data.person, data.parent), '/api/calls')
 
       const m = url.match(
-        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|close)$/,
+        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|note|close)$/,
       )
       if (m) {
         const id = Number(m[2])
@@ -936,14 +936,26 @@ const server = http.createServer(async (req, res) => {
               '/api/calls/emergency',
             )
           case 'cases/take': {
-            authorize(req, 'cases:write')
-            const out = await mutate('take', [id], true)
+            const actor = authorize(req, 'cases:write')
+            const out = await mutate('take', [id, { sub: actor.sub, role: actor.role }], true)
             emergencyVault.acknowledgeCase(id)
             return send(200, out, '/api/cases/take')
           }
+          case 'cases/note': {
+            const { sub, role } = authorize(req, 'cases:write')
+            return send(
+              200,
+              await mutate('addCaseNote', [id, data.note, { sub, role }]),
+              '/api/cases/note',
+            )
+          }
           case 'cases/close': {
-            authorize(req, 'cases:write')
-            return send(200, await mutate('close', [id, data.note]), '/api/cases/close')
+            const actor = authorize(req, 'cases:write')
+            return send(
+              200,
+              await mutate('close', [id, data.note, { sub: actor.sub, role: actor.role }]),
+              '/api/cases/close',
+            )
           }
         }
       }

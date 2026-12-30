@@ -587,22 +587,15 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     return id
   }
 
-  function take(id, now) {
+  const demoNurse = { sub: 'ĐD. Minh Anh', role: 'nurse' }
+  function take(id, now, actor = demoNurse) {
     expect(getCase(id)?.status === 'new', 'Ca này đã được nhận hoặc không tồn tại.', 409)
     run("UPDATE cases SET status='taken',taken=? WHERE id=?", now, id)
-    event(id, now, 'take', 'Điều dưỡng Minh Anh tiếp nhận')
-    audit(
-      now,
-      'ĐD. Minh Anh',
-      'nurse',
-      'cases:write',
-      'take_case',
-      `CA-${id}`,
-      'Tiếp nhận xử lý ca',
-    )
+    event(id, now, 'take', actor.sub + ' tiếp nhận')
+    audit(now, actor.sub, actor.role, 'cases:write', 'take_case', `CA-${id}`, 'Tiếp nhận xử lý ca')
   }
 
-  function close(id, now, action, note) {
+  function close(id, now, action, note, actor = demoNurse) {
     expect(getCase(id)?.status === 'taken', 'Ca chưa được nhận hoặc đã đóng.', 409)
     run("UPDATE cases SET status='closed',closed=? WHERE id=?", now, id)
     event(id, now, action, note)
@@ -610,7 +603,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       "UPDATE calls SET phase='ended' WHERE parent=? AND phase IN ('verify','callback','clarify')",
       id,
     )
-    audit(now, 'ĐD. Minh Anh', 'nurse', 'cases:write', 'close_case', `CA-${id}`, note)
+    audit(now, actor.sub, actor.role, 'cases:write', 'close_case', `CA-${id}`, note)
   }
 
   if (seed)
@@ -867,7 +860,13 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         if (wav && c.phase !== 'verify') sealTurnClip(p, id, caseId, userTurnIndex, text, now, wav)
       }
       if (next.phase === 'confirmed')
-        close(c.parent, now, 'confirm', 'Người bệnh xác nhận đã được hỗ trợ trong cuộc gọi #' + id)
+        close(
+          c.parent,
+          now,
+          'confirm',
+          'Người bệnh xác nhận đã được hỗ trợ trong cuộc gọi #' + id,
+          { sub: 'Người bệnh', role: 'patient' },
+        )
       if (c.parent && ['failed', 'pending', 'case'].includes(next.phase))
         event(c.parent, now, 'pending', 'Chưa xác nhận được kết quả. Giữ ca mở.')
       flushOutbox(db, now)
@@ -1525,14 +1524,34 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     },
     recordVnptEvent,
     handleEmergencyContext,
-    take: (id) => tx(() => take(id, clock())),
-    close: (id, note) =>
+    take: (id, actor) => tx(() => take(id, clock(), actor)),
+    addCaseNote: (id, note, actor) =>
+      tx(() => {
+        expect(getCase(id)?.status === 'taken', 'Chỉ ghi hỗ trợ cho ca đang xử lý.', 409)
+        expect(
+          typeof note === 'string' && note.trim().length > 0 && note.length <= 500,
+          'Nhập ghi chú từ 1 đến 500 ký tự.',
+        )
+        const now = clock()
+        event(id, now, 'support', actor.sub + ' · ' + note.trim())
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'cases:write',
+          'support_note',
+          `CA-${id}`,
+          'Ghi nhận hỗ trợ',
+        )
+        return { id, at: now }
+      }),
+    close: (id, note, actor = demoNurse) =>
       tx(() => {
         expect(
           typeof note === 'string' && note.trim().length >= 8 && note.length <= 500,
           'Vui lòng ghi lý do cụ thể (8–500 ký tự).',
         )
-        close(id, clock(), 'manual', 'Minh Anh đóng ca • ' + note.trim())
+        close(id, clock(), 'manual', actor.sub + ' đóng ca • ' + note.trim(), actor)
       }),
     end: (id) =>
       tx(() => {

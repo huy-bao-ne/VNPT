@@ -36,10 +36,13 @@ try {
     }),
   ])
   browser = await chromium.launch({
-    channel: process.env.BROWSER_CHANNEL || 'msedge',
+    ...(process.env.BROWSER_PATH
+      ? { executablePath: process.env.BROWSER_PATH }
+      : { channel: process.env.BROWSER_CHANNEL || 'msedge' }),
     headless: true,
   })
-  const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
+  const context = await browser.newContext({ viewport: { width: 1440, height: 960 } })
+  const page = await context.newPage()
   page.setDefaultTimeout(4000)
   const errors = []
   page.on('pageerror', (e) => {
@@ -72,7 +75,25 @@ try {
   }
   await snapshot(1440, 960)
   await snapshot(390, 844)
+  await page.locator('.case-row').first().click()
+  await page.locator('#detail [data-do=take]').waitFor()
+  if (process.env.SHOTS) await page.screenshot({ path: 'test-results/detail-mobile.png' })
+  await click('Danh sách')
+  await page.locator('.prio-chip.pr-2').click()
+  await page.locator('.case-row .pill.p2').first().waitFor()
+  await page.locator('header .urgent-link').click()
+  await page.locator('#detail .pill.p0').waitFor()
+  await click('Danh sách')
+  await click('Xóa bộ lọc')
+  await click('Thu gọn hoặc mở menu')
+  await click('Tổng quan')
+  await check('Tổng quan ca trực')
   await snapshot(1280, 800)
+  await page.locator('[data-do=metric][data-id=cases-closed]').click()
+  await page.locator('.range').waitFor()
+  assert.equal(await page.locator('.case-row').count(), 9)
+  await click('Tổng quan')
+  await check('Tổng quan ca trực')
   await click('Mô phỏng cuộc gọi')
   await click('Bắt đầu cuộc gọi')
   await click('1954')
@@ -81,6 +102,13 @@ try {
   await click('Chân bác sưng lên.')
   await page.locator('dialog [data-do=focus]').click()
   await click('Tiếp nhận ca')
+  await click('Ghi hỗ trợ')
+  await page.fill('#support textarea', 'Đã chuyển yêu cầu cho phòng khám.')
+  await click('Lưu ghi chú')
+  await page
+    .locator('#live-case-timeline')
+    .getByText(/Đã chuyển yêu cầu/)
+    .waitFor()
   await click('Gọi lại xác nhận')
   await click('1954')
   await click('Chưa được hỗ trợ.')
@@ -152,6 +180,44 @@ try {
 
   // Kiểm tra Luồng 2 · Điện thoại Người bệnh (/patient) giao diện chữ lớn cho người cao tuổi
   const baseUrl = line.split(' ')[1]
+  // Kiểm tra đồng bộ giữa cổng và điện thoại ở đúng hồ sơ mẫu.
+  const phone = await page.context().newPage()
+  phone.on('pageerror', (e) => errors.push(e.message))
+  phone.setDefaultTimeout(8000)
+  await phone.setViewportSize({ width: 390, height: 844 })
+  await phone.goto(baseUrl + '/patient?person=1')
+  await phone.locator('.greeting-box').waitFor()
+  assert(!/Amlodipin|Tăng huyết áp/.test(await phone.locator('#app').innerText()))
+  if (process.env.SHOTS) await phone.screenshot({ path: 'test-results/phone.png' })
+  await phone.locator('[data-act=start]').click()
+  await phone.locator('[data-act=choice]').first().click()
+  await phone.getByText(/Thuốc sắp hết/).waitFor()
+  if (process.env.SHOTS) await phone.screenshot({ path: 'test-results/question.png' })
+  await phone.getByText(/Thuốc sắp hết/).click()
+  await phone.getByText('Còn 2 viên Amlodipin', { exact: true }).click()
+  await phone.locator('.result-card').waitFor()
+  assert.equal(await phone.locator('[data-act=s4]').count(), 0)
+  const code = (await phone.locator('.live-tracker span').textContent()).split(' · ')[0]
+  await page.bringToFront()
+  await click('Tổng quan')
+  await page.fill('#query', code)
+  await page.locator('.case-id').filter({ hasText: code }).waitFor()
+  await click('Tiếp nhận ca')
+  await click('Gọi lại xác nhận')
+  await phone.bringToFront()
+  await phone.locator('[data-act=pickup]').waitFor()
+  assert.equal(await phone.locator('[data-act=start], .result-card').count(), 0)
+  await phone.locator('[data-act=pickup]').click()
+  await phone.locator('[data-act=choice]').first().click()
+  await phone
+    .locator('.choice-ok')
+    .filter({ hasText: /đã được hỗ trợ/i })
+    .click()
+  await phone.locator('.result-card').waitFor()
+  await page.bringToFront()
+  await page.locator('dialog [data-do=focus]').click({ timeout: 9000 })
+  await check('Người bệnh đã xác nhận')
+  await phone.close()
   await page.goto(baseUrl + '/patient')
   await check('GỌI KHẨN CẤP NGAY (PHÍM 5)')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

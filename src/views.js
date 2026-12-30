@@ -44,6 +44,10 @@ export function createViews(db) {
 
   const getPerson = (id) => one('SELECT * FROM people WHERE id=?', id)
 
+  const caseFields = `cases.*,
+    (SELECT actor FROM audit_log WHERE target='CA-' || cases.id AND action='take_case' ORDER BY id DESC LIMIT 1) AS owner,
+    (SELECT action FROM events WHERE caseId=cases.id AND action IN ('manual','confirm') ORDER BY id DESC LIMIT 1) AS resolution`
+
   function attachSummary(item) {
     if (!item?.callId) return item
     const rawCall = one('SELECT id,phase,parent,turns FROM calls WHERE id=?', item.callId)
@@ -63,7 +67,7 @@ export function createViews(db) {
   }
 
   function timeline(id) {
-    const item = one('SELECT * FROM cases WHERE id=?', id)
+    const item = one(`SELECT ${caseFields} FROM cases WHERE id=?`, id)
     if (!item) throw Object.assign(Error('Không tìm thấy ca'), { status: 404 })
     const enriched = attachSummary(item)
     return {
@@ -226,12 +230,30 @@ export function createViews(db) {
     const page = params.page,
       filter = params.filter || 'open',
       q = normalize((params.q || '').slice(0, 80))
+    // Điện thoại chỉ cần hồ sơ mẫu và phiên đang hoạt động của người đang chọn.
+    if (page === 'phone') {
+      const people = all('SELECT id,name,year FROM people ORDER BY id')
+      const person = people.find((p) => p.id === Number(params.person)) || people[0]
+      const calls = person
+        ? all(
+            "SELECT id,person,created,phase,parent FROM calls WHERE person=? AND phase IN ('verify','ask','clarify','follow','count','callback') ORDER BY id DESC LIMIT 1",
+            person.id,
+          )
+        : []
+      return {
+        people,
+        calls,
+        revision: revision(),
+        voiceBrandname: one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")?.value,
+      }
+    }
     const table = page === 'history' ? 'calls' : page === 'people' ? 'people' : 'cases'
     const args = [],
       where = []
     let order = 'id DESC',
       fields = '*'
     if (table === 'cases') {
+      fields = caseFields
       if (['new', 'taken', 'closed'].includes(filter)) {
         where.push('status=?')
         args.push(filter)
@@ -240,12 +262,22 @@ export function createViews(db) {
         where.push('priority=?')
         args.push(+params.level)
       }
-      order = filter === 'closed' ? 'closed DESC,id DESC' : 'priority,created DESC,id DESC'
+      order =
+        filter === 'closed'
+          ? 'closed DESC,id DESC'
+          : "priority,CASE WHEN status='new' THEN 0 ELSE 1 END,deadline,id"
     } else if (table === 'calls') fields = 'id,person,created,phase,parent'
     else {
       order = 'id'
       fields =
         "*,(SELECT count(*) FROM cases WHERE person=people.id AND status!='closed') AS opened"
+    }
+    if (
+      params.period === '24h' &&
+      (table === 'calls' || (table === 'cases' && filter === 'closed'))
+    ) {
+      where.push(table === 'calls' ? 'created>?' : 'closed>?')
+      args.push(Date.now() - 86400000)
     }
     if (q) {
       if (table === 'people') {
@@ -285,12 +317,20 @@ export function createViews(db) {
     const peopleMap = new Map(roster.map((p) => [p.id, p]))
     for (const c of [...cases, ...calls])
       if (!peopleMap.has(c.person)) peopleMap.set(c.person, getPerson(c.person))
+    // Toàn ca trực, độc lập với bộ lọc, từ khóa và phân trang của hàng đợi.
+    const urgent =
+      one(`SELECT count(*) AS total, count(CASE WHEN status='new' THEN 1 END) AS waiting
+      FROM cases WHERE priority=0 AND status!='closed'`)
+    if (urgent.total)
+      urgent.first = one(`SELECT id FROM cases WHERE priority=0 AND status!='closed'
+      ORDER BY CASE WHEN status='new' THEN 0 ELSE 1 END,deadline,id LIMIT 1`).id
     const values = metrics()
     const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
     return {
       now: Date.now(),
       revision: revision(),
       values,
+      urgent,
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
       people: [...peopleMap.values()],
       catalog: roster.map((p) => p.id),

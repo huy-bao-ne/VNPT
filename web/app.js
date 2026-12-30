@@ -71,6 +71,7 @@ const nav = [...clinicalNav, ...systemNav]
 let data,
   selected,
   page = 'home',
+  period = 'all',
   filter = 'open',
   level = 'all',
   query = '',
@@ -96,10 +97,10 @@ const avatar = (p) =>
   `<span class="avatar av${(p.id - 1) % 6}">${p.name
     .split(' ')
     .slice(-2)
-    .map((x) => x[0])
+    .map((x) => esc(x[0]))
     .join('')}</span>`
 const identity = (p) =>
-  `<span class="identity">${avatar(p)}<span><b>${p.name}</b><small>${p.sex} · ${age(p)}</small></span></span>`
+  `<span class="identity">${avatar(p)}<span><b>${esc(p.name)}</b><small>${p.sex} · ${age(p)}</small></span></span>`
 
 const viewHelpers = { esc, icon, btn, when, pid, code }
 
@@ -138,7 +139,10 @@ async function api(url, body, attempt = 0) {
   if (!r.ok) throw Error(out.error)
   return out
 }
-async function go(next, tab = 'open', id) {
+async function go(next, tab = 'open', id, range = 'all') {
+  period = range
+  clearTimeout(searchTimer)
+  stopAudio()
   schedulePage = 1
   page = next
   filter = tab
@@ -168,7 +172,7 @@ function chrome() {
     <nav>
       <div class="nav-group">Chăm sóc ngoại trú</div>
       ${clinicalNav.map(navBtn('nav')).join('')}
-      <a class="nav nav-patient" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall')}Điện thoại Người bệnh</a>
+      <a class="nav nav-patient" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall')}Điện thoại người bệnh</a>
       <div class="nav-group">Quản trị & VNPT AI</div>
       ${systemNav.map(navBtn('nav nav-sub')).join('')}
       ${btn('monitor', 'Vận hành', 'Activity', 'nav nav-sub')}
@@ -177,8 +181,8 @@ function chrome() {
     <div class="vnpt-live-pill ${data.voice?.tts ? 'ok' : ''}"><i></i><span>${data.voice?.tts ? 'VNPT SmartVoice · Hoạt động' : 'Chế độ thử cục bộ'}</span></div>
     <div class="side-footer-links">${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav nav-sub')}${btn('settings', 'Cài đặt', 'Settings', 'nav nav-sub')}</div></div>`
   $('header').innerHTML =
-    `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">VNPT Voice Brandname · ${esc(data.voiceBrandname || 'BV_NGOAITRU')}</span></div>
-    <div class="toolbar right"><span class="online"><i></i>${session.secure ? 'Đang trực' : 'Đang trực · Nội bộ'}</span><span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
+    `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">Mô phỏng</span></div>
+    <div class="toolbar right">${data.urgent.total ? btn('focus', data.urgent.waiting ? data.urgent.waiting + ' ca khẩn chờ nhận' : data.urgent.total + ' ca khẩn đang xử lý', 'Siren', 'urgent-link' + (data.urgent.waiting ? '' : ' taken'), data.urgent.first) : '<span class="online"><i></i>Đang trực</span>'}<span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
     <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">${session.role === 'doctor' ? 'BS' : 'MA'}</span><span>${session.role === 'doctor' ? 'Bác sĩ trực' : 'Minh Anh'}<small>${session.role === 'doctor' ? 'Bác sĩ' : 'Điều dưỡng'}</small></span>${icon('ChevronDown', 16)}</button></div>`
 }
 function spark(values, k) {
@@ -199,129 +203,57 @@ function spark(values, k) {
 }
 function metrics() {
   const latest = data.values.at(-1)
-  const urgentCount = data.cases.filter((c) => c.priority === 0 && c.status !== 'closed').length
-  const list = [
-    [
-      'Clock3',
-      'Chờ tiếp nhận',
-      urgentCount ? `${urgentCount} ca khẩn đang mở` : 'Cần tiếp nhận',
-      'SLA 90s',
-      'cases',
-      'new',
-      1,
-      'amber',
-      Math.min(100, latest[1] * 10),
-    ],
-    [
-      'Activity',
-      'Đang xử lý',
-      'Đang hỗ trợ & gọi lại',
-      'Đang trực',
-      'cases',
-      'taken',
-      2,
-      'blue',
-      Math.min(100, latest[2] * 12),
-    ],
-    [
-      'CircleCheckBig',
-      'Đã đóng ca',
-      'Xác nhận an toàn',
-      '24 giờ',
-      'cases',
-      'closed',
-      3,
-      'green',
-      Math.min(100, latest[3] * 8),
-    ],
-    [
-      'PhoneCall',
-      'Tổng cuộc gọi',
-      '60 hồ sơ ngoại trú',
-      'Hôm nay',
-      'history',
-      'open',
-      0,
-      'slate',
-      Math.min(100, latest[0] * 3),
-    ],
+  const cards = [
+    ['Clock3', 'Chờ tiếp nhận', 'cases-new', 1, 'amber'],
+    ['Activity', 'Đang xử lý', 'cases-taken', 2, 'blue'],
+    ['CircleCheckBig', 'Đã đóng · 24 giờ', 'cases-closed', 3, 'green'],
+    ['PhoneCall', 'Cuộc gọi · 24 giờ', 'history-open', 0, 'violet'],
   ]
   return (
-    '<section class="metrics">' +
-    list
+    '<section class="metrics" aria-label="Tình hình ca trực">' +
+    cards
       .map(
-        ([i, label, sub, tag, target, tab, idx, tone, pct]) =>
-          `<button data-do="metric" data-id="${target}-${tab}" class="card kpi-card tone-${tone}">
-            <div class="kpi-head">
-              <span class="kpi-icon">${icon(i, 18)}</span>
-              <span class="kpi-label">${label}</span>
-              <span class="kpi-tag">${tag}</span>
-            </div>
-            <div class="kpi-body">
-              <strong class="kpi-num">${pad(latest[idx])}</strong>
-              <small class="kpi-sub">${sub}</small>
-            </div>
-            <div class="kpi-bar"><i style="width:${Math.max(12, pct)}%"></i></div>
-          </button>`,
+        ([i, label, target, k, tone]) =>
+          `<button data-do="metric" data-id="${target}" class="card stat ${tone}"><span>${icon(i, 22)}</span><div>${label}<strong>${latest[k]}</strong></div></button>`,
       )
       .join('') +
     '</section>'
   )
 }
-function shiftStatusBar() {
-  const urgentNew = data.cases.filter((c) => c.priority === 0 && c.status === 'new')
-  const urgentTaken = data.cases.filter((c) => c.priority === 0 && c.status === 'taken')
-  const p0 = data.cases.filter((c) => c.priority === 0 && c.status !== 'closed').length
-  const p1 = data.cases.filter((c) => c.priority === 1 && c.status !== 'closed').length
-  const p2 = data.cases.filter((c) => c.priority === 2 && c.status !== 'closed').length
-  const openTotal = Math.max(1, p0 + p1 + p2)
-  const isDoc = session.role === 'doctor'
-  const switchBtn = session.localDemo
-    ? btn(
-        'switchrole',
-        isDoc ? 'Đổi vai Điều dưỡng' : 'Đổi vai Bác sĩ',
-        'UserRoundCheck',
-        'btn',
-        isDoc ? 'nurse' : 'doctor',
-      )
-    : ''
-  const alertType = urgentNew.length ? 'urgent' : urgentTaken.length ? 'warn' : 'ok'
-  const focusCase = urgentNew[0] || urgentTaken[0]
-  const focusPerson = focusCase ? person(focusCase.person) : null
-  const headline = urgentNew.length
-    ? `KHẨN CẤP CHỜ TIẾP NHẬN (${urgentNew.length} ca)`
-    : urgentTaken.length
-      ? `Đang xử lý ${urgentTaken.length} ca khẩn cấp`
-      : 'Tình trạng ca trực ổn định · Không có ca khẩn cấp'
-  const desc = focusCase
-    ? `${esc(focusPerson?.name || '')} · ${esc(focusCase.issue)} · ${urgentNew.length ? 'Cần tiếp nhận ngay' : 'Chờ xác nhận gọi lại'}`
-    : `60 bệnh nhân ngoại trú đang theo dõi · Vai trò: ${isDoc ? 'Bác sĩ trực' : 'Điều dưỡng trực'}`
-  return `<section class="command-bar">
-    <div class="status-strip ${alertType}" ${urgentNew.length ? 'role="alert"' : ''}>
-      <div class="status-strip-main">
-        <span class="status-dot"></span>
-        <div><strong>${headline}</strong><span>${desc}</span></div>
-      </div>
-      <div class="actions status-actions">
-        ${focusCase ? btn('select', urgentNew.length ? 'Xử lý ngay' : 'Xem ca khẩn', 'ArrowRight', urgentNew.length ? 'btn urgent' : 'btn', focusCase.id) : ''}
-        <a class="btn" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall', 15)} Điện thoại BN</a>
-        ${switchBtn}
-      </div>
-    </div>
-    <div class="card triage-dist">
-      <div class="between"><b>Phân bổ ca đang mở</b><small>${p0 + p1 + p2} ca</small></div>
-      <div class="dist-bar" aria-label="Phân bổ mức độ ca">
-        <i style="width:${(p0 / openTotal) * 100}%;background:#dc2626"></i>
-        <i style="width:${(p1 / openTotal) * 100}%;background:#d97706"></i>
-        <i style="width:${(p2 / openTotal) * 100}%;background:#005eb8"></i>
-      </div>
-      <div class="dist-legend">
-        <span><i style="background:#dc2626"></i>Khẩn: <b>${p0}</b></span>
-        <span><i style="background:#d97706"></i>Ưu tiên: <b>${p1}</b></span>
-        <span><i style="background:#005eb8"></i>Thường: <b>${p2}</b></span>
-      </div>
-    </div>
-  </section>`
+
+function showDetail() {
+  if (!selected || !$('#detail')) return
+  $('.panels').classList.add('view-case')
+  if (matchMedia('(max-width: 800px)').matches) {
+    $('#detail').scrollIntoView({ block: 'start' })
+    $('#detail .back').focus({ preventScroll: true })
+  } else {
+    $('.queue .chosen')?.scrollIntoView({ block: 'nearest' })
+    if ($('#detail').getBoundingClientRect().top < 62)
+      $('#detail').scrollIntoView({ block: 'start' })
+  }
+}
+
+function renderQueue() {
+  const statuses = [
+    ['open', 'Đang mở'],
+    ['new', 'Chờ nhận'],
+    ['taken', 'Đang xử lý'],
+    ['closed', 'Đã đóng'],
+  ]
+  return `<div class="panels"><section class="card queue">
+    <div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi xử lý' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
+    <button data-do="reset" class="link" hidden>Xóa bộ lọc</button></div>
+    <div id="tools">${searchField()}</div>
+    <div class="tabs">${statuses.map(([id, t]) => btn('tab', t, '', 'tab', id)).join('')}</div>
+    <div class="prio-filters" aria-label="Lọc nhanh mức độ">${['Mọi mức', ...priority]
+      .map((label, i) => {
+        const val = i === 0 ? 'all' : String(i - 1)
+        return `<button class="prio-chip pr-${val}" data-do="setlevel" data-id="${val}">${label}</button>`
+      })
+      .join('')}</div>
+    <div id="rows"></div><div id="pager"></div></section>
+    <section class="card detail" id="detail" aria-label="Chi tiết ca"></section></div>`
 }
 function render() {
   chrome()
@@ -355,40 +287,18 @@ function render() {
   }
 
   $('main').innerHTML = `${headerHtml}
-    ${page === 'home' ? shiftStatusBar() + metrics() : ''}
+    ${period === '24h' ? btn('allTime', '24 giờ qua · Xem tất cả', 'History', 'link range') : ''}
+    ${page === 'home' ? metrics() : ''}
     ${
       ['home', 'cases'].includes(page)
-        ? `<div class="panels"><section class="card queue"><div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi xử lý' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
-    <div class="actions">${ib('search', 'Search', 'Tìm ca')}${ib('filter', 'ListFilter', 'Lọc mức ưu tiên')}</div></div>
-    <div id="tools" hidden>${searchField()}<select id="level" aria-label="Mức ưu tiên"><option value="all">Mọi mức</option>${priority.map((s, i) => '<option value="' + i + '">' + s + '</option>').join('')}</select></div>
-    <div class="tabs-bar">
-      <div class="tabs">${[['open', 'Tất cả'], ['new', 'Chờ tiếp nhận'], ['taken', 'Đang xử lý'], ...(page === 'cases' ? [['closed', 'Đã đóng']] : [])].map(([id, t]) => btn('tab', t, '', 'tab', id)).join('')}</div>
-      <div class="prio-filters" aria-label="Lọc nhanh mức độ">
-        ${[
-          ['all', 'Mọi mức'],
-          ['0', 'Khẩn cấp'],
-          ['1', 'Ưu tiên'],
-          ['2', 'Thường'],
-        ]
-          .map(
-            ([val, label]) =>
-              `<button type="button" class="prio-chip pr-${val} ${level === val ? 'active' : ''}" data-do="setlevel" data-id="${val}">${label}</button>`,
-          )
-          .join('')}
-      </div>
-    </div>
-    <div id="rows"></div><div id="pager"></div></section><section class="card detail" id="detail"></section></div>`
-        : `<section class="card catalog"><div class="panel-title"><h2>${page === 'people' ? 'Hồ sơ người bệnh (60 mẫu)' : 'Nhật ký cuộc gọi'}</h2>${searchField()}</div><div id="rows"></div><div id="pager"></div></section>`
+        ? renderQueue()
+        : `<section class="card catalog"><div class="panel-title"><h2>${page === 'people' ? 'Hồ sơ người bệnh' : 'Nhật ký cuộc gọi'}</h2>${searchField()}</div><div id="rows"></div><div id="pager"></div></section>`
     }`
   $('#query').value = query
-  if ($('#level')) {
-    $('#level').value = level
-    $('#tools').hidden = !query && level === 'all'
-  }
   rows()
 }
 function searchField() {
-  return `<label class="search">${icon('Search', 16)}<input id="query" maxlength="80" placeholder="Tìm người bệnh, mã NB / PS…" aria-label="Tìm kiếm"></label>`
+  return `<label class="search">${icon('Search', 16)}<input type="search" id="query" maxlength="80" placeholder="${['home', 'cases'].includes(page) ? 'Tìm tên, mã ca hoặc vấn đề…' : 'Tìm người bệnh hoặc mã hồ sơ…'}" aria-label="Tìm kiếm"></label>`
 }
 function rows() {
   if (!['home', 'cases', 'people', 'history'].includes(page)) return
@@ -413,23 +323,30 @@ function rows() {
     $('#rows').innerHTML = items.join('') || empty('Không có kết quả')
     return
   }
-  document
-    .querySelectorAll('.tab')
-    .forEach((t) => t.classList.toggle('active', t.dataset.id === filter))
+  for (const b of document.querySelectorAll('.queue .tab, .queue .prio-chip')) {
+    const active = b.dataset.id === (b.dataset.do === 'tab' ? filter : level)
+    b.classList.toggle('active', active)
+    b.setAttribute('aria-pressed', String(active))
+  }
+  $('.queue [data-do=reset]').hidden = !query && level === 'all' && filter === 'open'
   const items = data.cases
-  if (!items.some((c) => c.id === selected)) selected = items[0]?.id
+  if (!items.some((c) => c.id === selected)) {
+    $('.panels').classList.remove('view-case')
+    selected = items[0]?.id
+  }
   $('#total').textContent = data.total
-  $('#rows').innerHTML = items.length
-    ? `<div class="row labels"><span>Người bệnh</span><span>Tình trạng / Vấn đề</span><span>Xử lý</span><span>Mức độ</span></div>` +
-      items
-        .map(
-          (c) =>
-            `<button class="row row-p${c.priority} ${selected === c.id ? 'chosen' : ''}" data-do="select" data-id="${c.id}">${identity(person(c.person))}
-    <span class="issue">${esc(c.issue)}<small>${esc(person(c.person)?.condition || 'Ngoại trú')} · ${time(c.created)}</small></span>
-    <span class="state-chip st-${c.status}">${states[c.status]}</span>${badge(c)}${icon('ChevronRight', 16)}</button>`,
-        )
-        .join('')
-    : empty('Không có ca phù hợp')
+  $('#rows').innerHTML =
+    items
+      .map((c) => {
+        const p = person(c.person)
+        return `<button class="case-row ${selected === c.id ? 'chosen' : ''}" aria-pressed="${selected === c.id}" data-do="select" data-id="${c.id}">
+      ${avatar(p)}
+      <span class="case-line"><b>${esc(p.name)}</b>${badge(c)}</span>
+      <span class="problem">${esc(c.issue)}</span>
+      <span class="case-line meta"><span class="st-${c.status}">${states[c.status]}</span><span>${when(c.closed || c.created)}</span></span>
+      </button>`
+      })
+      .join('') || empty('Không có ca phù hợp')
   detail()
 }
 function waveform() {
@@ -457,7 +374,8 @@ function actions(c) {
     return btn('take', 'Tiếp nhận ca', 'UserRoundCheck', 'btn primary wide', c.id)
   return (
     btn('callback', 'Gọi lại xác nhận', 'PhoneCall', 'btn primary wide', c.id) +
-    btn('manual', 'Đóng ca có lý do', '', 'link wide', c.id)
+    btn('note', 'Ghi hỗ trợ', 'NotebookText', 'btn', c.id) +
+    btn('manual', 'Đóng ca có lý do', '', 'link', c.id)
   )
 }
 function detail() {
@@ -467,63 +385,63 @@ function detail() {
     return
   }
   const p = person(c.person)
-  const stepIndex = c.status === 'new' ? 1 : c.status === 'taken' ? 2 : 3
-  const leftPills = p.dispensed
-    ? Math.max(0, p.dispensed - (p.elapsedDays || 0) * (p.daily || 1))
-    : null
-  const leftDays = leftPills != null ? Math.floor(leftPills / Math.max(1, p.daily || 1)) : null
+  const closed = c.status === 'closed'
+  const status = closed
+    ? c.resolution === 'confirm'
+      ? 'Người bệnh đã xác nhận'
+      : c.resolution === 'manual'
+        ? 'Nhân viên đóng có lý do'
+        : 'Đã đóng'
+    : states[c.status]
+  const stamp = closed ? when(c.closed) : c.taken ? 'Nhận lúc ' + when(c.taken) : '<b id="due"></b>'
+  const expanded = $('#vital-details')?.open && $('#vital-details').dataset.id === String(c.id)
   const clipBadge = c.audioClip
     ? c.audioClip.destroyedAt
       ? `<div class="d3-pill shredded">${icon('ShieldCheck', 14)} Kho D3: Đã hủy khóa C3 (${esc(c.audioClip.clipId)})</div>`
       : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} ${c.audioClip.origin === 'microphone' ? 'Nghe bản ghi micro' : 'Âm mẫu mô phỏng'} (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
     : ''
-  $('#detail').innerHTML =
-    `<div class="panel-title"><h2>Hồ sơ xử lý ca</h2><button class="case-id" data-do="timeline" data-id="${c.id}">#${code(c.id)} ${icon('ArrowUpRight', 15)}</button></div>
-    <div class="case-status-header p${c.priority}">
-      <div class="between">
-        <button data-do="person" data-id="${p.id}">${identity(p)}</button>
-        ${badge(c)}
-      </div>
-      <div class="case-status-meta">
-        <span><b>Vấn đề:</b> ${esc(c.issue)}</span>
-        <span class="sla-box">${c.status === 'closed' ? 'Đã đóng · ' + short(c.closed) : c.taken ? 'Đã tiếp nhận · ' + time(c.taken) : 'Hạn tiếp nhận: <b id="due"></b>'}</span>
-      </div>
+  $('#detail').innerHTML = `<div class="panel-title">
+      ${btn('back', 'Danh sách', 'ChevronLeft', 'back link')}
+      <button data-do="person" data-id="${p.id}">${identity(p)}</button>
+      <button class="case-id" data-do="timeline" data-id="${c.id}">${code(c.id)} ${icon('History', 16)}</button>
     </div>
     <div class="detail-body">
-    <div class="case-steps" aria-label="Tiến trình xử lý ca">
-      <span class="${stepIndex > 1 ? 'done' : 'active'}"><i>${stepIndex > 1 ? '✓' : '1'}</i>Tiếp nhận</span>
-      <span class="${stepIndex > 2 ? 'done' : stepIndex === 2 ? 'active' : ''}"><i>${stepIndex > 2 ? '✓' : '2'}</i>Gọi lại</span>
-      <span class="${stepIndex === 3 ? 'done' : ''}"><i>${stepIndex === 3 ? '✓' : '3'}</i>Đóng ca</span>
-    </div>
-    <div class="detail-actions" style="margin-bottom:14px">${actions(c)}</div>
-    <div class="clinical-snapshot">
-      <div><span>Bệnh nền</span><b>${esc(p.condition || 'Ngoại trú')}</b></div>
-      <div><span>Thuốc đang dùng</span><b class="${leftDays != null && leftDays < p.days ? 'warn-txt' : ''}">${esc(p.med || 'Chưa rõ')}${leftDays != null ? ' · còn ~' + leftDays + ' ngày' : ''}</b></div>
-      <div><span>Người thân khẩn</span><b>${p.relative ? esc(p.relativeName || 'Đã đăng ký') : 'Chưa đồng ý báo'}</b></div>
-      <div><span>Phụ trách ca</span><b>${c.taken ? 'ĐD. Minh Anh' : 'Chưa có người nhận'}</b></div>
-    </div>
-    <div id="live-clinical-telemetry" class="live-telemetry-slot"><small class="hint">Đang tải sinh hiệu, biểu đồ huyết áp & nhật ký xử lý…</small></div>
-    <div class="quote quote-p${c.priority}"><div class="quote-title">${icon('AudioLines', 17)} ${c.callId ? 'Lời kể trực tiếp của người bệnh' : 'Cảnh báo từ thiết bị đo'}</div><p>“${esc(c.quote)}”</p>
-      <button class="player" data-do="read" data-id="${c.id}" title="Đọc lại bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng tổng hợp'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Nghe lại lời kể</span></button>
-      ${clipBadge}
-    </div>
-    ${c.detail ? '<p class="hint" style="margin-bottom:12px">' + esc(c.detail) + '</p>' : ''}
-    ${summaryBox(c.callId, c.summary, c.summaryVerified)}
-    <div id="live-case-timeline" class="inline-timeline-slot"></div>
-    <div class="secondary-actions">
-      ${c.callId ? btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'btn', c.id) : btn('daily', 'Nhật ký số đo', 'Activity', 'btn', c.person)}
-      ${btn('person', 'Hồ sơ chi tiết', 'UserRound', 'btn', p.id)}
-      ${btn('timeline', 'Xem nhật ký ca', 'History', 'btn', c.id)}
-    </div>
+      <div class="case-topic">${badge(c)}<h2>${esc(c.issue)}</h2></div>
+      <div class="case-time">${icon('Clock3', 16)} <span>${status}</span><span>${stamp}</span></div>
+      <div class="quote"><div class="quote-title">${icon('AudioLines', 18)} ${c.callId ? 'Lời người bệnh' : 'Thông tin ghi nhận'} <time>${when(c.created)}</time></div>
+        <p>“${esc(c.quote)}”</p>
+        <button class="player" data-do="read" data-id="${c.id}" title="Đọc văn bản bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng trình duyệt'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lời kể</span></button>
+        ${clipBadge}
+      </div>
+      ${c.detail ? '<p class="hint case-note">' + esc(c.detail) + '</p>' : ''}
+      <div class="case-actions">${actions(c)}</div>
+      <div class="clinical-snapshot">
+        <div><span>Bệnh nền</span><b>${esc(p.condition || 'Chưa ghi nhận')}</b></div>
+        <div><span>Thuốc trong hồ sơ</span><b>${esc(p.med || 'Chưa rõ')}</b></div>
+        <div><span>Liên hệ khẩn</span><b>${p.relative ? esc(p.relativeName || 'Đã đăng ký') : 'Chưa đồng ý báo'}</b></div>
+        <div><span>Phụ trách ca</span><b>${esc(c.owner || (c.taken ? 'Đã tiếp nhận' : 'Chưa có người nhận'))}</b></div>
+      </div>
+      ${summaryBox(c.callId, c.summary, c.summaryVerified)}
+      <details id="vital-details" data-id="${c.id}" ${expanded ? 'open' : ''}>
+        <summary>${icon('HeartPulse', 18)} Sinh hiệu, huyết áp và lượng thuốc</summary>
+        <div id="live-clinical-telemetry"><small>Đang tải dữ liệu…</small></div>
+      </details>
+      <div id="live-case-timeline"></div>
+      <div class="secondary-actions">
+        ${btn('person', 'Hồ sơ chi tiết', 'UserRound', 'btn', p.id)}
+        ${btn('timeline', 'Xem nhật ký ca', 'History', 'btn', c.id)}
+        ${c.callId ? btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'btn', c.id) : btn('daily', 'Nhật ký số đo', 'Activity', 'btn', c.person)}
+      </div>
     </div>`
   deadline()
   enrichDetail(c)
 }
 async function enrichDetail(c) {
   const caseId = c.id
+  const current = $('#live-clinical-telemetry')
   try {
     const [prof, tl] = await Promise.all([api('people/' + c.person), api('cases/' + caseId)])
-    if (selected !== caseId) return
+    if (selected !== caseId || current !== $('#live-clinical-telemetry')) return
     const slot = $('#live-clinical-telemetry')
     if (slot && prof) {
       const v = prof.vitals
@@ -583,7 +501,9 @@ async function enrichDetail(c) {
         </div>`
       }
     }
-  } catch {}
+  } catch {
+    if (current?.isConnected) current.textContent = 'Không tải được dữ liệu. Mở hồ sơ để thử lại.'
+  }
 }
 function deadline() {
   const c = data.cases.find((c) => c.id === selected)
@@ -593,9 +513,9 @@ function deadline() {
     sec <= 0
       ? 'Quá hạn · ' + time(c.deadline)
       : sec < 600
-        ? pad(Math.floor(sec / 60)) + ':' + pad(sec % 60)
-        : when(c.deadline)
-  if (sec <= 0) $('#due').className = 'danger'
+        ? 'Còn ' + pad(Math.floor(sec / 60)) + ':' + pad(sec % 60) + ' để nhận ca'
+        : 'Hạn nhận ' + when(c.deadline)
+  $('#due').classList.toggle('danger', sec <= 0)
 }
 
 function modal(title, body, cls = '') {
@@ -708,14 +628,14 @@ function voiceOptionsHtml() {
   return `<label>Giọng đọc VNPT SmartVoice (3 miền)<select id="tts-region">${voices.map((v) => `<option value="${esc(v.id)}" ${v.id === currentRegion ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}</select></label>
   <label>Tốc độ đọc<select id="tts-speed"><option value="0.9" ${ttsSpeed === 0.9 ? 'selected' : ''}>0,9x · Chậm rõ cho người cao tuổi</option><option value="1" ${ttsSpeed === 1 ? 'selected' : ''}>1,0x · Chuẩn</option><option value="1.1" ${ttsSpeed === 1.1 ? 'selected' : ''}>1,1x · Nhanh nhẹ</option></select></label>`
 }
-function simulate() {
+async function simulate() {
+  const { people } = await api('state?page=phone')
   modal(
     'Mô phỏng cuộc gọi',
     `
-    <p class="sub">Thử nhanh tại đây hoặc <a href="/patient" target="_blank" rel="noopener"><b>mở màn hình Điện thoại chữ lớn cho Người cao tuổi (/patient) ↗</b></a>.</p>
-    <label>Người bệnh mẫu<select id="person">${data.people
-      .slice(0, 20)
-      .map((p) => `<option value="${p.id}">${p.name} · ${p.year}</option>`)
+    <p class="sub">Chọn hồ sơ mẫu để thử cuộc gọi. Bạn có thể gõ hoặc chọn câu trả lời có sẵn.</p>
+    <label>Người bệnh mẫu<select id="person">${people
+      .map((p) => `<option value="${p.id}">${esc(p.name)} · ${p.year}</option>`)
       .join('')}</select></label>
     <label class="toggle"><input type="checkbox" id="sound" ${sound ? 'checked' : ''}> Đọc lời trợ lý bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng trình duyệt'}</label>
     ${data.voice.tts ? voiceOptionsHtml() : ''}
@@ -774,7 +694,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
   const related = c.caseId || data.cases.find((x) => x.callId === c.id)?.id || c.parent
   const isCallback = Boolean(c.parent)
   const title = isCallback
-    ? 'Đang gọi tới ' + p.name + ' (#' + c.id + ')'
+    ? (active ? 'Đang gọi tới ' : 'Cuộc gọi lại · ') + esc(p.name) + ' (#' + c.id + ')'
     : 'Cuộc gọi hỏi thăm #' + c.id
   const who = active
     ? `<div class="between">${identity(p)}${ib('audio', sound ? 'Volume2' : 'VolumeX', sound ? 'Tắt đọc lời trợ lý' : 'Bật đọc lời trợ lý')}</div>`
@@ -799,20 +719,15 @@ function conversation(c, speak = false, highlightTurn = 0) {
         </div>
       </div>`
     : ''
-  const outboundMonitor =
-    isCallback && active
-      ? `<div class="outbound-monitor">
-          <div class="outbound-status"><i></i><b>Đã đổ chuông tới điện thoại Bác ${esc(p.name)}</b></div>
-          <small>Chờ người bệnh nghe máy và xác nhận. Màn hình này tự cập nhật trực tiếp theo câu trả lời của bác.</small>
-          <a class="btn primary wide" href="/patient?person=${c.person}" target="_blank" rel="noopener">${icon('PhoneCall', 17)} Mở điện thoại Bác ${esc(p.name)} để nghe máy ↗</a>
-        </div>`
-      : ''
+  const outboundMonitor = active
+    ? `<a class="phone-preview btn wide" href="/patient?person=${c.person}" target="_blank" rel="noopener">${icon('PhoneCall', 17)} Mở điện thoại của bác ${esc(p.name)} ${icon('SquareArrowOutUpRight', 15)}</a>`
+    : ''
   modal(
     title,
     `${who}
     <div class="brandname-banner">${icon('PhoneCall', 15)} <span><b>${esc(data.voiceBrandname || 'BV_NGOAITRU')}</b> · VNPT Voice Brandname · Hiện tên phòng khám trên máy người bệnh</span></div>
     ${outboundMonitor}
-    ${preCallBanner(p, c)}
+    ${active && c.phase !== 'verify' ? preCallBanner(p, c) : ''}
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
@@ -822,15 +737,16 @@ function conversation(c, speak = false, highlightTurn = 0) {
     ${
       active
         ? `<div class="${isCallback ? 'sim-helper-box' : ''}">
-    ${isCallback ? `<small class="sim-helper-title">Hoặc đóng vai Bác ${esc(p.name)} trả lời nhanh ngay tại đây (khi chỉ test trên 1 màn hình):</small>` : ''}
+    <small class="sim-helper-title">Trả lời mẫu nếu đang thử trên một màn hình</small>
     <div class="choices">${choices(p)
       .map((s, i) => btn('choice', esc(s), '', 'chip', i))
       .join('')}</div>
     <form id="reply"><input autocomplete="off" maxlength="500" id="text" required placeholder="Nhập lời Bác ${esc(p.name)} trả lời…" aria-label="Lời người nghe">
     ${ib('mic', 'Mic', 'Dùng micro cho dữ liệu giả lập')}<button aria-label="Gửi" class="btn primary">${icon('Send')}</button></form>
+    <div id="mic-note" role="status"></div>
     ${c.phase !== 'verify' && !isCallback ? '<label class="toggle"><input id="retain" type="checkbox"> Đồng ý lưu bản ghi lượt này nếu mở ca</label>' : ''}
     <div class="between bottom">
-      ${isCallback ? '<span></span>' : btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}
+      ${btn('emergency', 'Phím 5 · Báo khẩn', 'Siren', 'btn urgent')}
       <div class="actions">${canMiss ? btn('noanswer', 'Không bắt máy', 'ClockAlert', 'btn') : ''}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>
     </div></div>`
         : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>
@@ -847,17 +763,20 @@ function conversation(c, speak = false, highlightTurn = 0) {
   else $('.chat').scrollTop = $('.chat').scrollHeight
   if (active && !isCallback) $('#text').focus({ preventScroll: true })
   if (speak && sound && !isCallback) read(c.turns.at(-1).text)
-  if (active && isCallback) {
+  if (active) {
     callPollTimer = setInterval(async () => {
-      if (!dialog.open || !call || call.id !== c.id || busy) return
+      if (!dialog.open || !call || call.id !== c.id || busy || !$('.conversation')) return
       try {
         const latest = await api('calls/' + c.id)
         if (
+          dialog.open &&
+          !busy &&
+          call?.id === c.id &&
           latest?.call &&
           (latest.call.turns.length !== call.turns.length || latest.call.phase !== call.phase)
         ) {
           if (phases[latest.call.phase]) await refresh()
-          conversation(latest.call, false)
+          if (dialog.open && call?.id === c.id) conversation(latest.call, false)
         }
       } catch {}
     }, 1500)
@@ -1019,7 +938,9 @@ async function refresh(partial = false) {
   const ticket = ++seq
   const statePage = ['home', 'cases', 'people', 'history'].includes(page) ? page : 'home'
   const jobs = [
-    api('state?' + new URLSearchParams({ page: statePage, filter, level, q: query, index })),
+    api(
+      'state?' + new URLSearchParams({ page: statePage, filter, level, q: query, index, period }),
+    ),
   ]
   if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
     jobs.push(api(page === 'schedule' ? page + '?index=' + schedulePage : page))
@@ -1039,6 +960,7 @@ async function refresh(partial = false) {
   rows()
 }
 function filterRows() {
+  stopAudio()
   clearTimeout(searchTimer)
   seq++
   index = 1
@@ -1132,8 +1054,14 @@ async function run(action, id) {
     case 'go':
       await go(id)
       break
+    case 'allTime':
+      await go(page, filter)
+      break
     case 'metric':
-      await go(...id.split('-'))
+      {
+        const [target, tab] = id.split('-')
+        await go(target, tab, undefined, tab === 'closed' || target === 'history' ? '24h' : 'all')
+      }
       break
     case 'monitor':
       await monitor()
@@ -1458,10 +1386,7 @@ async function run(action, id) {
       break
     case 'setlevel':
       level = id
-      if ($('#level')) $('#level').value = level
-      document
-        .querySelectorAll('.prio-chip')
-        .forEach((c) => c.classList.toggle('active', c.dataset.id === level))
+      stopAudio()
       selected = null
       index = 1
       await refresh(true)
@@ -1471,29 +1396,29 @@ async function run(action, id) {
         query = ''
         $('#query').value = ''
       }
+      if (filter !== id) {
+        period = 'all'
+        $('.range')?.remove()
+      }
       filter = id
       selected = null
       stopAudio()
       index = 1
       await refresh(true)
       break
-    case 'search':
-    case 'filter': {
-      const tools = $('#tools')
-      if (!tools.hidden && !query && level === 'all' && tools.dataset.last === action) {
-        tools.hidden = true
-        break
-      }
-      tools.hidden = false
-      tools.dataset.last = action
-      $(action === 'search' ? '#query' : '#level').focus()
+    case 'reset':
+      await go(page)
       break
-    }
+    case 'back':
+      stopAudio()
+      $('.panels').classList.remove('view-case')
+      $('.queue .chosen')?.focus()
+      break
     case 'select':
       stopAudio()
       selected = n
       rows()
-      if (innerWidth <= 1130) $('#detail').scrollIntoView({ behavior: 'smooth', block: 'start' })
+      showDetail()
       break
     case 'read':
       if (reader) stopAudio()
@@ -1504,7 +1429,9 @@ async function run(action, id) {
       selected = n
       if (filter === 'new') filter = 'taken'
       await refresh()
-      toast('Minh Anh đã tiếp nhận ' + code(n))
+      if (selected !== n) await run('focus', id)
+      else showDetail()
+      toast('Đã tiếp nhận ' + code(n))
       break
     case 'timeline':
       await timeline(n)
@@ -1520,18 +1447,36 @@ async function run(action, id) {
       break
     }
     case 'focus': {
+      clearTimeout(searchTimer)
+      stopAudio()
       dialog.close()
       const { item } = await api('cases/' + n)
       page = 'cases'
+      period = 'all'
       filter = item.status === 'closed' ? 'closed' : 'open'
       selected = n
       index = 1
       level = 'all'
       query = code(n)
       await refresh()
-      if (innerWidth <= 1130) $('#detail').scrollIntoView()
+      showDetail()
       break
     }
+    case 'note':
+      modal(
+        'Ghi hỗ trợ · ' + code(n),
+        `<form id="support" data-id="${n}"><label>Việc đã làm hoặc cần theo dõi
+        <textarea required maxlength="500" placeholder="Ví dụ: Đã chuyển yêu cầu đổi lịch cho phòng khám."></textarea></label>
+        <p class="hint">Ghi chú được lưu vào nhật ký. Ca vẫn mở để gọi lại xác nhận.</p>
+        <button class="btn primary wide">Lưu ghi chú</button></form>`,
+      )
+      break
+    case 'save-note':
+      await api('cases/' + n + '/note', { note: $('#support textarea').value })
+      dialog.close()
+      await refresh(true)
+      toast('Đã lưu ghi chú cho ' + code(n))
+      break
     case 'manual':
       modal(
         'Đóng ' + code(n) + ' có lý do',
@@ -1543,11 +1488,11 @@ async function run(action, id) {
     case 'save':
       await api('cases/' + n + '/close', { note: $('textarea').value })
       dialog.close()
-      await refresh()
+      await run('focus', id)
       toast('Đã đóng ' + code(n))
       break
     case 'simulate':
-      simulate()
+      await simulate()
       break
     case 'start':
     case 'callback': {
@@ -1696,6 +1641,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('submit', (e) => {
   e.preventDefault()
   if (['login', 'dataset-search'].includes(e.target.id)) return
+  if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
   if (e.target.id === 'daily-entry') return dispatch('daily-save', e.target.dataset.id)
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
   if (e.target.id === 'roster-form') return dispatch('saveroster', '')
@@ -1728,16 +1674,11 @@ document.addEventListener('keydown', (e) => {
     stopAudio()
     selected = next.id
     rows()
+    if (!$('.panels').classList.contains('view-case') || innerWidth > 800)
+      $('.queue .chosen')?.focus()
   }
 })
 document.addEventListener('change', (e) => {
-  if (e.target.id === 'level') {
-    level = e.target.value
-    document
-      .querySelectorAll('.prio-chip')
-      .forEach((c) => c.classList.toggle('active', c.dataset.id === level))
-    filterRows()
-  }
   if (e.target.id === 'sound') {
     sound = e.target.checked
     localStorage.sound = sound
@@ -1766,20 +1707,20 @@ async function signIn() {
   if (current.localDemo) {
     return new Promise((resolve) => {
       modal(
-        'Chọn luồng sử dụng CareLoop × VNPT',
-        `<p class="sub">Chế độ demo nội bộ trên máy cá nhân — bấm 1 lần để vào thẳng từng vai trò mà không cần nhập mật khẩu.</p>
+        'Bạn muốn vào vai nào?',
+        `<p class="sub">CareLoop × VNPT · Chỉ dùng hồ sơ mẫu. Bản mô phỏng không gọi cấp cứu thật.</p>
         <div class="flow-picker">
           <button type="button" class="flow-card" data-pick-role="doctor">
             <span>${icon('Stethoscope', 22)}</span>
-            <div><b>Luồng 1A · Bác sĩ trực (Quản trị)</b><small>Toàn quyền: duyệt phác đồ C4, hủy khóa ghi âm C3, kiểm thử API VNPT thật.</small></div>
+            <div><b>Bác sĩ trực</b><small>Toàn quyền: duyệt phác đồ C4, hủy khóa ghi âm C3, kiểm thử API VNPT thật.</small></div>
           </button>
           <button type="button" class="flow-card" data-pick-role="nurse">
             <span>${icon('UserRoundCheck', 22)}</span>
-            <div><b>Luồng 1B · Điều dưỡng trực</b><small>Tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày.</small></div>
+            <div><b>Điều dưỡng trực</b><small>Tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày.</small></div>
           </button>
           <a class="flow-card" href="/patient">
             <span>${icon('PhoneCall', 22)}</span>
-            <div><b>Luồng 2 · Khách hàng / Điện thoại Người bệnh</b><small>Màn hình điện thoại chữ lớn: VNPT SmartVoice 3 miền, Phím 5 báo khẩn, tự đổ chuông khi điều dưỡng gọi lại.</small></div>
+            <div><b>Điện thoại người bệnh</b><small>Màn hình điện thoại chữ lớn: VNPT SmartVoice 3 miền, Phím 5 báo khẩn, tự đổ chuông khi điều dưỡng gọi lại.</small></div>
           </a>
         </div>`,
       )

@@ -186,3 +186,48 @@ test('Phân trang, lọc, tổng số, phiên bản và nhật ký độc lập'
   assert.equal(v.timeline(id).events.length, 3)
   assert.equal(v.state({ level: '0' }).total, 2)
 })
+
+test('Ca khẩn không bị ẩn khi lọc, nhận đúng người và ghi hỗ trợ không đóng ca', (t) => {
+  const s = createStore()
+  t.after(() => s.db.close())
+  const v = createViews(s.db)
+  const actor = { sub: 'Bác sĩ trực', role: 'doctor' }
+  const first = v.state({ level: '2' }).urgent.first
+  assert(first)
+  const call = s.start(1)
+  const id = s.respond(call.id, '5', 1).caseId
+  assert.deepEqual(
+    { ...v.state({ page: 'cases', filter: 'closed', q: 'khong-khop' }).urgent },
+    {
+      total: 2,
+      waiting: 2,
+      first,
+    },
+  )
+  assert.throws(() => s.addCaseNote(id, 'Chưa nhận', actor))
+  s.take(first, actor)
+  assert.equal(v.state().cases[0].id, id)
+  assert.equal(v.timeline(first).item.owner, actor.sub)
+  assert.throws(() => s.addCaseNote(first, '   ', actor))
+  s.addCaseNote(first, 'Đang xác minh', actor)
+  assert.equal(v.timeline(first).events[0].action, 'support')
+  assert.equal(v.timeline(first).item.status, 'taken')
+  s.close(first, 'Đã chuyển giao cho bác sĩ', actor)
+  assert.equal(v.timeline(first).item.resolution, 'manual')
+  assert.throws(() => s.addCaseNote(first, 'Đã đóng', actor))
+  assert.equal(v.state({ filter: 'closed', period: '24h' }).total, v.state().values.at(-1)[3])
+  assert.equal(v.state({ page: 'history', period: '24h' }).total, v.state().values.at(-1)[0])
+})
+test('Điện thoại nhận cuộc gọi của hồ sơ ngoài trang đầu dù đã có 21 cuộc gọi mới', (t) => {
+  const s = createStore()
+  t.after(() => s.db.close())
+  const v = createViews(s.db)
+  const call = s.start(57)
+  for (let i = 0; i < 21; i++) s.start(1)
+  const phone = v.state({ page: 'phone', person: '57' })
+  assert.equal(phone.calls[0].id, call.id)
+  assert.equal(phone.people.length, 60)
+  assert(!('med' in phone.people[0]))
+  s.end(call.id)
+  assert.equal(v.state({ page: 'phone', person: 57 }).calls.length, 0)
+})

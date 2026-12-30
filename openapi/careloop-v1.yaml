@@ -88,6 +88,10 @@ paths:
   /api/state:
     get:
       summary: Bảng tổng quan ca trực, người bệnh và lịch sử gọi
+      parameters:
+        - {in: query, name: page, schema: {type: string, enum: [home, cases, history, people, phone]}}
+        - {in: query, name: person, schema: {type: integer}, description: Hồ sơ mẫu nhận cuộc gọi trên trang phone}
+        - {in: query, name: period, schema: {type: string, enum: [all, 24h]}, description: Lọc ca đã đóng hoặc lịch sử gọi}
       security: [{ bearerAuth: ['cases:read'] }]
       responses:
         '200': { description: Dữ liệu phân trang theo bộ lọc }
@@ -159,6 +163,25 @@ paths:
       security: [{ bearerAuth: ['cases:write'] }]
       responses:
         '200': { description: Đã nhận ca }
+
+  /api/cases/{id}/note:
+    post:
+      summary: Ghi việc đã hỗ trợ vào nhật ký và giữ nguyên trạng thái ca
+      security: [{ bearerAuth: ['cases:write'] }]
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [note]
+              properties:
+                note: {type: string, minLength: 1, maxLength: 500}
+      responses:
+        '200': { description: Đã lưu ghi chú }
+        '409': { description: Ca chưa nhận hoặc đã đóng }
 
   /api/cases/{id}/close:
     post:
