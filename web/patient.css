@@ -135,29 +135,43 @@ body {
   padding: 18px 12px 32px;
 }
 .phone-shell {
-  width: min(460px, 100%);
-  background: #101b2e;
-  border-radius: 36px;
-  padding: 12px;
-  box-shadow: 0 22px 54px rgba(15, 31, 61, 0.22);
+  width: min(450px, 100%);
+  background: linear-gradient(145deg, #1b2a47, #0b1324);
+  border-radius: 40px;
+  padding: 13px;
+  box-shadow:
+    0 28px 65px rgba(11, 25, 48, 0.28),
+    inset 0 1px 1px rgba(255, 255, 255, 0.2);
 }
 .phone-screen {
   background: #ffffff;
-  border-radius: 26px;
+  border-radius: 28px;
   overflow: hidden;
-  min-height: 650px;
+  min-height: 660px;
   display: flex;
   flex-direction: column;
 }
 .status-bar {
+  position: relative;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 20px;
-  background: #0d2244;
+  padding: 11px 22px;
+  background: #0b1b36;
   color: #edf4ff;
   font-size: 13px;
   font-weight: 650;
+}
+.status-bar::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 68px;
+  height: 16px;
+  border-radius: 999px;
+  background: #050b16;
 }
 .caller-header {
   background: linear-gradient(135deg, #1248ba, #0d6d96);
@@ -325,9 +339,9 @@ body {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 62px;
+  min-height: 64px;
   padding: 14px 18px;
-  border-radius: 16px;
+  border-radius: 18px;
   border: 2px solid transparent;
   font: inherit;
   font-size: 18.5px;
@@ -335,6 +349,13 @@ body {
   cursor: pointer;
   text-align: center;
   line-height: 1.3;
+  transition:
+    transform 0.14s ease,
+    box-shadow 0.14s ease,
+    background 0.14s ease;
+}
+.big-btn:active {
+  transform: scale(0.985);
 }
 .big-btn:disabled {
   opacity: 0.6;

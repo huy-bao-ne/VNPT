@@ -204,30 +204,64 @@ function metrics() {
     [
       'Clock3',
       'Chờ tiếp nhận',
-      urgentCount ? `${urgentCount} ca khẩn đang mở` : 'Cần điều dưỡng nhận',
+      urgentCount ? `${urgentCount} ca khẩn đang mở` : 'Cần tiếp nhận',
+      'SLA 90s',
       'cases',
       'new',
       1,
       'amber',
+      Math.min(100, latest[1] * 10),
     ],
-    ['Activity', 'Đang xử lý', 'Đang theo dõi & gọi lại', 'cases', 'taken', 2, 'blue'],
-    ['CircleCheckBig', 'Đã đóng ca', 'Xác nhận an toàn (24h)', 'cases', 'closed', 3, 'green'],
-    ['PhoneCall', 'Tổng cuộc gọi', '60 bệnh nhân ngoại trú', 'history', 'open', 0, 'slate'],
+    [
+      'Activity',
+      'Đang xử lý',
+      'Đang hỗ trợ & gọi lại',
+      'Đang trực',
+      'cases',
+      'taken',
+      2,
+      'blue',
+      Math.min(100, latest[2] * 12),
+    ],
+    [
+      'CircleCheckBig',
+      'Đã đóng ca',
+      'Xác nhận an toàn',
+      '24 giờ',
+      'cases',
+      'closed',
+      3,
+      'green',
+      Math.min(100, latest[3] * 8),
+    ],
+    [
+      'PhoneCall',
+      'Tổng cuộc gọi',
+      '60 hồ sơ ngoại trú',
+      'Hôm nay',
+      'history',
+      'open',
+      0,
+      'slate',
+      Math.min(100, latest[0] * 3),
+    ],
   ]
   return (
     '<section class="metrics">' +
     list
       .map(
-        ([i, label, sub, target, tab, idx, tone]) =>
+        ([i, label, sub, tag, target, tab, idx, tone, pct]) =>
           `<button data-do="metric" data-id="${target}-${tab}" class="card kpi-card tone-${tone}">
             <div class="kpi-head">
               <span class="kpi-icon">${icon(i, 18)}</span>
               <span class="kpi-label">${label}</span>
+              <span class="kpi-tag">${tag}</span>
             </div>
             <div class="kpi-body">
               <strong class="kpi-num">${pad(latest[idx])}</strong>
               <small class="kpi-sub">${sub}</small>
             </div>
+            <div class="kpi-bar"><i style="width:${Math.max(12, pct)}%"></i></div>
           </button>`,
       )
       .join('') +
@@ -268,9 +302,9 @@ function shiftStatusBar() {
         <span class="status-dot"></span>
         <div><strong>${headline}</strong><span>${desc}</span></div>
       </div>
-      <div class="actions" style="flex-wrap:wrap">
+      <div class="actions status-actions">
         ${focusCase ? btn('select', urgentNew.length ? 'Xử lý ngay' : 'Xem ca khẩn', 'ArrowRight', urgentNew.length ? 'btn urgent' : 'btn', focusCase.id) : ''}
-        <a class="btn" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall', 15)} Điện thoại Người bệnh</a>
+        <a class="btn" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall', 15)} Điện thoại BN</a>
         ${switchBtn}
       </div>
     </div>
@@ -442,9 +476,9 @@ function detail() {
     </div>
     <div class="detail-body">
     <div class="case-steps" aria-label="Tiến trình xử lý ca">
-      <span class="${stepIndex > 1 ? 'done' : 'active'}">1. Tiếp nhận</span>
-      <span class="${stepIndex > 2 ? 'done' : stepIndex === 2 ? 'active' : ''}">2. Gọi lại</span>
-      <span class="${stepIndex === 3 ? 'done' : ''}">3. Đóng ca</span>
+      <span class="${stepIndex > 1 ? 'done' : 'active'}"><i>${stepIndex > 1 ? '✓' : '1'}</i>Tiếp nhận</span>
+      <span class="${stepIndex > 2 ? 'done' : stepIndex === 2 ? 'active' : ''}"><i>${stepIndex > 2 ? '✓' : '2'}</i>Gọi lại</span>
+      <span class="${stepIndex === 3 ? 'done' : ''}"><i>${stepIndex === 3 ? '✓' : '3'}</i>Đóng ca</span>
     </div>
     <div class="detail-actions" style="margin-bottom:14px">${actions(c)}</div>
     <div class="clinical-snapshot">
