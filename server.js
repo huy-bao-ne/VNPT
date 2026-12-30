@@ -58,7 +58,7 @@ const voice = voiceClient(env),
   vnpt = createVnptEcosystem(env),
   upload = limiter(8),
   ai = limiter(jobs ? maxPendingTurns : 4)
-const { tokens, authorize, secure, login } = access(env)
+const { tokens, authorize, secure, localDemo, login } = access(env)
 const ocr = limiter(1)
 const reviews = new Map()
 setInterval(() => {
@@ -287,7 +287,7 @@ const server = http.createServer(async (req, res) => {
       try {
         actor = authorize(req, 'cases:read')
       } catch {}
-      return send(200, { secure, role: actor?.role || null })
+      return send(200, { secure, localDemo, role: actor?.role || null })
     }
     if (req.method === 'POST' && url === '/api/logout') {
       res.setHeader('Set-Cookie', 'careloop=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')

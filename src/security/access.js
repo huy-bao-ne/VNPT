@@ -8,20 +8,32 @@ export function access(env) {
     doctor: env.CARELOOP_DOCTOR_PASSWORD,
     device_gateway: env.CARELOOP_DEVICE_PASSWORD,
   }
-  const secure = !!(
-    (env.BIND_HOST && !['127.0.0.1', 'localhost', '::1'].includes(env.BIND_HOST)) ||
-    env.DATABASE_URL ||
-    env.REDIS_URL ||
-    env.CARELOOP_SECURE === '1' ||
-    Object.values(passwords).some(Boolean) ||
-    Object.keys(env).some((k) => k.startsWith('VNPT_') && /(TOKEN|API_KEY)$/.test(k) && env[k])
+  const loopbackHost = !env.BIND_HOST || ['127.0.0.1', 'localhost', '::1'].includes(env.BIND_HOST)
+  const localDemo = Boolean(
+    env.CARELOOP_LOCAL_DEMO === '1' &&
+    env.CARELOOP_SECURE !== '1' &&
+    loopbackHost &&
+    !env.DATABASE_URL &&
+    !env.REDIS_URL,
   )
+  const secure =
+    !localDemo &&
+    Boolean(
+      !loopbackHost ||
+      env.DATABASE_URL ||
+      env.REDIS_URL ||
+      env.CARELOOP_SECURE === '1' ||
+      Object.values(passwords).some(Boolean) ||
+      Object.keys(env).some((k) => k.startsWith('VNPT_') && /(TOKEN|API_KEY)$/.test(k) && env[k]),
+    )
+  const isLoopback = (addr) => ['127.0.0.1', '::1', '::ffff:127.0.0.1', 'loopback'].includes(addr)
   const tokens = createTokenManager(env.CARELOOP_JWT_SECRET || randomBytes(32))
   const failures = new Map()
   function login(data, address) {
     const role = data.role || 'nurse'
     if (!Object.hasOwn(passwords, role)) throw fault(403, 'Vai trò không hợp lệ.')
-    if (secure || role !== 'nurse') {
+    const demoBypass = localDemo && (role === 'nurse' || role === 'doctor') && isLoopback(address)
+    if (!demoBypass && (secure || role !== 'nurse')) {
       const f = failures.get(address)
       if (f?.until > Date.now() && f.n >= 10) throw fault(429, 'Thử lại sau 1 phút.')
       const pass = Buffer.from(passwords[role] || '')
@@ -58,5 +70,5 @@ export function access(env) {
       throw fault(result.reason === 'forbidden' ? 403 : 401, 'Phiên hết hạn hoặc không đủ quyền.')
     return result.claims
   }
-  return { secure, tokens, login, authorize }
+  return { secure, localDemo, tokens, login, authorize }
 }

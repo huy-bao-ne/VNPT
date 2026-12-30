@@ -1831,6 +1831,48 @@ body:has(dialog[open]) {
 .detail-actions .btn + .btn {
   margin-top: 8px;
 }
+.flow-picker {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+}
+.flow-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  text-decoration: none;
+  color: var(--ink);
+  background: #f8fbff;
+  border: 1.5px solid #d5e2f8;
+  border-radius: 13px;
+  padding: 14px;
+  cursor: pointer;
+}
+.flow-card:hover {
+  background: #eef4ff;
+  border-color: var(--blue);
+}
+.flow-card > span {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #e5eeff;
+  color: var(--blue);
+  flex-shrink: 0;
+}
+.flow-card b {
+  display: block;
+  font-size: 14.5px;
+  margin-bottom: 3px;
+}
+.flow-card small {
+  margin: 0;
+  line-height: 1.45;
+}
 a.btn,
 a.nav {
   text-decoration: none;

@@ -1350,12 +1350,32 @@ async function run(action, id) {
           .join(''),
       )
       break
+    case 'switchrole':
+      await api('auth/token', { role: id })
+      location.reload()
+      break
     case 'profile':
       modal(
-        'Tài khoản mô phỏng',
-        `<h3>${session.role === 'doctor' ? 'Bác sĩ trực' : 'Điều dưỡng Minh Anh'}</h3><p>Phòng khám Ngoại trú · Đang trực</p>` +
+        'Chuyển vai trò & luồng sử dụng',
+        `<h3>${session.role === 'doctor' ? 'Bác sĩ trực (Quản trị)' : 'Điều dưỡng Minh Anh'}</h3><p>Phòng khám Ngoại trú · Đang trực</p>` +
           btn('mine', 'Xem các ca đang xử lý', 'Inbox', 'btn wide') +
-          (session.secure ? btn('logout', 'Đăng xuất', '', 'link wide') : ''),
+          (session.localDemo
+            ? btn(
+                'switchrole',
+                session.role === 'doctor'
+                  ? 'Chuyển sang Điều dưỡng trực'
+                  : 'Chuyển sang Bác sĩ trực (Quản trị)',
+                'UserRoundCheck',
+                'btn primary wide',
+                session.role === 'doctor' ? 'nurse' : 'doctor',
+              )
+            : '') +
+          `<a class="btn wide" href="/patient" target="_blank" rel="noopener" style="margin-top:8px">${icon('PhoneCall')} Mở Luồng 2 · Điện thoại Người bệnh</a>` +
+          (session.secure
+            ? btn('logout', 'Đăng xuất', '', 'link wide')
+            : session.localDemo
+              ? btn('logout', 'Quay lại chọn luồng', '', 'link wide')
+              : ''),
       )
       break
     case 'mine':
@@ -1445,9 +1465,45 @@ window.speechSynthesis?.getVoices()
 async function signIn() {
   const current = await api('session')
   if (current.role) return current
-  if (!current.secure) {
+  if (!current.secure && !current.localDemo) {
     await api('auth/token', { role: 'nurse' })
     return { ...current, role: 'nurse' }
+  }
+  if (current.localDemo) {
+    return new Promise((resolve) => {
+      modal(
+        'Chọn luồng sử dụng CareLoop × VNPT',
+        `<p class="sub">Chế độ demo nội bộ trên máy cá nhân — bấm 1 lần để vào thẳng từng vai trò mà không cần nhập mật khẩu.</p>
+        <div class="flow-picker">
+          <button type="button" class="flow-card" data-pick-role="doctor">
+            <span>${icon('Stethoscope', 22)}</span>
+            <div><b>Luồng 1A · Bác sĩ trực (Quản trị)</b><small>Toàn quyền: duyệt phác đồ C4, hủy khóa ghi âm C3, kiểm thử API VNPT thật.</small></div>
+          </button>
+          <button type="button" class="flow-card" data-pick-role="nurse">
+            <span>${icon('UserRoundCheck', 22)}</span>
+            <div><b>Luồng 1B · Điều dưỡng trực</b><small>Tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày.</small></div>
+          </button>
+          <a class="flow-card" href="/patient">
+            <span>${icon('PhoneCall', 22)}</span>
+            <div><b>Luồng 2 · Khách hàng / Điện thoại Người bệnh</b><small>Màn hình điện thoại chữ lớn: VNPT SmartVoice 3 miền, Phím 5 báo khẩn, tự đổ chuông khi điều dưỡng gọi lại.</small></div>
+          </a>
+        </div>`,
+      )
+      dialog.querySelector('[data-do=dismiss]')?.remove()
+      dialog.oncancel = (e) => e.preventDefault()
+      dialog.querySelectorAll('[data-pick-role]').forEach((b) => {
+        b.onclick = async () => {
+          try {
+            const result = await api('auth/token', { role: b.dataset.pickRole })
+            dialog.oncancel = null
+            dialog.close()
+            resolve({ ...current, role: result.role })
+          } catch (err) {
+            toast(err.message)
+          }
+        }
+      })
+    })
   }
   return new Promise((resolve) => {
     modal(

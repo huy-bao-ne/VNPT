@@ -126,6 +126,13 @@ test('No anonymous API access or self-issued doctor token', () => {
     () => a.authorize({ headers: { authorization: 'Bearer ' + token } }, 'governance:write'),
     { status: 403 },
   )
+  // CARELOOP_LOCAL_DEMO=1 chỉ cho phép chọn vai trò nhanh trên loopback khi không bật CARELOOP_SECURE=1 / BIND_HOST công khai
+  const demo = access({ CARELOOP_LOCAL_DEMO: '1', VNPT_TTS_ACCESS_TOKEN: 'tok' })
+  assert.equal(demo.localDemo, true)
+  assert.equal(demo.login({ role: 'doctor' }, '127.0.0.1').role, 'doctor')
+  assert.throws(() => demo.login({ role: 'doctor' }, '10.0.0.5'), { status: 401 })
+  assert.equal(access({ CARELOOP_LOCAL_DEMO: '1', BIND_HOST: '0.0.0.0' }).localDemo, false)
+  assert.equal(access({ CARELOOP_LOCAL_DEMO: '1', CARELOOP_SECURE: '1' }).localDemo, false)
 })
 test('D3 round-trips submitted PCM. Patient opt-out prevents sealing.', (t) => {
   const s = createStore(':memory:', false)

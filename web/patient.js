@@ -552,9 +552,9 @@ document.addEventListener('submit', async (e) => {
 async function boot() {
   try {
     const s = await api('session')
-    if (!s.role && !s.secure) {
+    if (!s.role && (!s.secure || s.localDemo)) {
       await api('auth/token', { role: 'nurse' })
-      state.session = { secure: false, role: 'nurse' }
+      state.session = { ...s, role: 'nurse' }
     } else {
       state.session = s
     }
