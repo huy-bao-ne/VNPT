@@ -13,7 +13,11 @@ import { assess } from './src/safety.js'
 import { createTokenManager } from './src/security/tokens.js'
 import { createEmergencyVault } from './src/security/emergency-vault.js'
 import { createMetricsRegistry } from './src/observability/metrics.js'
-import { runLiveBenchmark, ARCHITECTURE_27 } from './src/observability/benchmark.js'
+import {
+  runLiveBenchmark,
+  ARCHITECTURE_27,
+  getDatasetsCatalog,
+} from './src/observability/benchmark.js'
 import { createVnptEcosystem } from './src/vnpt/ecosystem.js'
 
 const root = fileURLToPath(new URL('./', import.meta.url))
@@ -392,12 +396,16 @@ const server = http.createServer(async (req, res) => {
           '/api/vnpt',
         )
       }
+      if (url === '/api/datasets') {
+        return send(200, getDatasetsCatalog(params.name), '/api/datasets')
+      }
       if (url === '/api/benchmark') {
         return send(
           200,
           {
             report: runLiveBenchmark(),
             architecture: ARCHITECTURE_27,
+            datasetsCatalog: getDatasetsCatalog(),
             telemetry: metrics.snapshot(),
             security: { tokens: tokens.stats(), s4RamVault: emergencyVault.stats() },
           },
@@ -543,7 +551,9 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/calls')
         return send(201, await startCallSession(data.person, data.parent), '/api/calls')
 
-      const m = url.match(/^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|take|close)$/)
+      const m = url.match(
+        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|close)$/,
+      )
       if (m) {
         const id = Number(m[2])
         switch (m[1] + '/' + m[3]) {
@@ -561,6 +571,12 @@ const server = http.createServer(async (req, res) => {
             tokens.closeCallSession(id)
             return send(200, out, '/api/calls/no-answer')
           }
+          case 'calls/emergency-context':
+            return send(
+              200,
+              await mutate('handleEmergencyContext', [id, data.scenario], true),
+              '/api/calls/emergency',
+            )
           case 'cases/take': {
             authorize(req, 'cases:write')
             const out = await mutate('take', [id], true)

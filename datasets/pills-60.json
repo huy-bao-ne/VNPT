@@ -1,0 +1,422 @@
+[
+  {
+    "id": 1,
+    "personId": 1,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Amlodipin thôi cháu ơi."
+  },
+  {
+    "id": 2,
+    "personId": 2,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Losartan bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 3,
+    "personId": 3,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 15 viên Metformin, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 4,
+    "personId": 4,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 5,
+    "personId": 5,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 6,
+    "personId": 6,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Perindopril cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 7,
+    "personId": 7,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Furosemid thôi cháu ơi."
+  },
+  {
+    "id": 8,
+    "personId": 8,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Gliclazid bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 9,
+    "personId": 9,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 12 viên Valsartan, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 10,
+    "personId": 10,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 11,
+    "personId": 11,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Paracetamol đếm thấy còn hai viên."
+  },
+  {
+    "id": 12,
+    "personId": 12,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Metformin cũ mới lại đếm tới 78 viên lận."
+  },
+  {
+    "id": 13,
+    "personId": 13,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Amlodipin thôi cháu ơi."
+  },
+  {
+    "id": 14,
+    "personId": 14,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Losartan bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 15,
+    "personId": 15,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 13 viên Valsartan, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 16,
+    "personId": 16,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 17,
+    "personId": 17,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 18,
+    "personId": 18,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Gliclazid cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 19,
+    "personId": 19,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Empagliflozin thôi cháu ơi."
+  },
+  {
+    "id": 20,
+    "personId": 20,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Bisoprolol bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 21,
+    "personId": 21,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 19 viên Furosemid, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 22,
+    "personId": 22,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 23,
+    "personId": 23,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 24,
+    "personId": 24,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Tiotropium cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 25,
+    "personId": 25,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Amlodipin thôi cháu ơi."
+  },
+  {
+    "id": 26,
+    "personId": 26,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Losartan bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 27,
+    "personId": 27,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 14 viên Valsartan, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 28,
+    "personId": 28,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 29,
+    "personId": 29,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 30,
+    "personId": 30,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Gliclazid cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 31,
+    "personId": 31,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Empagliflozin thôi cháu ơi."
+  },
+  {
+    "id": 32,
+    "personId": 32,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Bisoprolol bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 33,
+    "personId": 33,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 9 viên Furosemid, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 34,
+    "personId": 34,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 35,
+    "personId": 35,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 36,
+    "personId": 36,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Tiotropium cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 37,
+    "personId": 37,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Amlodipin thôi cháu ơi."
+  },
+  {
+    "id": 38,
+    "personId": 38,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Losartan bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 39,
+    "personId": 39,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 15 viên Valsartan, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 40,
+    "personId": 40,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 41,
+    "personId": 41,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 42,
+    "personId": 42,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Gliclazid cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 43,
+    "personId": 43,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Empagliflozin thôi cháu ơi."
+  },
+  {
+    "id": 44,
+    "personId": 44,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Bisoprolol bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 45,
+    "personId": 45,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 10 viên Furosemid, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 46,
+    "personId": 46,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 47,
+    "personId": 47,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 48,
+    "personId": 48,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Tiotropium cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 49,
+    "personId": 49,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Amlodipin thôi cháu ơi."
+  },
+  {
+    "id": 50,
+    "personId": 50,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Losartan bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 51,
+    "personId": 51,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 16 viên Valsartan, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 52,
+    "personId": 52,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 53,
+    "personId": 53,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 54,
+    "personId": 54,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Gliclazid cũ mới lại đếm tới 48 viên lận."
+  },
+  {
+    "id": 55,
+    "personId": 55,
+    "caseType": "low_digit",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Bác đếm kỹ rồi, còn 2 viên Empagliflozin thôi cháu ơi."
+  },
+  {
+    "id": 56,
+    "personId": 56,
+    "caseType": "low_words",
+    "expectedOutcome": "Sắp hết thuốc",
+    "text": "Trên vỉ Bisoprolol bác đếm chỉ còn ba viên nữa là hết."
+  },
+  {
+    "id": 57,
+    "personId": 57,
+    "caseType": "sufficient",
+    "expectedOutcome": "ask",
+    "text": "Bác vừa kiểm lại còn 11 viên Furosemid, chắc đủ tới ngày khám."
+  },
+  {
+    "id": 58,
+    "personId": 58,
+    "caseType": "missing_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác đếm còn bốn viên nhưng mắt mờ không đọc rõ tên trên vỉ."
+  },
+  {
+    "id": 59,
+    "personId": 59,
+    "caseType": "wrong_drug_name",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác cầm vỉ Amlodipin đếm thấy còn hai viên."
+  },
+  {
+    "id": 60,
+    "personId": 60,
+    "caseType": "exceeds_dispensed",
+    "expectedOutcome": "Cần đối chiếu đơn thuốc",
+    "text": "Bác gộp hai hộp Tiotropium cũ mới lại đếm tới 48 viên lận."
+  }
+]

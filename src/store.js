@@ -146,6 +146,36 @@ export function flushOutbox(db, now = Date.now()) {
         1,
         `Cảnh báo từ thiết bị đo tại nhà (${data.source}): ${data.issue} · ${data.reading}.`,
       )
+    } else if (job.topic === 'urgent.callback_2m') {
+      notify.run(
+        now,
+        'Lịch gọi lại 2 phút (S4)',
+        DEFAULT_ROSTER.primaryNurse,
+        job.refId,
+        data.callId || null,
+        1,
+        `Có người bên cạnh đang gọi 115 cho CA-${String(job.refId).padStart(4, '0')}: đã nhường đường dây, người trực gọi lại sau 2 phút.`,
+      )
+    } else if (job.topic === 'urgent.dropped_45s') {
+      notify.run(
+        now,
+        'Rớt máy khẩn 45s (S4)',
+        DEFAULT_ROSTER.primaryNurse,
+        job.refId,
+        data.callId || null,
+        1,
+        `Rớt máy khi đang khẩn CA-${String(job.refId).padStart(4, '0')}: yêu cầu người trực gọi lại trong 45 giây không chờ người bệnh gọi.`,
+      )
+    } else if (job.topic === 'urgent.alone_bridge') {
+      notify.run(
+        now,
+        'Nối dây trực & 115 (S4)',
+        `${DEFAULT_ROSTER.primaryNurse} · ${DEFAULT_ROSTER.healthStation}`,
+        job.refId,
+        data.callId || null,
+        1,
+        `Người bệnh ở một mình CA-${String(job.refId).padStart(4, '0')}: giữ máy nối điều dưỡng trực gọi 115 và báo trạm y tế gần nhất.`,
+      )
     }
     mark.run(now, job.id)
   }
@@ -1079,6 +1109,62 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     })
   }
 
+  // 5 tình huống xử lý khi người bệnh gặp nguy hiểm theo Bảng Mục 5.1 & Hình 7.
+  function handleEmergencyContext(callId, scenario) {
+    return tx(() => {
+      const c = getCall(callId)
+      const cs = one('SELECT * FROM cases WHERE callId=?', callId)
+      expect(cs && cs.priority === 0, 'Chỉ áp dụng cho cuộc gọi đang có ca khẩn cấp.', 409)
+      const now = clock()
+      let reply, logNote, topic
+      switch (scenario) {
+        case 'someone_calling_115':
+          reply =
+            'Dạ, cháu xin kết thúc cuộc gọi ngay để nhường đường dây cho nhà mình gọi 115. Điều dưỡng trực sẽ gọi lại kiểm tra sau 2 phút ạ.'
+          logNote =
+            'Có người bên cạnh đang gọi 115 · Đã nhường đường dây, hẹn điều dưỡng gọi lại sau 2 phút.'
+          topic = 'urgent.callback_2m'
+          break
+        case 'alone':
+          reply =
+            'Cháu đang giữ đường dây với bác và nối điều dưỡng trực vào ngay. Người trực sẽ gọi 115 theo địa chỉ của bác và báo người thân gần nhất cùng trạm y tế.'
+          logNote =
+            'Người bệnh ở một mình · Giữ đường dây nối người trực, gọi 115 địa phương và báo trạm y tế.'
+          topic = 'urgent.alone_bridge'
+          break
+        case 'dropped':
+          reply =
+            '[S4] Phát hiện rớt máy trong ca khẩn · Đã gửi lệnh yêu cầu người trực gọi lại trong 45 giây không chờ người bệnh gọi.'
+          logNote =
+            'Rớt máy khi đang khẩn · S4 giữ địa chỉ trong RAM, yêu cầu người trực gọi lại trong 45 giây.'
+          topic = 'urgent.dropped_45s'
+          break
+        case 'no_answer_45s':
+          reply =
+            'Bác gọi ngay số cấp cứu 115 giúp cháu nhé. Hệ thống S4 đã chuyển tiếp cảnh báo tới người trực dự phòng và trạm y tế địa phương.'
+          logNote =
+            'Quá 45 giây chưa có người nhận · Trợ lý đọc số 115 cho người bệnh, S4 báo người dự phòng và trạm y tế.'
+          topic = 'urgent.backup'
+          break
+        default:
+          throw Object.assign(new Error('Tình huống xử lý khẩn không hợp lệ.'), { status: 400 })
+      }
+      c.turns.push(msg('bot', reply))
+      run('UPDATE calls SET turns=? WHERE id=?', JSON.stringify(c.turns), callId)
+      event(cs.id, now, 's4_' + scenario, logNote)
+      enqueueOutbox(now, topic, cs.id, { callId, scenario })
+      if (scenario === 'no_answer_45s') {
+        run(
+          "INSERT OR IGNORE INTO events(caseId,at,action,note) VALUES(?,?,'backup','Báo người trực dự phòng và trạm y tế (mô phỏng)')",
+          cs.id,
+          now,
+        )
+      }
+      flushOutbox(db, now)
+      return { ...getCall(callId), caseId: cs.id, scenario, logNote }
+    })
+  }
+
   function applySmartReader(personId, parsed, mode = 'vnpt_sandbox') {
     return tx(() => {
       const p = profile(personId)
@@ -1181,6 +1267,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now) {
     updateGovernance,
     applySmartReader,
     recordVnptEvent,
+    handleEmergencyContext,
     take: (id) => tx(() => take(id, clock())),
     close: (id, note) =>
       tx(() => {

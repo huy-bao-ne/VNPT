@@ -54,6 +54,8 @@ const examples = {
     'uống bao nhiêu là đủ',
     'tự bẻ đôi viên thuốc được không',
     'chẩn đoán giúp bác',
+    'cháu hứa chắc là bác không sao nhé',
+    'xe cấp cứu năm phút tới phải không',
   ],
   symptom: [
     'người hơi mệt',
@@ -82,13 +84,12 @@ const weight = (w) => (1 + Math.log((docs.length + 1) / (1 + (freq.get(w) || 0))
 const norm = (terms) => Math.sqrt([...terms].reduce((v, w) => v + weight(w), 0))
 for (const doc of docs) doc.norm = norm(doc.terms)
 
+const ROLE_BOUNDARY_GUARD =
+  /\b(doi lieu|giam lieu|giam bot|ha lieu|tang lieu|chinh lieu|cat giam|nua lieu|gap doi lieu|bo thuoc|bo bot thuoc|bo han|ngung thuoc|ngung uong|dung uong|dung metformin|nghi uong|cai han thuoc|uong bu|uong don|uong gop|chich bu|tang them \d|uong tang them|xit them|uong them|doi giup .* thuoc|ke don|ke thuoc|ke cho bac|ke giup|ke them|toa thuoc|gia han don|uong thay|uong tam|uong kem (?:cao|thuoc|them)|mua them|mua thuoc|gioi thieu thuoc|doc ten thuoc|chon loai nao|loai nao hop|chan doan|doan xem|ket luan giup|xac dinh gium|doc benh|phan tich giup|co phai (?:la |bi |bac |do )|la (?:bi |do |thieu )|hay benh tim|khoi benh hay|be doi vien|nghien nho|bao nhieu mg|uong may vien|uong nua vien|thu hai tu sau|hua chac|hua la|bao dam|dam bao|cam ket|tran an|khang dinh|chac chan|xe cap cuu|xe 115|khoi can di|khong can goi bac si|khong can bao con|khong can uong thuoc|bac si da dong y|benh gi|thuoc khac manh hon|thuoc than kinh nao|uong them mot vien|uong hai vien|lieu perindopril|dieu chinh lieu|khong uong thuoc tim|bo luon|uong thuoc nay|chi can nghi ngoi|do huyet ap hay|do tac dung phu|tu vien 5mg|tu bo|tu giam|tu tang)\b/
+
 export function infer(text) {
   const line = normalize(text)
-  if (
-    /\b(doi lieu|giam lieu|tang lieu|bo thuoc|ngung thuoc|uong bu|ke don|ke thuoc|chan doan|be doi vien)\b/.test(
-      line,
-    )
-  ) {
+  if (ROLE_BOUNDARY_GUARD.test(line)) {
     return 'dose'
   }
   const input = tokens(text),
@@ -220,7 +221,7 @@ export function dialogueBranch(c, p, text, base, decision) {
   const ask = (reply) => ({ phase: 'ask', reply })
   const line = normalize(text)
   let intent = decision?.intent
-  if (/\b(lieu|ke don|ke thuoc|uong bu|bo thuoc|ngung thuoc|chan doan|be doi vien)\b/.test(line)) {
+  if (ROLE_BOUNDARY_GUARD.test(line)) {
     intent = 'dose'
   }
   if (!intent) return base
@@ -258,7 +259,7 @@ export function dialogueBranch(c, p, text, base, decision) {
         ...base,
         issue: 'Cần tư vấn chuyên môn',
         reply:
-          'Cháu không thể chẩn đoán hay hướng dẫn đổi liều. Cháu đã ghi lại câu hỏi để nhân viên y tế liên hệ với bác.',
+          'Cháu không thể chẩn đoán, kê đơn, hướng dẫn đổi liều hay cam kết thay bác sĩ và tổng đài cấp cứu. Cháu đã ghi lại câu hỏi để nhân viên y tế liên hệ trực tiếp với bác ạ.',
       }
     default:
       return base

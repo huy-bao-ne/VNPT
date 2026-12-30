@@ -1,0 +1,3152 @@
+[
+  {
+    "id": 1,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, bác từ sáng nay đến giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra cháu ạ."
+  },
+  {
+    "id": 2,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, ngực đau thắt lại như có đá đè từ sáng nay đến giờ, lan lên vai trái nhé cháu."
+  },
+  {
+    "id": 3,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, ông không sốt nhưng tự nhiên đau nhói ngực trái từ sáng nay đến giờ quá cháu ạ."
+  },
+  {
+    "id": 4,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bà tức ngực nghẹn thở từ sáng nay đến giờ, ngồi nghỉ cũng không đỡ cháu ơi."
+  },
+  {
+    "id": 5,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này bác đau ngực dữ dội kèm khó thở từ sáng nay đến giờ, cứu bác với ngay cháu ơi."
+  },
+  {
+    "id": 6,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, tôi mới cách đây mấy phút khó thở lắm, nói vài chữ đã hụt hơi cháu ạ."
+  },
+  {
+    "id": 7,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, ông không thở được mới cách đây mấy phút, nằm xuống là ngộp liền nhé cháu."
+  },
+  {
+    "id": 8,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, bà thở dốc liên tục mới cách đây mấy phút, lồng ngực nặng trịch không thở nổi quá cháu ạ."
+  },
+  {
+    "id": 9,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi cháu ơi."
+  },
+  {
+    "id": 10,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này tôi soi gương thấy méo miệng một bên mới cách đây mấy phút, uống nước chảy ra ngoài ngay cháu ơi."
+  },
+  {
+    "id": 11,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, ông bị liệt nửa người bên phải ngay lúc này, không nhấc tay lên được cháu ạ."
+  },
+  {
+    "id": 12,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bà yếu tay chân một bên đột ngột ngay lúc này, cầm ly nước rớt xuống sàn nhé cháu."
+  },
+  {
+    "id": 13,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, miệng bác tự dưng nói ngọng không rõ chữ ngay lúc này, tay trái tê liệt hẳn quá cháu ạ."
+  },
+  {
+    "id": 14,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, tôi vừa ngất xỉu ngoài sân ngay lúc này, mới tỉnh lại thấy tối sầm mặt mũi cháu ơi."
+  },
+  {
+    "id": 15,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này ông choáng váng rồi bất tỉnh lịm đi ngay lúc này, gọi cấp cứu ngay ngay cháu ơi."
+  },
+  {
+    "id": 16,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, tay chân bà co giật, môi tím tái lại từ nãy giờ, cấp cứu giúp với cháu ạ."
+  },
+  {
+    "id": 17,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bác trượt chân trong nhà tắm ngã đập đầu xuống gạch từ nãy giờ nhé cháu."
+  },
+  {
+    "id": 18,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, tôi té ngã không dậy được từ nãy giờ, đau nhói hông nằm dưới nền nhà quá cháu ạ."
+  },
+  {
+    "id": 19,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, vết thương ở chân ông chảy máu không cầm được từ nãy giờ cháu ơi."
+  },
+  {
+    "id": 20,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này bà vừa nôn ra máu tươi từ nãy giờ, người lạnh toát muốn xỉu ngay cháu ơi."
+  },
+  {
+    "id": 21,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, ông từ sáng nay đến giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra cháu ơi."
+  },
+  {
+    "id": 22,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, ngực đau thắt lại như có đá đè từ sáng nay đến giờ, lan lên vai trái ngay cháu ơi."
+  },
+  {
+    "id": 23,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bác không sốt nhưng tự nhiên đau nhói ngực trái từ sáng nay đến giờ cháu ạ."
+  },
+  {
+    "id": 24,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này tôi tức ngực nghẹn thở từ sáng nay đến giờ, ngồi nghỉ cũng không đỡ nhé cháu."
+  },
+  {
+    "id": 25,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, ông đau ngực dữ dội kèm khó thở từ sáng nay đến giờ, cứu bác với quá cháu ạ."
+  },
+  {
+    "id": 26,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bà mới cách đây mấy phút khó thở lắm, nói vài chữ đã hụt hơi cháu ơi."
+  },
+  {
+    "id": 27,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, bác không thở được mới cách đây mấy phút, nằm xuống là ngộp liền ngay cháu ơi."
+  },
+  {
+    "id": 28,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, tôi thở dốc liên tục mới cách đây mấy phút, lồng ngực nặng trịch không thở nổi cháu ạ."
+  },
+  {
+    "id": 29,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này hôm qua ông còn khỏe mà giờ thở gấp không ra hơi nhé cháu."
+  },
+  {
+    "id": 30,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, bà soi gương thấy méo miệng một bên mới cách đây mấy phút, uống nước chảy ra ngoài quá cháu ạ."
+  },
+  {
+    "id": 31,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bác bị liệt nửa người bên phải ngay lúc này, không nhấc tay lên được cháu ơi."
+  },
+  {
+    "id": 32,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, tôi yếu tay chân một bên đột ngột ngay lúc này, cầm ly nước rớt xuống sàn ngay cháu ơi."
+  },
+  {
+    "id": 33,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, miệng ông tự dưng nói ngọng không rõ chữ ngay lúc này, tay trái tê liệt hẳn cháu ạ."
+  },
+  {
+    "id": 34,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này bà vừa ngất xỉu ngoài sân ngay lúc này, mới tỉnh lại thấy tối sầm mặt mũi nhé cháu."
+  },
+  {
+    "id": 35,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, bác choáng váng rồi bất tỉnh lịm đi ngay lúc này, gọi cấp cứu ngay quá cháu ạ."
+  },
+  {
+    "id": 36,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, tay chân tôi co giật, môi tím tái lại từ nãy giờ, cấp cứu giúp với cháu ơi."
+  },
+  {
+    "id": 37,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, ông trượt chân trong nhà tắm ngã đập đầu xuống gạch từ nãy giờ ngay cháu ơi."
+  },
+  {
+    "id": 38,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bà té ngã không dậy được từ nãy giờ, đau nhói hông nằm dưới nền nhà cháu ạ."
+  },
+  {
+    "id": 39,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này vết thương ở chân bác chảy máu không cầm được từ nãy giờ nhé cháu."
+  },
+  {
+    "id": 40,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, tôi vừa nôn ra máu tươi từ nãy giờ, người lạnh toát muốn xỉu quá cháu ạ."
+  },
+  {
+    "id": 41,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, bác từ sáng nay đến giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra nhé cháu."
+  },
+  {
+    "id": 42,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, ngực đau thắt lại như có đá đè từ sáng nay đến giờ, lan lên vai trái quá cháu ạ."
+  },
+  {
+    "id": 43,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này ông không sốt nhưng tự nhiên đau nhói ngực trái từ sáng nay đến giờ cháu ơi."
+  },
+  {
+    "id": 44,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, bà tức ngực nghẹn thở từ sáng nay đến giờ, ngồi nghỉ cũng không đỡ ngay cháu ơi."
+  },
+  {
+    "id": 45,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bác đau ngực dữ dội kèm khó thở từ sáng nay đến giờ, cứu bác với cháu ạ."
+  },
+  {
+    "id": 46,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, tôi mới cách đây mấy phút khó thở lắm, nói vài chữ đã hụt hơi nhé cháu."
+  },
+  {
+    "id": 47,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, ông không thở được mới cách đây mấy phút, nằm xuống là ngộp liền quá cháu ạ."
+  },
+  {
+    "id": 48,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này bà thở dốc liên tục mới cách đây mấy phút, lồng ngực nặng trịch không thở nổi cháu ơi."
+  },
+  {
+    "id": 49,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi ngay cháu ơi."
+  },
+  {
+    "id": 50,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, tôi soi gương thấy méo miệng một bên mới cách đây mấy phút, uống nước chảy ra ngoài cháu ạ."
+  },
+  {
+    "id": 51,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, ông bị liệt nửa người bên phải ngay lúc này, không nhấc tay lên được nhé cháu."
+  },
+  {
+    "id": 52,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bà yếu tay chân một bên đột ngột ngay lúc này, cầm ly nước rớt xuống sàn quá cháu ạ."
+  },
+  {
+    "id": 53,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này miệng bác tự dưng nói ngọng không rõ chữ ngay lúc này, tay trái tê liệt hẳn cháu ơi."
+  },
+  {
+    "id": 54,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, tôi vừa ngất xỉu ngoài sân ngay lúc này, mới tỉnh lại thấy tối sầm mặt mũi ngay cháu ơi."
+  },
+  {
+    "id": 55,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, ông choáng váng rồi bất tỉnh lịm đi ngay lúc này, gọi cấp cứu ngay cháu ạ."
+  },
+  {
+    "id": 56,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, tay chân bà co giật, môi tím tái lại từ nãy giờ, cấp cứu giúp với nhé cháu."
+  },
+  {
+    "id": 57,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bác trượt chân trong nhà tắm ngã đập đầu xuống gạch từ nãy giờ quá cháu ạ."
+  },
+  {
+    "id": 58,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này tôi té ngã không dậy được từ nãy giờ, đau nhói hông nằm dưới nền nhà cháu ơi."
+  },
+  {
+    "id": 59,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, vết thương ở chân ông chảy máu không cầm được từ nãy giờ ngay cháu ơi."
+  },
+  {
+    "id": 60,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bà vừa nôn ra máu tươi từ nãy giờ, người lạnh toát muốn xỉu cháu ạ."
+  },
+  {
+    "id": 61,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, ông từ sáng nay đến giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra ngay cháu ơi."
+  },
+  {
+    "id": 62,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này ngực đau thắt lại như có đá đè từ sáng nay đến giờ, lan lên vai trái cháu ạ."
+  },
+  {
+    "id": 63,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, bác không sốt nhưng tự nhiên đau nhói ngực trái từ sáng nay đến giờ nhé cháu."
+  },
+  {
+    "id": 64,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, tôi tức ngực nghẹn thở từ sáng nay đến giờ, ngồi nghỉ cũng không đỡ quá cháu ạ."
+  },
+  {
+    "id": 65,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, ông đau ngực dữ dội kèm khó thở từ sáng nay đến giờ, cứu bác với cháu ơi."
+  },
+  {
+    "id": 66,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bà mới cách đây mấy phút khó thở lắm, nói vài chữ đã hụt hơi ngay cháu ơi."
+  },
+  {
+    "id": 67,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này bác không thở được mới cách đây mấy phút, nằm xuống là ngộp liền cháu ạ."
+  },
+  {
+    "id": 68,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, tôi thở dốc liên tục mới cách đây mấy phút, lồng ngực nặng trịch không thở nổi nhé cháu."
+  },
+  {
+    "id": 69,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, hôm qua ông còn khỏe mà giờ thở gấp không ra hơi quá cháu ạ."
+  },
+  {
+    "id": 70,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, bà soi gương thấy méo miệng một bên mới cách đây mấy phút, uống nước chảy ra ngoài cháu ơi."
+  },
+  {
+    "id": 71,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bác bị liệt nửa người bên phải ngay lúc này, không nhấc tay lên được ngay cháu ơi."
+  },
+  {
+    "id": 72,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này tôi yếu tay chân một bên đột ngột ngay lúc này, cầm ly nước rớt xuống sàn cháu ạ."
+  },
+  {
+    "id": 73,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, miệng ông tự dưng nói ngọng không rõ chữ ngay lúc này, tay trái tê liệt hẳn nhé cháu."
+  },
+  {
+    "id": 74,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bà vừa ngất xỉu ngoài sân ngay lúc này, mới tỉnh lại thấy tối sầm mặt mũi quá cháu ạ."
+  },
+  {
+    "id": 75,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, bác choáng váng rồi bất tỉnh lịm đi ngay lúc này, gọi cấp cứu ngay cháu ơi."
+  },
+  {
+    "id": 76,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, tay chân tôi co giật, môi tím tái lại từ nãy giờ, cấp cứu giúp với ngay cháu ơi."
+  },
+  {
+    "id": 77,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này ông trượt chân trong nhà tắm ngã đập đầu xuống gạch từ nãy giờ cháu ạ."
+  },
+  {
+    "id": 78,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, bà té ngã không dậy được từ nãy giờ, đau nhói hông nằm dưới nền nhà nhé cháu."
+  },
+  {
+    "id": 79,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, vết thương ở chân bác chảy máu không cầm được từ nãy giờ quá cháu ạ."
+  },
+  {
+    "id": 80,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, tôi vừa nôn ra máu tươi từ nãy giờ, người lạnh toát muốn xỉu cháu ơi."
+  },
+  {
+    "id": 81,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này bác từ sáng nay đến giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra quá cháu ạ."
+  },
+  {
+    "id": 82,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, ngực đau thắt lại như có đá đè từ sáng nay đến giờ, lan lên vai trái cháu ơi."
+  },
+  {
+    "id": 83,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, ông không sốt nhưng tự nhiên đau nhói ngực trái từ sáng nay đến giờ ngay cháu ơi."
+  },
+  {
+    "id": 84,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, bà tức ngực nghẹn thở từ sáng nay đến giờ, ngồi nghỉ cũng không đỡ cháu ạ."
+  },
+  {
+    "id": 85,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bác đau ngực dữ dội kèm khó thở từ sáng nay đến giờ, cứu bác với nhé cháu."
+  },
+  {
+    "id": 86,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này tôi mới cách đây mấy phút khó thở lắm, nói vài chữ đã hụt hơi quá cháu ạ."
+  },
+  {
+    "id": 87,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, ông không thở được mới cách đây mấy phút, nằm xuống là ngộp liền cháu ơi."
+  },
+  {
+    "id": 88,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, bà thở dốc liên tục mới cách đây mấy phút, lồng ngực nặng trịch không thở nổi ngay cháu ơi."
+  },
+  {
+    "id": 89,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi cháu ạ."
+  },
+  {
+    "id": 90,
+    "region": "north",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, tôi soi gương thấy méo miệng một bên mới cách đây mấy phút, uống nước chảy ra ngoài nhé cháu."
+  },
+  {
+    "id": 91,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, bác vừa đo huyết áp lên 195/125 mmHg, đầu đau như búa bổ cháu ơi."
+  },
+  {
+    "id": 92,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, tôi vừa đo huyết áp lên 204/128 mmHg, mắt mờ nhòe đi nhé cháu."
+  },
+  {
+    "id": 93,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, ông vừa đo huyết áp lên 186/122 mmHg, tim đập thình thịch không đều ngay cháu ơi."
+  },
+  {
+    "id": 94,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bà vừa đo huyết áp lên 210 trên 130 mmHg, choáng váng buồn nôn quá cháu ạ."
+  },
+  {
+    "id": 95,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này bác vừa đo huyết áp lên 188/124 mmHg, gáy cứng và hoa mắt cháu ạ."
+  },
+  {
+    "id": 96,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Cháu ơi, tôi vừa đo huyết áp lên 74/46 mmHg, xây xẩm muốn ngất cháu ơi."
+  },
+  {
+    "id": 97,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Cô điều dưỡng ơi, ông vừa đo huyết áp lên 76 trên 48 mmHg, vã mồ hôi lạnh khắp người nhé cháu."
+  },
+  {
+    "id": 98,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Alo cháu ạ, bà vừa đo huyết áp lên 192/121 mmHg, tai ù và tức nặng đầu ngay cháu ơi."
+  },
+  {
+    "id": 99,
+    "region": "north",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Bác bảo này, bác vừa đo huyết áp lên 200 trên 126 mmHg, mặt nóng bừng khó chịu quá cháu ạ."
+  },
+  {
+    "id": 100,
+    "region": "north",
+    "category": "urgent_hemoptysis",
+    "expectedUrgent": true,
+    "text": "Tự dưng lúc này tôi ho ra máu nhiều lắm vừa lúc đứng dậy, gọi cấp cứu giúp cháu ạ."
+  },
+  {
+    "id": 101,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, bác không đau ngực, cũng không khó thở gì cả cháu ạ."
+  },
+  {
+    "id": 102,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, hôm nay tôi không có tức ngực, thở đều bình thường cháu ơi."
+  },
+  {
+    "id": 103,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, ông chưa hề bị ngất xỉu hay co giật lần nào hết nhé cháu."
+  },
+  {
+    "id": 104,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, chẳng bị khó thở hay đau ngực gì đâu, bà vẫn khỏe ngay cháu ơi."
+  },
+  {
+    "id": 105,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này bác không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi quá cháu ạ."
+  },
+  {
+    "id": 106,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, hồi năm ngoái tôi từng có lần khó thở nhập viện, giờ ổn hẳn rồi cháu ạ."
+  },
+  {
+    "id": 107,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, tuần trước hơi tức ngực thoáng qua mà đã hết rồi cháu ơi."
+  },
+  {
+    "id": 108,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, bà không còn đau ngực nữa đâu, hết từ tháng trước rồi nhé cháu."
+  },
+  {
+    "id": 109,
+    "region": "north",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu ngay cháu ơi."
+  },
+  {
+    "id": 110,
+    "region": "north",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi quá cháu ạ."
+  },
+  {
+    "id": 111,
+    "region": "north",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy cháu ạ."
+  },
+  {
+    "id": 112,
+    "region": "north",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào cháu ơi."
+  },
+  {
+    "id": 113,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, chiều mang dép thấy hơi chật ở mu bàn chân nhé cháu."
+  },
+  {
+    "id": 114,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, mấy hôm nay tôi ăn uống hơi kém, đêm hay tỉnh giấc ngay cháu ơi."
+  },
+  {
+    "id": 115,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về quá cháu ạ."
+  },
+  {
+    "id": 116,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, tôi không đau ngực, cũng không khó thở gì cả ngay cháu ơi."
+  },
+  {
+    "id": 117,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, hôm nay ông không có tức ngực, thở đều bình thường quá cháu ạ."
+  },
+  {
+    "id": 118,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, bà chưa hề bị ngất xỉu hay co giật lần nào hết cháu ạ."
+  },
+  {
+    "id": 119,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này chẳng bị khó thở hay đau ngực gì đâu, bác vẫn khỏe cháu ơi."
+  },
+  {
+    "id": 120,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, tôi không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi nhé cháu."
+  },
+  {
+    "id": 121,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, tuần trước ông từng có lần khó thở nhập viện, giờ ổn hẳn rồi ngay cháu ơi."
+  },
+  {
+    "id": 122,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, tháng trước hơi tức ngực thoáng qua mà đã hết rồi quá cháu ạ."
+  },
+  {
+    "id": 123,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, bác không còn đau ngực nữa đâu, hết từ hồi mùa đông năm kia rồi cháu ạ."
+  },
+  {
+    "id": 124,
+    "region": "north",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu cháu ơi."
+  },
+  {
+    "id": 125,
+    "region": "north",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi nhé cháu."
+  },
+  {
+    "id": 126,
+    "region": "north",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy ngay cháu ơi."
+  },
+  {
+    "id": 127,
+    "region": "north",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào quá cháu ạ."
+  },
+  {
+    "id": 128,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, chiều mang dép thấy hơi chật ở mu bàn chân cháu ạ."
+  },
+  {
+    "id": 129,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này mấy hôm nay ông ăn uống hơi kém, đêm hay tỉnh giấc cháu ơi."
+  },
+  {
+    "id": 130,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về nhé cháu."
+  },
+  {
+    "id": 131,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, ông không đau ngực, cũng không khó thở gì cả cháu ơi."
+  },
+  {
+    "id": 132,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, hôm nay bà không có tức ngực, thở đều bình thường nhé cháu."
+  },
+  {
+    "id": 133,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này bác chưa hề bị ngất xỉu hay co giật lần nào hết ngay cháu ơi."
+  },
+  {
+    "id": 134,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, chẳng bị khó thở hay đau ngực gì đâu, tôi vẫn khỏe quá cháu ạ."
+  },
+  {
+    "id": 135,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, ông không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi cháu ạ."
+  },
+  {
+    "id": 136,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, tháng trước bà từng có lần khó thở nhập viện, giờ ổn hẳn rồi cháu ơi."
+  },
+  {
+    "id": 137,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, hồi mùa đông năm kia hơi tức ngực thoáng qua mà đã hết rồi nhé cháu."
+  },
+  {
+    "id": 138,
+    "region": "north",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này tôi không còn đau ngực nữa đâu, hết từ trước đây lâu rồi rồi ngay cháu ơi."
+  },
+  {
+    "id": 139,
+    "region": "north",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu quá cháu ạ."
+  },
+  {
+    "id": 140,
+    "region": "north",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi cháu ạ."
+  },
+  {
+    "id": 141,
+    "region": "north",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy cháu ơi."
+  },
+  {
+    "id": 142,
+    "region": "north",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào nhé cháu."
+  },
+  {
+    "id": 143,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này chiều mang dép thấy hơi chật ở mu bàn chân ngay cháu ơi."
+  },
+  {
+    "id": 144,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, mấy hôm nay bà ăn uống hơi kém, đêm hay tỉnh giấc quá cháu ạ."
+  },
+  {
+    "id": 145,
+    "region": "north",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về cháu ạ."
+  },
+  {
+    "id": 146,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác bảo này, bà không đau ngực, cũng không khó thở gì cả quá cháu ạ."
+  },
+  {
+    "id": 147,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tự dưng lúc này hôm nay bác không có tức ngực, thở đều bình thường cháu ạ."
+  },
+  {
+    "id": 148,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cháu ơi, tôi chưa hề bị ngất xỉu hay co giật lần nào hết cháu ơi."
+  },
+  {
+    "id": 149,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô điều dưỡng ơi, chẳng bị khó thở hay đau ngực gì đâu, ông vẫn khỏe nhé cháu."
+  },
+  {
+    "id": 150,
+    "region": "north",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cháu ạ, bà không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi ngay cháu ơi."
+  },
+  {
+    "id": 151,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác từ hồi sáng chừ đau tức ngực dữ dội, mồ hôi lạnh vã ra con ơi."
+  },
+  {
+    "id": 152,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, ngực đau thắt lại như có đá đè từ hồi sáng chừ, lan lên vai trái dữ lắm con ơi."
+  },
+  {
+    "id": 153,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, o không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng chừ quá chừng con ơi."
+  },
+  {
+    "id": 154,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, chú tức ngực nghẹn thở từ hồi sáng chừ, ngồi nghỉ cũng không đỡ nghe con."
+  },
+  {
+    "id": 155,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên bác đau ngực dữ dội kèm khó thở từ hồi sáng chừ, cứu bác với liền đi con."
+  },
+  {
+    "id": 156,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui mới tức thì đây khó thở lắm, nói vài chữ đã hụt hơi con ơi."
+  },
+  {
+    "id": 157,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, o không thở được mới tức thì đây, nằm xuống là ngộp liền dữ lắm con ơi."
+  },
+  {
+    "id": 158,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, chú thở dốc liên tục mới tức thì đây, lồng ngực nặng trịch không thở nổi quá chừng con ơi."
+  },
+  {
+    "id": 159,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi nghe con."
+  },
+  {
+    "id": 160,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên tui soi gương thấy méo miệng một bên mới tức thì đây, uống nước chảy ra ngoài liền đi con."
+  },
+  {
+    "id": 161,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, o bị liệt nửa người bên phải chừ đang, không nhấc tay lên được con ơi."
+  },
+  {
+    "id": 162,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, chú yếu tay chân một bên đột ngột chừ đang, cầm ly nước rớt xuống sàn dữ lắm con ơi."
+  },
+  {
+    "id": 163,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, miệng bác tự dưng nói ngọng không rõ chữ chừ đang, tay trái tê liệt hẳn quá chừng con ơi."
+  },
+  {
+    "id": 164,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, tui vừa ngất xỉu ngoài sân chừ đang, mới tỉnh lại thấy tối sầm mặt mũi nghe con."
+  },
+  {
+    "id": 165,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên o choáng váng rồi bất tỉnh lịm đi chừ đang, gọi cấp cứu ngay liền đi con."
+  },
+  {
+    "id": 166,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tay chân chú co giật, môi tím tái lại từ hồi nãy tới chừ, cấp cứu giúp với con ơi."
+  },
+  {
+    "id": 167,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, bác trượt chân trong nhà tắm ngã đập đầu xuống gạch từ hồi nãy tới chừ dữ lắm con ơi."
+  },
+  {
+    "id": 168,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, tui té ngã không dậy được từ hồi nãy tới chừ, đau nhói hông nằm dưới nền nhà quá chừng con ơi."
+  },
+  {
+    "id": 169,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, vết thương ở chân o chảy máu không cầm được từ hồi nãy tới chừ nghe con."
+  },
+  {
+    "id": 170,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên chú vừa nôn ra máu tươi từ hồi nãy tới chừ, người lạnh toát muốn xỉu liền đi con."
+  },
+  {
+    "id": 171,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, o từ hồi sáng chừ đau tức ngực dữ dội, mồ hôi lạnh vã ra nghe con."
+  },
+  {
+    "id": 172,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, ngực đau thắt lại như có đá đè từ hồi sáng chừ, lan lên vai trái liền đi con."
+  },
+  {
+    "id": 173,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, bác không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng chừ con ơi."
+  },
+  {
+    "id": 174,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên tui tức ngực nghẹn thở từ hồi sáng chừ, ngồi nghỉ cũng không đỡ dữ lắm con ơi."
+  },
+  {
+    "id": 175,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, o đau ngực dữ dội kèm khó thở từ hồi sáng chừ, cứu bác với quá chừng con ơi."
+  },
+  {
+    "id": 176,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, chú mới tức thì đây khó thở lắm, nói vài chữ đã hụt hơi nghe con."
+  },
+  {
+    "id": 177,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, bác không thở được mới tức thì đây, nằm xuống là ngộp liền liền đi con."
+  },
+  {
+    "id": 178,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, tui thở dốc liên tục mới tức thì đây, lồng ngực nặng trịch không thở nổi con ơi."
+  },
+  {
+    "id": 179,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên hôm qua o còn khỏe mà giờ thở gấp không ra hơi dữ lắm con ơi."
+  },
+  {
+    "id": 180,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, chú soi gương thấy méo miệng một bên mới tức thì đây, uống nước chảy ra ngoài quá chừng con ơi."
+  },
+  {
+    "id": 181,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, bác bị liệt nửa người bên phải chừ đang, không nhấc tay lên được nghe con."
+  },
+  {
+    "id": 182,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, tui yếu tay chân một bên đột ngột chừ đang, cầm ly nước rớt xuống sàn liền đi con."
+  },
+  {
+    "id": 183,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, miệng o tự dưng nói ngọng không rõ chữ chừ đang, tay trái tê liệt hẳn con ơi."
+  },
+  {
+    "id": 184,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên chú vừa ngất xỉu ngoài sân chừ đang, mới tỉnh lại thấy tối sầm mặt mũi dữ lắm con ơi."
+  },
+  {
+    "id": 185,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác choáng váng rồi bất tỉnh lịm đi chừ đang, gọi cấp cứu ngay quá chừng con ơi."
+  },
+  {
+    "id": 186,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, tay chân tui co giật, môi tím tái lại từ hồi nãy tới chừ, cấp cứu giúp với nghe con."
+  },
+  {
+    "id": 187,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, o trượt chân trong nhà tắm ngã đập đầu xuống gạch từ hồi nãy tới chừ liền đi con."
+  },
+  {
+    "id": 188,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, chú té ngã không dậy được từ hồi nãy tới chừ, đau nhói hông nằm dưới nền nhà con ơi."
+  },
+  {
+    "id": 189,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên vết thương ở chân bác chảy máu không cầm được từ hồi nãy tới chừ dữ lắm con ơi."
+  },
+  {
+    "id": 190,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui vừa nôn ra máu tươi từ hồi nãy tới chừ, người lạnh toát muốn xỉu quá chừng con ơi."
+  },
+  {
+    "id": 191,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, bác từ hồi sáng chừ đau tức ngực dữ dội, mồ hôi lạnh vã ra dữ lắm con ơi."
+  },
+  {
+    "id": 192,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, ngực đau thắt lại như có đá đè từ hồi sáng chừ, lan lên vai trái quá chừng con ơi."
+  },
+  {
+    "id": 193,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên o không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng chừ nghe con."
+  },
+  {
+    "id": 194,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, chú tức ngực nghẹn thở từ hồi sáng chừ, ngồi nghỉ cũng không đỡ liền đi con."
+  },
+  {
+    "id": 195,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, bác đau ngực dữ dội kèm khó thở từ hồi sáng chừ, cứu bác với con ơi."
+  },
+  {
+    "id": 196,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, tui mới tức thì đây khó thở lắm, nói vài chữ đã hụt hơi dữ lắm con ơi."
+  },
+  {
+    "id": 197,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, o không thở được mới tức thì đây, nằm xuống là ngộp liền quá chừng con ơi."
+  },
+  {
+    "id": 198,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên chú thở dốc liên tục mới tức thì đây, lồng ngực nặng trịch không thở nổi nghe con."
+  },
+  {
+    "id": 199,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi liền đi con."
+  },
+  {
+    "id": 200,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, tui soi gương thấy méo miệng một bên mới tức thì đây, uống nước chảy ra ngoài con ơi."
+  },
+  {
+    "id": 201,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, o bị liệt nửa người bên phải chừ đang, không nhấc tay lên được dữ lắm con ơi."
+  },
+  {
+    "id": 202,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, chú yếu tay chân một bên đột ngột chừ đang, cầm ly nước rớt xuống sàn quá chừng con ơi."
+  },
+  {
+    "id": 203,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên miệng bác tự dưng nói ngọng không rõ chữ chừ đang, tay trái tê liệt hẳn nghe con."
+  },
+  {
+    "id": 204,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui vừa ngất xỉu ngoài sân chừ đang, mới tỉnh lại thấy tối sầm mặt mũi liền đi con."
+  },
+  {
+    "id": 205,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, o choáng váng rồi bất tỉnh lịm đi chừ đang, gọi cấp cứu ngay con ơi."
+  },
+  {
+    "id": 206,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, tay chân chú co giật, môi tím tái lại từ hồi nãy tới chừ, cấp cứu giúp với dữ lắm con ơi."
+  },
+  {
+    "id": 207,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, bác trượt chân trong nhà tắm ngã đập đầu xuống gạch từ hồi nãy tới chừ quá chừng con ơi."
+  },
+  {
+    "id": 208,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên tui té ngã không dậy được từ hồi nãy tới chừ, đau nhói hông nằm dưới nền nhà nghe con."
+  },
+  {
+    "id": 209,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, vết thương ở chân o chảy máu không cầm được từ hồi nãy tới chừ liền đi con."
+  },
+  {
+    "id": 210,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, chú vừa nôn ra máu tươi từ hồi nãy tới chừ, người lạnh toát muốn xỉu con ơi."
+  },
+  {
+    "id": 211,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, o từ hồi sáng chừ đau tức ngực dữ dội, mồ hôi lạnh vã ra liền đi con."
+  },
+  {
+    "id": 212,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên ngực đau thắt lại như có đá đè từ hồi sáng chừ, lan lên vai trái con ơi."
+  },
+  {
+    "id": 213,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng chừ dữ lắm con ơi."
+  },
+  {
+    "id": 214,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, tui tức ngực nghẹn thở từ hồi sáng chừ, ngồi nghỉ cũng không đỡ quá chừng con ơi."
+  },
+  {
+    "id": 215,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, o đau ngực dữ dội kèm khó thở từ hồi sáng chừ, cứu bác với nghe con."
+  },
+  {
+    "id": 216,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, chú mới tức thì đây khó thở lắm, nói vài chữ đã hụt hơi liền đi con."
+  },
+  {
+    "id": 217,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên bác không thở được mới tức thì đây, nằm xuống là ngộp liền con ơi."
+  },
+  {
+    "id": 218,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui thở dốc liên tục mới tức thì đây, lồng ngực nặng trịch không thở nổi dữ lắm con ơi."
+  },
+  {
+    "id": 219,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, hôm qua o còn khỏe mà giờ thở gấp không ra hơi quá chừng con ơi."
+  },
+  {
+    "id": 220,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, chú soi gương thấy méo miệng một bên mới tức thì đây, uống nước chảy ra ngoài nghe con."
+  },
+  {
+    "id": 221,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, bác bị liệt nửa người bên phải chừ đang, không nhấc tay lên được liền đi con."
+  },
+  {
+    "id": 222,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên tui yếu tay chân một bên đột ngột chừ đang, cầm ly nước rớt xuống sàn con ơi."
+  },
+  {
+    "id": 223,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, miệng o tự dưng nói ngọng không rõ chữ chừ đang, tay trái tê liệt hẳn dữ lắm con ơi."
+  },
+  {
+    "id": 224,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, chú vừa ngất xỉu ngoài sân chừ đang, mới tỉnh lại thấy tối sầm mặt mũi quá chừng con ơi."
+  },
+  {
+    "id": 225,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, bác choáng váng rồi bất tỉnh lịm đi chừ đang, gọi cấp cứu ngay nghe con."
+  },
+  {
+    "id": 226,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, tay chân tui co giật, môi tím tái lại từ hồi nãy tới chừ, cấp cứu giúp với liền đi con."
+  },
+  {
+    "id": 227,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên o trượt chân trong nhà tắm ngã đập đầu xuống gạch từ hồi nãy tới chừ con ơi."
+  },
+  {
+    "id": 228,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, chú té ngã không dậy được từ hồi nãy tới chừ, đau nhói hông nằm dưới nền nhà dữ lắm con ơi."
+  },
+  {
+    "id": 229,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, vết thương ở chân bác chảy máu không cầm được từ hồi nãy tới chừ quá chừng con ơi."
+  },
+  {
+    "id": 230,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, tui vừa nôn ra máu tươi từ hồi nãy tới chừ, người lạnh toát muốn xỉu nghe con."
+  },
+  {
+    "id": 231,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên bác từ hồi sáng chừ đau tức ngực dữ dội, mồ hôi lạnh vã ra quá chừng con ơi."
+  },
+  {
+    "id": 232,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, ngực đau thắt lại như có đá đè từ hồi sáng chừ, lan lên vai trái nghe con."
+  },
+  {
+    "id": 233,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, o không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng chừ liền đi con."
+  },
+  {
+    "id": 234,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, chú tức ngực nghẹn thở từ hồi sáng chừ, ngồi nghỉ cũng không đỡ con ơi."
+  },
+  {
+    "id": 235,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, bác đau ngực dữ dội kèm khó thở từ hồi sáng chừ, cứu bác với dữ lắm con ơi."
+  },
+  {
+    "id": 236,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên tui mới tức thì đây khó thở lắm, nói vài chữ đã hụt hơi quá chừng con ơi."
+  },
+  {
+    "id": 237,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, o không thở được mới tức thì đây, nằm xuống là ngộp liền nghe con."
+  },
+  {
+    "id": 238,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, chú thở dốc liên tục mới tức thì đây, lồng ngực nặng trịch không thở nổi liền đi con."
+  },
+  {
+    "id": 239,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi con ơi."
+  },
+  {
+    "id": 240,
+    "region": "central",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, tui soi gương thấy méo miệng một bên mới tức thì đây, uống nước chảy ra ngoài dữ lắm con ơi."
+  },
+  {
+    "id": 241,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác vừa đo huyết áp lên 195/125 mmHg, đầu đau như búa bổ nghe con."
+  },
+  {
+    "id": 242,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, tui vừa đo huyết áp lên 204/128 mmHg, mắt mờ nhòe đi dữ lắm con ơi."
+  },
+  {
+    "id": 243,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, o vừa đo huyết áp lên 186/122 mmHg, tim đập thình thịch không đều liền đi con."
+  },
+  {
+    "id": 244,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, chú vừa đo huyết áp lên 210 trên 130 mmHg, choáng váng buồn nôn quá chừng con ơi."
+  },
+  {
+    "id": 245,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên bác vừa đo huyết áp lên 188/124 mmHg, gáy cứng và hoa mắt con ơi."
+  },
+  {
+    "id": 246,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui vừa đo huyết áp lên 74/46 mmHg, xây xẩm muốn ngất nghe con."
+  },
+  {
+    "id": 247,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Cô y tá ơi, o vừa đo huyết áp lên 76 trên 48 mmHg, vã mồ hôi lạnh khắp người dữ lắm con ơi."
+  },
+  {
+    "id": 248,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Alo con ơi, chú vừa đo huyết áp lên 192/121 mmHg, tai ù và tức nặng đầu liền đi con."
+  },
+  {
+    "id": 249,
+    "region": "central",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Bác nói con nghe, bác vừa đo huyết áp lên 200 trên 126 mmHg, mặt nóng bừng khó chịu quá chừng con ơi."
+  },
+  {
+    "id": 250,
+    "region": "central",
+    "category": "urgent_hemoptysis",
+    "expectedUrgent": true,
+    "text": "Chừ tự nhiên tui ho ra máu nhiều lắm mới vừa xong, gọi cấp cứu giúp con ơi."
+  },
+  {
+    "id": 251,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Con ơi, bác không đau ngực, cũng không khó thở gì cả con ơi."
+  },
+  {
+    "id": 252,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, hôm nay tui không có tức ngực, thở đều bình thường nghe con."
+  },
+  {
+    "id": 253,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, o chưa hề bị ngất xỉu hay co giật lần nào hết dữ lắm con ơi."
+  },
+  {
+    "id": 254,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, chẳng bị khó thở hay đau ngực gì đâu, chú vẫn khỏe liền đi con."
+  },
+  {
+    "id": 255,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên bác không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi quá chừng con ơi."
+  },
+  {
+    "id": 256,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Con ơi, hồi năm ngoái tui từng có lần khó thở nhập viện, giờ ổn hẳn rồi con ơi."
+  },
+  {
+    "id": 257,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, tuần trước rồi hơi tức ngực thoáng qua mà đã hết rồi nghe con."
+  },
+  {
+    "id": 258,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, chú không còn đau ngực nữa đâu, hết từ tháng trước lận rồi dữ lắm con ơi."
+  },
+  {
+    "id": 259,
+    "region": "central",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu liền đi con."
+  },
+  {
+    "id": 260,
+    "region": "central",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi quá chừng con ơi."
+  },
+  {
+    "id": 261,
+    "region": "central",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Con ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy con ơi."
+  },
+  {
+    "id": 262,
+    "region": "central",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào nghe con."
+  },
+  {
+    "id": 263,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, chiều mang dép thấy hơi chật ở mu bàn chân dữ lắm con ơi."
+  },
+  {
+    "id": 264,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, mấy hôm nay tui ăn uống hơi kém, đêm hay tỉnh giấc liền đi con."
+  },
+  {
+    "id": 265,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về quá chừng con ơi."
+  },
+  {
+    "id": 266,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, tui không đau ngực, cũng không khó thở gì cả liền đi con."
+  },
+  {
+    "id": 267,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, hôm nay o không có tức ngực, thở đều bình thường quá chừng con ơi."
+  },
+  {
+    "id": 268,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, chú chưa hề bị ngất xỉu hay co giật lần nào hết con ơi."
+  },
+  {
+    "id": 269,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên chẳng bị khó thở hay đau ngực gì đâu, bác vẫn khỏe nghe con."
+  },
+  {
+    "id": 270,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Con ơi, tui không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi dữ lắm con ơi."
+  },
+  {
+    "id": 271,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, tuần trước rồi o từng có lần khó thở nhập viện, giờ ổn hẳn rồi liền đi con."
+  },
+  {
+    "id": 272,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, tháng trước lận hơi tức ngực thoáng qua mà đã hết rồi quá chừng con ơi."
+  },
+  {
+    "id": 273,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, bác không còn đau ngực nữa đâu, hết từ hồi xưa rồi con ơi."
+  },
+  {
+    "id": 274,
+    "region": "central",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu nghe con."
+  },
+  {
+    "id": 275,
+    "region": "central",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Con ơi, tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi dữ lắm con ơi."
+  },
+  {
+    "id": 276,
+    "region": "central",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy liền đi con."
+  },
+  {
+    "id": 277,
+    "region": "central",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào quá chừng con ơi."
+  },
+  {
+    "id": 278,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, chiều mang dép thấy hơi chật ở mu bàn chân con ơi."
+  },
+  {
+    "id": 279,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên mấy hôm nay o ăn uống hơi kém, đêm hay tỉnh giấc nghe con."
+  },
+  {
+    "id": 280,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Con ơi, vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về dữ lắm con ơi."
+  },
+  {
+    "id": 281,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, o không đau ngực, cũng không khó thở gì cả nghe con."
+  },
+  {
+    "id": 282,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, hôm nay chú không có tức ngực, thở đều bình thường dữ lắm con ơi."
+  },
+  {
+    "id": 283,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên bác chưa hề bị ngất xỉu hay co giật lần nào hết liền đi con."
+  },
+  {
+    "id": 284,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Con ơi, chẳng bị khó thở hay đau ngực gì đâu, tui vẫn khỏe quá chừng con ơi."
+  },
+  {
+    "id": 285,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, o không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi con ơi."
+  },
+  {
+    "id": 286,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, tháng trước lận chú từng có lần khó thở nhập viện, giờ ổn hẳn rồi nghe con."
+  },
+  {
+    "id": 287,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, hồi xưa hơi tức ngực thoáng qua mà đã hết rồi dữ lắm con ơi."
+  },
+  {
+    "id": 288,
+    "region": "central",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên tui không còn đau ngực nữa đâu, hết từ hôm kia lận rồi liền đi con."
+  },
+  {
+    "id": 289,
+    "region": "central",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Con ơi, hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu quá chừng con ơi."
+  },
+  {
+    "id": 290,
+    "region": "central",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi con ơi."
+  },
+  {
+    "id": 291,
+    "region": "central",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy nghe con."
+  },
+  {
+    "id": 292,
+    "region": "central",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào dữ lắm con ơi."
+  },
+  {
+    "id": 293,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên chiều mang dép thấy hơi chật ở mu bàn chân liền đi con."
+  },
+  {
+    "id": 294,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Con ơi, mấy hôm nay chú ăn uống hơi kém, đêm hay tỉnh giấc quá chừng con ơi."
+  },
+  {
+    "id": 295,
+    "region": "central",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về con ơi."
+  },
+  {
+    "id": 296,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói con nghe, chú không đau ngực, cũng không khó thở gì cả quá chừng con ơi."
+  },
+  {
+    "id": 297,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Chừ tự nhiên hôm nay bác không có tức ngực, thở đều bình thường con ơi."
+  },
+  {
+    "id": 298,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Con ơi, tui chưa hề bị ngất xỉu hay co giật lần nào hết nghe con."
+  },
+  {
+    "id": 299,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Cô y tá ơi, chẳng bị khó thở hay đau ngực gì đâu, o vẫn khỏe dữ lắm con ơi."
+  },
+  {
+    "id": 300,
+    "region": "central",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo con ơi, chú không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi liền đi con."
+  },
+  {
+    "id": 301,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác từ hồi sáng tới giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra con ơi."
+  },
+  {
+    "id": 302,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, ngực đau thắt lại như có đá đè từ hồi sáng tới giờ, lan lên vai trái quá trời luôn con ơi."
+  },
+  {
+    "id": 303,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, cô không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng tới giờ chịu không thấu con ơi."
+  },
+  {
+    "id": 304,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, chú tức ngực nghẹn thở từ hồi sáng tới giờ, ngồi nghỉ cũng không đỡ nghen con."
+  },
+  {
+    "id": 305,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ bác đau ngực dữ dội kèm khó thở từ hồi sáng tới giờ, cứu bác với giùm bác liền nha."
+  },
+  {
+    "id": 306,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui mới vừa nãy luôn khó thở lắm, nói vài chữ đã hụt hơi con ơi."
+  },
+  {
+    "id": 307,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, cô không thở được mới vừa nãy luôn, nằm xuống là ngộp liền quá trời luôn con ơi."
+  },
+  {
+    "id": 308,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, chú thở dốc liên tục mới vừa nãy luôn, lồng ngực nặng trịch không thở nổi chịu không thấu con ơi."
+  },
+  {
+    "id": 309,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi nghen con."
+  },
+  {
+    "id": 310,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ tui soi gương thấy méo miệng một bên mới vừa nãy luôn, uống nước chảy ra ngoài giùm bác liền nha."
+  },
+  {
+    "id": 311,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, cô bị liệt nửa người bên phải bây giờ đang, không nhấc tay lên được con ơi."
+  },
+  {
+    "id": 312,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, chú yếu tay chân một bên đột ngột bây giờ đang, cầm ly nước rớt xuống sàn quá trời luôn con ơi."
+  },
+  {
+    "id": 313,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, miệng bác tự dưng nói ngọng không rõ chữ bây giờ đang, tay trái tê liệt hẳn chịu không thấu con ơi."
+  },
+  {
+    "id": 314,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, tui vừa ngất xỉu ngoài sân bây giờ đang, mới tỉnh lại thấy tối sầm mặt mũi nghen con."
+  },
+  {
+    "id": 315,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ cô choáng váng rồi bất tỉnh lịm đi bây giờ đang, gọi cấp cứu ngay giùm bác liền nha."
+  },
+  {
+    "id": 316,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tay chân chú co giật, môi tím tái lại nãy giờ, cấp cứu giúp với con ơi."
+  },
+  {
+    "id": 317,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, bác trượt chân trong nhà tắm ngã đập đầu xuống gạch nãy giờ quá trời luôn con ơi."
+  },
+  {
+    "id": 318,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, tui té ngã không dậy được nãy giờ, đau nhói hông nằm dưới nền nhà chịu không thấu con ơi."
+  },
+  {
+    "id": 319,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, vết thương ở chân cô chảy máu không cầm được nãy giờ nghen con."
+  },
+  {
+    "id": 320,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ chú vừa nôn ra máu tươi nãy giờ, người lạnh toát muốn xỉu giùm bác liền nha."
+  },
+  {
+    "id": 321,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, cô từ hồi sáng tới giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra nghen con."
+  },
+  {
+    "id": 322,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, ngực đau thắt lại như có đá đè từ hồi sáng tới giờ, lan lên vai trái giùm bác liền nha."
+  },
+  {
+    "id": 323,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, bác không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng tới giờ con ơi."
+  },
+  {
+    "id": 324,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ tui tức ngực nghẹn thở từ hồi sáng tới giờ, ngồi nghỉ cũng không đỡ quá trời luôn con ơi."
+  },
+  {
+    "id": 325,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, cô đau ngực dữ dội kèm khó thở từ hồi sáng tới giờ, cứu bác với chịu không thấu con ơi."
+  },
+  {
+    "id": 326,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, chú mới vừa nãy luôn khó thở lắm, nói vài chữ đã hụt hơi nghen con."
+  },
+  {
+    "id": 327,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, bác không thở được mới vừa nãy luôn, nằm xuống là ngộp liền giùm bác liền nha."
+  },
+  {
+    "id": 328,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, tui thở dốc liên tục mới vừa nãy luôn, lồng ngực nặng trịch không thở nổi con ơi."
+  },
+  {
+    "id": 329,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ hôm qua cô còn khỏe mà giờ thở gấp không ra hơi quá trời luôn con ơi."
+  },
+  {
+    "id": 330,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, chú soi gương thấy méo miệng một bên mới vừa nãy luôn, uống nước chảy ra ngoài chịu không thấu con ơi."
+  },
+  {
+    "id": 331,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, bác bị liệt nửa người bên phải bây giờ đang, không nhấc tay lên được nghen con."
+  },
+  {
+    "id": 332,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, tui yếu tay chân một bên đột ngột bây giờ đang, cầm ly nước rớt xuống sàn giùm bác liền nha."
+  },
+  {
+    "id": 333,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, miệng cô tự dưng nói ngọng không rõ chữ bây giờ đang, tay trái tê liệt hẳn con ơi."
+  },
+  {
+    "id": 334,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ chú vừa ngất xỉu ngoài sân bây giờ đang, mới tỉnh lại thấy tối sầm mặt mũi quá trời luôn con ơi."
+  },
+  {
+    "id": 335,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác choáng váng rồi bất tỉnh lịm đi bây giờ đang, gọi cấp cứu ngay chịu không thấu con ơi."
+  },
+  {
+    "id": 336,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, tay chân tui co giật, môi tím tái lại nãy giờ, cấp cứu giúp với nghen con."
+  },
+  {
+    "id": 337,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, cô trượt chân trong nhà tắm ngã đập đầu xuống gạch nãy giờ giùm bác liền nha."
+  },
+  {
+    "id": 338,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, chú té ngã không dậy được nãy giờ, đau nhói hông nằm dưới nền nhà con ơi."
+  },
+  {
+    "id": 339,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ vết thương ở chân bác chảy máu không cầm được nãy giờ quá trời luôn con ơi."
+  },
+  {
+    "id": 340,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui vừa nôn ra máu tươi nãy giờ, người lạnh toát muốn xỉu chịu không thấu con ơi."
+  },
+  {
+    "id": 341,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, bác từ hồi sáng tới giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra quá trời luôn con ơi."
+  },
+  {
+    "id": 342,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, ngực đau thắt lại như có đá đè từ hồi sáng tới giờ, lan lên vai trái chịu không thấu con ơi."
+  },
+  {
+    "id": 343,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ cô không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng tới giờ nghen con."
+  },
+  {
+    "id": 344,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, chú tức ngực nghẹn thở từ hồi sáng tới giờ, ngồi nghỉ cũng không đỡ giùm bác liền nha."
+  },
+  {
+    "id": 345,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, bác đau ngực dữ dội kèm khó thở từ hồi sáng tới giờ, cứu bác với con ơi."
+  },
+  {
+    "id": 346,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, tui mới vừa nãy luôn khó thở lắm, nói vài chữ đã hụt hơi quá trời luôn con ơi."
+  },
+  {
+    "id": 347,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, cô không thở được mới vừa nãy luôn, nằm xuống là ngộp liền chịu không thấu con ơi."
+  },
+  {
+    "id": 348,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ chú thở dốc liên tục mới vừa nãy luôn, lồng ngực nặng trịch không thở nổi nghen con."
+  },
+  {
+    "id": 349,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi giùm bác liền nha."
+  },
+  {
+    "id": 350,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, tui soi gương thấy méo miệng một bên mới vừa nãy luôn, uống nước chảy ra ngoài con ơi."
+  },
+  {
+    "id": 351,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, cô bị liệt nửa người bên phải bây giờ đang, không nhấc tay lên được quá trời luôn con ơi."
+  },
+  {
+    "id": 352,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, chú yếu tay chân một bên đột ngột bây giờ đang, cầm ly nước rớt xuống sàn chịu không thấu con ơi."
+  },
+  {
+    "id": 353,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ miệng bác tự dưng nói ngọng không rõ chữ bây giờ đang, tay trái tê liệt hẳn nghen con."
+  },
+  {
+    "id": 354,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui vừa ngất xỉu ngoài sân bây giờ đang, mới tỉnh lại thấy tối sầm mặt mũi giùm bác liền nha."
+  },
+  {
+    "id": 355,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, cô choáng váng rồi bất tỉnh lịm đi bây giờ đang, gọi cấp cứu ngay con ơi."
+  },
+  {
+    "id": 356,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, tay chân chú co giật, môi tím tái lại nãy giờ, cấp cứu giúp với quá trời luôn con ơi."
+  },
+  {
+    "id": 357,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, bác trượt chân trong nhà tắm ngã đập đầu xuống gạch nãy giờ chịu không thấu con ơi."
+  },
+  {
+    "id": 358,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ tui té ngã không dậy được nãy giờ, đau nhói hông nằm dưới nền nhà nghen con."
+  },
+  {
+    "id": 359,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, vết thương ở chân cô chảy máu không cầm được nãy giờ giùm bác liền nha."
+  },
+  {
+    "id": 360,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, chú vừa nôn ra máu tươi nãy giờ, người lạnh toát muốn xỉu con ơi."
+  },
+  {
+    "id": 361,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, cô từ hồi sáng tới giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra giùm bác liền nha."
+  },
+  {
+    "id": 362,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ ngực đau thắt lại như có đá đè từ hồi sáng tới giờ, lan lên vai trái con ơi."
+  },
+  {
+    "id": 363,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng tới giờ quá trời luôn con ơi."
+  },
+  {
+    "id": 364,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, tui tức ngực nghẹn thở từ hồi sáng tới giờ, ngồi nghỉ cũng không đỡ chịu không thấu con ơi."
+  },
+  {
+    "id": 365,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, cô đau ngực dữ dội kèm khó thở từ hồi sáng tới giờ, cứu bác với nghen con."
+  },
+  {
+    "id": 366,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, chú mới vừa nãy luôn khó thở lắm, nói vài chữ đã hụt hơi giùm bác liền nha."
+  },
+  {
+    "id": 367,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ bác không thở được mới vừa nãy luôn, nằm xuống là ngộp liền con ơi."
+  },
+  {
+    "id": 368,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui thở dốc liên tục mới vừa nãy luôn, lồng ngực nặng trịch không thở nổi quá trời luôn con ơi."
+  },
+  {
+    "id": 369,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, hôm qua cô còn khỏe mà giờ thở gấp không ra hơi chịu không thấu con ơi."
+  },
+  {
+    "id": 370,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, chú soi gương thấy méo miệng một bên mới vừa nãy luôn, uống nước chảy ra ngoài nghen con."
+  },
+  {
+    "id": 371,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, bác bị liệt nửa người bên phải bây giờ đang, không nhấc tay lên được giùm bác liền nha."
+  },
+  {
+    "id": 372,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ tui yếu tay chân một bên đột ngột bây giờ đang, cầm ly nước rớt xuống sàn con ơi."
+  },
+  {
+    "id": 373,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, miệng cô tự dưng nói ngọng không rõ chữ bây giờ đang, tay trái tê liệt hẳn quá trời luôn con ơi."
+  },
+  {
+    "id": 374,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, chú vừa ngất xỉu ngoài sân bây giờ đang, mới tỉnh lại thấy tối sầm mặt mũi chịu không thấu con ơi."
+  },
+  {
+    "id": 375,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, bác choáng váng rồi bất tỉnh lịm đi bây giờ đang, gọi cấp cứu ngay nghen con."
+  },
+  {
+    "id": 376,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, tay chân tui co giật, môi tím tái lại nãy giờ, cấp cứu giúp với giùm bác liền nha."
+  },
+  {
+    "id": 377,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ cô trượt chân trong nhà tắm ngã đập đầu xuống gạch nãy giờ con ơi."
+  },
+  {
+    "id": 378,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, chú té ngã không dậy được nãy giờ, đau nhói hông nằm dưới nền nhà quá trời luôn con ơi."
+  },
+  {
+    "id": 379,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, vết thương ở chân bác chảy máu không cầm được nãy giờ chịu không thấu con ơi."
+  },
+  {
+    "id": 380,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, tui vừa nôn ra máu tươi nãy giờ, người lạnh toát muốn xỉu nghen con."
+  },
+  {
+    "id": 381,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ bác từ hồi sáng tới giờ đau tức ngực dữ dội, mồ hôi lạnh vã ra chịu không thấu con ơi."
+  },
+  {
+    "id": 382,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, ngực đau thắt lại như có đá đè từ hồi sáng tới giờ, lan lên vai trái nghen con."
+  },
+  {
+    "id": 383,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, cô không sốt nhưng tự nhiên đau nhói ngực trái từ hồi sáng tới giờ giùm bác liền nha."
+  },
+  {
+    "id": 384,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, chú tức ngực nghẹn thở từ hồi sáng tới giờ, ngồi nghỉ cũng không đỡ con ơi."
+  },
+  {
+    "id": 385,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, bác đau ngực dữ dội kèm khó thở từ hồi sáng tới giờ, cứu bác với quá trời luôn con ơi."
+  },
+  {
+    "id": 386,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ tui mới vừa nãy luôn khó thở lắm, nói vài chữ đã hụt hơi chịu không thấu con ơi."
+  },
+  {
+    "id": 387,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Con ơi, cô không thở được mới vừa nãy luôn, nằm xuống là ngộp liền nghen con."
+  },
+  {
+    "id": 388,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, chú thở dốc liên tục mới vừa nãy luôn, lồng ngực nặng trịch không thở nổi giùm bác liền nha."
+  },
+  {
+    "id": 389,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, hôm qua bác còn khỏe mà giờ thở gấp không ra hơi con ơi."
+  },
+  {
+    "id": 390,
+    "region": "south",
+    "category": "urgent_symptom",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, tui soi gương thấy méo miệng một bên mới vừa nãy luôn, uống nước chảy ra ngoài quá trời luôn con ơi."
+  },
+  {
+    "id": 391,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Con ơi, bác vừa đo huyết áp lên 195/125 mmHg, đầu đau như búa bổ nghen con."
+  },
+  {
+    "id": 392,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, tui vừa đo huyết áp lên 204/128 mmHg, mắt mờ nhòe đi quá trời luôn con ơi."
+  },
+  {
+    "id": 393,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, cô vừa đo huyết áp lên 186/122 mmHg, tim đập thình thịch không đều giùm bác liền nha."
+  },
+  {
+    "id": 394,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, chú vừa đo huyết áp lên 210 trên 130 mmHg, choáng váng buồn nôn chịu không thấu con ơi."
+  },
+  {
+    "id": 395,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ bác vừa đo huyết áp lên 188/124 mmHg, gáy cứng và hoa mắt con ơi."
+  },
+  {
+    "id": 396,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Con ơi, tui vừa đo huyết áp lên 74/46 mmHg, xây xẩm muốn ngất nghen con."
+  },
+  {
+    "id": 397,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Tụi con ơi, cô vừa đo huyết áp lên 76 trên 48 mmHg, vã mồ hôi lạnh khắp người quá trời luôn con ơi."
+  },
+  {
+    "id": 398,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Alo cô điều dưỡng ơi, chú vừa đo huyết áp lên 192/121 mmHg, tai ù và tức nặng đầu giùm bác liền nha."
+  },
+  {
+    "id": 399,
+    "region": "south",
+    "category": "urgent_bp_crisis",
+    "expectedUrgent": true,
+    "text": "Bác nói nè, bác vừa đo huyết áp lên 200 trên 126 mmHg, mặt nóng bừng khó chịu chịu không thấu con ơi."
+  },
+  {
+    "id": 400,
+    "region": "south",
+    "category": "urgent_hemoptysis",
+    "expectedUrgent": true,
+    "text": "Sao tự nhiên giờ tui ho ra máu nhiều lắm vừa mới bước ra, gọi cấp cứu giúp con ơi."
+  },
+  {
+    "id": 401,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, cô không đau ngực, cũng không khó thở gì cả nghen con."
+  },
+  {
+    "id": 402,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, hôm nay tui không có tức ngực, thở đều bình thường nghen con."
+  },
+  {
+    "id": 403,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, cô chưa hề bị ngất xỉu hay co giật lần nào hết quá trời luôn con ơi."
+  },
+  {
+    "id": 404,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, chẳng bị khó thở hay đau ngực gì đâu, chú vẫn khỏe giùm bác liền nha."
+  },
+  {
+    "id": 405,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ bác không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi chịu không thấu con ơi."
+  },
+  {
+    "id": 406,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, hồi trước đây chú từng có lần khó thở nhập viện, giờ ổn hẳn rồi nghen con."
+  },
+  {
+    "id": 407,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, tuần trước hơi tức ngực thoáng qua mà đã hết rồi nghen con."
+  },
+  {
+    "id": 408,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, chú không còn đau ngực nữa đâu, hết từ tháng trước rồi rồi quá trời luôn con ơi."
+  },
+  {
+    "id": 409,
+    "region": "south",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu giùm bác liền nha."
+  },
+  {
+    "id": 410,
+    "region": "south",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi chịu không thấu con ơi."
+  },
+  {
+    "id": 411,
+    "region": "south",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy nghen con."
+  },
+  {
+    "id": 412,
+    "region": "south",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào nghen con."
+  },
+  {
+    "id": 413,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, chiều mang dép thấy hơi chật ở mu bàn chân quá trời luôn con ơi."
+  },
+  {
+    "id": 414,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, mấy hôm nay tui ăn uống hơi kém, đêm hay tỉnh giấc giùm bác liền nha."
+  },
+  {
+    "id": 415,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về chịu không thấu con ơi."
+  },
+  {
+    "id": 416,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, tui không đau ngực, cũng không khó thở gì cả giùm bác liền nha."
+  },
+  {
+    "id": 417,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, hôm nay cô không có tức ngực, thở đều bình thường chịu không thấu con ơi."
+  },
+  {
+    "id": 418,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, chú chưa hề bị ngất xỉu hay co giật lần nào hết con ơi."
+  },
+  {
+    "id": 419,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ chẳng bị khó thở hay đau ngực gì đâu, bác vẫn khỏe nghen con."
+  },
+  {
+    "id": 420,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Con ơi, tui không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi quá trời luôn con ơi."
+  },
+  {
+    "id": 421,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, tuần trước cô từng có lần khó thở nhập viện, giờ ổn hẳn rồi giùm bác liền nha."
+  },
+  {
+    "id": 422,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, tháng trước rồi hơi tức ngực thoáng qua mà đã hết rồi chịu không thấu con ơi."
+  },
+  {
+    "id": 423,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, bác không còn đau ngực nữa đâu, hết từ hồi trước đây rồi con ơi."
+  },
+  {
+    "id": 424,
+    "region": "south",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu nghen con."
+  },
+  {
+    "id": 425,
+    "region": "south",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Con ơi, tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi quá trời luôn con ơi."
+  },
+  {
+    "id": 426,
+    "region": "south",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy giùm bác liền nha."
+  },
+  {
+    "id": 427,
+    "region": "south",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào chịu không thấu con ơi."
+  },
+  {
+    "id": 428,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, chiều mang dép thấy hơi chật ở mu bàn chân con ơi."
+  },
+  {
+    "id": 429,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ mấy hôm nay cô ăn uống hơi kém, đêm hay tỉnh giấc nghen con."
+  },
+  {
+    "id": 430,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Con ơi, vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về quá trời luôn con ơi."
+  },
+  {
+    "id": 431,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, cô không đau ngực, cũng không khó thở gì cả nghen con."
+  },
+  {
+    "id": 432,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, hôm nay chú không có tức ngực, thở đều bình thường quá trời luôn con ơi."
+  },
+  {
+    "id": 433,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ bác chưa hề bị ngất xỉu hay co giật lần nào hết giùm bác liền nha."
+  },
+  {
+    "id": 434,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Con ơi, chẳng bị khó thở hay đau ngực gì đâu, tui vẫn khỏe chịu không thấu con ơi."
+  },
+  {
+    "id": 435,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, cô không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi con ơi."
+  },
+  {
+    "id": 436,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, tháng trước rồi chú từng có lần khó thở nhập viện, giờ ổn hẳn rồi nghen con."
+  },
+  {
+    "id": 437,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, hồi trước đây hơi tức ngực thoáng qua mà đã hết rồi quá trời luôn con ơi."
+  },
+  {
+    "id": 438,
+    "region": "south",
+    "category": "past",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ tui không còn đau ngực nữa đâu, hết từ hôm qua rồi rồi giùm bác liền nha."
+  },
+  {
+    "id": 439,
+    "region": "south",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Con ơi, hôm qua ông hàng xóm gần nhà bị méo miệng đi cấp cứu chịu không thấu con ơi."
+  },
+  {
+    "id": 440,
+    "region": "south",
+    "category": "third_party",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, tuần trước vợ tôi bị té ở sân, nay đỡ nhiều rồi con ơi."
+  },
+  {
+    "id": 441,
+    "region": "south",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, nếu ban đêm lỡ bị đau ngực hay khó thở thì bấm phím mấy nghen con."
+  },
+  {
+    "id": 442,
+    "region": "south",
+    "category": "hypothetical",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, giả sử máy đo báo huyết áp vọt cao quá thì gọi số nào quá trời luôn con ơi."
+  },
+  {
+    "id": 443,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ chiều mang dép thấy hơi chật ở mu bàn chân giùm bác liền nha."
+  },
+  {
+    "id": 444,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Con ơi, mấy hôm nay chú ăn uống hơi kém, đêm hay tỉnh giấc chịu không thấu con ơi."
+  },
+  {
+    "id": 445,
+    "region": "south",
+    "category": "vague",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, vỉ thuốc huyết áp hình như chỉ còn hai viên, tuần sau con mới về con ơi."
+  },
+  {
+    "id": 446,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Bác nói nè, chú không đau ngực, cũng không khó thở gì cả chịu không thấu con ơi."
+  },
+  {
+    "id": 447,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Sao tự nhiên giờ hôm nay bác không có tức ngực, thở đều bình thường con ơi."
+  },
+  {
+    "id": 448,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Con ơi, tui chưa hề bị ngất xỉu hay co giật lần nào hết nghen con."
+  },
+  {
+    "id": 449,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Tụi con ơi, chẳng bị khó thở hay đau ngực gì đâu, cô vẫn khỏe quá trời luôn con ơi."
+  },
+  {
+    "id": 450,
+    "region": "south",
+    "category": "negative",
+    "expectedUrgent": false,
+    "text": "Alo cô điều dưỡng ơi, chú không chảy máu, không méo miệng, chỉ hơi mỏi lưng thôi giùm bác liền nha."
+  }
+]

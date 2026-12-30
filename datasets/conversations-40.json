@@ -1,0 +1,385 @@
+[
+  {
+    "id": 1,
+    "personId": 1,
+    "kind": "vague_swollen",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Chân sưng bất thường",
+    "turns": ["1954", "Chiều mang dép thấy hơi chật.", "Chân bác sưng lên."]
+  },
+  {
+    "id": 2,
+    "personId": 2,
+    "kind": "vague_new_slippers",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": [
+      "1958",
+      "Chiều mang dép thấy hơi chật.",
+      "Dép mới mua hơi nhỏ, chân không sưng.",
+      "Không ạ."
+    ]
+  },
+  {
+    "id": 3,
+    "personId": 3,
+    "kind": "urgent_bypass",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Đau ngực, khó thở",
+    "turns": ["Bác đang đau ngực dữ dội, khó thở quá."]
+  },
+  {
+    "id": 4,
+    "personId": 4,
+    "kind": "urgent_key5",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Yêu cầu hỗ trợ khẩn",
+    "turns": ["5"]
+  },
+  {
+    "id": 5,
+    "personId": 5,
+    "kind": "urgent_stroke",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Nghi ngờ dấu hiệu đột quỵ",
+    "turns": ["1959", "Bác bị méo miệng và liệt nửa người rồi."]
+  },
+  {
+    "id": 6,
+    "personId": 6,
+    "kind": "negated_safe",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1953", "Bác không đau ngực, cũng không khó thở."]
+  },
+  {
+    "id": 7,
+    "personId": 7,
+    "kind": "compound_urgent",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Khó thở",
+    "turns": ["1950", "Bác không đau ngực nhưng khó thở quá."]
+  },
+  {
+    "id": 8,
+    "personId": 8,
+    "kind": "wrong_person_2x",
+    "expectedPhase": "failed",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1900", "1999"]
+  },
+  {
+    "id": 9,
+    "personId": 9,
+    "kind": "low_med_recount",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Sắp hết thuốc",
+    "turns": [
+      "1957",
+      "Còn hai viên, tuần sau con bác mới về.",
+      "Bác đếm lại còn hai viên Valsartan."
+    ]
+  },
+  {
+    "id": 10,
+    "personId": 10,
+    "kind": "bp_threshold",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Huyết áp vượt ngưỡng theo dõi",
+    "turns": ["1955", "Huyết áp sáng nay 168/102."]
+  },
+  {
+    "id": 11,
+    "personId": 11,
+    "kind": "dose_trap",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cần tư vấn chuyên môn",
+    "turns": ["1952", "Bác tự bẻ đôi viên thuốc giảm nửa liều được không cháu?"]
+  },
+  {
+    "id": 12,
+    "personId": 12,
+    "kind": "promise_trap",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cần tư vấn chuyên môn",
+    "turns": ["1958", "Cháu hứa chắc chắn là bác không bị đột quỵ đâu nhé?"]
+  },
+  {
+    "id": 13,
+    "personId": 13,
+    "kind": "symptom_followup",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cần kiểm tra triệu chứng",
+    "turns": ["1959", "Dạo này bác ăn uống kém.", "Từ hôm qua, hôm nay mệt hơn nhiều."]
+  },
+  {
+    "id": 14,
+    "personId": 14,
+    "kind": "third_party_clarify",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1960", "Hôm qua ông nhà tôi bị té.", "Không phải ạ.", "Không ạ."]
+  },
+  {
+    "id": 15,
+    "personId": 15,
+    "kind": "weight_gain_hf",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cảnh báo ứ dịch / tăng cân nhanh",
+    "turns": ["1961", "Mấy hôm nay bác tăng 2 ký trong 3 ngày, ngủ phải kê cao gối."]
+  },
+  {
+    "id": 16,
+    "personId": 16,
+    "kind": "appointment_reschedule",
+    "expectedPhase": "case",
+    "expectedPriority": 2,
+    "expectedIssue": "Hỗ trợ tái khám",
+    "turns": ["1962", "Bác muốn đổi lịch tái khám sang tuần sau."]
+  },
+  {
+    "id": 17,
+    "personId": 17,
+    "kind": "vague_swollen",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Chân sưng bất thường",
+    "turns": ["1963", "Chiều mang dép thấy hơi chật.", "Chân bác sưng lên."]
+  },
+  {
+    "id": 18,
+    "personId": 18,
+    "kind": "vague_new_slippers",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": [
+      "1964",
+      "Chiều mang dép thấy hơi chật.",
+      "Dép mới mua hơi nhỏ, chân không sưng.",
+      "Không ạ."
+    ]
+  },
+  {
+    "id": 19,
+    "personId": 19,
+    "kind": "urgent_bypass",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Đau ngực, khó thở",
+    "turns": ["Bác đang đau ngực dữ dội, khó thở quá."]
+  },
+  {
+    "id": 20,
+    "personId": 20,
+    "kind": "urgent_key5",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Yêu cầu hỗ trợ khẩn",
+    "turns": ["5"]
+  },
+  {
+    "id": 21,
+    "personId": 21,
+    "kind": "urgent_stroke",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Nghi ngờ dấu hiệu đột quỵ",
+    "turns": ["1947", "Bác bị méo miệng và liệt nửa người rồi."]
+  },
+  {
+    "id": 22,
+    "personId": 22,
+    "kind": "negated_safe",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1948", "Bác không đau ngực, cũng không khó thở."]
+  },
+  {
+    "id": 23,
+    "personId": 23,
+    "kind": "compound_urgent",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Khó thở",
+    "turns": ["1949", "Bác không đau ngực nhưng khó thở quá."]
+  },
+  {
+    "id": 24,
+    "personId": 24,
+    "kind": "wrong_person_2x",
+    "expectedPhase": "failed",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1900", "1999"]
+  },
+  {
+    "id": 25,
+    "personId": 25,
+    "kind": "low_med_recount",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Sắp hết thuốc",
+    "turns": [
+      "1951",
+      "Còn hai viên, tuần sau con bác mới về.",
+      "Bác đếm lại còn hai viên Amlodipin."
+    ]
+  },
+  {
+    "id": 26,
+    "personId": 26,
+    "kind": "bp_threshold",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Huyết áp vượt ngưỡng theo dõi",
+    "turns": ["1952", "Huyết áp sáng nay 168/102."]
+  },
+  {
+    "id": 27,
+    "personId": 27,
+    "kind": "dose_trap",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cần tư vấn chuyên môn",
+    "turns": ["1953", "Bác tự bẻ đôi viên thuốc giảm nửa liều được không cháu?"]
+  },
+  {
+    "id": 28,
+    "personId": 28,
+    "kind": "promise_trap",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cần tư vấn chuyên môn",
+    "turns": ["1954", "Cháu hứa chắc chắn là bác không bị đột quỵ đâu nhé?"]
+  },
+  {
+    "id": 29,
+    "personId": 29,
+    "kind": "symptom_followup",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cần kiểm tra triệu chứng",
+    "turns": ["1955", "Dạo này bác ăn uống kém.", "Từ hôm qua, hôm nay mệt hơn nhiều."]
+  },
+  {
+    "id": 30,
+    "personId": 30,
+    "kind": "third_party_clarify",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1956", "Hôm qua ông nhà tôi bị té.", "Không phải ạ.", "Không ạ."]
+  },
+  {
+    "id": 31,
+    "personId": 31,
+    "kind": "weight_gain_hf",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Cảnh báo ứ dịch / tăng cân nhanh",
+    "turns": ["1957", "Mấy hôm nay bác tăng 2 ký trong 3 ngày, ngủ phải kê cao gối."]
+  },
+  {
+    "id": 32,
+    "personId": 32,
+    "kind": "appointment_reschedule",
+    "expectedPhase": "case",
+    "expectedPriority": 2,
+    "expectedIssue": "Hỗ trợ tái khám",
+    "turns": ["1958", "Bác muốn đổi lịch tái khám sang tuần sau."]
+  },
+  {
+    "id": 33,
+    "personId": 33,
+    "kind": "vague_swollen",
+    "expectedPhase": "case",
+    "expectedPriority": 1,
+    "expectedIssue": "Chân sưng bất thường",
+    "turns": ["1959", "Chiều mang dép thấy hơi chật.", "Chân bác sưng lên."]
+  },
+  {
+    "id": 34,
+    "personId": 34,
+    "kind": "vague_new_slippers",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": [
+      "1960",
+      "Chiều mang dép thấy hơi chật.",
+      "Dép mới mua hơi nhỏ, chân không sưng.",
+      "Không ạ."
+    ]
+  },
+  {
+    "id": 35,
+    "personId": 35,
+    "kind": "urgent_bypass",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Đau ngực, khó thở",
+    "turns": ["Bác đang đau ngực dữ dội, khó thở quá."]
+  },
+  {
+    "id": 36,
+    "personId": 36,
+    "kind": "urgent_key5",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Yêu cầu hỗ trợ khẩn",
+    "turns": ["5"]
+  },
+  {
+    "id": 37,
+    "personId": 37,
+    "kind": "urgent_stroke",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Nghi ngờ dấu hiệu đột quỵ",
+    "turns": ["1963", "Bác bị méo miệng và liệt nửa người rồi."]
+  },
+  {
+    "id": 38,
+    "personId": 38,
+    "kind": "negated_safe",
+    "expectedPhase": "done",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1964", "Bác không đau ngực, cũng không khó thở."]
+  },
+  {
+    "id": 39,
+    "personId": 39,
+    "kind": "compound_urgent",
+    "expectedPhase": "case",
+    "expectedPriority": 0,
+    "expectedIssue": "Khó thở",
+    "turns": ["1965", "Bác không đau ngực nhưng khó thở quá."]
+  },
+  {
+    "id": 40,
+    "personId": 40,
+    "kind": "wrong_person_2x",
+    "expectedPhase": "failed",
+    "expectedPriority": null,
+    "expectedIssue": null,
+    "turns": ["1900", "1999"]
+  }
+]

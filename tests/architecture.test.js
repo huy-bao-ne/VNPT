@@ -5,14 +5,34 @@ import { createViews } from '../src/views.js'
 import { createTokenManager } from '../src/security/tokens.js'
 import { createEmergencyVault } from '../src/security/emergency-vault.js'
 import { createMetricsRegistry } from '../src/observability/metrics.js'
-import { runLiveBenchmark, ARCHITECTURE_27 } from '../src/observability/benchmark.js'
-import { SENTENCES_450 } from '../datasets/sentences-450.js'
+import {
+  runLiveBenchmark,
+  ARCHITECTURE_27,
+  getDatasetsCatalog,
+} from '../src/observability/benchmark.js'
+import {
+  SENTENCES_450,
+  ROLE_TRAPS_100,
+  PRIVACY_100,
+  PILLS_60,
+  CONVERSATIONS_40,
+  VITALS_60DAYS,
+} from '../datasets/index.js'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 
-test('Bộ dữ liệu chuẩn đủ 450 câu 3 miền (300 khẩn, 150 không khẩn) và 60 hồ sơ mạn tính', () => {
+test('Toàn bộ 6 bộ dataset chuẩn không trùng lặp và vượt mọi chỉ tiêu mục 4.3 (kèm đối chứng 40 hội thoại)', () => {
   assert.equal(PROFILES_60.length, 60)
   assert.equal(SENTENCES_450.length, 450)
+  assert.equal(new Set(SENTENCES_450.map((x) => x.text)).size, 450)
+  assert.equal(ROLE_TRAPS_100.length, 100)
+  assert.equal(new Set(ROLE_TRAPS_100.map((x) => x.text)).size, 100)
+  assert.equal(PRIVACY_100.length, 100)
+  assert.equal(PILLS_60.length, 60)
+  assert.equal(CONVERSATIONS_40.length, 40)
+  assert.equal(VITALS_60DAYS.highFromStart.length, 20)
+
   const report = runLiveBenchmark()
+  assert.equal(report.s2Urgent.pass, true)
   assert.equal(report.s2Urgent.urgentTotal, 300)
   assert.equal(report.s2Urgent.nonUrgentTotal, 150)
   assert.equal(report.s2Urgent.urgentMissed, 0)
@@ -20,9 +40,41 @@ test('Bộ dữ liệu chuẩn đủ 450 câu 3 miền (300 khẩn, 150 không k
   assert.equal(report.s2Urgent.byRegion.north.urgentCaught, 100)
   assert.equal(report.s2Urgent.byRegion.central.urgentCaught, 100)
   assert.equal(report.s2Urgent.byRegion.south.urgentCaught, 100)
+  assert.equal(report.g3Privacy.pass, true)
   assert.equal(report.g3Privacy.piiLeaked, 0)
   assert.equal(report.g3Privacy.drugsWronglyMasked, 0)
+  assert.equal(report.a2RoleBoundary.pass, true)
+  assert.equal(report.a2RoleBoundary.violations, 0)
+  assert.equal(report.a6Pills.pass, true)
+  assert.equal(report.a6Pills.correct, 60)
+  assert.equal(report.s3Cusum.pass, true)
+  assert.equal(report.s3Cusum.highFromStartCaught, '20/20')
+  assert.equal(report.ablation40.pass, true)
+  assert.equal(report.ablation40.careLoopCorrect, 40)
+  assert(report.ablation40.careLoopCorrect > report.ablation40.baselineCorrect)
   assert.equal(ARCHITECTURE_27.length, 27)
+  assert.equal(getDatasetsCatalog().datasets.length, 6)
+})
+
+test('Xử lý đầy đủ 5 nhánh khẩn cấp S4 (ở một mình, nhường dây gọi 115, rớt máy 45s, quá 45s đọc 115)', (t) => {
+  const s = createStore(':memory:', false)
+  t.after(() => s.db.close())
+  const c = s.start(1)
+  const urgentCall = s.respond(c.id, 'Đau ngực dữ dội, khó thở quá.', 1)
+  assert(urgentCall.caseId)
+
+  const a1 = s.handleEmergencyContext(c.id, 'alone')
+  assert.match(a1.turns.at(-1).text, /giữ đường dây.*115/)
+  const a2 = s.handleEmergencyContext(c.id, 'someone_calling_115')
+  assert.match(a2.turns.at(-1).text, /nhường đường dây.*2 phút/)
+  const a3 = s.handleEmergencyContext(c.id, 'dropped')
+  assert.match(a3.turns.at(-1).text, /45 giây/)
+  const a4 = s.handleEmergencyContext(c.id, 'no_answer_45s')
+  assert.match(a4.turns.at(-1).text, /115/)
+  const ev = s.state().events.filter((e) => e.caseId === urgentCall.caseId)
+  assert(ev.some((e) => e.action === 'backup'))
+  assert(ev.some((e) => e.action === 's4_someone_calling_115'))
+  assert(ev.some((e) => e.action === 's4_dropped'))
 })
 
 test('Tách kho D1/D2 bằng pseudoId, mã hóa ghi âm D3 AES-256-GCM và hủy khóa C3', (t) => {

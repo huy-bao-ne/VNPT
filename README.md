@@ -31,22 +31,22 @@ docker compose -f deploy/docker-compose.yml up --build
 
 ## Cấu trúc thư mục
 
-| Đường dẫn                                       | Nội dung                                                                                               |
-| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `server.js`                                     | Cổng HTTP nội bộ (`127.0.0.1`), điều phối phiên gọi, kiểm quyền JWT G2 và phục vụ giao diện            |
-| `datasets/`                                     | `profiles-60.js` (60 hồ sơ & đơn mẫu) và `sentences-450.js` (450 câu thử Bắc · Trung · Nam)            |
-| `src/dialogue.js`, `src/assistant.js`           | Xác minh năm sinh, luật khẩn `S2` tách vế, đếm thuốc `A6`, chọn nhánh `A2` và đối chiếu nền `A5`       |
-| `src/safety.js`                                 | Che danh tính `G3` (khớp không dấu/lệch âm, giữ 50 tên thuốc/bệnh) và nhánh `A3` theo JSON Schema      |
-| `src/cusum.js`, `src/summary.js`                | Mốc huyết áp 21 lần đầu, thống kê `S3` CUSUM (`h = 10`), phiếu tóm tắt `A4` dẫn câu gốc                |
-| `src/voice.js`, `src/vnpt/`                     | Tích hợp 7 dịch vụ VNPT: SmartVoice, GenAI, SmartReader OCR, VNPT HIS, vnCallbot, Brandname, Cloud S3  |
-| `src/security/`                                 | `tokens.js` (JWT G2 & gói phiên RAM), `emergency-vault.js` (S4 RAM), `audio-vault.js` (D3 AES-256-GCM) |
-| `src/clinical/`                                 | `governance.js` (4 phác đồ C4 & ca trực) và `scheduler.js` (lịch gọi S1 & bài toán đơn vị)             |
-| `src/observability/`                            | `metrics.js` (độ trễ P50/P95, chạy nháp, `/metrics` Prometheus) và `benchmark.js` (kiểm định 450 câu)  |
-| `src/store.js`, `src/views.js`, `src/alerts.js` | Kho dữ liệu D1/D2/D3, bảng `Outbox`, nhật ký kiểm toán và tiến trình con `S4` quét mỗi giây            |
-| `web/`                                          | Giao diện điều dưỡng (`app.js`, `portal-views.js`, `voice-client.js`, `style.css`)                     |
-| `openapi/careloop-v1.yaml`                      | Đặc tả OpenAPI 3.1 giữ nguyên tên quyền (scopes) cho cổng WSO2 API Manager                             |
-| `deploy/`                                       | `docker-compose.yml` 4 khối MVP, `Dockerfile` và `sql/init-schemas.sql` tách 2 schema PostgreSQL       |
-| `tests/`                                        | Kiểm thử nghiệp vụ, SmartVoice, kiến trúc bảo mật D1–D3/G2, bộ 450 câu, trình duyệt và chịu tải        |
+| Đường dẫn                                       | Nội dung                                                                                                              |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `server.js`                                     | Cổng HTTP nội bộ (`127.0.0.1`), điều phối phiên gọi, kiểm quyền JWT G2 và phục vụ giao diện                           |
+| `datasets/`                                     | 6 bộ dữ liệu JSON chuẩn: 450 câu 3 miền, 100 gài A2, 100 PII G3, 60 hồ sơ & thuốc A6, 40 hội thoại, 140 chuỗi 60 ngày |
+| `src/dialogue.js`, `src/assistant.js`           | Xác minh năm sinh, luật khẩn `S2` tách vế, đếm thuốc `A6`, chọn nhánh `A2` và đối chiếu nền `A5`                      |
+| `src/safety.js`                                 | Che danh tính `G3` (khớp không dấu/lệch âm, giữ 50 tên thuốc/bệnh) và nhánh `A3` theo JSON Schema                     |
+| `src/cusum.js`, `src/summary.js`                | Mốc huyết áp 21 lần đầu, thống kê `S3` CUSUM (`h = 10`), phiếu tóm tắt `A4` dẫn câu gốc                               |
+| `src/voice.js`, `src/vnpt/`                     | Tích hợp 7 dịch vụ VNPT: SmartVoice, GenAI, SmartReader OCR, VNPT HIS, vnCallbot, Brandname, Cloud S3                 |
+| `src/security/`                                 | `tokens.js` (JWT G2 & gói phiên RAM), `emergency-vault.js` (S4 RAM), `audio-vault.js` (D3 AES-256-GCM)                |
+| `src/clinical/`                                 | `governance.js` (4 phác đồ C4 & ca trực) và `scheduler.js` (lịch gọi S1 & bài toán đơn vị)                            |
+| `src/observability/`                            | `metrics.js` (độ trễ P50/P95, chạy nháp, `/metrics` Prometheus) và `benchmark.js` (kiểm định 450 câu)                 |
+| `src/store.js`, `src/views.js`, `src/alerts.js` | Kho dữ liệu D1/D2/D3, bảng `Outbox`, nhật ký kiểm toán và tiến trình con `S4` quét mỗi giây                           |
+| `web/`                                          | Giao diện điều dưỡng (`app.js`, `portal-views.js`, `voice-client.js`, `style.css`)                                    |
+| `openapi/careloop-v1.yaml`                      | Đặc tả OpenAPI 3.1 giữ nguyên tên quyền (scopes) cho cổng WSO2 API Manager                                            |
+| `deploy/`                                       | `docker-compose.yml` 4 khối MVP, `Dockerfile` và `sql/init-schemas.sql` tách 2 schema PostgreSQL                      |
+| `tests/`                                        | Kiểm thử nghiệp vụ, SmartVoice, kiến trúc bảo mật D1–D3/G2, bộ 450 câu, trình duyệt và chịu tải                       |
 
 ## Cấu hình tùy chọn & Kiểm thử
 

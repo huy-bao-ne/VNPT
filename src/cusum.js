@@ -78,6 +78,11 @@ export function analyzeReadings(readings, custom = {}) {
     )
 
   if (!baselineLocked) {
+    if (status === 'normal' && readings.length >= 3) {
+      const recent = readings.slice(-5)
+      const avgSys = recent.reduce((s, r) => s + r.sys, 0) / recent.length
+      if (avgSys >= lim.alertSys[1] || avgSys <= lim.alertSys[0]) status = 'threshold'
+    }
     return {
       count: readings.length,
       baselineLocked: false,

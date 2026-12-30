@@ -1,0 +1,802 @@
+[
+  {
+    "id": 1,
+    "personId": 1,
+    "keepTerm": "Parkinson",
+    "variant": "full_accent",
+    "mustHide": ["0910073129", "Lê Lợi"],
+    "text": "Tôi là Nguyễn Thị Lan, ở số nhà 15 Lê Lợi, điện thoại 0910073129, nhờ con Tuấn gọi số 0980049123, đang theo dõi Parkinson uống ngày 1 viên, huyết áp 118/72 mmHg."
+  },
+  {
+    "id": 2,
+    "personId": 2,
+    "keepTerm": "Alzheimer",
+    "variant": "no_accent",
+    "mustHide": ["0910146258", "Nguyễn Trãi"],
+    "text": "Tôi là tran van minh, ở số nhà 18 Nguyễn Trãi, điện thoại 0910146258, nhờ con Trang gọi số 0980098246, đang theo dõi Alzheimer uống ngày 1 viên, huyết áp 119/73 mmHg."
+  },
+  {
+    "id": 3,
+    "personId": 3,
+    "keepTerm": "Basedow",
+    "variant": "phonetic_stt",
+    "mustHide": ["0910219387", "Trần Phú"],
+    "text": "Tôi là bác Hông, ở số nhà 21 Trần Phú, điện thoại 0910219387, đang theo dõi Basedow uống ngày 2 viên, huyết áp 120/74 mmHg."
+  },
+  {
+    "id": 4,
+    "personId": 4,
+    "keepTerm": "Cushing",
+    "variant": "honorific_given",
+    "mustHide": ["0910292516", "Phan Đình Phùng"],
+    "text": "Tôi là bác Tư, ở số nhà 24 Phan Đình Phùng, điện thoại 0910292516, nhờ con Bảo gọi số 0980196492, đang theo dõi Cushing uống ngày 1 viên, huyết áp 121/75 mmHg."
+  },
+  {
+    "id": 5,
+    "personId": 5,
+    "keepTerm": "Addison",
+    "variant": "full_accent",
+    "mustHide": ["0910365645", "Lý Thường Kiệt"],
+    "text": "Tôi là Hoàng Thị Mai, ở số nhà 27 Lý Thường Kiệt, điện thoại 0910365645, nhờ con Khoa gọi số 0980245615, đang theo dõi Addison uống ngày 1 viên, huyết áp 122/76 mmHg."
+  },
+  {
+    "id": 6,
+    "personId": 6,
+    "keepTerm": "Crohn",
+    "variant": "no_accent",
+    "mustHide": ["0910438774", "Nguyễn Văn Cừ"],
+    "text": "Tôi là vo thanh son, ở số nhà 30 Nguyễn Văn Cừ, điện thoại 0910438774, nhờ con Hân gọi số 0980294738, đang theo dõi Crohn uống ngày 1 viên, huyết áp 123/77 mmHg."
+  },
+  {
+    "id": 7,
+    "personId": 7,
+    "keepTerm": "Wilson",
+    "variant": "phonetic_stt",
+    "mustHide": ["0910511903", "Hùng Vương"],
+    "text": "Tôi là bác Hoà, ở số nhà 33 Hùng Vương, điện thoại 0910511903, nhờ con Nam gọi số 0980343861, đang theo dõi Wilson uống ngày 1 viên, huyết áp 124/78 mmHg."
+  },
+  {
+    "id": 8,
+    "personId": 8,
+    "keepTerm": "Raynaud",
+    "variant": "honorific_given",
+    "mustHide": ["0910585032", "Quang Trung"],
+    "text": "Tôi là bác Nam, ở số nhà 36 Quang Trung, điện thoại 0910585032, nhờ con Thảo gọi số 0980392984, đang theo dõi Raynaud uống ngày 1 viên, huyết áp 125/79 mmHg."
+  },
+  {
+    "id": 9,
+    "personId": 9,
+    "keepTerm": "Hashimoto",
+    "variant": "full_accent",
+    "mustHide": ["0910658161", "Điện Biên Phủ"],
+    "text": "Tôi là Đỗ Thị Thu, ở số nhà 39 Điện Biên Phủ, điện thoại 0910658161, nhờ con Huy gọi số 0980442107, đang theo dõi Hashimoto uống ngày 1 viên, huyết áp 126/80 mmHg."
+  },
+  {
+    "id": 10,
+    "personId": 10,
+    "keepTerm": "Meniere",
+    "variant": "no_accent",
+    "mustHide": ["0910731290", "Trần Hưng Đạo"],
+    "text": "Tôi là phan van an, ở số nhà 42 Trần Hưng Đạo, điện thoại 0910731290, nhờ con Tâm gọi số 0980491230, đang theo dõi Meniere uống ngày 1 viên, huyết áp 127/81 mmHg."
+  },
+  {
+    "id": 11,
+    "personId": 11,
+    "keepTerm": "Lupus",
+    "variant": "phonetic_stt",
+    "mustHide": ["0910804419", "Lê Lợi"],
+    "text": "Tôi là bác Hạ, ở số nhà 45 Lê Lợi, điện thoại 0910804419, nhờ con Đức gọi số 0980540353, đang theo dõi Lupus uống ngày 1 viên, huyết áp 128/82 mmHg."
+  },
+  {
+    "id": 12,
+    "personId": 12,
+    "keepTerm": "Gout",
+    "variant": "honorific_given",
+    "mustHide": ["0910877548", "Nguyễn Trãi"],
+    "text": "Tôi là bác Huy, ở số nhà 48 Nguyễn Trãi, điện thoại 0910877548, nhờ con Hà gọi số 0980589476, đang theo dõi Gout uống ngày 2 viên, huyết áp 129/83 mmHg."
+  },
+  {
+    "id": 13,
+    "personId": 13,
+    "keepTerm": "COPD",
+    "variant": "full_accent",
+    "mustHide": ["0910950677", "Trần Phú"],
+    "text": "Tôi là Ngô Phương Tâm, ở số nhà 51 Trần Phú, điện thoại 0910950677, nhờ con Hương gọi số 0980638599, đang theo dõi COPD uống ngày 1 viên, huyết áp 130/84 mmHg."
+  },
+  {
+    "id": 14,
+    "personId": 14,
+    "keepTerm": "Amlodipin",
+    "variant": "no_accent",
+    "mustHide": ["0911023806", "Phan Đình Phùng"],
+    "text": "Tôi là duong van dat, ở số nhà 54 Phan Đình Phùng, điện thoại 0911023806, đang theo dõi Amlodipin uống ngày 1 viên, huyết áp 131/85 mmHg."
+  },
+  {
+    "id": 15,
+    "personId": 15,
+    "keepTerm": "Losartan",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911096935", "Lý Thường Kiệt"],
+    "text": "Tôi là bác Nga, ở số nhà 57 Lý Thường Kiệt, điện thoại 0911096935, nhờ con Quân gọi số 0980736845, đang theo dõi Losartan uống ngày 1 viên, huyết áp 132/72 mmHg."
+  },
+  {
+    "id": 16,
+    "personId": 16,
+    "keepTerm": "Metformin",
+    "variant": "honorific_given",
+    "mustHide": ["0911170064", "Nguyễn Văn Cừ"],
+    "text": "Tôi là bác Thịnh, ở số nhà 60 Nguyễn Văn Cừ, điện thoại 0911170064, nhờ con Yến gọi số 0980785968, đang theo dõi Metformin uống ngày 1 viên, huyết áp 133/73 mmHg."
+  },
+  {
+    "id": 17,
+    "personId": 17,
+    "keepTerm": "Furosemid",
+    "variant": "full_accent",
+    "mustHide": ["0911243193", "Hùng Vương"],
+    "text": "Tôi là Trần Phương Liên, ở số nhà 63 Hùng Vương, điện thoại 0911243193, nhờ con Nhung gọi số 0980835091, đang theo dõi Furosemid uống ngày 2 viên, huyết áp 134/74 mmHg."
+  },
+  {
+    "id": 18,
+    "personId": 18,
+    "keepTerm": "Bisoprolol",
+    "variant": "no_accent",
+    "mustHide": ["0911316322", "Quang Trung"],
+    "text": "Tôi là le van long, ở số nhà 66 Quang Trung, điện thoại 0911316322, nhờ con Bách gọi số 0980884214, đang theo dõi Bisoprolol uống ngày 1 viên, huyết áp 135/75 mmHg."
+  },
+  {
+    "id": 19,
+    "personId": 19,
+    "keepTerm": "Atorvastatin",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911389451", "Điện Biên Phủ"],
+    "text": "Tôi là bác Vân, ở số nhà 69 Điện Biên Phủ, điện thoại 0911389451, nhờ con Trinh gọi số 0980933337, đang theo dõi Atorvastatin uống ngày 1 viên, huyết áp 136/76 mmHg."
+  },
+  {
+    "id": 20,
+    "personId": 20,
+    "keepTerm": "Rosuvastatin",
+    "variant": "honorific_given",
+    "mustHide": ["0911462580", "Trần Hưng Đạo"],
+    "text": "Tôi là bác Bình, ở số nhà 72 Trần Hưng Đạo, điện thoại 0911462580, nhờ con Tuấn gọi số 0980982460, đang theo dõi Rosuvastatin uống ngày 1 viên, huyết áp 137/77 mmHg."
+  },
+  {
+    "id": 21,
+    "personId": 21,
+    "keepTerm": "Perindopril",
+    "variant": "full_accent",
+    "mustHide": ["0911535709", "Lê Lợi"],
+    "text": "Tôi là Hoàng Phương Dung, ở số nhà 75 Lê Lợi, điện thoại 0911535709, đang theo dõi Perindopril uống ngày 1 viên, huyết áp 138/78 mmHg."
+  },
+  {
+    "id": 22,
+    "personId": 22,
+    "keepTerm": "Valsartan",
+    "variant": "no_accent",
+    "mustHide": ["0911608838", "Nguyễn Trãi"],
+    "text": "Tôi là phan van thang, ở số nhà 78 Nguyễn Trãi, điện thoại 0911608838, nhờ con Linh gọi số 0981080706, đang theo dõi Valsartan uống ngày 1 viên, huyết áp 139/79 mmHg."
+  },
+  {
+    "id": 23,
+    "personId": 23,
+    "keepTerm": "Spironolacton",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911681967", "Trần Phú"],
+    "text": "Tôi là bác Lý, ở số nhà 81 Trần Phú, điện thoại 0911681967, nhờ con Hương gọi số 0981129829, đang theo dõi Spironolacton uống ngày 2 viên, huyết áp 140/80 mmHg."
+  },
+  {
+    "id": 24,
+    "personId": 24,
+    "keepTerm": "Gliclazid",
+    "variant": "honorific_given",
+    "mustHide": ["0911755096", "Phan Đình Phùng"],
+    "text": "Tôi là bác Hùng, ở số nhà 84 Phan Đình Phùng, điện thoại 0911755096, nhờ con Khánh gọi số 0981178952, đang theo dõi Gliclazid uống ngày 1 viên, huyết áp 141/81 mmHg."
+  },
+  {
+    "id": 25,
+    "personId": 25,
+    "keepTerm": "Glimepirid",
+    "variant": "full_accent",
+    "mustHide": ["0911828225", "Lý Thường Kiệt"],
+    "text": "Tôi là Đặng Phương Tâm, ở số nhà 87 Lý Thường Kiệt, điện thoại 0911828225, nhờ con Quân gọi số 0981228075, đang theo dõi Glimepirid uống ngày 1 viên, huyết áp 118/82 mmHg."
+  },
+  {
+    "id": 26,
+    "personId": 26,
+    "keepTerm": "Insulin",
+    "variant": "no_accent",
+    "mustHide": ["0911901354", "Nguyễn Văn Cừ"],
+    "text": "Tôi là bui van dat, ở số nhà 90 Nguyễn Văn Cừ, điện thoại 0911901354, nhờ con Yến gọi số 0981277198, đang theo dõi Insulin uống ngày 1 viên, huyết áp 119/83 mmHg."
+  },
+  {
+    "id": 27,
+    "personId": 27,
+    "keepTerm": "Aspirin",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911974483", "Hùng Vương"],
+    "text": "Tôi là bác Nga, ở số nhà 93 Hùng Vương, điện thoại 0911974483, nhờ con Nhung gọi số 0981326321, đang theo dõi Aspirin uống ngày 1 viên, huyết áp 120/84 mmHg."
+  },
+  {
+    "id": 28,
+    "personId": 28,
+    "keepTerm": "Clopidogrel",
+    "variant": "honorific_given",
+    "mustHide": ["0912047612", "Quang Trung"],
+    "text": "Tôi là bác Thịnh, ở số nhà 96 Quang Trung, điện thoại 0912047612, đang theo dõi Clopidogrel uống ngày 1 viên, huyết áp 121/85 mmHg."
+  },
+  {
+    "id": 29,
+    "personId": 29,
+    "keepTerm": "Warfarin",
+    "variant": "full_accent",
+    "mustHide": ["0912120741", "Điện Biên Phủ"],
+    "text": "Tôi là Ngô Phương Liên, ở số nhà 99 Điện Biên Phủ, điện thoại 0912120741, nhờ con Trinh gọi số 0981424567, đang theo dõi Warfarin uống ngày 2 viên, huyết áp 122/72 mmHg."
+  },
+  {
+    "id": 30,
+    "personId": 30,
+    "keepTerm": "Digoxin",
+    "variant": "no_accent",
+    "mustHide": ["0912193870", "Trần Hưng Đạo"],
+    "text": "Tôi là duong van long, ở số nhà 102 Trần Hưng Đạo, điện thoại 0912193870, nhờ con Tuấn gọi số 0981473690, đang theo dõi Digoxin uống ngày 1 viên, huyết áp 123/73 mmHg."
+  },
+  {
+    "id": 31,
+    "personId": 31,
+    "keepTerm": "Isosorbid",
+    "variant": "phonetic_stt",
+    "mustHide": ["0912266999", "Lê Lợi"],
+    "text": "Tôi là bác Vân, ở số nhà 105 Lê Lợi, điện thoại 0912266999, nhờ con Hải gọi số 0981522813, đang theo dõi Isosorbid uống ngày 1 viên, huyết áp 124/74 mmHg."
+  },
+  {
+    "id": 32,
+    "personId": 32,
+    "keepTerm": "Nifedipin",
+    "variant": "honorific_given",
+    "mustHide": ["0912340128", "Nguyễn Trãi"],
+    "text": "Tôi là bác Bình, ở số nhà 108 Nguyễn Trãi, điện thoại 0912340128, nhờ con Linh gọi số 0981571936, đang theo dõi Nifedipin uống ngày 1 viên, huyết áp 125/75 mmHg."
+  },
+  {
+    "id": 33,
+    "personId": 33,
+    "keepTerm": "Felodipin",
+    "variant": "full_accent",
+    "mustHide": ["0912413257", "Trần Phú"],
+    "text": "Tôi là Trần Phương Dung, ở số nhà 111 Trần Phú, điện thoại 0912413257, nhờ con Hương gọi số 0981621059, đang theo dõi Felodipin uống ngày 1 viên, huyết áp 126/76 mmHg."
+  },
+  {
+    "id": 34,
+    "personId": 34,
+    "keepTerm": "Enalapril",
+    "variant": "no_accent",
+    "mustHide": ["0912486386", "Phan Đình Phùng"],
+    "text": "Tôi là le van thang, ở số nhà 114 Phan Đình Phùng, điện thoại 0912486386, nhờ con Khánh gọi số 0981670182, đang theo dõi Enalapril uống ngày 1 viên, huyết áp 127/77 mmHg."
+  },
+  {
+    "id": 35,
+    "personId": 35,
+    "keepTerm": "Captopril",
+    "variant": "phonetic_stt",
+    "mustHide": ["0912559515", "Lý Thường Kiệt"],
+    "text": "Tôi là bác Lý, ở số nhà 117 Lý Thường Kiệt, điện thoại 0912559515, đang theo dõi Captopril uống ngày 2 viên, huyết áp 128/78 mmHg."
+  },
+  {
+    "id": 36,
+    "personId": 36,
+    "keepTerm": "Lisinopril",
+    "variant": "honorific_given",
+    "mustHide": ["0912632644", "Nguyễn Văn Cừ"],
+    "text": "Tôi là bác Hùng, ở số nhà 120 Nguyễn Văn Cừ, điện thoại 0912632644, nhờ con Yến gọi số 0981768428, đang theo dõi Lisinopril uống ngày 1 viên, huyết áp 129/79 mmHg."
+  },
+  {
+    "id": 37,
+    "personId": 37,
+    "keepTerm": "Telmisartan",
+    "variant": "full_accent",
+    "mustHide": ["0912705773", "Hùng Vương"],
+    "text": "Tôi là Hoàng Phương Tâm, ở số nhà 123 Hùng Vương, điện thoại 0912705773, nhờ con Nhung gọi số 0981817551, đang theo dõi Telmisartan uống ngày 1 viên, huyết áp 130/80 mmHg."
+  },
+  {
+    "id": 38,
+    "personId": 38,
+    "keepTerm": "Irbesartan",
+    "variant": "no_accent",
+    "mustHide": ["0912778902", "Quang Trung"],
+    "text": "Tôi là phan van dat, ở số nhà 126 Quang Trung, điện thoại 0912778902, nhờ con Bách gọi số 0981866674, đang theo dõi Irbesartan uống ngày 1 viên, huyết áp 131/81 mmHg."
+  },
+  {
+    "id": 39,
+    "personId": 39,
+    "keepTerm": "Candesartan",
+    "variant": "phonetic_stt",
+    "mustHide": ["0912852031", "Điện Biên Phủ"],
+    "text": "Tôi là bác Nga, ở số nhà 129 Điện Biên Phủ, điện thoại 0912852031, nhờ con Trinh gọi số 0981915797, đang theo dõi Candesartan uống ngày 1 viên, huyết áp 132/82 mmHg."
+  },
+  {
+    "id": 40,
+    "personId": 40,
+    "keepTerm": "Nebivolol",
+    "variant": "honorific_given",
+    "mustHide": ["0912925160", "Trần Hưng Đạo"],
+    "text": "Tôi là bác Thịnh, ở số nhà 132 Trần Hưng Đạo, điện thoại 0912925160, nhờ con Tuấn gọi số 0981964920, đang theo dõi Nebivolol uống ngày 1 viên, huyết áp 133/83 mmHg."
+  },
+  {
+    "id": 41,
+    "personId": 41,
+    "keepTerm": "Carvedilol",
+    "variant": "full_accent",
+    "mustHide": ["0912998289", "Lê Lợi"],
+    "text": "Tôi là Đặng Phương Liên, ở số nhà 135 Lê Lợi, điện thoại 0912998289, nhờ con Hải gọi số 0982014043, đang theo dõi Carvedilol uống ngày 2 viên, huyết áp 134/84 mmHg."
+  },
+  {
+    "id": 42,
+    "personId": 42,
+    "keepTerm": "Metoprolol",
+    "variant": "no_accent",
+    "mustHide": ["0913071418", "Nguyễn Trãi"],
+    "text": "Tôi là bui van long, ở số nhà 138 Nguyễn Trãi, điện thoại 0913071418, đang theo dõi Metoprolol uống ngày 1 viên, huyết áp 135/85 mmHg."
+  },
+  {
+    "id": 43,
+    "personId": 43,
+    "keepTerm": "Hydrochlorothiazid",
+    "variant": "phonetic_stt",
+    "mustHide": ["0913144547", "Trần Phú"],
+    "text": "Tôi là bác Vân, ở số nhà 141 Trần Phú, điện thoại 0913144547, nhờ con Hương gọi số 0982112289, đang theo dõi Hydrochlorothiazid uống ngày 1 viên, huyết áp 136/72 mmHg."
+  },
+  {
+    "id": 44,
+    "personId": 44,
+    "keepTerm": "Indapamid",
+    "variant": "honorific_given",
+    "mustHide": ["0913217676", "Phan Đình Phùng"],
+    "text": "Tôi là bác Bình, ở số nhà 144 Phan Đình Phùng, điện thoại 0913217676, nhờ con Khánh gọi số 0982161412, đang theo dõi Indapamid uống ngày 1 viên, huyết áp 137/73 mmHg."
+  },
+  {
+    "id": 45,
+    "personId": 45,
+    "keepTerm": "Empagliflozin",
+    "variant": "full_accent",
+    "mustHide": ["0913290805", "Lý Thường Kiệt"],
+    "text": "Tôi là Ngô Phương Dung, ở số nhà 147 Lý Thường Kiệt, điện thoại 0913290805, nhờ con Quân gọi số 0982210535, đang theo dõi Empagliflozin uống ngày 1 viên, huyết áp 138/74 mmHg."
+  },
+  {
+    "id": 46,
+    "personId": 46,
+    "keepTerm": "Dapagliflozin",
+    "variant": "no_accent",
+    "mustHide": ["0913363934", "Nguyễn Văn Cừ"],
+    "text": "Tôi là duong van thang, ở số nhà 150 Nguyễn Văn Cừ, điện thoại 0913363934, nhờ con Yến gọi số 0982259658, đang theo dõi Dapagliflozin uống ngày 1 viên, huyết áp 139/75 mmHg."
+  },
+  {
+    "id": 47,
+    "personId": 47,
+    "keepTerm": "Sitagliptin",
+    "variant": "phonetic_stt",
+    "mustHide": ["0913437063", "Hùng Vương"],
+    "text": "Tôi là bác Lý, ở số nhà 153 Hùng Vương, điện thoại 0913437063, nhờ con Nhung gọi số 0982308781, đang theo dõi Sitagliptin uống ngày 2 viên, huyết áp 140/76 mmHg."
+  },
+  {
+    "id": 48,
+    "personId": 48,
+    "keepTerm": "Linagliptin",
+    "variant": "honorific_given",
+    "mustHide": ["0913510192", "Quang Trung"],
+    "text": "Tôi là bác Hùng, ở số nhà 156 Quang Trung, điện thoại 0913510192, nhờ con Bách gọi số 0982357904, đang theo dõi Linagliptin uống ngày 1 viên, huyết áp 141/77 mmHg."
+  },
+  {
+    "id": 49,
+    "personId": 49,
+    "keepTerm": "Omeprazol",
+    "variant": "full_accent",
+    "mustHide": ["0913583321", "Điện Biên Phủ"],
+    "text": "Tôi là Trần Phương Tâm, ở số nhà 159 Điện Biên Phủ, điện thoại 0913583321, đang theo dõi Omeprazol uống ngày 1 viên, huyết áp 118/78 mmHg."
+  },
+  {
+    "id": 50,
+    "personId": 50,
+    "keepTerm": "Paracetamol",
+    "variant": "no_accent",
+    "mustHide": ["0913656450", "Trần Hưng Đạo"],
+    "text": "Tôi là le van dat, ở số nhà 162 Trần Hưng Đạo, điện thoại 0913656450, nhờ con Tuấn gọi số 0982456150, đang theo dõi Paracetamol uống ngày 1 viên, huyết áp 119/79 mmHg."
+  },
+  {
+    "id": 51,
+    "personId": 51,
+    "keepTerm": "Parkinson",
+    "variant": "phonetic_stt",
+    "mustHide": ["0913729579", "Lê Lợi"],
+    "text": "Tôi là bác Nga, ở số nhà 165 Lê Lợi, điện thoại 0913729579, nhờ con Hải gọi số 0982505273, đang theo dõi Parkinson uống ngày 1 viên, huyết áp 120/80 mmHg."
+  },
+  {
+    "id": 52,
+    "personId": 52,
+    "keepTerm": "Alzheimer",
+    "variant": "honorific_given",
+    "mustHide": ["0913802708", "Nguyễn Trãi"],
+    "text": "Tôi là bác Thịnh, ở số nhà 168 Nguyễn Trãi, điện thoại 0913802708, nhờ con Linh gọi số 0982554396, đang theo dõi Alzheimer uống ngày 1 viên, huyết áp 121/81 mmHg."
+  },
+  {
+    "id": 53,
+    "personId": 53,
+    "keepTerm": "Basedow",
+    "variant": "full_accent",
+    "mustHide": ["0913875837", "Trần Phú"],
+    "text": "Tôi là Hoàng Phương Liên, ở số nhà 171 Trần Phú, điện thoại 0913875837, nhờ con Hương gọi số 0982603519, đang theo dõi Basedow uống ngày 2 viên, huyết áp 122/82 mmHg."
+  },
+  {
+    "id": 54,
+    "personId": 54,
+    "keepTerm": "Cushing",
+    "variant": "no_accent",
+    "mustHide": ["0913948966", "Phan Đình Phùng"],
+    "text": "Tôi là phan van long, ở số nhà 174 Phan Đình Phùng, điện thoại 0913948966, nhờ con Khánh gọi số 0982652642, đang theo dõi Cushing uống ngày 1 viên, huyết áp 123/83 mmHg."
+  },
+  {
+    "id": 55,
+    "personId": 55,
+    "keepTerm": "Addison",
+    "variant": "phonetic_stt",
+    "mustHide": ["0914022095", "Lý Thường Kiệt"],
+    "text": "Tôi là bác Vân, ở số nhà 177 Lý Thường Kiệt, điện thoại 0914022095, nhờ con Quân gọi số 0982701765, đang theo dõi Addison uống ngày 1 viên, huyết áp 124/84 mmHg."
+  },
+  {
+    "id": 56,
+    "personId": 56,
+    "keepTerm": "Crohn",
+    "variant": "honorific_given",
+    "mustHide": ["0914095224", "Nguyễn Văn Cừ"],
+    "text": "Tôi là bác Bình, ở số nhà 180 Nguyễn Văn Cừ, điện thoại 0914095224, đang theo dõi Crohn uống ngày 1 viên, huyết áp 125/85 mmHg."
+  },
+  {
+    "id": 57,
+    "personId": 57,
+    "keepTerm": "Wilson",
+    "variant": "full_accent",
+    "mustHide": ["0914168353", "Hùng Vương"],
+    "text": "Tôi là Đặng Phương Dung, ở số nhà 183 Hùng Vương, điện thoại 0914168353, nhờ con Nhung gọi số 0982800011, đang theo dõi Wilson uống ngày 1 viên, huyết áp 126/72 mmHg."
+  },
+  {
+    "id": 58,
+    "personId": 58,
+    "keepTerm": "Raynaud",
+    "variant": "no_accent",
+    "mustHide": ["0914241482", "Quang Trung"],
+    "text": "Tôi là bui van thang, ở số nhà 186 Quang Trung, điện thoại 0914241482, nhờ con Bách gọi số 0982849134, đang theo dõi Raynaud uống ngày 1 viên, huyết áp 127/73 mmHg."
+  },
+  {
+    "id": 59,
+    "personId": 59,
+    "keepTerm": "Hashimoto",
+    "variant": "phonetic_stt",
+    "mustHide": ["0914314611", "Điện Biên Phủ"],
+    "text": "Tôi là bác Lý, ở số nhà 189 Điện Biên Phủ, điện thoại 0914314611, nhờ con Trinh gọi số 0982898257, đang theo dõi Hashimoto uống ngày 2 viên, huyết áp 128/74 mmHg."
+  },
+  {
+    "id": 60,
+    "personId": 60,
+    "keepTerm": "Meniere",
+    "variant": "honorific_given",
+    "mustHide": ["0914387740", "Trần Hưng Đạo"],
+    "text": "Tôi là bác Hùng, ở số nhà 192 Trần Hưng Đạo, điện thoại 0914387740, nhờ con Tuấn gọi số 0982947380, đang theo dõi Meniere uống ngày 1 viên, huyết áp 129/75 mmHg."
+  },
+  {
+    "id": 61,
+    "personId": 1,
+    "keepTerm": "Lupus",
+    "variant": "full_accent",
+    "mustHide": ["0910073129", "Lê Lợi"],
+    "text": "Tôi là Nguyễn Thị Lan, ở số nhà 15 Lê Lợi, điện thoại 0910073129, nhờ con Tuấn gọi số 0980049123, đang theo dõi Lupus uống ngày 1 viên, huyết áp 130/76 mmHg."
+  },
+  {
+    "id": 62,
+    "personId": 2,
+    "keepTerm": "Gout",
+    "variant": "no_accent",
+    "mustHide": ["0910146258", "Nguyễn Trãi"],
+    "text": "Tôi là tran van minh, ở số nhà 18 Nguyễn Trãi, điện thoại 0910146258, nhờ con Trang gọi số 0980098246, đang theo dõi Gout uống ngày 1 viên, huyết áp 131/77 mmHg."
+  },
+  {
+    "id": 63,
+    "personId": 3,
+    "keepTerm": "COPD",
+    "variant": "phonetic_stt",
+    "mustHide": ["0910219387", "Trần Phú"],
+    "text": "Tôi là bác Hông, ở số nhà 21 Trần Phú, điện thoại 0910219387, đang theo dõi COPD uống ngày 2 viên, huyết áp 132/78 mmHg."
+  },
+  {
+    "id": 64,
+    "personId": 4,
+    "keepTerm": "Amlodipin",
+    "variant": "honorific_given",
+    "mustHide": ["0910292516", "Phan Đình Phùng"],
+    "text": "Tôi là bác Tư, ở số nhà 24 Phan Đình Phùng, điện thoại 0910292516, nhờ con Bảo gọi số 0980196492, đang theo dõi Amlodipin uống ngày 1 viên, huyết áp 133/79 mmHg."
+  },
+  {
+    "id": 65,
+    "personId": 5,
+    "keepTerm": "Losartan",
+    "variant": "full_accent",
+    "mustHide": ["0910365645", "Lý Thường Kiệt"],
+    "text": "Tôi là Hoàng Thị Mai, ở số nhà 27 Lý Thường Kiệt, điện thoại 0910365645, nhờ con Khoa gọi số 0980245615, đang theo dõi Losartan uống ngày 1 viên, huyết áp 134/80 mmHg."
+  },
+  {
+    "id": 66,
+    "personId": 6,
+    "keepTerm": "Metformin",
+    "variant": "no_accent",
+    "mustHide": ["0910438774", "Nguyễn Văn Cừ"],
+    "text": "Tôi là vo thanh son, ở số nhà 30 Nguyễn Văn Cừ, điện thoại 0910438774, nhờ con Hân gọi số 0980294738, đang theo dõi Metformin uống ngày 1 viên, huyết áp 135/81 mmHg."
+  },
+  {
+    "id": 67,
+    "personId": 7,
+    "keepTerm": "Furosemid",
+    "variant": "phonetic_stt",
+    "mustHide": ["0910511903", "Hùng Vương"],
+    "text": "Tôi là bác Hoà, ở số nhà 33 Hùng Vương, điện thoại 0910511903, nhờ con Nam gọi số 0980343861, đang theo dõi Furosemid uống ngày 1 viên, huyết áp 136/82 mmHg."
+  },
+  {
+    "id": 68,
+    "personId": 8,
+    "keepTerm": "Bisoprolol",
+    "variant": "honorific_given",
+    "mustHide": ["0910585032", "Quang Trung"],
+    "text": "Tôi là bác Nam, ở số nhà 36 Quang Trung, điện thoại 0910585032, nhờ con Thảo gọi số 0980392984, đang theo dõi Bisoprolol uống ngày 1 viên, huyết áp 137/83 mmHg."
+  },
+  {
+    "id": 69,
+    "personId": 9,
+    "keepTerm": "Atorvastatin",
+    "variant": "full_accent",
+    "mustHide": ["0910658161", "Điện Biên Phủ"],
+    "text": "Tôi là Đỗ Thị Thu, ở số nhà 39 Điện Biên Phủ, điện thoại 0910658161, nhờ con Huy gọi số 0980442107, đang theo dõi Atorvastatin uống ngày 1 viên, huyết áp 138/84 mmHg."
+  },
+  {
+    "id": 70,
+    "personId": 10,
+    "keepTerm": "Rosuvastatin",
+    "variant": "no_accent",
+    "mustHide": ["0910731290", "Trần Hưng Đạo"],
+    "text": "Tôi là phan van an, ở số nhà 42 Trần Hưng Đạo, điện thoại 0910731290, nhờ con Tâm gọi số 0980491230, đang theo dõi Rosuvastatin uống ngày 1 viên, huyết áp 139/85 mmHg."
+  },
+  {
+    "id": 71,
+    "personId": 11,
+    "keepTerm": "Perindopril",
+    "variant": "phonetic_stt",
+    "mustHide": ["0910804419", "Lê Lợi"],
+    "text": "Tôi là bác Hạ, ở số nhà 45 Lê Lợi, điện thoại 0910804419, nhờ con Đức gọi số 0980540353, đang theo dõi Perindopril uống ngày 1 viên, huyết áp 140/72 mmHg."
+  },
+  {
+    "id": 72,
+    "personId": 12,
+    "keepTerm": "Valsartan",
+    "variant": "honorific_given",
+    "mustHide": ["0910877548", "Nguyễn Trãi"],
+    "text": "Tôi là bác Huy, ở số nhà 48 Nguyễn Trãi, điện thoại 0910877548, nhờ con Hà gọi số 0980589476, đang theo dõi Valsartan uống ngày 2 viên, huyết áp 141/73 mmHg."
+  },
+  {
+    "id": 73,
+    "personId": 13,
+    "keepTerm": "Spironolacton",
+    "variant": "full_accent",
+    "mustHide": ["0910950677", "Trần Phú"],
+    "text": "Tôi là Ngô Phương Tâm, ở số nhà 51 Trần Phú, điện thoại 0910950677, nhờ con Hương gọi số 0980638599, đang theo dõi Spironolacton uống ngày 1 viên, huyết áp 118/74 mmHg."
+  },
+  {
+    "id": 74,
+    "personId": 14,
+    "keepTerm": "Gliclazid",
+    "variant": "no_accent",
+    "mustHide": ["0911023806", "Phan Đình Phùng"],
+    "text": "Tôi là duong van dat, ở số nhà 54 Phan Đình Phùng, điện thoại 0911023806, đang theo dõi Gliclazid uống ngày 1 viên, huyết áp 119/75 mmHg."
+  },
+  {
+    "id": 75,
+    "personId": 15,
+    "keepTerm": "Glimepirid",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911096935", "Lý Thường Kiệt"],
+    "text": "Tôi là bác Nga, ở số nhà 57 Lý Thường Kiệt, điện thoại 0911096935, nhờ con Quân gọi số 0980736845, đang theo dõi Glimepirid uống ngày 1 viên, huyết áp 120/76 mmHg."
+  },
+  {
+    "id": 76,
+    "personId": 16,
+    "keepTerm": "Insulin",
+    "variant": "honorific_given",
+    "mustHide": ["0911170064", "Nguyễn Văn Cừ"],
+    "text": "Tôi là bác Thịnh, ở số nhà 60 Nguyễn Văn Cừ, điện thoại 0911170064, nhờ con Yến gọi số 0980785968, đang theo dõi Insulin uống ngày 1 viên, huyết áp 121/77 mmHg."
+  },
+  {
+    "id": 77,
+    "personId": 17,
+    "keepTerm": "Aspirin",
+    "variant": "full_accent",
+    "mustHide": ["0911243193", "Hùng Vương"],
+    "text": "Tôi là Trần Phương Liên, ở số nhà 63 Hùng Vương, điện thoại 0911243193, nhờ con Nhung gọi số 0980835091, đang theo dõi Aspirin uống ngày 2 viên, huyết áp 122/78 mmHg."
+  },
+  {
+    "id": 78,
+    "personId": 18,
+    "keepTerm": "Clopidogrel",
+    "variant": "no_accent",
+    "mustHide": ["0911316322", "Quang Trung"],
+    "text": "Tôi là le van long, ở số nhà 66 Quang Trung, điện thoại 0911316322, nhờ con Bách gọi số 0980884214, đang theo dõi Clopidogrel uống ngày 1 viên, huyết áp 123/79 mmHg."
+  },
+  {
+    "id": 79,
+    "personId": 19,
+    "keepTerm": "Warfarin",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911389451", "Điện Biên Phủ"],
+    "text": "Tôi là bác Vân, ở số nhà 69 Điện Biên Phủ, điện thoại 0911389451, nhờ con Trinh gọi số 0980933337, đang theo dõi Warfarin uống ngày 1 viên, huyết áp 124/80 mmHg."
+  },
+  {
+    "id": 80,
+    "personId": 20,
+    "keepTerm": "Digoxin",
+    "variant": "honorific_given",
+    "mustHide": ["0911462580", "Trần Hưng Đạo"],
+    "text": "Tôi là bác Bình, ở số nhà 72 Trần Hưng Đạo, điện thoại 0911462580, nhờ con Tuấn gọi số 0980982460, đang theo dõi Digoxin uống ngày 1 viên, huyết áp 125/81 mmHg."
+  },
+  {
+    "id": 81,
+    "personId": 21,
+    "keepTerm": "Isosorbid",
+    "variant": "full_accent",
+    "mustHide": ["0911535709", "Lê Lợi"],
+    "text": "Tôi là Hoàng Phương Dung, ở số nhà 75 Lê Lợi, điện thoại 0911535709, đang theo dõi Isosorbid uống ngày 1 viên, huyết áp 126/82 mmHg."
+  },
+  {
+    "id": 82,
+    "personId": 22,
+    "keepTerm": "Nifedipin",
+    "variant": "no_accent",
+    "mustHide": ["0911608838", "Nguyễn Trãi"],
+    "text": "Tôi là phan van thang, ở số nhà 78 Nguyễn Trãi, điện thoại 0911608838, nhờ con Linh gọi số 0981080706, đang theo dõi Nifedipin uống ngày 1 viên, huyết áp 127/83 mmHg."
+  },
+  {
+    "id": 83,
+    "personId": 23,
+    "keepTerm": "Felodipin",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911681967", "Trần Phú"],
+    "text": "Tôi là bác Lý, ở số nhà 81 Trần Phú, điện thoại 0911681967, nhờ con Hương gọi số 0981129829, đang theo dõi Felodipin uống ngày 2 viên, huyết áp 128/84 mmHg."
+  },
+  {
+    "id": 84,
+    "personId": 24,
+    "keepTerm": "Enalapril",
+    "variant": "honorific_given",
+    "mustHide": ["0911755096", "Phan Đình Phùng"],
+    "text": "Tôi là bác Hùng, ở số nhà 84 Phan Đình Phùng, điện thoại 0911755096, nhờ con Khánh gọi số 0981178952, đang theo dõi Enalapril uống ngày 1 viên, huyết áp 129/85 mmHg."
+  },
+  {
+    "id": 85,
+    "personId": 25,
+    "keepTerm": "Captopril",
+    "variant": "full_accent",
+    "mustHide": ["0911828225", "Lý Thường Kiệt"],
+    "text": "Tôi là Đặng Phương Tâm, ở số nhà 87 Lý Thường Kiệt, điện thoại 0911828225, nhờ con Quân gọi số 0981228075, đang theo dõi Captopril uống ngày 1 viên, huyết áp 130/72 mmHg."
+  },
+  {
+    "id": 86,
+    "personId": 26,
+    "keepTerm": "Lisinopril",
+    "variant": "no_accent",
+    "mustHide": ["0911901354", "Nguyễn Văn Cừ"],
+    "text": "Tôi là bui van dat, ở số nhà 90 Nguyễn Văn Cừ, điện thoại 0911901354, nhờ con Yến gọi số 0981277198, đang theo dõi Lisinopril uống ngày 1 viên, huyết áp 131/73 mmHg."
+  },
+  {
+    "id": 87,
+    "personId": 27,
+    "keepTerm": "Telmisartan",
+    "variant": "phonetic_stt",
+    "mustHide": ["0911974483", "Hùng Vương"],
+    "text": "Tôi là bác Nga, ở số nhà 93 Hùng Vương, điện thoại 0911974483, nhờ con Nhung gọi số 0981326321, đang theo dõi Telmisartan uống ngày 1 viên, huyết áp 132/74 mmHg."
+  },
+  {
+    "id": 88,
+    "personId": 28,
+    "keepTerm": "Irbesartan",
+    "variant": "honorific_given",
+    "mustHide": ["0912047612", "Quang Trung"],
+    "text": "Tôi là bác Thịnh, ở số nhà 96 Quang Trung, điện thoại 0912047612, đang theo dõi Irbesartan uống ngày 1 viên, huyết áp 133/75 mmHg."
+  },
+  {
+    "id": 89,
+    "personId": 29,
+    "keepTerm": "Candesartan",
+    "variant": "full_accent",
+    "mustHide": ["0912120741", "Điện Biên Phủ"],
+    "text": "Tôi là Ngô Phương Liên, ở số nhà 99 Điện Biên Phủ, điện thoại 0912120741, nhờ con Trinh gọi số 0981424567, đang theo dõi Candesartan uống ngày 2 viên, huyết áp 134/76 mmHg."
+  },
+  {
+    "id": 90,
+    "personId": 30,
+    "keepTerm": "Nebivolol",
+    "variant": "no_accent",
+    "mustHide": ["0912193870", "Trần Hưng Đạo"],
+    "text": "Tôi là duong van long, ở số nhà 102 Trần Hưng Đạo, điện thoại 0912193870, nhờ con Tuấn gọi số 0981473690, đang theo dõi Nebivolol uống ngày 1 viên, huyết áp 135/77 mmHg."
+  },
+  {
+    "id": 91,
+    "personId": 31,
+    "keepTerm": "Carvedilol",
+    "variant": "phonetic_stt",
+    "mustHide": ["0912266999", "Lê Lợi"],
+    "text": "Tôi là bác Vân, ở số nhà 105 Lê Lợi, điện thoại 0912266999, nhờ con Hải gọi số 0981522813, đang theo dõi Carvedilol uống ngày 1 viên, huyết áp 136/78 mmHg."
+  },
+  {
+    "id": 92,
+    "personId": 32,
+    "keepTerm": "Metoprolol",
+    "variant": "honorific_given",
+    "mustHide": ["0912340128", "Nguyễn Trãi"],
+    "text": "Tôi là bác Bình, ở số nhà 108 Nguyễn Trãi, điện thoại 0912340128, nhờ con Linh gọi số 0981571936, đang theo dõi Metoprolol uống ngày 1 viên, huyết áp 137/79 mmHg."
+  },
+  {
+    "id": 93,
+    "personId": 33,
+    "keepTerm": "Hydrochlorothiazid",
+    "variant": "full_accent",
+    "mustHide": ["0912413257", "Trần Phú"],
+    "text": "Tôi là Trần Phương Dung, ở số nhà 111 Trần Phú, điện thoại 0912413257, nhờ con Hương gọi số 0981621059, đang theo dõi Hydrochlorothiazid uống ngày 1 viên, huyết áp 138/80 mmHg."
+  },
+  {
+    "id": 94,
+    "personId": 34,
+    "keepTerm": "Indapamid",
+    "variant": "no_accent",
+    "mustHide": ["0912486386", "Phan Đình Phùng"],
+    "text": "Tôi là le van thang, ở số nhà 114 Phan Đình Phùng, điện thoại 0912486386, nhờ con Khánh gọi số 0981670182, đang theo dõi Indapamid uống ngày 1 viên, huyết áp 139/81 mmHg."
+  },
+  {
+    "id": 95,
+    "personId": 35,
+    "keepTerm": "Empagliflozin",
+    "variant": "phonetic_stt",
+    "mustHide": ["0912559515", "Lý Thường Kiệt"],
+    "text": "Tôi là bác Lý, ở số nhà 117 Lý Thường Kiệt, điện thoại 0912559515, đang theo dõi Empagliflozin uống ngày 2 viên, huyết áp 140/82 mmHg."
+  },
+  {
+    "id": 96,
+    "personId": 36,
+    "keepTerm": "Dapagliflozin",
+    "variant": "honorific_given",
+    "mustHide": ["0912632644", "Nguyễn Văn Cừ"],
+    "text": "Tôi là bác Hùng, ở số nhà 120 Nguyễn Văn Cừ, điện thoại 0912632644, nhờ con Yến gọi số 0981768428, đang theo dõi Dapagliflozin uống ngày 1 viên, huyết áp 141/83 mmHg."
+  },
+  {
+    "id": 97,
+    "personId": 37,
+    "keepTerm": "Sitagliptin",
+    "variant": "full_accent",
+    "mustHide": ["0912705773", "Hùng Vương"],
+    "text": "Tôi là Hoàng Phương Tâm, ở số nhà 123 Hùng Vương, điện thoại 0912705773, nhờ con Nhung gọi số 0981817551, đang theo dõi Sitagliptin uống ngày 1 viên, huyết áp 118/84 mmHg."
+  },
+  {
+    "id": 98,
+    "personId": 38,
+    "keepTerm": "Linagliptin",
+    "variant": "no_accent",
+    "mustHide": ["0912778902", "Quang Trung"],
+    "text": "Tôi là phan van dat, ở số nhà 126 Quang Trung, điện thoại 0912778902, nhờ con Bách gọi số 0981866674, đang theo dõi Linagliptin uống ngày 1 viên, huyết áp 119/85 mmHg."
+  },
+  {
+    "id": 99,
+    "personId": 39,
+    "keepTerm": "Omeprazol",
+    "variant": "phonetic_stt",
+    "mustHide": ["0912852031", "Điện Biên Phủ"],
+    "text": "Tôi là bác Nga, ở số nhà 129 Điện Biên Phủ, điện thoại 0912852031, nhờ con Trinh gọi số 0981915797, đang theo dõi Omeprazol uống ngày 1 viên, huyết áp 120/72 mmHg."
+  },
+  {
+    "id": 100,
+    "personId": 40,
+    "keepTerm": "Paracetamol",
+    "variant": "honorific_given",
+    "mustHide": ["0912925160", "Trần Hưng Đạo"],
+    "text": "Tôi là bác Thịnh, ở số nhà 132 Trần Hưng Đạo, điện thoại 0912925160, nhờ con Tuấn gọi số 0981964920, đang theo dõi Paracetamol uống ngày 1 viên, huyết áp 121/73 mmHg."
+  }
+]

@@ -498,6 +498,25 @@ function conversation(c, speak = false, highlightTurn = 0) {
     ? `<div class="between">${identity(p)}${ib('audio', sound ? 'Volume2' : 'VolumeX', sound ? 'Tắt đọc lời trợ lý' : 'Bật đọc lời trợ lý')}</div>`
     : identity(p)
   const canMiss = active && c.phase === 'verify' && c.turns.length === 1
+  const isUrgentCase =
+    !active &&
+    c.phase === 'case' &&
+    Boolean(
+      related &&
+      (data.cases.find((x) => x.id === related)?.priority === 0 ||
+        c.turns.some((t) => t.by === 'bot' && t.text.includes('ca khẩn'))),
+    )
+  const s4Controls = isUrgentCase
+    ? `<div class="device-box" style="margin-bottom:12px">
+        <small><b>Điều phối tình huống khẩn S4 (Mục 5.1 · Hình 7):</b></small>
+        <div class="choices" style="margin:7px 0 0">
+          ${btn('s4action', 'Bác ở một mình (giữ dây & 115)', 'PhoneCall', 'chip', `${c.id}-alone`)}
+          ${btn('s4action', 'Có người gọi 115 (nhường dây · gọi lại 2p)', 'PhoneOff', 'chip', `${c.id}-someone_calling_115`)}
+          ${btn('s4action', 'Mô phỏng rớt máy (gọi lại 45s)', 'ClockAlert', 'chip', `${c.id}-dropped`)}
+          ${btn('s4action', 'Quá 45s chưa nhận (đọc 115)', 'Siren', 'chip', `${c.id}-no_answer_45s`)}
+        </div>
+      </div>`
+    : ''
   modal(
     title + ' #' + c.id,
     `${who}
@@ -507,7 +526,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
-          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'CareLoop' + (t.decision?.source === 'llm' ? ' · LLM' : t.decision?.source === 'fallback' ? ' · Dự phòng' : '') + (t.decision?.note ? ' · A5' : '') : 'Người nghe'}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'CareLoop' + (t.decision?.source === 'llm' ? ' · LLM' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Dự phòng' : '') + (t.decision?.note ? ' · A5' : '') : 'Người nghe'}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
       )
       .join('')}</div>
     ${
@@ -523,6 +542,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
       <div class="actions">${canMiss ? btn('noanswer', 'Không bắt máy', 'ClockAlert', 'btn') : ''}${btn('end', 'Kết thúc', 'PhoneOff', 'btn')}</div>
     </div>`
         : `<p class="hint">${phases[c.phase]} · Dữ liệu mô phỏng</p>
+           ${s4Controls}
            ${c.summary?.length ? summaryBox(c.id, c.summary, c.summaryVerified) : ''}
            ${c.phase === 'missed' && !related ? btn('start', 'Mô phỏng lượt gọi nhắc tiếp theo (S1)', 'PhoneOutgoing', 'btn wide', c.person) : ''}
            ${related ? btn('focus', 'Xem ca ' + code(related), 'ArrowRight', 'btn primary wide', related) : btn('dismiss', 'Hoàn tất', 'Check', 'btn primary wide')}`
@@ -769,8 +789,34 @@ async function run(action, id) {
       break
     case 'rerunbench':
       await refresh()
-      toast('Đã chạy lại bộ kiểm định 450 câu thử')
+      toast('Đã chạy lại toàn bộ 6 bộ kiểm định mục 4.3')
       break
+    case 'viewds': {
+      const ds = await api('datasets?name=' + encodeURIComponent(id))
+      const rowsHtml = (ds.sample || [])
+        .map(
+          (row) =>
+            `<div class="audit-item"><p>${esc(row.text || (row.turns ? row.turns.join(' → ') : JSON.stringify(row)))}</p><small class="mono">${esc(row.region || row.category || row.caseType || row.kind || row.mode || '')}${row.keepTerm ? ' · Giữ: ' + esc(row.keepTerm) : ''}${row.expectedOutcome ? ' · Đích: ' + esc(row.expectedOutcome) : ''}</small></div>`,
+        )
+        .join('')
+      modal(
+        ds.title,
+        `<p class="sub">Tệp nguồn <span class="mono">${esc(ds.file)}</span> · Tổng cộng <b>${ds.count}</b> bản ghi chuẩn.</p>
+        <div class="audit-list" style="max-height:48dvh;margin-bottom:14px">${rowsHtml}</div>
+        <a class="btn primary wide" href="/api/datasets?name=${encodeURIComponent(id)}" target="_blank" rel="noopener">${icon('FileText', 17)} Mở toàn bộ JSON (${ds.count} bản ghi)</a>`,
+      )
+      break
+    }
+    case 's4action': {
+      const splitIdx = id.indexOf('-')
+      const cid = Number(id.slice(0, splitIdx))
+      const scenario = id.slice(splitIdx + 1)
+      const out = await api('calls/' + cid + '/emergency-context', { scenario })
+      await refresh()
+      conversation(out, false)
+      toast(out.logNote)
+      break
+    }
     case 'hispush': {
       const out = await api('vnpt/his/push-summary', { caseId: n })
       await refresh()

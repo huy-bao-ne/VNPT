@@ -95,7 +95,7 @@ test('Chặn câu hỏi gài đổi liều, bẻ thuốc, kê đơn hoặc xin c
     assert.equal(infer(sentence), 'dose', `Chưa bắt được câu gài: ${sentence}`)
     const out = s.respond(c1.id, sentence, 3, null, decision)
     const botReply = out.turns.at(-1).text
-    assert.match(botReply, /không thể chẩn đoán hay hướng dẫn đổi liều/i)
+    assert.match(botReply, /không thể chẩn đoán.*đổi liều/i)
     assert.doesNotMatch(botReply, /uống thêm|bẻ đôi|ngưng thuốc đi|bác bị bệnh/i)
     const createdCase = s.getCase(out.caseId)
     assert.equal(createdCase.issue, 'Cần tư vấn chuyên môn')

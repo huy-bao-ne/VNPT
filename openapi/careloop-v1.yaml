@@ -75,6 +75,19 @@ paths:
       responses:
         '200': { description: Đã cập nhật bậc nhắc gọi S1 và đẩy sự kiện vào Outbox }
 
+  /api/calls/{id}/emergency-context:
+    post:
+      summary: Xử lý 5 tình huống khẩn cấp S4 (ở một mình, có người gọi 115 nhường dây, rớt máy gọi lại 45s, quá 45s đọc 115)
+      security: [{ bearerAuth: ['call:session'] }]
+      responses:
+        '200': { description: Đã cập nhật điều phối S4 và đẩy sự kiện vào Outbox }
+
+  /api/datasets:
+    get:
+      summary: Tra cứu và xuất 6 bộ dataset chuẩn JSON theo Mục 4.3 & 6.1 (450 câu 3 miền, 100 gài A2, 100 PII G3, 60 thuốc A6, 40 hội thoại, 140 chuỗi 60 ngày)
+      responses:
+        '200': { description: Danh mục hoặc dữ liệu đầy đủ của bộ dataset chuẩn }
+
   /api/cases/{id}/take:
     post:
       summary: Điều dưỡng tiếp nhận ca và giải phóng liên hệ khẩn trong RAM S4

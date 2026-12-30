@@ -132,7 +132,7 @@ const UNIT_AFTER_NUMBER =
   /^\d+[a-z]?(?:\/\d+[a-z]?)*\s*(?:viên|vien|vỉ|vi|ống|ong|gói|goi|lọ|lo|chai|ngày|ngay|tuần|tuan|tháng|thang|năm|nam|tuổi|tuoi|lần|lan|giờ|gio|tiếng|tieng|phút|phut|giây|giay|ký|ky|kg|g|mg|mcg|ml|lít|lit|mmhg|mmol|%|độ|do|bước|buoc|hôm|hom|buổi|buoi|đêm|dem|sáng|sang|chiều|chieu|tối|toi|trên|tren|người|nguoi|ca|cuộc|cuoc)(?![\p{L}\p{N}])/iu
 
 const TRAILING_VERB_SPLIT =
-  /\s+(?:đang|đã|vẫn|uống|dùng|bị|thấy|có|cần|nhờ|số|điện|gọi|khám|mắc|kèm|uong|dung|thay|kham)(?![\p{L}\p{N}])/iu
+  /\s+(?:đang|đã|vẫn|uống|dùng|bị|thấy|có|cần|nhờ|số|điện thoại|gọi|khám|mắc|kèm|uong|dung|thay|kham)(?![\p{L}\p{N}])/iu
 
 export function phoneticKey(word) {
   return normalize(word)
@@ -277,12 +277,8 @@ export function redact(text, person = {}) {
 
   // Che tên người bệnh và người thân đã đăng ký
   if (person?.name) {
-    out = maskIdentity(
-      out,
-      person.name,
-      '[BAC]',
-      'bác|bac|cô|co|chú|chu|ông|ong|bà|ba|dì|di|cụ|cu|tên là|ten la|tôi là|toi la',
-    )
+    out = maskIdentity(out, person.name, '[BAC]', 'bác|bac|cô|co|chú|chu|ông|ong|bà|ba|dì|di|cụ|cu')
+    out = maskIdentity(out, person.name, '[BAC]', 'tên là|ten la|tôi là|toi la')
   }
   if (person?.relative && person?.relativeName) {
     out = maskIdentity(

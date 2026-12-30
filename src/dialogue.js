@@ -15,7 +15,7 @@ const warning =
   /dau (?:tuc |that |nhoi |du doi )?nguc|tuc nguc|nguc dau|kho tho|khong tho (?:noi|duoc)|tho (?:gap|doc|khong ra hoi)|ngat xiu|bat tinh|co giat|tim tai|meo mieng|liet (?:nua nguoi|tay|chan)|yeu (?:nua nguoi|tay chan)|noi (?:ngong|lap|do khong ro)|nga dap dau|te nga khong day|khong day (?:duoc|noi)|chay mau khong cam|non ra mau|ho ra mau|cuu (?:toi|bac|voi)|cap cuu/g
 
 const uncertain =
-  /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|truoc day|hoi xua|da het|het roi|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
+  /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|nam kia|truoc day|hoi xua|da het|het roi|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
 
 export function inspect(text) {
   const line = normalize(text)
@@ -245,6 +245,13 @@ export function step(call, person, text, assessment = null, readingStatus = null
       phase: 'ask',
       reply: `Cháu đã ghi lại huyết áp ${bp.sys}/${bp.dia} mmHg trong mức theo dõi của bác. Bác có thấy triệu chứng gì khác không ạ?`,
     }
+  }
+  if (/tang \d+(?:[.,]\d+)?\s*(?:ky|kg)|tang can nhanh|ke cao goi|phai ngoi moi tho/.test(line)) {
+    return open(
+      'Cảnh báo ứ dịch / tăng cân nhanh',
+      1,
+      'Dấu hiệu tăng cân nhanh hoặc khó thở khi nằm đầu thấp — cần điều dưỡng kiểm tra sớm.',
+    )
   }
   if (/tai kham|lich hen/.test(line)) return open('Hỗ trợ tái khám')
   if (/quen.*thuoc/.test(line)) return open('Quên uống thuốc', 1)

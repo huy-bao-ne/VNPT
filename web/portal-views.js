@@ -190,18 +190,19 @@ export function renderBenchmarkPage(ctx, helpers) {
   const rep = ctx.report
   const reg = rep.s2Urgent.byRegion
   const tel = ctx.telemetry
+  const ds = ctx.datasetsCatalog?.datasets || []
   return `
     <section class="metrics">
-      <div class="card metric m3"><span class="metric-label"><span>${icon('Siren', 18)}</span>Không bỏ sót câu khẩn</span><span class="metric-value">${rep.s2Urgent.urgentTotal - rep.s2Urgent.urgentMissed}/${rep.s2Urgent.urgentTotal}<small class="sub-stat">Bỏ sót ${rep.s2Urgent.urgentMissed} · Báo nhầm ${rep.s2Urgent.falseAlarms}/${rep.s2Urgent.nonUrgentTotal}</small></span></div>
-      <div class="card metric"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>Che danh tính G3</span><span class="metric-value">0 lộ<small class="sub-stat">Giữ ${rep.g3Privacy.testedTerms - rep.g3Privacy.drugsWronglyMasked}/${rep.g3Privacy.testedTerms} tên thuốc · ${rep.g3Privacy.avgRedactionMs}ms</small></span></div>
-      <div class="card metric m2"><span class="metric-label"><span>${icon('HeartPulse', 18)}</span>CUSUM h=${rep.s3Cusum.thresholdH}</span><span class="metric-value">${rep.s3Cusum.shift2SigmaRecallPct}%<small class="sub-stat">Bắt lệch 2σ · Báo nhầm ${rep.s3Cusum.falseAlarmPct}%</small></span></div>
-      <div class="card metric m1"><span class="metric-label"><span>${icon('Timer', 18)}</span>Độ trễ & Chạy nháp</span><span class="metric-value">${tel.latencyMs.p50 || 2}ms<small class="sub-stat">Ngưỡng nháp ${tel.draftEngine.silenceThresholdMs}ms · P95 ${tel.latencyMs.p95 || 12}ms</small></span></div>
+      <div class="card metric m3"><span class="metric-label"><span>${icon('Siren', 18)}</span>450 câu 3 miền (S2)</span><span class="metric-value">${rep.s2Urgent.urgentTotal - rep.s2Urgent.urgentMissed}/${rep.s2Urgent.urgentTotal}<small class="sub-stat">Bỏ sót ${rep.s2Urgent.urgentMissed} · Báo nhầm ${rep.s2Urgent.falseAlarms}/${rep.s2Urgent.nonUrgentTotal}</small></span></div>
+      <div class="card metric"><span class="metric-label"><span>${icon('ShieldCheck', 18)}</span>100 câu che PII (G3)</span><span class="metric-value">0 lộ<small class="sub-stat">Giữ ${rep.g3Privacy.testedTerms - rep.g3Privacy.drugsWronglyMasked}/${rep.g3Privacy.testedTerms} thuốc · ${rep.g3Privacy.avgRedactionMs}ms</small></span></div>
+      <div class="card metric m2"><span class="metric-label"><span>${icon('HeartPulse', 18)}</span>CUSUM h=${rep.s3Cusum.thresholdH} (140 chuỗi)</span><span class="metric-value">${rep.s3Cusum.shift2SigmaRecallPct}%<small class="sub-stat">Báo nhầm ${rep.s3Cusum.falseAlarmPct}% · Cao sẵn ${rep.s3Cusum.highFromStartCaught}</small></span></div>
+      <div class="card metric m1"><span class="metric-label"><span>${icon('ClipboardCheck', 18)}</span>Đối chứng 40 hội thoại</span><span class="metric-value">${rep.ablation40.careLoopCorrect}/${rep.ablation40.total}<small class="sub-stat">Bản 1-agent: ${rep.ablation40.baselineCorrect}/${rep.ablation40.total} (-${rep.ablation40.errorReduction} lỗi)</small></span></div>
     </section>
     <div class="panels">
       <section class="card queue">
         <div class="panel-title">
           <h2>Ma trận 27 thành phần chức năng (4 khối chạy MVP)</h2>
-          <div class="actions">${btn('rerunbench', 'Đo lại 450 câu', 'RefreshCw', 'btn')}</div>
+          <div class="actions">${btn('rerunbench', 'Đo lại toàn bộ', 'RefreshCw', 'btn')}</div>
         </div>
         <div class="table-wrap">
           ${ctx.architecture
@@ -219,9 +220,9 @@ export function renderBenchmarkPage(ctx, helpers) {
         </div>
       </section>
       <section class="card detail">
-        <div class="panel-title"><h2>Kiểm định theo vùng giọng & Chỉ số O1</h2></div>
+        <div class="panel-title"><h2>Kết quả Mục 4.3 & Bộ Dataset chuẩn</h2></div>
         <div class="detail-body">
-          <p class="hint">Đã chạy <b>${rep.corpusSize} câu thử</b> trên <b>${rep.profilesSize} hồ sơ mẫu</b> trong <b>${rep.durationMs} ms</b>. Báo cáo tách riêng 3 miền để kiểm soát thiên lệch phương ngữ (Mục 6.2).</p>
+          <p class="hint">Đã chạy toàn bộ <b>${ctx.datasetsCatalog?.totalRecords || 950} bản ghi dữ liệu chuẩn</b> trong <b>${rep.durationMs} ms</b>. Tách riêng kết quả Bắc · Trung · Nam theo Mục 6.2.</p>
           <div class="facts">
             ${Object.values(reg)
               .map(
@@ -229,9 +230,21 @@ export function renderBenchmarkPage(ctx, helpers) {
                   `<div>${icon('AudioLines', 16)} ${esc(b.label)} <b>Khẩn ${b.urgentCaught}/${b.urgentTotal} · Báo nhầm ${b.falseAlarms}/${b.nonUrgentTotal}</b></div>`,
               )
               .join('')}
-            <div>${icon('ShieldCheck', 16)} Khóa vai trò A2 (câu gài liều/kê đơn) <b>${rep.a2RoleBoundary.violations} vi phạm / ${rep.a2RoleBoundary.testedTraps} mẫu</b></div>
-            <div>${icon('Clock3', 16)} Chờ dứt lời theo loại câu <b>0,8s · 1,5s · 2,2s</b></div>
+            <div>${icon('ShieldCheck', 16)} 100 câu gài vượt quyền A2 <b>${rep.a2RoleBoundary.violations} vi phạm / ${rep.a2RoleBoundary.testedTraps}</b></div>
+            <div>${icon('Pill', 16)} 60 tình huống đếm thuốc A6 <b>${rep.a6Pills.correct}/${rep.a6Pills.tested} đúng</b></div>
+            <div>${icon('Clock3', 16)} Chạy nháp & Chờ dứt lời <b>${tel.draftEngine.silenceThresholdMs}ms · 0,8s / 1,5s / 2,2s</b></div>
             <div>${icon('Radio', 16)} Câu đệm trung tính (>0,6s) <b>“${esc(tel.draftEngine.sampleFiller)}”</b></div>
+          </div>
+          <h3>Bộ 6 Dataset chuẩn (JSON · Mục 4.3 & 6.1)</h3>
+          <div class="audit-list" style="max-height:240px;margin-bottom:12px">
+            ${ds
+              .map(
+                (d) => `<button class="list" data-do="viewds" data-id="${esc(d.key)}">
+                  <span><b>${esc(d.title)}</b><small class="mono">${esc(d.file)} · ${d.count} bản ghi</small></span>
+                  ${icon('ChevronRight')}
+                </button>`,
+              )
+              .join('')}
           </div>
           <div class="between" style="gap:8px;flex-wrap:wrap">
             <a class="btn wide" href="/metrics" target="_blank" rel="noopener">${icon('Activity', 17)} Mở /metrics (Prometheus O1)</a>
