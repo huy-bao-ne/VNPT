@@ -1,7 +1,9 @@
+// Hàng đợi worker SQLite (1 luồng ghi + 2 luồng đọc):
+// Các tác vụ khẩn (mở ca ưu tiên 0, tiếp nhận ca) luôn nhảy lên trước hàng đợi ghi thường,
+// không bao giờ bị chặn bởi truy vấn tìm kiếm hoặc phân trang trên cổng điều dưỡng.
 import { Worker } from 'node:worker_threads'
 import { fault } from './voice.js'
 
-// Fixed queues. Urgent work jumps ahead of normal writes, never behind dashboard searches.
 async function pool(path, writer, n) {
   const idle = [],
     urgent = [],

@@ -1,4 +1,9 @@
+// Cổng thoại G1 kết nối VNPT SmartVoice:
+// - STT v3 (nhị phân WAV mono PCM 16-bit, 16 kHz, tối đa 30 giây, tắt lưu log phía API)
+// - TTS v2 (gộp yêu cầu trùng đang chạy, bộ nhớ đệm LRU 8 MB, chỉ tải tệp âm thanh từ miền idg-obs.vnpt.vn)
 export const fault = (status, message) => Object.assign(new Error(message), { status })
+
+// Bộ giới hạn số luồng đồng thời để bảo vệ kênh SmartVoice và AI khi tải cao.
 export function limiter(limit) {
   const stats = { active: 0, limit, rejected: 0, errors: 0, completed: 0 }
   return {
@@ -22,6 +27,7 @@ export function limiter(limit) {
     },
   }
 }
+// Kiểm tra chặt header RIFF/WAVE PCM mono 16 kHz 16-bit trước khi gửi sang VNPT STT v3.
 export const maxWav = 44 + 16000 * 2 * 30
 export function validateWav(b) {
   if (

@@ -1,3 +1,6 @@
+// Máy chủ trung tâm CareLoop × VNPT (chỉ lắng nghe trên 127.0.0.1 với CSP chặt).
+// Điều phối cổng API G2 (kiểm quyền JWT), phiên gọi S2/G3/A2/A3 song song, kho RAM S4,
+// hàng đợi SQLite worker ưu tiên việc khẩn, 7 dịch vụ hệ sinh thái VNPT và giám sát Prometheus O1.
 import http from 'node:http'
 import { fork } from 'node:child_process'
 import { readFileSync, mkdirSync, existsSync } from 'node:fs'
@@ -78,6 +81,8 @@ setInterval(async () => {
   }
 }, 1000).unref()
 
+// Kiểm tra quyền truy cập qua JWT cổng G2 (WSO2/Keycloak compatible).
+// Khi chạy demo cục bộ trên trình duyệt không kèm header Authorization, dùng phiên điều dưỡng mặc định.
 function authorize(req, requiredScope) {
   const auth = req.headers.authorization
   if (!auth) return { sub: 'ĐD. Minh Anh', role: 'doctor', localDefault: true }
@@ -91,6 +96,7 @@ function authorize(req, requiredScope) {
   return ver.claims
 }
 
+// Khởi tạo phiên gọi mới: ghi vào SQLite, nạp liên hệ khẩn tạm vào RAM S4 và cấp gói che danh tính tối thiểu cho G3.
 async function startCallSession(personId, parentId) {
   const call = await mutate('start', [personId, parentId])
   const ctx = await write('context', [call.id])
@@ -100,6 +106,10 @@ async function startCallSession(personId, parentId) {
   return call
 }
 
+// Xử lý một lượt lời thoại:
+// 1. Luật khẩn S2 chạy trước và nhảy lên đầu hàng đợi nếu có dấu hiệu nguy kịch.
+// 2. Sau bước xác minh, gọi song song A3 (kiểm tra an toàn) và A2 (VNPT GenAI / Qwen3 / TF-IDF) sau khi G3 che danh tính.
+// 3. Nếu mở ca khẩn thì giữ liên hệ trong RAM S4 tối đa 30 phút; cuộc gọi thường kết thúc sẽ xóa ngay gói RAM.
 async function processTurn(id, data) {
   const t0 = performance.now()
   const { text, version } = data

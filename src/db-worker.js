@@ -1,3 +1,4 @@
+// Worker thực thi giao dịch SQLite (chế độ writer gọi store.js, chế độ reader gọi views.js).
 import { workerData, parentPort } from 'node:worker_threads'
 import { connect, createStore } from './store.js'
 import { createViews } from './views.js'
