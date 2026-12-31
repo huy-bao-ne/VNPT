@@ -454,6 +454,7 @@ const server = http.createServer(async (req, res) => {
           {
             ...(await view(params)),
             voice: voiceInfo,
+            testBotReady: Boolean(vnpt.smartBot.configured && vnpt.smartBot.hasBotId),
             runtime: {
               uptimeSec: Math.floor(process.uptime()),
               storage: stats,

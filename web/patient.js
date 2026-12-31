@@ -305,6 +305,7 @@ async function syncState() {
   const initial = state.call
   const data = await api('state?page=phone&person=' + state.personId)
   if (ticket !== syncId || initial !== state.call) return
+  state.botReady = data.testBotReady
   state.missedId = data.missedId
   state.people = data.people
   state.voice = data.voice || state.voice
@@ -376,9 +377,9 @@ function renderLogin() {
   $('#app').innerHTML = `
     <div class="phone-shell">
       <div class="phone-screen">
-        <div class="status-bar"><span>VinaPhone 4G</span><span>CareLoop</span></div>
         <div class="caller-header">
-          <div class="verified-tag">${icon('ShieldCheck', 15)} Kết nối phòng khám</div>
+          <div class="verified-tag">CareLoop · Cuộc gọi thử</div>
+          <div class="callmark">${icon('PhoneCall', 32)}</div>
           <h1>Mở Điện thoại Người bệnh</h1>
           <p>Nhập mật khẩu phiên thử để bắt đầu.</p>
         </div>
@@ -407,6 +408,7 @@ function render() {
   if (!state.session?.role) return renderLogin()
   const p = currentPerson()
   if (!p) return
+  updateLab()
   renderDrawer()
   updateDialectBtn()
   const previous = $('#app').dataset.turn
@@ -418,7 +420,6 @@ function render() {
   const editing = previous === turn && $('.extra-tools')?.open
   const typing = editing && document.activeElement === $('#reply-input')
   const isActive = Boolean(call && ACTIVE_PHASES.has(call.phase))
-  const nowStr = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' })
 
   let bodyHtml = ''
 
@@ -429,8 +430,8 @@ function render() {
         <strong>${icon('PhoneIncoming', 22)} Phòng khám đang gọi cho bác!</strong>
         <p>${esc(state.voiceBrandname)} gọi ${state.incoming.parent ? 'xác nhận bác đã được hỗ trợ chưa.' : 'để hỏi thăm bác.'}</p>
         <div class="choice-stack">
-          <button class="big-btn green" data-act="pickup" data-id="${state.incoming.id}">${icon('PhoneCall', 22)} NGHE MÁY NGAY</button>
-          <button class="big-btn soft" data-act="decline" data-id="${state.incoming.id}">Chưa nghe được lúc này</button>
+          <button class="big-btn green" data-act="pickup" data-id="${state.incoming.id}">${icon('PhoneCall', 22)} Nghe máy</button>
+          <button class="big-btn soft" data-act="decline" data-id="${state.incoming.id}">Để sau</button>
         </div>
       </div>`
   } else if (!call) {
@@ -543,17 +544,14 @@ function render() {
   $('#app').innerHTML = `
     <div class="phone-shell">
       <div class="phone-screen">
-        <div class="status-bar">
-          <span>VinaPhone 4G</span>
-          <span>${nowStr}</span>
-        </div>
         <div class="caller-header">
-          <div class="verified-tag">${icon('PhoneCall', 14)} Mô phỏng · Không gọi cấp cứu thật</div>
+          <div class="verified-tag">CareLoop · Cuộc gọi thử</div>
+          <div class="callmark">${icon('PhoneCall', 32)}</div>
           <h1>${esc(state.voiceBrandname)}</h1>
           <p>${state.incoming ? 'Cuộc gọi đến' : call ? (call.parent ? 'Điều dưỡng gọi lại xác nhận' : 'Trợ lý gọi hỏi thăm sức khỏe') : 'Bác ' + esc(p.name) + ' · Đang chờ cuộc gọi'}</p>
         </div>
         <div class="screen-body">${bodyHtml}</div>
-        <div class="safety-pledge">${icon('ShieldCheck', 15)}<span>An toàn: Phòng khám không bao giờ hỏi tiền, mã OTP hay số CCCD qua điện thoại.</span></div>
+        <div class="safety-pledge">${icon('ShieldCheck', 15)}<span>Không gọi 115 thật. Phòng khám không bao giờ hỏi tiền, mã OTP hay số CCCD qua điện thoại.</span></div>
       </div>
     </div>`
   if (editing && $('.extra-tools')) {
@@ -716,6 +714,7 @@ $('#toggle-demo-opts')?.addEventListener('click', () => {
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-act]')
   if (!btn || state.busy) return
+  cancelTestAudio()
   syncId++
   const act = btn.dataset.act
   const id = btn.dataset.id
@@ -885,3 +884,140 @@ async function boot() {
 }
 
 boot()
+
+let testMic,
+  audioUrl,
+  pending = false
+const statusOf = (id, value, ok = false) => {
+  const node = $('#' + id)
+  node.textContent = value
+  node.dataset.ok = String(ok)
+}
+function updateLab() {
+  $('#lab').hidden = false
+  for (const [id, ready] of [
+    ['stt', state.voice.stt],
+    ['tts', state.voice.tts],
+    ['bot', state.botReady],
+  ]) {
+    if (!$('#' + id).textContent || !ready) statusOf(id, ready ? 'Đã cấu hình' : 'Thiếu cấu hình')
+  }
+  $('#listen').disabled = pending || !state.voice.stt || state.listening
+  $('#askbot').disabled = pending || !!testMic || !state.botReady
+  $('#listenback').disabled = pending || !!testMic || !state.voice.tts
+  $('#phrase').readOnly = pending || !!testMic
+  if (!$('#notice').textContent)
+    $('#notice').textContent = state.botReady
+      ? 'Mỗi lần gửi là một lượt thử riêng.'
+      : 'Kiểm tra khóa SmartBot và Bot ID trong .env rồi khởi động lại máy chủ.'
+}
+function cancelTestAudio() {
+  $('#sound').pause()
+  if (testMic) {
+    testMic.abort()
+    testMic = null
+    $('#listen').textContent = 'Bấm để nói'
+    statusOf('stt', 'Đã hủy')
+    updateLab()
+  }
+}
+function resetAnswer() {
+  $('#sound').pause()
+  $('#sound').hidden = $('#listenback').hidden = true
+  $('#sound').removeAttribute('src')
+  if (audioUrl) URL.revokeObjectURL(audioUrl)
+  audioUrl = null
+  $('#intent').textContent = ''
+  $('#response').textContent = 'Chưa có phản hồi.'
+  for (const id of ['bot', 'tts']) statusOf(id, '')
+  updateLab()
+}
+$('.examples').onclick = (e) => {
+  if (e.target.tagName !== 'BUTTON' || pending || testMic) return
+  $('#phrase').value = e.target.textContent
+  resetAnswer()
+}
+$('#phrase').oninput = resetAnswer
+$('#listen').onclick = () => {
+  if (testMic) return testMic.stop()
+  stopAudio()
+  resetAnswer()
+  const end = (text, error) => {
+    testMic = null
+    $('#listen').textContent = 'Bấm để nói'
+    if (text) $('#phrase').value = text
+    statusOf('stt', text ? 'Đã nhận' : 'Chưa nhận', !!text)
+    $('#notice').textContent =
+      error || (text ? 'Kiểm tra câu vừa nói rồi bấm Gửi SmartBot.' : 'Chưa nghe rõ, hãy thử lại.')
+    updateLab()
+  }
+  testMic = recordVoice(
+    (text) => end(text),
+    (err) => end('', err),
+    (msg) => {
+      $('#notice').textContent = msg
+    },
+    { retain: 'no', local: 'no', autoStopMs: 1600 },
+  )
+  $('#listen').textContent = 'Dừng ghi'
+  statusOf('stt', 'Đang nghe')
+  render()
+  testMic.start()
+}
+$('#trial').onsubmit = async (e) => {
+  e.preventDefault()
+  const text = $('#phrase').value.trim()
+  if (!text || pending || testMic || !state.botReady) return
+  pending = true
+  resetAnswer()
+  statusOf('bot', 'Đang gửi')
+  $('#notice').textContent = 'Đang chờ VNPT SmartBot…'
+  try {
+    const out = await api('vnpt/smartbot/test', { text, personId: state.personId })
+    if (out.mode !== 'vnpt_smartbot_live' || !out.ok)
+      throw Error('Chưa nhận được phản hồi trực tiếp từ VNPT.')
+    statusOf('bot', out.ms + ' ms', true)
+    $('#intent').textContent = 'Ý định · ' + (out.intent || 'Chưa xác định')
+    $('#response').textContent = out.reply
+    $('#listenback').hidden = !state.voice.tts || !out.reply || out.reply.length > 450
+    $('#notice').textContent = 'Đã gửi sau khi lọc thông tin nhận dạng · ' + out.redactedText
+  } catch (err) {
+    statusOf('bot', 'Lỗi')
+    $('#notice').textContent = err.message
+  } finally {
+    pending = false
+    updateLab()
+  }
+}
+$('#listenback').onclick = async () => {
+  pending = true
+  updateLab()
+  statusOf('tts', 'Đang tạo')
+  try {
+    const r = await fetch('/api/vnpt/smartvoice/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        text: $('#response').textContent,
+        region: state.ttsRegion || state.voice.defaultRegion,
+        speed: state.ttsSpeed,
+      }),
+    })
+    if (!r.ok || !r.headers.get('content-type')?.startsWith('audio/'))
+      throw Error((await r.json().catch(() => ({}))).error || 'Không nhận được âm thanh.')
+    const player = $('#sound')
+    audioUrl = URL.createObjectURL(await r.blob())
+    player.src = audioUrl
+    player.hidden = false
+    $('#listenback').hidden = true
+    statusOf('tts', r.headers.get('X-CareLoop-Latency-Ms') + ' ms', true)
+    if (!state.listening && !state.speaking) await player.play().catch(() => {})
+  } catch (err) {
+    statusOf('tts', 'Lỗi')
+    $('#notice').textContent = err.message
+  } finally {
+    pending = false
+    updateLab()
+  }
+}
+window.addEventListener('pagehide', cancelTestAudio)
