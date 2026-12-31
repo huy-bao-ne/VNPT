@@ -5,6 +5,7 @@ import IORedis from 'ioredis'
 import { redact, assess } from './safety.js'
 import { chat } from './assistant.js'
 import { createVnptEcosystem } from './vnpt/ecosystem.js'
+import { faultCode, probeGenAi, tracedAi } from './observability/services.js'
 // BullMQ installs one temporary 'closing' handler per waitUntilFinished.
 export const maxPendingTurns = 32
 const prefix = process.env.CARELOOP_QUEUE_PREFIX || 'careloop-v04'
@@ -67,8 +68,21 @@ export function jobsClient(env) {
           { removeOnComplete: { age: 20, count: 128 }, removeOnFail: true },
         ),
       )
-      const [signal, decision] = await bounded(job.waitUntilFinished(events, 3800), 4000)
-      return [signal, decision ? { ...decision, queued: true } : null]
+      const [signal, decision, trace] = await bounded(job.waitUntilFinished(events, 3800), 4000)
+      return [signal, decision ? { ...decision, queued: true } : null, trace]
+    },
+    // Khóa GenAI chỉ nằm ở tiến trình AI nên nhờ tiến trình đó gọi thử.
+    async probe() {
+      const job = await bounded(
+        turns.add(
+          'probe',
+          { expires: Date.now() + 3000 },
+          { removeOnComplete: true, removeOnFail: true },
+        ),
+      )
+      const { detail, code } = await bounded(job.waitUntilFinished(events, 12000), 12500)
+      if (code) throw fault(502, detail, code)
+      return detail
     },
     async enqueue(items, brand, live = false) {
       const worker = await workerInfo()
@@ -129,18 +143,18 @@ export async function work(env, db) {
     async (job) => {
       const { call, person, text, expires } = job.data
       if (Date.now() > expires) throw Error('Expired')
-      return Promise.all([
+      if (job.name === 'probe')
+        return probeGenAi(vnpt).then(
+          (detail) => ({ detail }),
+          (e) => ({ detail: e.message, code: faultCode(e) }),
+        )
+      const trace = []
+      const { genAi, smartBot } = tracedAi(vnpt, trace)
+      const [signal, decision] = await Promise.all([
         assess(call, person, text, env.CARELOOP_MODEL),
-        chat(
-          call,
-          person,
-          text,
-          env.CARELOOP_CHAT_MODEL,
-          fetch,
-          vnpt.config.genAi ? vnpt.invokeGenAi : null,
-          vnpt.config.smartBot ? vnpt.smartBot : null,
-        ),
+        chat(call, person, text, env.CARELOOP_CHAT_MODEL, fetch, genAi, smartBot),
       ])
+      return [signal, decision, trace]
     },
     opts,
   )

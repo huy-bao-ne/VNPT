@@ -143,6 +143,31 @@ Lệnh này dựng một kho riêng `data/demo-tri-nho.sqlite`, chạy sẵn cu�
 2. Ở **Giám sát**, so số ca đang mở với ngưỡng tiếp nhận và xem **Việc cần chú ý**.
 3. Chọn **Gọi thêm bác sĩ** để nâng ngưỡng. Thông báo là mô phỏng. Chọn **Về định biên chuẩn** khi hết quá tải.
 
+### Demo xuyên suốt bằng giọng nói
+
+Mở `/doctor`, `/patient` và `/admin` cạnh nhau. Chỉ dùng tên và số liệu giả.
+
+1. Bác sĩ mở **Người bệnh**, chọn **Thêm người bệnh**, điền thông tin giả rồi chọn **Tạo hồ sơ**.
+2. Chọn **Gọi người bệnh**, sau đó **Mở điện thoại bác này**. Điện thoại đổ chuông. Quá 30 giây không ai nghe thì tính là cuộc gọi nhỡ.
+3. Người thử đã đồng ý bấm nghe máy, chọn năm sinh, bật **trò chuyện rảnh tay** và nói vào micro: “Tôi hơi mệt”, sau đó “Hôm nay tôi đau ngực và khó thở”.
+4. Cổng bác sĩ hiện cảnh báo đỏ. Chọn **Tiếp nhận ngay**, rồi mở hồ sơ để xem mức nguy cơ và báo cáo AI vừa cập nhật.
+5. Quản trị viên mở **Trạng thái dịch vụ** để xem dịch vụ nào đang chạy và mỗi lượt nói mất bao lâu.
+
+### Trạng thái dịch vụ
+
+Mục này nằm trong cổng quản trị viên và theo dõi tám dịch vụ: Speech to Text, Text to Speech, SmartBot, GenAI, SmartReader, eKYC, Database và Medical RAG.
+
+| Trạng thái                   | Ý nghĩa                                                               |
+| ---------------------------- | --------------------------------------------------------------------- |
+| Đã cấu hình, chưa kiểm tra   | Có khóa nhưng chưa gọi thử. Chưa thể kết luận là dùng được.           |
+| Kết nối thành công           | Lần kiểm tra hoặc cuộc gọi gần nhất nhận được kết quả hợp lệ.         |
+| Sai thông tin xác thực       | VNPT từ chối khóa.                                                    |
+| Khóa hết hạn, hết hạn mức    | Chỉ hiện khi VNPT trả về thông tin này hoặc khóa có ghi ngày hết hạn. |
+| Quá thời gian phản hồi       | Dịch vụ không trả lời kịp.                                            |
+| Đang dùng phương án dự phòng | Chưa có khóa. Trang ghi rõ cuộc gọi đang dùng cách nào thay thế.      |
+
+Mỗi lần **Kiểm tra** gửi một câu mẫu hoặc ảnh giả lập tới VNPT và có thể tính vào hạn mức. Trang không nhận khóa bí mật. Phần **Mỗi lượt nói mất bao lâu** tính trung vị và P95 của 7 ngày gần nhất, đồng thời chỉ ra công đoạn chậm nhất. Hệ thống chỉ lưu mã cuộc gọi và số mili giây.
+
 ### Sáu tình huống nên thử
 
 | Tình huống                 | Thao tác hoặc lời thoại mẫu                                               | Điều cần quan sát                                                                                  |
@@ -172,7 +197,7 @@ if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 | SmartBot       | Bộ khóa `VNPT_SMARTBOT_*` và `VNPT_SMARTBOT_BOT_ID`            | Gửi một câu, xem nhãn ý định, phản hồi và thời gian xử lý. |
 | SmartVoice TTS | Bộ khóa `VNPT_TTS_*` và giọng mặc định `VNPT_TTS_REGION`       | Nghe phản hồi, đổi vùng giọng hoặc tốc độ rồi so sánh.     |
 
-Mỗi bộ khóa có `TOKEN_ID`, `TOKEN_KEY` và `ACCESS_TOKEN` riêng. Khởi động lại máy chủ sau khi sửa cấu hình. Trạng thái **Đã cấu hình** chỉ cho biết ứng dụng đã tìm thấy thông tin cần thiết. Hãy thử từng dịch vụ để xác nhận quyền truy cập.
+Mỗi bộ khóa có `TOKEN_ID`, `TOKEN_KEY` và `ACCESS_TOKEN` riêng. Khởi động lại máy chủ sau khi sửa cấu hình. Trạng thái **Đã cấu hình** chỉ cho biết ứng dụng đã tìm thấy thông tin cần thiết. Mở **Trạng thái dịch vụ** trong cổng quản trị viên và chọn **Kiểm tra tất cả** để xác nhận quyền truy cập.
 
 > [!CAUTION]
 > Dùng câu và hồ sơ giả. Khi bật API, âm thanh hoặc văn bản có thể được gửi ra ngoài và dùng hạn mức dịch vụ. Không đưa khóa, tệp `.env`, thư mục `data/` hoặc hồ sơ thật lên GitHub.
@@ -282,6 +307,8 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm run test:calls`    | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập.                                      |
 | `npm run test:memory`   | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                           |
 | `npm run test:report`   | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu. |
+| `npm run test:e2e`      | Chạy sáu kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                   |
+| `npm run test:e2e:live` | Chạy lại sáu kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                         |
 | `npm run test:load`     | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                        |
 | `npm run test:smartbot` | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                     |
 | `npm run test:vnpt`     | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                       |
@@ -290,6 +317,19 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 
 - **Dữ liệu huấn luyện** · [Bộ cục bộ](datasets/smartbot-intents.json) gồm 49 câu thuộc 7 ý định. [Bản xuất SmartBot](datasets/smartbot-console.json) gồm 344 câu thuộc 16 ý định. Không dùng bộ nhỏ để ghi đè cấu hình trên console.
 - **Nhận diện ý định** · Trong lần đo ghi tại [báo cáo đối chiếu](CARELOOP-REVIEW.md), 12/16 câu chính trả đúng nhãn. Bốn câu thiếu nhãn được ghi riêng. Đây là kết quả trên bộ câu thử nhỏ, chưa đủ để suy rộng cho cuộc gọi thực tế.
+- **Độ trễ cuộc gọi với VNPT thật** · Lần đo ngày 01/01/2027 trên một máy, giọng nói do VNPT Text to Speech đọc, 5 lượt nói trọn vẹn. Số lượt còn ít nên P95 thực chất là lượt chậm nhất.
+
+  | Công đoạn                            | Mục tiêu | Trung vị |      P95 |
+  | ------------------------------------ | -------: | -------: | -------: |
+  | Nhận diện giọng nói                  |   800 ms |   324 ms |   567 ms |
+  | Tra cứu RAG                          |   150 ms |   0,1 ms |   1,8 ms |
+  | AI xử lý hội thoại                   | 1.000 ms |   1,1 ms | 1.399 ms |
+  | Tạo giọng đọc                        |   800 ms |   289 ms | 1.924 ms |
+  | Từ lúc nói xong tới lúc nghe trả lời | 3.000 ms | 1.643 ms | 4.845 ms |
+
+  AI chậm ở những lượt phải hỏi SmartBot. Giọng đọc chậm với câu mới, và được đo tới khi nhận đủ tệp âm thanh.
+
+- **Câu trả lời một tiếng** · VNPT Speech to Text trả rỗng khi chỉ nghe “Có” hay “Không”. Máy chủ gửi lại lần hai kèm câu dẫn, nhờ đó nghe đúng 31/35 mẫu của bảy câu một tiếng với năm giọng đọc tổng hợp. Chưa thử với giọng người cao tuổi thật.
 - **Hiệu năng** · Phép đo SQLite với 10.000 hồ sơ và 100.000 cuộc gọi mô phỏng chỉ phản ánh tải ứng dụng cục bộ. Độ trễ tổng đài, chất lượng nhận dạng tiếng nói và thời gian nhân viên tiếp nhận cần được đo riêng.
 
 ---

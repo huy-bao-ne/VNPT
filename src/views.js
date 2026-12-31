@@ -23,6 +23,7 @@ import {
   monitorSettings,
 } from './clinical/call-monitor.js'
 import { lookup } from './knowledge.js'
+import { summarizeTurns } from './observability/turns.js'
 import { buildBriefing, readReport, startOfDay } from './clinical/report.js'
 
 // Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
@@ -200,7 +201,9 @@ export function createViews(db, clock = Date.now) {
         id,
       ).map((row) => [row.callId, row]),
     )
-    const icd10 = PROFILES_60.find((x) => x.id === person.id)?.icd10 || null
+    // Lịch sử khám 12 tháng là dữ liệu dựng cho hồ sơ mẫu, hồ sơ bác sĩ tự thêm thì để trống.
+    const sample = PROFILES_60.find((x) => x.id === person.id && x.name === person.name)
+    const icd10 = sample?.icd10 || null
     const enrichedPerson = { ...person, icd10 }
     const vitals = analyzeReadings(
       series.filter((r) => r.id > resetAfter),
@@ -210,12 +213,14 @@ export function createViews(db, clock = Date.now) {
     const medicationDetail = describeMedication(person)
     const callHistory = summarizeDailyCalls(recentCalls, casesByCallId, person)
     const latestOpenCase = personCases.find((c) => c.status !== 'closed') || personCases[0] || null
-    const history12m = buildLongitudinalHistory({
-      person: enrichedPerson,
-      medicationDetail,
-      cases: personCases,
-      vitals,
-    })
+    const history12m = sample
+      ? buildLongitudinalHistory({
+          person: enrichedPerson,
+          medicationDetail,
+          cases: personCases,
+          vitals,
+        })
+      : null
     return {
       person: enrichedPerson,
       visitWeeks,
@@ -906,6 +911,14 @@ export function createViews(db, clock = Date.now) {
       db.exec('COMMIT')
     }
   }
+  // Thời gian các lượt nói trong 7 ngày. Không có tên hay lời kể nên quản trị viên xem được.
+  const turnTimings = () =>
+    summarizeTurns(
+      all(
+        'SELECT * FROM turn_timing WHERE at>? ORDER BY at DESC LIMIT 5000',
+        Date.now() - 7 * 86400000,
+      ),
+    )
   return {
     ...scheduleReader(db, all, revision),
     state,
@@ -921,5 +934,6 @@ export function createViews(db, clock = Date.now) {
     governance,
     vault,
     vnptOverview,
+    turnTimings,
   }
 }

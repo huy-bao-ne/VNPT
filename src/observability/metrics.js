@@ -27,6 +27,19 @@ export function endOfSpeechWaitMs(phase = 'ask', partialText = '') {
   return 1500
 }
 
+export function percentiles(values) {
+  if (!values.length) return { count: 0, p50: 0, p95: 0, p99: 0 }
+  const sorted = [...values].sort((a, b) => a - b)
+  const at = (p) =>
+    sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * p) - 1))]
+  return {
+    count: sorted.length,
+    p50: at(0.5),
+    p95: at(0.95),
+    p99: at(0.99),
+  }
+}
+
 export function createMetricsRegistry() {
   const startedAt = Date.now()
   const httpCounts = new Map()
@@ -80,19 +93,6 @@ export function createMetricsRegistry() {
     const line = APPROVED_FILLERS[fillerCursor % APPROVED_FILLERS.length]
     fillerCursor++
     return line
-  }
-
-  function percentiles(values) {
-    if (!values.length) return { count: 0, p50: 0, p95: 0, p99: 0 }
-    const sorted = [...values].sort((a, b) => a - b)
-    const at = (p) =>
-      sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(sorted.length * p) - 1))]
-    return {
-      count: sorted.length,
-      p50: at(0.5),
-      p95: at(0.95),
-      p99: at(0.99),
-    }
   }
 
   function snapshot(extra = {}) {
@@ -171,6 +171,20 @@ export function createMetricsRegistry() {
         `careloop_outbox_pending ${extra.outboxPending}`,
       )
     }
+    if (extra.stages) {
+      lines.push(
+        '# HELP careloop_stage_ms Thoi gian tung cong doan cua luot hoi thoai trong 7 ngay',
+        '# TYPE careloop_stage_ms gauge',
+      )
+      for (const { key, count, p50, p95 } of extra.stages)
+        if (count)
+          lines.push(
+            `careloop_stage_ms{stage="${key}",quantile="0.5"} ${p50}`,
+            `careloop_stage_ms{stage="${key}",quantile="0.95"} ${p95}`,
+          )
+    }
+    for (const { key, state } of extra.services || [])
+      lines.push(`careloop_service_up{service="${key}",state="${state}"} ${state === 'ok' ? 1 : 0}`)
     lines.push(
       '# HELP careloop_http_requests_total Tong so HTTP request theo route va ma trang thai',
     )

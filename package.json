@@ -13,6 +13,8 @@
     "test:calls": "node tests/calls-ui.js",
     "test:memory": "node tests/memory-ui.js",
     "test:report": "node tests/report-ui.js",
+    "test:e2e": "node tests/e2e.js",
+    "test:e2e:live": "node tests/e2e.js --live",
     "demo:memory": "node deploy/demo-memory.js",
     "demo:report": "node deploy/demo-report.js",
     "test:load": "node tests/load.js",

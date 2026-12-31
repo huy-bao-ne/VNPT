@@ -508,12 +508,11 @@ function connectionPanel(setup, { icon, esc, btn }) {
    <div class="between" style="gap:10px;flex-wrap:wrap">
      <h2>Cấu hình tích hợp</h2>
      <div class="actions" style="flex-wrap:wrap">
-       ${btn('vnpthealth', 'Kiểm tra kết nối thật VNPT', 'Activity', 'btn primary')}
+       ${btn('go', 'Mở Trạng thái dịch vụ', 'Activity', 'btn primary', 'services')}
        <a class="btn" href="https://hackathon.vnptai.io/round-2" target="_blank" rel="noopener noreferrer">Portal Hackathon</a>
        <a class="btn" href="https://console-vnface.vnpt.vn/vi/dashboard" target="_blank" rel="noopener noreferrer">Mở cổng vnFace ${icon('SquareArrowOutUpRight', 15)}</a>
      </div>
    </div>
-   <div id="vnpt-health-out" class="vnpt-live-box" hidden aria-live="polite"></div>
    <div class="connection-grid">
    <article>
     <div class="link-status">${icon('ShieldCheck', 21)}<span class="key-state ${stored ? 'saved' : ''}">${stored ? 'Đã lưu mã hóa' : storage === 'missing' ? 'Chưa lưu khóa' : 'Kho không khả dụng'}</span></div>
@@ -530,7 +529,7 @@ function connectionPanel(setup, { icon, esc, btn }) {
    ${tokenCard('smartBot', 'VNPT SmartBot', 'Định tuyến kịch bản hội thoại', 'MessageSquareText', 'VNPT_SMARTBOT_', 'VNPT_SMARTBOT_BOT_ID', 'Cần bộ khóa SmartBot và Bot ID.', setup.smartBot?.routed ? 'Đã cấu hình phân loại câu chưa rõ. Bot cần có ý định phù hợp' : 'Đã cấu hình cổng SmartBot, chưa dùng trong cuộc gọi')}
    ${tokenCard('genAi', 'VNPT GenAI', 'Phân loại bằng mô hình riêng', 'MessageSquareText', 'VNPT_GENAI_', 'VNPT_GENAI_URL', 'Tùy chọn. SmartBot dùng bộ khóa riêng.', 'Đã cấu hình mô hình phân loại riêng')}
    </div>
-   <div class="connection-note">${icon('CircleHelp', 16)}<span>Trạng thái dựa trên cấu hình cục bộ. Bấm “Kiểm tra kết nối thật VNPT” để gọi trực tiếp API và đo độ trễ thực tế.</span></div>
+   <div class="connection-note">${icon('CircleHelp', 16)}<span>Trạng thái dựa trên cấu hình cục bộ. Vào trang Trạng thái dịch vụ để gọi thử từng dịch vụ và đo độ trễ.</span></div>
  </section>`
 }
 

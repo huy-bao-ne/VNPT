@@ -62,7 +62,10 @@ const MIC_ERRORS = {
   AbortError: 'lost',
 }
 async function checked(response) {
-  if (!response.ok) throw Error((await response.json()).error)
+  if (!response.ok) {
+    const { error } = await response.json()
+    throw response.status === 422 ? unclear(error) : Error(error)
+  }
   return response
 }
 export function recordVoice(onText, onError, status, recordOptions = {}) {
@@ -75,6 +78,9 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
     interruptedDraft = false
   const session = recordOptions.session
   let spoke = false,
+    // Lúc người bệnh thật sự ngừng nói và khoảng chờ để chắc chắn đã nói xong.
+    speechEnd = 0,
+    pauseMs = 0,
     trimMs = 0,
     endMs = Infinity,
     listenFrom = 0,
@@ -147,7 +153,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         }),
       )
       const { transcript, recording } = await r.json()
-      if (!signal.aborted) onText(transcript, recording, { interruptedDraft })
+      if (!signal.aborted) onText(transcript, recording, { interruptedDraft, speechEnd, pauseMs })
     } catch (e) {
       if (!signal.aborted) onError(e.message, e.code)
     }
@@ -295,6 +301,8 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                 if (elapsed >= autoStopMs) {
                   // Giữ 300 ms cuối để không cắt mất âm nhẹ ở cuối câu.
                   if (session) endMs = silentSince - started + 300
+                  speechEnd = silentSince
+                  pauseMs = elapsed
                   stop()
                 }
               }
@@ -382,9 +390,10 @@ export function playVoice(target, done, failed, options = {}) {
   const payload = {
     ...(target.check
       ? { check: true }
-      : target.caseId
-        ? { caseId: target.caseId }
-        : { callId: target.id, version: target.turns.length }),
+      : target.turns
+        ? // Cuộc gọi đã mở ca cũng có caseId, nhưng điện thoại phải đọc lời của trợ lý.
+          { callId: target.id, version: target.turns.length }
+        : { caseId: target.caseId }),
     ...(options.region ? { region: options.region } : {}),
     ...(options.speed ? { speed: options.speed } : {}),
   }
@@ -454,7 +463,9 @@ export function playVoice(target, done, failed, options = {}) {
       url = URL.createObjectURL(blob)
       player.src = url
       player.onplaying = () => {
-        if (!controller.signal.aborted) reportFirstSound(fillerUsed)
+        if (controller.signal.aborted) return
+        reportFirstSound(fillerUsed)
+        options.onAnswer?.()
       }
       await player.play()
     } catch (e) {

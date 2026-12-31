@@ -44,6 +44,8 @@ import {
   getDatasetsCatalog,
 } from './src/observability/benchmark.js'
 import { createVnptEcosystem } from './src/vnpt/ecosystem.js'
+import { createServiceMonitor, serviceList, tracedAi } from './src/observability/services.js'
+import { turnClock } from './src/observability/turns.js'
 
 const root = fileURLToPath(new URL('./', import.meta.url))
 mkdirSync(root + 'data', { recursive: true })
@@ -90,6 +92,27 @@ setInterval(() => {
 }, 10000).unref()
 const emergencyVault = createEmergencyVault()
 const metrics = createMetricsRegistry()
+const services = createServiceMonitor(serviceList({ voice, vnpt, jobs, read, write }))
+const askGenAi = vnpt.config.genAi
+  ? (args) =>
+      vnptWork.run(() => services.observe('genai', () => vnpt.askGenAi(args)).catch(() => null))
+  : null
+const speak = (text, options) => services.observe('tts', () => voice.synthesize(text, options))
+// Gom số đo của các lượt nói rồi ghi mỗi 2 giây, để việc đo không làm chậm cuộc gọi.
+const clock = turnClock((rows) => write('recordTimings', [rows]))
+const saveTimings = () =>
+  clock.flush().catch((e) => console.error('Chưa lưu được thời gian lượt nói:', e.message))
+setInterval(saveTimings, 2000).unref()
+setInterval(async () => {
+  try {
+    for (const id of await write('ringOut', [])) {
+      emergencyVault.releaseCall(id)
+      tokens.closeCallSession(id)
+    }
+  } catch (e) {
+    console.error('Chưa rà được cuộc gọi đang đổ chuông:', e.message)
+  }
+}, 5000).unref()
 
 let revision = await read('revision', [])
 const cache = new Map()
@@ -124,10 +147,7 @@ function createReport(person, doctor) {
       (async () => {
         const { savedId, sign, timeline, chart, ...data } = await read('reportDraft', [person])
         if (savedId) return { id: savedId, fresh: false }
-        const generate = vnpt.config.genAi
-          ? (args) => vnptWork.run(() => vnpt.invokeGenAi(args))
-          : null
-        const { mode, summary } = await writeSummary(data, generate)
+        const { mode, summary } = await writeSummary(data, askGenAi)
         return mutate('saveReport', [person, { sign, mode, data: { ...data, summary } }, doctor])
       })().finally(() => writing.delete(person)),
     )
@@ -182,12 +202,13 @@ function openStream(req, res) {
 }
 
 // Khởi tạo phiên gọi mới: ghi vào SQLite, nạp liên hệ khẩn tạm vào RAM S4 và cấp gói che danh tính tối thiểu cho G3.
-async function startCallSession(personId, parentId, missedId, advice) {
+async function startCallSession(personId, parentId, missedId, advice, ring) {
   const { call, person: p } = await mutate('startSession', [
     personId,
     parentId,
     missedId,
     advice === true,
+    ring === true,
   ])
   const s4Tok = emergencyVault.stage(call.id, p)
   tokens.openCallSession(call.id, p, s4Tok)
@@ -231,7 +252,8 @@ async function processTurn(id, data) {
       : null
 
   if (screen(text) === 'urgent') {
-    const res = await mutate('respond', [id, text, version, null, null, wav], true)
+    const { ragMs, ...res } = await mutate('respond', [id, text, version, null, null, wav], true)
+    clock.note(id, version, { db: performance.now() - t0, engine: 'rule' })
     if (wav) samples.delete(data.recording)
     if (res.caseId) emergencyVault.promoteUrgent(id, res.caseId)
     tokens.closeCallSession(id)
@@ -251,23 +273,18 @@ async function processTurn(id, data) {
   const ramPkg = tokens.getCallSession(id)
   const redactTarget = ramPkg?.redactProfile || person
   let signal = null,
-    decision = null
+    decision = null,
+    trace = []
+  const { genAi, smartBot } = tracedAi(vnpt, trace)
+  const readMs = performance.now() - t0
   if (call.phase !== 'verify') {
     try {
-      ;[signal, decision] = await ai.run(() =>
+      ;[signal, decision, trace = trace] = await ai.run(() =>
         jobs
           ? jobs.decide(call, redactTarget, text)
           : Promise.all([
               assess(call, redactTarget, text, model),
-              chat(
-                call,
-                redactTarget,
-                text,
-                chatModel,
-                fetch,
-                vnpt.config.genAi ? vnpt.invokeGenAi : null,
-                vnpt.config.smartBot ? vnpt.smartBot : null,
-              ),
+              chat(call, redactTarget, text, chatModel, fetch, genAi, smartBot),
             ]),
       )
     } catch (e) {
@@ -275,11 +292,20 @@ async function processTurn(id, data) {
       decision = await chat(call, redactTarget, text, null)
     }
   }
-  const res = await mutate(
+  for (const { key, ...result } of trace) services.note(key, result)
+  const decidedMs = performance.now() - t0
+  const { ragMs, ...res } = await mutate(
     'respond',
     [id, text, version, signal, decision, wav],
     signal === 'urgent' || urgentIntent(decision?.intent),
   )
+  if (call.phase !== 'verify')
+    clock.note(id, version, {
+      ai: decidedMs - readMs,
+      rag: ragMs,
+      db: performance.now() - t0 - decidedMs + readMs - (ragMs || 0),
+      engine: decision?.source || 'rule',
+    })
   if (wav) samples.delete(data.recording)
   if (res.priority === 0) emergencyVault.promoteUrgent(id, res.caseId)
   if (!active.includes(res.phase)) {
@@ -340,6 +366,7 @@ for (const name of [
   'call-monitor.js',
   'memory.js',
   'report.js',
+  'services.js',
   'style.css',
   'logo.svg',
 ]) {
@@ -465,7 +492,12 @@ const server = http.createServer(async (req, res) => {
         await upload.run(async () => {
           const buffer = await receive(req, maxWav)
           validateWav(buffer)
-          const result = local ? { transcript: '' } : await voice.transcribe(buffer)
+          const from = performance.now()
+          const result = local
+            ? { transcript: '' }
+            : await services.observe('stt', () => voice.transcribe(buffer))
+          if (!local)
+            clock.note(Number(params.id), Number(params.version), { stt: performance.now() - from })
           if (params.retain === 'yes' && Number(params.version) > 1 && samples.size < 24) {
             const recording = randomUUID()
             samples.set(recording, {
@@ -486,7 +518,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET') {
       if (url === '/metrics') {
         const vInfo = await read('vault', [])
-        const body = metrics.toPrometheus({ outboxPending: vInfo.outboxStats.pending })
+        await saveTimings()
+        const { stages, total } = await read('turnTimings', [])
+        const body = metrics.toPrometheus({
+          outboxPending: vInfo.outboxStats.pending,
+          stages: [...stages, total],
+          services: await services.list(),
+        })
         metrics.recordHttp('GET', '/metrics', 200)
         res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' })
         return res.end(body)
@@ -517,6 +555,14 @@ const server = http.createServer(async (req, res) => {
             uptime: Math.floor(process.uptime()),
           },
           '/api/status',
+        )
+      }
+      if (url === '/api/services') {
+        await saveTimings()
+        return send(
+          200,
+          { services: await services.list(), timing: await read('turnTimings', []) },
+          url,
         )
       }
       if (url === '/api/stream') return openStream(req, res)
@@ -744,10 +790,7 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/knowledge') {
         if (typeof data.text !== 'string' || !data.text.trim() || data.text.length > 500)
           throw fault(400, 'Nhập từ 1 đến 500 ký tự.')
-        const generate =
-          data.useGenAI === true && vnpt.config.genAi
-            ? (args) => vnptWork.run(() => vnpt.invokeGenAi(args))
-            : null
+        const generate = data.useGenAI === true ? askGenAi : null
         return send(200, await generateAnswer(data.text.trim(), generate), url)
       }
       if (url === '/api/auth/token') {
@@ -777,7 +820,11 @@ const server = http.createServer(async (req, res) => {
         }
         const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
         const speed = resolveVoiceSpeed(data.speed)
-        const audio = await voice.synthesize(textToSpeak, { region, speed })
+        const from = performance.now()
+        const audio = await speak(textToSpeak, { region, speed })
+        // Câu trả lời nằm sau câu người bệnh vừa nói hai vị trí.
+        if (data.version >= 4)
+          clock.note(data.callId, data.version - 2, { tts: performance.now() - from })
         metrics.recordHttp('POST', '/api/voice/tts', 200)
         res.writeHead(200, {
           'Content-Type': 'audio/wav',
@@ -798,7 +845,7 @@ const server = http.createServer(async (req, res) => {
         }
         const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
         const speed = resolveVoiceSpeed(data.speed ?? 0.9)
-        const audio = await voice.synthesize(text, { region, speed })
+        const audio = await speak(text, { region, speed })
         metrics.recordHttp('POST', '/api/voice/filler', 200)
         res.writeHead(200, {
           'Content-Type': 'audio/wav',
@@ -820,6 +867,7 @@ const server = http.createServer(async (req, res) => {
             fillerUsed: data.fillerUsed === true,
           })
         }
+        clock.heard(data)
         return send(
           200,
           { ok: true, draftThresholdMs: metrics.snapshot().draftEngine.silenceThresholdMs },
@@ -877,7 +925,10 @@ const server = http.createServer(async (req, res) => {
           String(sample.personId).padStart(3, '0') +
           '.png'
         if (!existsSync(file)) throw fault(404, 'Thiếu ảnh đơn mẫu.')
-        const result = await vnptWork.run(async () => vnpt.readSample(await readFile(file)))
+        const result = await vnptWork.run(async () => {
+          const image = await readFile(file)
+          return services.observe('smartreader', () => vnpt.readSample(image))
+        })
         await mutate('recordVnptEvent', [
           'VNPT SmartReader',
           'sample_ocr',
@@ -897,7 +948,7 @@ const server = http.createServer(async (req, res) => {
         const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
         const speed = resolveVoiceSpeed(data.speed)
         const startedAt = Date.now()
-        const audio = await voice.synthesize(sampleText, { region, speed })
+        const audio = await speak(sampleText, { region, speed })
         const elapsedMs = Date.now() - startedAt
         metrics.recordHttp('POST', '/api/vnpt/smartvoice/test', 200)
         res.writeHead(200, {
@@ -925,7 +976,9 @@ const server = http.createServer(async (req, res) => {
           Number.isSafeInteger(data.personId) && data.personId > 0
             ? await write('profile', [data.personId])
             : null
-        const result = await vnptWork.run(() => vnpt.ekyc.verify({ front, back, face, person }))
+        const result = await vnptWork.run(() =>
+          services.observe('ekyc', () => vnpt.ekyc.verify({ front, back, face, person })),
+        )
         const summary = [
           `Liveness giấy tờ: ${result.cardLiveness.livenessMsg} (${result.cardLiveness.ok ? 'IDG-00000000' : 'HTTP ' + result.cardLiveness.httpStatus})`,
           result.ocr ? `OCR CCCD: ${result.ocr.ok ? 'Khớp định dạng' : result.ocr.message}` : null,
@@ -952,11 +1005,9 @@ const server = http.createServer(async (req, res) => {
             ? await write('profile', [data.personId])
             : null
         const result = await vnptWork.run(() =>
-          vnpt.smartBot.converse({
-            text: data.text,
-            botId: data.botId,
-            person,
-          }),
+          services.observe('smartbot', () =>
+            vnpt.smartBot.converse({ text: data.text, botId: data.botId, person }),
+          ),
         )
         await mutate('recordVnptEvent', [
           'VNPT SmartBot',
@@ -966,125 +1017,6 @@ const server = http.createServer(async (req, res) => {
           `Đã gửi câu đã che G3 tới SmartBot (${result.ms} ms) · Ý định: ${result.intent || 'trả lời tự do'}`,
         ])
         return send(200, result, '/api/vnpt/smartbot/test')
-      }
-
-      if (url === '/api/vnpt/health') {
-        const samplePng = readFileSync(root + 'datasets/prescription-images/rx-001.png')
-        const [ttsCheck, ekycCheck, srCheck] = await vnptWork.run(() =>
-          Promise.all([
-            voice.info().tts
-              ? (async () => {
-                  const t0 = Date.now()
-                  try {
-                    const wav = await voice.synthesize('Xin chào bác.', {
-                      region: resolveVoiceRegion(env.VNPT_TTS_REGION),
-                    })
-                    return {
-                      ok: true,
-                      state: 'live',
-                      ms: Date.now() - t0,
-                      detail: `TTS v2 phản hồi WAV ${Math.round(wav.length / 1024)} KB · 6 giọng 3 miền sẵn sàng`,
-                    }
-                  } catch (e) {
-                    return { ok: false, state: 'error', ms: Date.now() - t0, detail: e.message }
-                  }
-                })()
-              : Promise.resolve({
-                  ok: false,
-                  state: 'missing',
-                  ms: 0,
-                  detail: 'Chưa cấu hình khóa VNPT_TTS_*',
-                }),
-            vnpt.ekyc.configured
-              ? (async () => {
-                  const t0 = Date.now()
-                  try {
-                    const r = await vnpt.ekyc.verify({
-                      front: { buffer: samplePng, contentType: 'image/png', ext: 'png' },
-                    })
-                    return {
-                      ok: r.cardLiveness.ok,
-                      state: r.cardLiveness.ok ? 'live' : 'error',
-                      ms: r.ms,
-                      logID: r.cardLiveness.logID,
-                      detail: `file-service + card/liveness (${r.cardLiveness.signed ? 'có chữ ký số IDG' : 'đã phản hồi'})`,
-                    }
-                  } catch (e) {
-                    return { ok: false, state: 'error', ms: Date.now() - t0, detail: e.message }
-                  }
-                })()
-              : Promise.resolve({
-                  ok: false,
-                  state: 'missing',
-                  ms: 0,
-                  detail: 'Chưa cấu hình khóa VNPT_EKYC_*',
-                }),
-            vnpt.config.smartReaderTokens
-              ? (async () => {
-                  const t0 = Date.now()
-                  try {
-                    const r = await vnpt.pingSmartReader(samplePng)
-                    return {
-                      ok: true,
-                      state: 'auth_live',
-                      ms: r.ms,
-                      logID: r.logID,
-                      detail: `Xác thực IDG file-service (${r.storageType}) thành công · chưa gọi OCR`,
-                    }
-                  } catch (e) {
-                    return { ok: false, state: 'error', ms: Date.now() - t0, detail: e.message }
-                  }
-                })()
-              : Promise.resolve({
-                  ok: false,
-                  state: 'missing',
-                  ms: 0,
-                  detail: 'Chưa cấu hình khóa VNPT_SMARTREADER_*',
-                }),
-          ]),
-        )
-        const results = {
-          smartVoiceStt: {
-            ok: !!voice.info().stt,
-            state: voice.info().stt ? 'configured' : 'missing',
-            ms: 0,
-            detail: 'Chỉ đọc cấu hình. Chưa gửi âm thanh.',
-          },
-          smartVoiceTts: ttsCheck,
-          ekyc: ekycCheck,
-          smartReader: srCheck,
-          smartBot: {
-            ok: vnpt.smartBot.configured && vnpt.smartBot.hasBotId,
-            state: !vnpt.smartBot.configured
-              ? 'missing'
-              : vnpt.smartBot.hasBotId
-                ? 'configured'
-                : 'needs_bot_id',
-            ms: 0,
-            detail: !vnpt.smartBot.configured
-              ? 'Chưa cấu hình khóa VNPT_SMARTBOT_*'
-              : vnpt.smartBot.hasBotId
-                ? 'Đủ 3 khóa và Bot ID · chưa gửi tin nhắn'
-                : 'Đủ 3/3 khóa · cần thêm Bot ID để gửi hội thoại trực tiếp',
-          },
-          vnFace: {
-            ok: faceStorage() === 'stored',
-            state: faceStorage(),
-            ms: 0,
-            detail:
-              faceStorage() === 'stored'
-                ? 'Đã lưu cặp khóa mã hóa DPAPI trên Windows'
-                : 'Chưa nạp khóa (chạy npm.cmd run vnface:import để nạp an toàn)',
-          },
-        }
-        await mutate('recordVnptEvent', [
-          'VNPT Ecosystem',
-          'live_health_check',
-          'HEALTH-' + Date.now().toString(36).toUpperCase(),
-          'vnpt_live_probe',
-          `TTS: ${ttsCheck.ok ? 'OK ' + ttsCheck.ms + 'ms' : ttsCheck.state} · eKYC: ${ekycCheck.ok ? 'OK ' + ekycCheck.ms + 'ms' : ekycCheck.state} · SmartReader IDG: ${srCheck.ok ? 'OK ' + srCheck.ms + 'ms' : srCheck.state}`,
-        ])
-        return send(200, { checkedAt: Date.now(), results }, '/api/vnpt/health')
       }
 
       if (url === '/api/vnpt/smartreader/scan') {
@@ -1346,6 +1278,30 @@ const server = http.createServer(async (req, res) => {
         return send(200, out, '/api/risk-tasks/:id')
       }
 
+      if (url === '/api/people')
+        return send(
+          201,
+          await mutate('createPerson', [data, { sub: actor.sub, role: actor.role }]),
+          url,
+        )
+
+      const serviceMatch = url.match(/^\/api\/services\/(\w+)\/test$/)
+      if (serviceMatch) {
+        const key = serviceMatch[1]
+        if (key !== 'all' && !services.has(key)) throw fault(404, 'Không có dịch vụ này.')
+        const checked = await vnptWork.run(async () =>
+          key === 'all' ? services.checkAll() : [await services.check(key)],
+        )
+        await mutate('recordVnptEvent', [
+          key === 'all' ? 'Trạng thái dịch vụ' : checked[0].name,
+          'live_health_check',
+          'CHECK-' + Date.now().toString(36).toUpperCase(),
+          'vnpt_live_probe',
+          checked.map((s) => s.name + ': ' + s.label + (s.ms ? ` (${s.ms} ms)` : '')).join(' · '),
+        ])
+        return send(200, { services: checked }, '/api/services/:key/test')
+      }
+
       const reportMatch = url.match(/^\/api\/people\/(\d+)\/report(\/review)?$/)
       if (reportMatch) {
         const person = Number(reportMatch[1])
@@ -1384,7 +1340,14 @@ const server = http.createServer(async (req, res) => {
           throw fault(403, 'Chỉ bác sĩ được gọi lại xác nhận ca.')
         return send(
           201,
-          await startCallSession(data.person, data.parent, data.missedId, data.advice),
+          await startCallSession(
+            data.person,
+            data.parent,
+            data.missedId,
+            data.advice,
+            // Bác sĩ gọi tới điện thoại người bệnh: máy đổ chuông và tự tính là nhỡ nếu không ai nghe.
+            data.ring === true && actor.role === 'doctor',
+          ),
           '/api/calls',
         )
       }
@@ -1509,7 +1472,7 @@ server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '12
       for (const phrase of phrases) {
         if (!server.listening) break
         try {
-          await voice.synthesize(phrase, { region, speed: 0.9 })
+          await speak(phrase, { region, speed: 0.9 })
         } catch {}
       }
     })()

@@ -197,6 +197,12 @@ export function interpret(item, text) {
       return { ...fact, text: 'Quên uống thuốc', status: 'open', missed: true }
     if (/\bchua\b/.test(line))
       return { ...fact, text: 'Chưa uống thuốc lúc được hỏi', status: 'open' }
+    // “Đỡ nhiều rồi” nói về sức khỏe, không phải đã uống thuốc.
+    if (
+      !/\b(?:uong|thuoc)\b/.test(line) &&
+      /\b(?:do (?:nhieu|hon|roi)|khoe|het|khoi|bot|giam)\b/.test(line)
+    )
+      return null
     if (
       !text.includes('?') &&
       /\broi\b|\b(?:da|vua|moi|co) uong\b|\buong (?:xong|deu|du|day du|luc|hoi)\b|^(?:da|vang|co|u)(?: a| chau| co)*(?: ,|$)/.test(

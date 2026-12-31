@@ -1,5 +1,6 @@
 import { contextDetail } from './conversation.js'
 import { parseDay, valuesOf, wellnessView } from './clinical/wellness.js'
+import { randomInt } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
@@ -11,7 +12,7 @@ import { DEFAULT_PROTOCOLS, DEFAULT_ROSTER } from './clinical/governance.js'
 import { active } from './clinical/phases.js'
 import { caseCode, caseWriter } from './clinical/cases.js'
 import { riskActions } from './clinical/risk-actions.js'
-import { callMonitor, MONITOR_SETTINGS } from './clinical/call-monitor.js'
+import { callMonitor, monitorSettings, MONITOR_SETTINGS } from './clinical/call-monitor.js'
 import {
   ADDRESSES,
   MEMORY_STATUS,
@@ -22,6 +23,7 @@ import {
   speakTo,
 } from './clinical/memory.js'
 import { composeTemplate, startOfDay } from './clinical/report.js'
+import { FIELDS } from './observability/turns.js'
 
 export const people = PROFILES_60
 export { active }
@@ -406,6 +408,13 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE INDEX IF NOT EXISTS report_log_person ON report_log(person,id DESC);
     CREATE TABLE IF NOT EXISTS daily_briefings(day INTEGER PRIMARY KEY,at INTEGER NOT NULL,data TEXT NOT NULL);
 
+    -- Thời gian từng công đoạn của mỗi lượt nói, chỉ có mã cuộc gọi và mili giây
+    CREATE TABLE IF NOT EXISTS turn_timing(
+      callId INTEGER NOT NULL,turn INTEGER NOT NULL,at INTEGER NOT NULL,pause REAL,stt REAL,ai REAL,rag REAL,db REAL,tts REAL,total REAL,
+      engine TEXT,PRIMARY KEY(callId,turn)
+    );
+    CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
+
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
       id INTEGER PRIMARY KEY,name TEXT,year INTEGER,sex TEXT,med TEXT,daily INTEGER,days INTEGER,
@@ -547,7 +556,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   )
   const upsertD1 = db.prepare(
     `INSERT INTO d1_identity(id,pseudoId,name,phone,address,relative,relativeName,relPhone,consentAudio)
-     VALUES(?,?,?,?,?,?,?,?,1)
+     VALUES(?,?,?,?,?,?,?,?,?)
      ON CONFLICT(id) DO NOTHING`,
   )
   const upsertD2 = db.prepare(
@@ -555,57 +564,61 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)
      ON CONFLICT(pseudoId) DO NOTHING`,
   )
+  function insertPerson(p) {
+    upsertPerson.run(
+      p.id,
+      p.name,
+      p.year,
+      p.sex,
+      p.med,
+      p.daily,
+      p.days,
+      Number(p.relative),
+      normalize(p.name) + ' nb-' + String(p.id).padStart(4, '0') + ' ' + p.pseudoId.toLowerCase(),
+      p.pseudoId,
+      p.condition,
+      p.protocol,
+      p.dispensed,
+      p.elapsedDays,
+      p.relativeName,
+      p.phone,
+      p.relPhone,
+      p.address,
+      p.region,
+      p.mode,
+      p.followTier,
+    )
+    upsertD1.run(
+      p.id,
+      p.pseudoId,
+      p.name,
+      p.phone,
+      p.address,
+      Number(p.relative),
+      p.relativeName,
+      p.relPhone,
+      p.consentAudio === false ? 0 : 1,
+    )
+    upsertD2.run(
+      p.pseudoId,
+      p.year,
+      p.sex,
+      p.condition,
+      p.protocol,
+      p.med,
+      p.daily,
+      p.days,
+      p.dispensed,
+      p.elapsedDays,
+      p.region,
+      p.mode,
+      p.followTier,
+    )
+  }
   db.exec('BEGIN IMMEDIATE')
   try {
     for (const p of rosterToLoad) {
-      upsertPerson.run(
-        p.id,
-        p.name,
-        p.year,
-        p.sex,
-        p.med,
-        p.daily,
-        p.days,
-        Number(p.relative),
-        normalize(p.name) + ' nb-' + String(p.id).padStart(4, '0') + ' ' + p.pseudoId.toLowerCase(),
-        p.pseudoId,
-        p.condition,
-        p.protocol,
-        p.dispensed,
-        p.elapsedDays,
-        p.relativeName,
-        p.phone,
-        p.relPhone,
-        p.address,
-        p.region,
-        p.mode,
-        p.followTier,
-      )
-      upsertD1.run(
-        p.id,
-        p.pseudoId,
-        p.name,
-        p.phone,
-        p.address,
-        Number(p.relative),
-        p.relativeName,
-        p.relPhone,
-      )
-      upsertD2.run(
-        p.pseudoId,
-        p.year,
-        p.sex,
-        p.condition,
-        p.protocol,
-        p.med,
-        p.daily,
-        p.days,
-        p.dispensed,
-        p.elapsedDays,
-        p.region,
-        p.mode,
-        p.followTier,
-      )
+      insertPerson(p)
     }
 
     const insProto = db.prepare(
@@ -907,7 +920,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     }
   }
 
-  function start(person, parent = null, missedId = null, advice = false) {
+  function start(person, parent = null, missedId = null, advice = false, ring = false) {
     return tx(() => {
       if (missedId != null) {
         const prior = getCall(missedId)
@@ -955,6 +968,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             ...msg('bot', intro),
             ...(missedId ? { missedId } : {}),
             ...(advice ? { advice: true } : {}),
+            ...(ring ? { ring: true } : {}),
           },
         ],
         parent,
@@ -1149,8 +1163,116 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         event(c.parent, now, 'pending', 'Chưa xác nhận được kết quả. Giữ ca mở.')
       flushOutbox(db, now)
       if (!active.includes(next.phase)) settle(c.person, now, 'cuộc gọi #' + id)
-      return { ...getCall(id), caseId, priority: next.priority }
+      return { ...getCall(id), caseId, priority: next.priority, ragMs: c.ragMs }
     })
+  }
+
+  // Bác sĩ thêm người bệnh mới. Hồ sơ dùng ngay được cho cuộc gọi, phân loại nguy cơ và báo cáo.
+  function createPerson(input, actor) {
+    const text = (key, max) =>
+      typeof input[key] === 'string' ? input[key].trim().replace(/\s+/g, ' ').slice(0, max) : ''
+    const number = (key, min, max, name) => {
+      const n = Number(input[key])
+      expect(
+        input[key] !== '' && Number.isInteger(n) && n >= min && n <= max,
+        `${name} cần là số từ ${min} đến ${max}.`,
+        422,
+      )
+      return n
+    }
+    const name = text('name', 80)
+    expect(name.length >= 2 && !/\d/.test(name), 'Nhập họ tên người bệnh.', 422)
+    const thisYear = new Date(clock() + 7 * 3600000).getUTCFullYear()
+    const year = number('year', thisYear - 120, thisYear, 'Năm sinh')
+    expect(['Nam', 'Nữ'].includes(input.sex), 'Chọn giới tính.', 422)
+    const protocol = one('SELECT code,disease FROM clinical_protocols WHERE code=?', input.protocol)
+    expect(protocol, 'Chọn phác đồ theo dõi.', 422)
+    const med = text('med', 120)
+    expect(med, 'Nhập thuốc đang dùng.', 422)
+    const daily = number('daily', 1, 20, 'Số viên mỗi ngày')
+    const dispensed = number('dispensed', 1, 1000, 'Số viên đã cấp')
+    const days = number('days', 0, 365, 'Số ngày tới lịch khám')
+    const relativeName = text('relativeName', 80)
+    return tx(() => {
+      const key = normalize(name)
+      expect(
+        !all('SELECT name FROM people WHERE year=?', year).some((p) => normalize(p.name) === key),
+        'Đã có hồ sơ cùng họ tên và năm sinh.',
+        409,
+      )
+      const id = one('SELECT max(id) AS id FROM people').id + 1
+      // Mã giả danh ngẫu nhiên, không suy ra được từ tên hay số thứ tự.
+      let pseudoId
+      do pseudoId = 'PS-' + randomInt(100000, 1000000)
+      while (one('SELECT id FROM people WHERE pseudoId=?', pseudoId))
+      insertPerson({
+        id,
+        name,
+        year,
+        sex: input.sex,
+        med,
+        daily,
+        days,
+        relative: Boolean(relativeName),
+        pseudoId,
+        condition: text('condition', 120) || protocol.disease,
+        protocol: protocol.code,
+        dispensed,
+        elapsedDays: 0,
+        relativeName,
+        consentAudio: input.consentAudio === true,
+        phone: '',
+        relPhone: '',
+        address: '',
+        region: ['north', 'central', 'south'].includes(input.region) ? input.region : 'north',
+        mode: 'basic',
+        followTier: input.followTier === 'close' ? 'close' : 'stable',
+      })
+      const now = clock()
+      audit(
+        now,
+        actor.sub,
+        actor.role,
+        'cases:write',
+        'create_person',
+        pseudoId,
+        'Thêm hồ sơ người bệnh mới',
+      )
+      settle(id, now, 'hồ sơ mới')
+      return { id }
+    })
+  }
+
+  function recordTimings(rows) {
+    return tx(() => {
+      for (const row of rows)
+        run(
+          `INSERT INTO turn_timing(callId,turn,at,engine,${FIELDS})
+           VALUES(?,?,?,?,${FIELDS.map(() => '?')}) ON CONFLICT(callId,turn) DO UPDATE SET
+           ${['engine', ...FIELDS].map((k) => `${k}=COALESCE(turn_timing.${k},excluded.${k})`)}`,
+          row.callId,
+          row.turn,
+          row.at,
+          row.engine ?? null,
+          ...FIELDS.map((k) => row[k] ?? null),
+        )
+      run('DELETE FROM turn_timing WHERE at<?', clock() - 30 * dayMs)
+    })
+  }
+
+  // Máy đổ chuông quá lâu mà chưa ai nghe thì tính là cuộc gọi nhỡ, để không giữ máy bận mãi.
+  function ringOut() {
+    const limit =
+      clock() - monitorSettings(all('SELECT key,value FROM clinical_config')).callbackRingSec * 1000
+    const waiting = all(
+      "SELECT id,turns FROM calls WHERE phase='verify' AND created<? ORDER BY id DESC LIMIT 50",
+      limit,
+    ).filter((c) => {
+      const turns = JSON.parse(c.turns)
+      return turns[0].ring && turns.length === 1 && !monitor.watchOf(c.id)
+    })
+    for (const c of waiting) noAnswer(c.id)
+    return waiting.map((c) => c.id)
   }
 
   function noAnswer(id) {
@@ -1842,7 +1964,10 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     readings,
     start,
     respond,
+    recordTimings,
+    createPerson,
     noAnswer,
+    ringOut,
     addWellness,
     requestReview,
     ingestDeviceReading,

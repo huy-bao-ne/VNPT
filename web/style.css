@@ -6392,3 +6392,256 @@ details.briefing .brief-reasons {
 .admit-card .diary-pill {
   white-space: normal;
 }
+
+/* Trang Trạng thái dịch vụ */
+.service-page {
+  display: grid;
+  gap: var(--gap);
+}
+.service-page .panel-title small {
+  color: var(--muted);
+}
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+.state i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.state.good {
+  --dot: #0b9b62;
+}
+.state.bad {
+  --dot: #d92d41;
+}
+.state.warn {
+  --dot: #e08a00;
+}
+.state.idle {
+  --dot: #9aa8ba;
+}
+.service-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 0 0 14px;
+}
+.service-row,
+.service-head {
+  display: grid;
+  grid-template-columns: minmax(170px, 1fr) minmax(220px, 1.5fr) 150px 96px;
+  gap: 16px;
+  align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+.service-head {
+  padding: 0 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.service-row > div {
+  min-width: 0;
+}
+.service-row small {
+  display: block;
+  margin-top: 3px;
+  color: #52657e;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.service-row small b {
+  font-weight: 600;
+}
+.service-row .late {
+  color: #a35400;
+}
+.service-ms b,
+.time-table td {
+  font-variant-numeric: tabular-nums;
+}
+.service-page .hint svg {
+  vertical-align: -3px;
+}
+.time-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.time-table th,
+.time-table td {
+  text-align: left;
+  padding: 10px 14px 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.time-table thead th {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.time-table tbody th {
+  font-weight: 550;
+}
+.time-table .sum th,
+.time-table .sum td {
+  font-weight: 650;
+  border-bottom: 0;
+}
+.bar-cell {
+  width: 24%;
+}
+.time-bar {
+  position: relative;
+  height: 12px;
+}
+.time-bar i,
+.time-bar b {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  height: 8px;
+  min-width: 2px;
+  border-radius: 0 4px 4px 0;
+}
+.time-bar i,
+.time-key i {
+  background: #b9d2f6;
+}
+.time-bar b,
+.time-key b {
+  background: #175fd2;
+}
+.time-bar u,
+.time-key u {
+  position: absolute;
+  top: -2px;
+  width: 2px;
+  height: 16px;
+  background: #0f172a;
+}
+.time-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.time-key b,
+.time-key i {
+  width: 14px;
+  height: 8px;
+  border-radius: 2px;
+}
+.time-key u {
+  position: static;
+  height: 13px;
+}
+.time-key i,
+.time-key u {
+  margin-left: 6px;
+}
+.late-note {
+  margin: 14px 0 0;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: #fff6e6;
+}
+.slow-turns {
+  margin-top: 14px;
+}
+.slow-turns summary {
+  cursor: pointer;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+@media (max-width: 900px) {
+  .service-head {
+    display: none;
+  }
+  .service-row {
+    grid-template-columns: 1fr auto;
+    align-items: start;
+  }
+  .service-row > div:nth-child(2) {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .service-ms {
+    grid-row: 3;
+  }
+  .service-row .btn {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .time-table thead {
+    display: none;
+  }
+  .time-table tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .time-table th,
+  .time-table td {
+    padding: 3px 8px 3px 0;
+    border: 0;
+  }
+  .time-table tbody th,
+  .time-table .bar-cell {
+    grid-column: 1 / -1;
+    width: auto;
+  }
+  .time-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: #52657e;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+/* Biểu mẫu thêm người bệnh */
+.person-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.person-form label {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  font-size: 13.5px;
+}
+.person-form input,
+.person-form select {
+  width: 100%;
+  margin: 0;
+}
+.person-form .wide,
+.person-form .actions {
+  grid-column: 1 / -1;
+}
+.person-form .check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-weight: 500;
+}
+.person-form .check input {
+  width: auto;
+  margin-top: 3px;
+}
+@media (max-width: 560px) {
+  .person-form {
+    grid-template-columns: 1fr;
+  }
+}

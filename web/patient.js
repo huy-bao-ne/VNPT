@@ -73,6 +73,7 @@ const state = {
   offline: false,
   cutWords: '',
   unsent: null,
+  heard: null,
   releasedId: null,
 }
 
@@ -325,6 +326,15 @@ function speakBotTurn(call, force = false) {
   stopAudio()
   state.speaking = true
   render()
+  // Đo từ lúc người bệnh nói xong tới lúc câu trả lời bắt đầu phát, không tính câu đệm.
+  const { heard } = state
+  state.heard = null
+  const answered = () => {
+    if (!heard || heard.callId !== call.id) return
+    const { callId, turn, pauseMs, speechEnd } = heard
+    const totalMs = performance.now() - speechEnd
+    api('telemetry/voice', { callId, turn, pauseMs, totalMs }).catch(() => {})
+  }
   if (state.voice.tts && call.turns.at(-1)?.by === 'bot') {
     const r = playVoice(
       call,
@@ -357,6 +367,7 @@ function speakBotTurn(call, force = false) {
           state.fillerNote = caption
           render()
         },
+        onAnswer: answered,
         onFirstSound: ({ firstSoundMs, fillerUsed }) => {
           api('telemetry/voice', { firstSoundMs, fillerUsed })
             .then((res) => {
@@ -381,6 +392,7 @@ function speakBotTurn(call, force = false) {
   u.lang = 'vi-VN'
   u.rate = state.ttsSpeed
   reader = u
+  u.onstart = answered
   u.onend = u.onerror = () => {
     if (reader !== u) return
     reader = null
@@ -865,7 +877,7 @@ function holdHtml() {
     ${canTalk ? `<button class="big-btn ${handsFree ? 'soft' : 'green'}" data-act="handsfree">${icon('Mic', 22)} ${handsFree ? 'Tắt rảnh tay' : 'Bật micro để nói tiếp'}</button>` : ''}`
 }
 
-async function sendTurn(text, tapped = false) {
+async function sendTurn(text, tapped = false, voiced = null) {
   if (state.busy || !state.call || !text?.trim()) return
   syncId++
   stopAudio()
@@ -887,6 +899,8 @@ async function sendTurn(text, tapped = false) {
           ...(draft ? { draft } : {}),
         })
     state.call = call
+    state.heard =
+      voiced?.speechEnd && !repeat ? { ...voiced, callId: sent.id, turn: sent.version } : null
     state.cutWords = ''
     state.checking = false
     monitor.reset()
@@ -951,6 +965,7 @@ function toggleMic(duringPlayback = false) {
     if (session && session === handsFree) {
       // Im lặng hoặc nghe chưa rõ thì cứ nghe tiếp, bộ theo dõi sẽ quyết định lúc hỏi lại.
       if (monitor.id && ['idle', 'unclear'].includes(meta?.code)) {
+        if (meta.code === 'unclear') toast('Cháu chưa nghe rõ. Bác nói lại giúp cháu nhé.')
         toggleMic(state.speaking)
         return
       }
@@ -978,7 +993,7 @@ function toggleMic(duringPlayback = false) {
         render()
         return toast(err || 'Chưa nhận được câu hợp lệ. Bác bật lại rảnh tay nhé.')
       }
-      sendTurn(text).catch((e) => toast(e.message))
+      sendTurn(text, false, meta).catch((e) => toast(e.message))
       return
     }
     render()
@@ -1018,6 +1033,9 @@ function toggleMic(duringPlayback = false) {
         interrupt: () => {
           if (current() && handsFree === session && state.speaking) stopPlayback()
         },
+        // Mã cuộc gọi và số lượt để máy chủ ghi đúng thời gian nhận diện của lượt này.
+        id: initial.id,
+        version: initial.turns.length,
         retain: 'no',
         local: 'no',
         autoStopMs: session ? pauseForTurn(initial.phase, slowPause) : waitMs,

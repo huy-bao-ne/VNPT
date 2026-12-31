@@ -21,6 +21,8 @@
 | [speaker-plan-10.json](speaker-plan-10.json)             |     10 | Vị trí dự kiến cho người từ 60 tuổi. Tạm phân bổ Bắc 4, Trung 3, Nam 3. Chưa có người đăng ký.                                                                                                                              |
 | [voice-plan-200.json](voice-plan-200.json)               |    200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ.                                                                      |
 
+Hai tệp âm thanh do VNPT Text to Speech đọc, không phải giọng người thật. [voice-check.wav](voice-check.wav) là câu mẫu để kiểm tra kết nối. [voice-lead.wav](voice-lead.wav) là câu dẫn ghép trước câu trả lời một tiếng, vì VNPT Speech to Text trả rỗng khi chỉ nghe “Có” hay “Không”.
+
 Tổng cộng 1.150 mục mẫu và 210 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
 
 ## Thu giọng

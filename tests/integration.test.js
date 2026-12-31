@@ -30,7 +30,8 @@ test('PCM mono chuẩn 16 kHz và request STT v3 nhị phân', async () => {
   assert.equal(sent.headers['Token-id'], 'sid')
   assert.equal(sent.headers['save-log'], 'false')
   assert.equal(sent.headers['Content-Type'], 'audio/wav')
-  assert.equal(sent.body.length, 32044)
+  // Một giây âm thanh cùng nửa giây lặng ở mỗi đầu.
+  assert.equal(sent.body.length, 32044 + 32000)
   assert.throws(() => validateWav(Buffer.alloc(12)))
   const stereo = Buffer.from(audio)
   stereo.writeUInt16LE(2, 22)

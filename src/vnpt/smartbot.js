@@ -1,6 +1,6 @@
 // Tích hợp VNPT SmartBot (https://assistant-stream.vnpt.vn/v1/conversation):
 // Luôn che danh tính G3 trước khi gửi câu thoại ra ngoài và giữ nguyên lớp rào an toàn S2/A2.
-import { fault, bytes } from '../voice.js'
+import { fault, bytes, refusal, REFUSED } from '../voice.js'
 import { redact } from '../safety.js'
 
 const DEFAULT_URL = 'https://assistant-stream.vnpt.vn/v1/conversation'
@@ -95,10 +95,18 @@ export function createVnptSmartBot(env = {}, request = fetch) {
     })
 
     if (!response.ok) {
-      await response.body?.cancel()
-      if ([401, 403].includes(response.status))
-        throw fault(502, 'VNPT SmartBot từ chối xác thực. Kiểm tra bộ khóa hoặc quyền Bot ID.')
-      throw fault(502, `VNPT SmartBot trả lỗi HTTP ${response.status}. Kiểm tra lại Bot ID.`)
+      const code = await refusal(response)
+      if (code === 'auth')
+        throw fault(
+          502,
+          'VNPT SmartBot từ chối xác thực. Kiểm tra bộ khóa hoặc quyền Bot ID.',
+          code,
+        )
+      throw fault(
+        502,
+        REFUSED[code] || `VNPT SmartBot trả lỗi HTTP ${response.status}. Kiểm tra lại Bot ID.`,
+        code,
+      )
     }
     const body = await bytes(response, 512 * 1024).catch(() => {
       throw fault(502, 'Phản hồi SmartBot bị gián đoạn hoặc vượt giới hạn.')

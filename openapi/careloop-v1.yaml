@@ -154,6 +154,35 @@ paths:
       responses:
         '200': { description: Dữ liệu phân trang theo bộ lọc }
 
+  /api/people:
+    post:
+      summary: Bác sĩ tạo hồ sơ người bệnh giả lập
+      security: [{ bearerAuth: ['cases:write'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, year, sex, protocol, med, daily, dispensed, days]
+              properties:
+                name: { type: string, maxLength: 80 }
+                year: { type: integer }
+                sex: { enum: [Nam, Nữ] }
+                protocol: { type: string }
+                condition: { type: string, maxLength: 120 }
+                med: { type: string, maxLength: 120 }
+                daily: { type: integer, minimum: 1, maximum: 20 }
+                dispensed: { type: integer, minimum: 1, maximum: 1000 }
+                days: { type: integer, minimum: 0, maximum: 365 }
+                followTier: { enum: [stable, close] }
+                relativeName: { type: string, maxLength: 80 }
+                consentAudio: { type: boolean }
+      responses:
+        '201': { description: Mã hồ sơ mới }
+        '409': { description: Đã có hồ sơ cùng họ tên và năm sinh }
+        '422': { description: Thiếu hoặc sai thông tin }
+
   /api/people/{id}:
     get:
       summary: Hồ sơ người bệnh qua R1 (tách kho D1 danh tính và D2 lâm sàng ẩn danh)
@@ -816,12 +845,27 @@ paths:
         '422': { description: Thiếu Bot ID }
         '503': { description: Chưa cấu hình khóa VNPT SmartBot }
 
-  /api/vnpt/health:
-    post:
-      summary: Kiểm tra TTS, eKYC và dịch vụ tệp SmartReader. STT, SmartBot và vnFace chỉ báo cấu hình
-      security: [{ bearerAuth: ['system:manage'] }]
+  /api/services:
+    get:
+      summary: Trạng thái tám dịch vụ và thời gian từng công đoạn của cuộc gọi trong 7 ngày
+      description: >
+        Không gọi ra ngoài. Trả kết quả của lần kiểm tra hoặc cuộc gọi gần nhất. Không chứa khóa, tên hay lời nói của người bệnh.
+      security: [{ bearerAuth: ['system:read'] }]
       responses:
-        '200': { description: Trạng thái cấu hình và độ trễ nếu có thực hiện yêu cầu }
+        '200':
+          description: services có state thuộc configured, ok, auth, expired, quota, timeout, error, fallback, missing. timing có trung vị và P95
+  /api/services/{key}/test:
+    post:
+      summary: Gọi thử thật một dịch vụ bằng câu mẫu hoặc ảnh giả lập. Có thể tính vào hạn mức VNPT
+      security: [{ bearerAuth: ['system:manage'] }]
+      parameters:
+        - name: key
+          in: path
+          required: true
+          schema: { enum: [all, stt, tts, smartbot, genai, smartreader, ekyc, database, rag] }
+      responses:
+        '200': { description: Trạng thái và độ trễ sau khi kiểm tra }
+        '404': { description: Không có dịch vụ này }
 
   /api/prescriptions/image/{personId}:
     get:

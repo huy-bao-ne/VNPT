@@ -1,7 +1,8 @@
 // Demo trí nhớ AI: hai cuộc gọi của hôm kia và hôm qua chạy qua đúng bộ hội thoại thật,
 // cuộc gọi thứ ba do người xem tự gọi trên trình duyệt. Dùng kho riêng, không đụng kho đang chạy.
 import { spawn } from 'node:child_process'
-import { rmSync } from 'node:fs'
+import { mkdirSync, rmSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createStore } from '../src/store.js'
 
@@ -65,6 +66,7 @@ export function openDemo(path, PORT) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const path = root + 'data/demo-tri-nho.sqlite'
+  mkdirSync(dirname(path), { recursive: true })
   for (const end of ['', '-wal', '-shm']) rmSync(path + end, { force: true })
   const calls = prepareDemo(path)
   calls.forEach((c, i) =>

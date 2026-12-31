@@ -1,6 +1,7 @@
 // Demo tổng hợp cho bác sĩ: một tháng gọi và đo của một người bệnh chạy qua đúng bộ hội thoại thật.
 // Cuộc gọi hôm nay do người xem tự gọi để thấy báo cáo đổi theo. Dùng kho riêng.
-import { rmSync } from 'node:fs'
+import { mkdirSync, rmSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createStore } from '../src/store.js'
 import { createViews } from '../src/views.js'
@@ -112,6 +113,7 @@ export async function prepareReport(path, now = Date.now()) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const path = fileURLToPath(new URL('../data/demo-bao-cao.sqlite', import.meta.url))
+  mkdirSync(dirname(path), { recursive: true })
   for (const end of ['', '-wal', '-shm']) rmSync(path + end, { force: true })
   const calls = await prepareReport(path)
   for (const { day, call } of calls.slice(-6))

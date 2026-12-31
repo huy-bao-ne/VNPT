@@ -261,7 +261,9 @@ export function dialogueBranch(c, p, text, base, decision) {
     !worse &&
     !['worsening', 'human', 'medicine', 'appointment'].includes(decision?.intent)
   ) {
+    const from = performance.now()
     const answer = educationalTurn(c, text)
+    c.ragMs = performance.now() - from
     if (answer) return answer
   }
   const advice = /\b(tu van suc khoe|can theo doi gi|muon hoi ve suc khoe)\b/.test(line)

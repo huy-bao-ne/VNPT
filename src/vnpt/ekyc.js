@@ -5,7 +5,7 @@
 // 4. POST /ai/v1/face/liveness       -> Chống giả mạo chân dung (ISO 30107-3)
 // 5. POST /ai/v1/face/compare        -> Đối chiếu 1:1 chân dung với ảnh giấy tờ
 import { randomUUID } from 'node:crypto'
-import { fault } from '../voice.js'
+import { fault, refusal, REFUSED } from '../voice.js'
 import { normalize } from '../dialogue.js'
 
 const BASE = 'https://api.idg.vnpt.vn'
@@ -59,8 +59,12 @@ export function createVnptEkyc(env = {}, request = fetch) {
       redirect: 'error',
       signal: AbortSignal.timeout(12000),
     })
+    if (!r.ok) {
+      const code = await refusal(r)
+      throw fault(502, REFUSED[code] || 'VNPT eKYC không tiếp nhận tệp ảnh (file-service).', code)
+    }
     const json = await r.json().catch(() => null)
-    if (!r.ok || json?.message !== 'IDG-00000000' || !json?.object?.hash)
+    if (json?.message !== 'IDG-00000000' || !json?.object?.hash)
       throw fault(502, 'VNPT eKYC không tiếp nhận tệp ảnh (file-service).')
     return {
       hash: json.object.hash,

@@ -336,6 +336,36 @@ try {
     })
     if (failures.length) throw failures[0].reason
   }
+  // Bác sĩ tạo hồ sơ, quản trị viên xem trạng thái dịch vụ và thời gian từng công đoạn.
+  await api('services', null, 403)
+  const fresh = {
+    name: 'Lê Thị Thử',
+    year: 1955,
+    sex: 'Nữ',
+    protocol: 'THA-v2.1',
+    med: 'Amlodipin',
+    daily: 1,
+    dispensed: 30,
+    days: 28,
+  }
+  const added = await api('people', fresh, 201)
+  await api('people', fresh, 409)
+  assert.equal((await api('people/' + added.id)).history12m, null)
+  const ring = await api('calls', { person: added.id, ring: true }, 201)
+  await api('calls/' + ring.id + '/turn', { text: '1955', version: 1 })
+  token = admin
+  await api('people', fresh, 403)
+  await sleep(2500)
+  const probed = (await api('services/all/test', {})).services
+  const state = Object.fromEntries(probed.map((s) => [s.key, s.state]))
+  assert.deepEqual(
+    [state.database, state.rag, state.genai, state.stt],
+    ['ok', 'ok', 'fallback', 'fallback'],
+  )
+  const { timing } = await api('services')
+  assert(timing.stages.find((s) => s.key === 'db').count > 0, 'Chưa ghi thời gian vào PostgreSQL')
+  await api('services/khongco/test', {}, 404)
+  token = doctor
   // Stop the AI worker without stopping the gateway or the emergency service.
   const ai = children[2]
   const stopped = once(ai, 'exit')

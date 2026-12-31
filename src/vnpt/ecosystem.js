@@ -7,7 +7,7 @@
 // 6. VNPT vnCallbot (Tùy chọn giao quay số và chiến dịch gọi nhắc S1)
 // 7. VNPT Cloud Tier III & Object Storage S3 (Hạ tầng GPU + kho ghi âm D3 chủ quyền tại Việt Nam)
 
-import { bytes } from '../voice.js'
+import { bytes, fault, refusal, REFUSED } from '../voice.js'
 import { normalize } from '../dialogue.js'
 import { createVnptEkyc } from './ekyc.js'
 import { createVnptSmartBot } from './smartbot.js'
@@ -82,6 +82,10 @@ function unavailable(service) {
     new Error(service + ' chưa xác nhận thành công. Kiểm tra kết nối và quyền truy cập.'),
     { status: 502 },
   )
+}
+async function reject(response, name) {
+  const code = await refusal(response)
+  throw Object.assign(unavailable(name), REFUSED[code] ? { message: REFUSED[code] } : {}, { code })
 }
 export function createVnptEcosystem(env = {}, request = fetch) {
   const has = (...keys) => keys.every((k) => Boolean(env[k]?.trim()))
@@ -168,7 +172,6 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       throw Object.assign(new Error('Chưa cấu hình đầy đủ 3 khóa VNPT SmartReader.'), {
         status: 503,
       })
-    const t0 = Date.now()
     const fd = new FormData()
     fd.append('file', new Blob([samplePngBuffer], { type: 'image/png' }), 'prescription-check.png')
     fd.append('title', 'prescription-check')
@@ -182,29 +185,16 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       headers,
       body: fd,
     })
+    if (!res.ok) await reject(res, 'VNPT SmartReader file-service')
     const json = await res.json().catch(() => null)
-    const ms = Date.now() - t0
-    if (!res.ok || json?.message !== 'IDG-00000000' || !json?.object?.hash)
+    if (json?.message !== 'IDG-00000000' || !json?.object?.hash)
       throw unavailable('VNPT SmartReader file-service')
-    return {
-      ok: true,
-      mode: 'vnpt_idg_live',
-      ms,
-      hash: json.object.hash,
-      storageType: json.object.storageType || 'IDG01',
-      logID: json.logID || null,
-      ocrUrlConfigured: config.smartReader,
-    }
-  }
-
-  async function pingSmartReader(buffer) {
-    const { hash, ...status } = await uploadSample(buffer)
-    return status
+    return json.object.hash
   }
 
   async function readSample(buffer) {
     try {
-      const { hash } = await uploadSample(buffer)
+      const hash = await uploadSample(buffer)
       const session = crypto.randomUUID().replaceAll('-', '').slice(0, 12).match(/../g).join('-')
       const res = await request('https://api.idg.vnpt.vn/rpa-service/aidigdoc/v1/ocr/scan', {
         method: 'POST',
@@ -219,10 +209,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
           details: false,
         }),
       })
-      if (!res.ok) {
-        await res.body?.cancel()
-        throw unavailable('SmartReader OCR')
-      }
+      if (!res.ok) await reject(res, 'SmartReader OCR')
       const json = JSON.parse((await bytes(res, 512 * 1024)).toString())
       const pages = json.object?.phrases
       if (json.message !== 'IDG-00000000' || !Array.isArray(pages))
@@ -236,7 +223,9 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       return { text }
     } catch (e) {
       if (e.status) throw e
-      throw unavailable('SmartReader OCR')
+      throw Object.assign(unavailable('SmartReader OCR'), {
+        code: e.name === 'TimeoutError' ? 'timeout' : 'error',
+      })
     }
   }
 
@@ -251,33 +240,32 @@ export function createVnptEcosystem(env = {}, request = fetch) {
   }
 
   // VNPT GenAI adapter cho phân loại ý định A2 hoặc kiểm tra ngữ cảnh A3 theo JSON Schema.
-  async function invokeGenAi({ messages, schemaName, schema, maxTokens = 64, timeout = 1800 }) {
-    if (!config.genAi) return null
-    try {
-      const response = await request(env.VNPT_GENAI_URL.trim(), {
-        method: 'POST',
-        redirect: 'error',
-        signal: AbortSignal.timeout(timeout),
-        headers: vnptHeaders('VNPT_GENAI_'),
-        body: JSON.stringify({
-          model: env.VNPT_GENAI_MODEL?.trim() || 'vnpt-genai-healthcare-vn',
-          temperature: 0,
-          stream: false,
-          max_tokens: maxTokens,
-          response_format: {
-            type: 'json_schema',
-            json_schema: { name: schemaName, strict: true, schema },
-          },
-          messages,
-        }),
-      })
-      if (!response.ok) return null
-      const data = await response.json()
-      const raw = data?.choices?.[0]?.message?.content
-      return raw ? JSON.parse(raw) : null
-    } catch {
-      return null
-    }
+  // askGenAi báo rõ lý do lỗi để theo dõi dịch vụ, invokeGenAi trả null để nơi gọi dùng phương án dự phòng.
+  const invokeGenAi = (args) => askGenAi(args).catch(() => null)
+  async function askGenAi({ messages, schemaName, schema, maxTokens = 64, timeout = 1800 }) {
+    if (!config.genAi) throw fault(503, 'Chưa cấu hình VNPT GenAI.')
+    const response = await request(env.VNPT_GENAI_URL.trim(), {
+      method: 'POST',
+      redirect: 'error',
+      signal: AbortSignal.timeout(timeout),
+      headers: vnptHeaders('VNPT_GENAI_'),
+      body: JSON.stringify({
+        model: env.VNPT_GENAI_MODEL?.trim() || 'vnpt-genai-healthcare-vn',
+        temperature: 0,
+        stream: false,
+        max_tokens: maxTokens,
+        response_format: {
+          type: 'json_schema',
+          json_schema: { name: schemaName, strict: true, schema },
+        },
+        messages,
+      }),
+    })
+    if (!response.ok) await reject(response, 'VNPT GenAI')
+    const data = await response.json()
+    const raw = data?.choices?.[0]?.message?.content
+    if (!raw) throw fault(502, 'VNPT GenAI chưa trả về nội dung.', 'error')
+    return JSON.parse(raw)
   }
 
   // VNPT SmartReader adapter: gọi API OCR VNPT nếu đã cấu hình, ngược lại dùng bộ trích xuất mẫu nội bộ.
@@ -496,8 +484,8 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     ekyc: ekycClient,
     smartBot: smartBotClient,
     invokeGenAi,
+    askGenAi,
     scanPrescription,
-    pingSmartReader,
     readSample,
     pushSummaryToHis,
     pullFromHis,

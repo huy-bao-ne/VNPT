@@ -21,7 +21,12 @@ export function voiceClient(env) {
       signal: AbortSignal.timeout(11500),
       body,
     })
-    if (!r.ok) throw fault(r.status, 'Dịch vụ giọng nói chưa phản hồi. Hãy dùng văn bản.')
+    if (!r.ok)
+      throw fault(
+        r.status,
+        'Dịch vụ giọng nói chưa phản hồi. Hãy dùng văn bản.',
+        r.headers.get('x-fault') || undefined,
+      )
     return path === '/tts' ? Buffer.from(await r.arrayBuffer()) : r.json()
   }
   const update = () =>
@@ -64,7 +69,7 @@ export function voiceClient(env) {
     transcribe: (b) => stt.run(() => request('/stt', b)),
     synthesize: (t, options = {}) =>
       tts.run(() =>
-        options && (options.region || options.speed)
+        options && (options.region || options.speed || options.fresh)
           ? request('/tts', JSON.stringify({ text: t, ...options }), 'application/json')
           : request('/tts', t),
       ),
@@ -97,10 +102,11 @@ export function serveVoice(env) {
         res.end(JSON.stringify(await voice.summarize(body.toString())))
       else if (req.headers['content-type'] === 'application/json') {
         const parsed = JSON.parse(body.toString())
-        res.end(await voice.synthesize(parsed.text, { region: parsed.region, speed: parsed.speed }))
+        const { region, speed, fresh } = parsed
+        res.end(await voice.synthesize(parsed.text, { region, speed, fresh }))
       } else res.end(await voice.synthesize(body.toString()))
     } catch (e) {
-      res.writeHead(e.status || 502)
+      res.writeHead(e.status || 502, e.code ? { 'X-Fault': e.code } : {})
       res.end()
     }
   })

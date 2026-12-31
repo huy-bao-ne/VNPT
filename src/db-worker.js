@@ -10,11 +10,13 @@ const { path, writer, url } = workerData
 const pg = url ? postgres(url, writer) : null
 const store = writer ? createStore(path, true, Date.now, pg) : null
 const db = store?.db || pg || connect(path)
+const ping = () => db.prepare('SELECT 1 AS ok').get().ok
 const methods = writer
   ? {
       ...store,
-      startSession(person, parent, missedId, advice) {
-        const call = store.start(person, parent, missedId, advice)
+      ping,
+      startSession(person, parent, missedId, advice, ring) {
+        const call = store.start(person, parent, missedId, advice, ring)
         return { call, person: store.profile(call.person) }
       },
       escalate() {
@@ -44,7 +46,7 @@ const methods = writer
         }
       },
     }
-  : createViews(db)
+  : { ...createViews(db), ping }
 
 parentPort.on('message', ({ method, args }) => {
   try {

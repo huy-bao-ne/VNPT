@@ -86,6 +86,13 @@ CREATE TABLE IF NOT EXISTS report_log(
 CREATE INDEX IF NOT EXISTS report_log_person ON report_log(person,id DESC);
 CREATE TABLE IF NOT EXISTS daily_briefings(day BIGINT PRIMARY KEY,at BIGINT NOT NULL,data TEXT NOT NULL);
 
+-- Thời gian từng công đoạn của mỗi lượt nói, chỉ có mã cuộc gọi và mili giây
+CREATE TABLE IF NOT EXISTS turn_timing(
+  callId BIGINT NOT NULL,turn BIGINT NOT NULL,at BIGINT NOT NULL,pause REAL,stt REAL,ai REAL,rag REAL,db REAL,tts REAL,total REAL,
+  engine TEXT,PRIMARY KEY(callId,turn)
+);
+CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
+
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
       id BIGSERIAL PRIMARY KEY,name TEXT,year BIGINT,sex TEXT,med TEXT,daily BIGINT,days BIGINT,

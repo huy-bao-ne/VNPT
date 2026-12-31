@@ -19,6 +19,7 @@ import {
   renderBenchmarkPage,
   renderVnptPage,
 } from './portal-views.js'
+import { renderServicesPage } from './services.js'
 import { memoryCard, memoryForm, openSources } from './memory.js'
 import {
   briefingCard,
@@ -106,6 +107,7 @@ const ROLES = {
     nav: [
       ['home', 'Activity', 'Giám sát'],
       ['roster', 'Users', 'Ca trực & Đầu số'],
+      ['services', 'HeartPulse', 'Trạng thái dịch vụ'],
       ['vnpt', 'Radio', 'Dịch vụ VNPT AI'],
       ['vault', 'ShieldCheck', 'Bảo mật & Ghi âm'],
       ['benchmark', 'ListChecks', 'Dữ liệu & Đo kiểm'],
@@ -122,6 +124,7 @@ const SUBPAGES = [
   'rx',
   'governance',
   'roster',
+  'services',
   'vnpt',
   'vault',
   'datasets',
@@ -1060,7 +1063,8 @@ function render() {
     year: 'numeric',
   })
   const headerHtml = `<div class="heading"><div><h1>${title}</h1><div class="date">${icon('CalendarDays', 16)}${today[0].toUpperCase() + today.slice(1)}</div></div>
-    ${session.role === 'doctor' ? btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary') : ''}</div>`
+    ${session.role === 'doctor' && page === 'people' ? btn('new-person', 'Thêm người bệnh', 'Plus', 'btn primary') : ''}
+    ${session.role === 'doctor' && page !== 'people' ? btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary') : ''}</div>`
   const callSubTabs = ['schedule', 'history'].includes(page)
     ? `<div class="call-subtabs" role="tablist" aria-label="Chế độ xem cuộc gọi AI">
         ${btn('go', 'Theo từng bệnh nhân', 'Users', 'subtab' + (page === 'schedule' ? ' active' : ''), 'schedule')}
@@ -1098,10 +1102,14 @@ function render() {
                 ? renderRosterPage(subViewData, viewHelpers)
                 : page === 'rx'
                   ? renderPrescriptionPage(subViewData, viewHelpers)
-                  : page === 'vnpt'
-                    ? renderVnptPage(subViewData, viewHelpers)
-                    : renderBenchmarkPage(subViewData, viewHelpers)
+                  : page === 'services'
+                    ? renderServicesPage(subViewData, viewHelpers)
+                    : page === 'vnpt'
+                      ? renderVnptPage(subViewData, viewHelpers)
+                      : renderBenchmarkPage(subViewData, viewHelpers)
+    const opened = $('.slow-turns')?.open
     $('main').innerHTML = headerHtml + callSubTabs + bodyHtml
+    if (opened && $('.slow-turns')) $('.slow-turns').open = true
     if (page === 'rx' && subViewData) mountPrescription(subViewData.samples, api)
     return
   }
@@ -1648,7 +1656,7 @@ function renderPatientProfilePage(payload) {
         : ''
   const storeSplit = separatedStores?.d2
     ? `<div class="split-stores">
-        <div><small>Kho D1 (Danh tính &amp; Liên hệ)</small><b>${esc(p.phone || '090xxxxxxx')}</b><small>${esc(p.address || 'Địa chỉ mẫu')}${p.relative && p.relativeName ? ` · Người thân: ${esc(p.relativeName)} (${esc(p.relPhone || '')})` : ' · Chưa đồng ý báo người thân'}</small></div>
+        <div><small>Kho D1 (Danh tính &amp; Liên hệ)</small><b>${esc(p.phone || 'Chưa có số điện thoại')}</b><small>${esc(p.address || 'Chưa có địa chỉ')}${p.relative && p.relativeName ? ` · Người thân: ${esc(p.relativeName)} (${esc(p.relPhone || '')})` : ' · Chưa đồng ý báo người thân'}</small></div>
         <div><small>Kho D2 (Lâm sàng ẩn danh)</small><b class="mono">${esc(p.pseudoId)}${p.icd10 ? ' · ICD-10: ' + esc(p.icd10) : ''}</b><small>Phác đồ ${esc(p.protocol || 'THA-v2.1')} · ${p.mode === 'extended' ? 'Thiết bị G2' : 'Cơ bản'} · ${p.followTier === 'close' ? 'Theo dõi sát' : 'Ổn định'}</small></div>
       </div>`
     : ''
@@ -1701,7 +1709,13 @@ function renderPatientProfilePage(payload) {
       </section>`
     : ''
 
-  const admissionsSection = `<section class="dossier-section">
+  // Hồ sơ mới tạo chưa có tiền sử. Trống không có nghĩa là người bệnh chưa từng nhập viện.
+  const admissionsSection = !history12m
+    ? `<section class="dossier-section">
+    <div class="dossier-head"><b>${icon('Hospital', 16)} Tiền sử khám chữa bệnh 12 tháng</b></div>
+    <p class="hint">Chưa có dữ liệu từ hệ thống bệnh viện cho hồ sơ này. Bác sĩ hỏi trực tiếp người bệnh.</p>
+  </section>`
+    : `<section class="dossier-section">
     <div class="dossier-head"><b>${icon('Hospital', 16)} Lịch sử nhập viện &amp; Triệu chứng bất thường (${esc(h12.periodLabel)})</b><small>${h12.hospitalizations} lần nhập viện · ${h12.abnormalCount} đợt bất thường</small></div>
     ${
       h12.admissions?.length
@@ -1735,7 +1749,9 @@ function renderPatientProfilePage(payload) {
     }
   </section>`
 
-  const encountersTable = `<section class="dossier-section">
+  const encountersTable = !history12m
+    ? ''
+    : `<section class="dossier-section">
     <div class="dossier-head"><b>${icon('ClipboardList', 16)} Dòng thời gian khám chữa bệnh 12 tháng qua</b><small>Đầy đủ cơ sở khám, bệnh lý, thuốc &amp; diễn biến</small></div>
     <div class="ehr-table-wrap">
       <table class="ehr-table">
@@ -1795,7 +1811,8 @@ function renderPatientProfilePage(payload) {
         </div>
       </div>
       <div class="actions" style="gap:8px;flex-wrap:wrap">
-        ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary', id)}
+        ${btn('ring', 'Gọi người bệnh', 'PhoneOutgoing', 'btn primary', id)}
+        ${btn('start', 'Đóng vai trả lời', 'MessageSquareText', 'btn', id)}
         <a class="btn" href="/patient?person=${id}" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Mở điện thoại bác này ↗</a>
       </div>
     </div>
@@ -1810,9 +1827,13 @@ function renderPatientProfilePage(payload) {
       <p style="margin:0 0 12px">Cơ sở quản lý chính: <b>${esc(h12.primaryFacility)}</b> (${esc(h12.department)}) · Bệnh mạn tính: <b>${esc(p.condition || 'Tăng huyết áp')}</b>${p.icd10 ? ` (<span class="mono">${esc(p.icd10)}</span>)` : ''}${missedStreak ? ` · <span class="danger"><b>${missedStreak} lượt</b> chưa bắt máy (S1)</span>` : ''}</p>
       ${storeSplit}
       <div class="dossier-kpis">
-        <div class="dkpi"><small>Lượt khám (12 tháng)</small><strong>${h12.totalVisits}</strong><span>${esc(h12.primaryFacility)}</span></div>
+        ${
+          history12m
+            ? `<div class="dkpi"><small>Lượt khám (12 tháng)</small><strong>${h12.totalVisits}</strong><span>${esc(h12.primaryFacility)}</span></div>
         <div class="dkpi ${h12.hospitalizations ? 'warn' : 'ok'}"><small>Số lần nhập viện (1 năm)</small><strong>${h12.hospitalizations}</strong><span>${h12.hospitalizations ? 'Cần theo dõi sát tái nhập viện' : 'Chưa nhập viện trong năm'}</span></div>
-        <div class="dkpi ${h12.abnormalCount ? 'amber' : 'ok'}"><small>Triệu chứng bất thường</small><strong>${h12.abnormalCount}</strong><span>Đợt ghi nhận 12 tháng qua</span></div>
+        <div class="dkpi ${h12.abnormalCount ? 'amber' : 'ok'}"><small>Triệu chứng bất thường</small><strong>${h12.abnormalCount}</strong><span>Đợt ghi nhận 12 tháng qua</span></div>`
+            : ''
+        }
         <div class="dkpi"><small>Thuốc hiện dùng</small><strong>${esc(p.med)}</strong><span>${medication ? `Còn ~${medication.estimatedLeft}/${medication.dispensed} viên · Hẹn ${p.days} ngày` : `${p.daily} viên/ngày`}</span></div>
       </div>
     </section>
@@ -1856,6 +1877,26 @@ function renderPatientProfilePage(payload) {
       </div>
     </div>
   </div>`
+}
+// Chỉ hỏi những mục mà cuộc gọi, phân loại nguy cơ và ước tính thuốc cần dùng.
+function personForm(protocols) {
+  const meds = [...new Set([...data.people, ...extraPeople.values()].map((p) => p.med))]
+  return `<form id="person-form" class="person-form">
+    <p class="hint wide">Bản thử nghiệm chỉ dùng thông tin giả lập. Không nhập dữ liệu của người bệnh thật.</p>
+    <label class="wide">Họ và tên<input name="name" required minlength="2" maxlength="80" autocomplete="off"></label>
+    <label>Năm sinh<input name="year" type="number" required min="1900" max="${new Date().getFullYear()}" inputmode="numeric"></label>
+    <label>Giới tính<select name="sex" required><option value="">Chọn</option><option>Nữ</option><option>Nam</option></select></label>
+    <label>Phác đồ theo dõi<select name="protocol" required>${protocols.map((p) => `<option value="${esc(p.code)}" ${p.code === 'THA-v2.1' ? 'selected' : ''}>${esc(p.disease)}</option>`).join('')}</select></label>
+    <label>Bệnh nền ghi trong hồ sơ<input name="condition" maxlength="120" placeholder="Theo phác đồ nếu để trống"></label>
+    <label>Thuốc đang dùng<input name="med" required maxlength="120" list="med-names"><datalist id="med-names">${meds.map((m) => `<option value="${esc(m)}">`).join('')}</datalist></label>
+    <label>Số viên mỗi ngày<input name="daily" type="number" required min="1" max="20" value="1"></label>
+    <label>Số viên vừa cấp<input name="dispensed" type="number" required min="1" max="1000" value="30"></label>
+    <label>Số ngày tới lịch khám<input name="days" type="number" required min="0" max="365" value="28"></label>
+    <label>Tần suất gọi<select name="followTier"><option value="stable">1 cuộc mỗi tuần</option><option value="close">2 cuộc mỗi tuần, theo dõi sát</option></select></label>
+    <label>Người thân đồng ý nhận tin<input name="relativeName" maxlength="80" placeholder="Để trống nếu chưa có"></label>
+    <label class="check wide"><input type="checkbox" name="consentAudio"> Người bệnh đồng ý lưu đoạn ghi âm liên quan tới ca</label>
+    <div class="actions"><button type="submit" class="btn primary">Tạo hồ sơ</button></div>
+  </form>`
 }
 function voiceOptionsHtml() {
   const voices = data.voice?.voices || [
@@ -2648,39 +2689,45 @@ async function run(action, id) {
       )
       break
     }
-    case 'vnpthealth': {
-      if (
-        !confirm(
-          'Kiểm tra TTS, eKYC và tải ảnh đơn giả lập lên dịch vụ tệp của VNPT? Có thể tính vào hạn mức. STT, SmartBot và vnFace chỉ kiểm tra cấu hình.',
-        )
+    case 'service-test': {
+      const rows = [...document.querySelectorAll('.service-row')].filter(
+        (row) => id === 'all' || row.dataset.service === id,
       )
-        break
-      const box = $('#vnpt-health-out')
-      if (box) {
-        box.hidden = false
-        box.innerHTML = '<small>Đang kiểm tra trực tiếp tới máy chủ VNPT AI…</small>'
-      }
-      const out = await api('vnpt/health', {})
-      const items = [
-        ['VNPT SmartVoice STT', out.results.smartVoiceStt],
-        ['VNPT SmartVoice TTS', out.results.smartVoiceTts],
-        ['VNPT eKYC (IDG)', out.results.ekyc],
-        ['VNPT SmartReader (IDG)', out.results.smartReader],
-        ['VNPT SmartBot', out.results.smartBot],
-        ['VNPT vnFace', out.results.vnFace],
-      ]
-      if (box) {
-        box.hidden = false
-        box.innerHTML =
-          `<b>Kết quả kiểm tra (${time(out.checkedAt)})</b>` +
-          items
-            .map(
-              ([name, r]) =>
-                `<div class="health-line"><span class="pill ${r.ok ? 'p2' : 'p1'}"><i></i>${r.ok ? (r.state === 'live' ? 'Có phản hồi' : r.state === 'auth_live' ? 'Đã xác thực' : 'Đã cấu hình') : esc(r.state)}</span><b>${esc(name)}</b><small>${esc(r.detail)}${r.ms ? ' · ' + r.ms + ' ms' : ''}</small></div>`,
-            )
-            .join('')
-      }
-      toast('Đã cập nhật kết quả kiểm tra VNPT.')
+      for (const row of rows) row.querySelector('.state').innerHTML = '<i></i>Đang kiểm tra…'
+      const { services } = await api('services/' + id + '/test', {})
+      await refresh()
+      const failed = services.filter((x) => x.state !== 'ok')
+      toast(
+        id !== 'all'
+          ? services[0].name + ': ' + services[0].label
+          : failed.length
+            ? 'Cần xem lại: ' + failed.map((x) => x.name).join(', ')
+            : 'Tất cả dịch vụ đều trả lời.',
+      )
+      break
+    }
+    case 'new-person': {
+      const { protocols } = await api('governance')
+      modal('Thêm người bệnh', personForm(protocols), 'person-dialog')
+      break
+    }
+    case 'save-person': {
+      const form = $('#person-form')
+      const fields = Object.fromEntries(new FormData(form))
+      const { id: created } = await api('people', {
+        ...fields,
+        consentAudio: form.consentAudio.checked,
+      })
+      dialog.close()
+      profileView.returnTo = 'people'
+      await profile(created)
+      toast('Đã tạo hồ sơ. Bấm “Gọi người bệnh” để bắt đầu.')
+      break
+    }
+    case 'ring': {
+      await api('calls', { person: n, ring: true })
+      await refresh()
+      toast('Điện thoại của người bệnh đang đổ chuông.')
       break
     }
     case 'testtts': {
@@ -3288,6 +3335,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'ai-review-form') return dispatch('save-ai-review', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')
     return dispatch('confirm-dispatch115', e.target.dataset.id)
+  if (e.target.id === 'person-form') return dispatch('save-person', '')
   if (e.target.id === 'boost-staff-form') return dispatch('confirm-boost-staff', '')
   if (e.target.id === 'daily-entry') return dispatch('daily-save', e.target.dataset.id)
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
