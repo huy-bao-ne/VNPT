@@ -13,8 +13,8 @@ const db = store?.db || pg || connect(path)
 const methods = writer
   ? {
       ...store,
-      startSession(person, parent) {
-        const call = store.start(person, parent)
+      startSession(person, parent, missedId, advice) {
+        const call = store.start(person, parent, missedId, advice)
         return { call, person: store.profile(call.person) }
       },
       escalate() {
@@ -34,6 +34,7 @@ const methods = writer
           call: {
             ...c,
             caseId: caseRow?.id,
+            priority: caseRow?.priority,
             summary,
             summaryVerified: verifySummary(c, summary).valid,
           },

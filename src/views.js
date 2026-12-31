@@ -369,9 +369,13 @@ export function createViews(db) {
             person.id,
           )
         : []
+      const latest =
+        person &&
+        one('SELECT id,phase FROM calls WHERE person=? ORDER BY id DESC LIMIT 1', person.id)
       return {
         people,
         calls,
+        missedId: latest?.phase === 'missed' ? latest.id : null,
         revision: revision(),
         voiceBrandname: one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")?.value,
       }
