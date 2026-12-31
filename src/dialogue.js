@@ -165,7 +165,17 @@ export function spokenMeasure(text) {
   return null
 }
 
-export function step(call, person, text, assessment = null, readingStatus = null) {
+export function step(
+  call,
+  person,
+  text,
+  assessment = null,
+  readingStatus = null,
+  medicineCallback = false,
+) {
+  const callbackPrompt = medicineCallback
+    ? 'Bác đã nhận được thuốc trước ngày tái khám chưa ạ?'
+    : callback
   const line = normalize(text)
   const { risk, symptoms, bp } = inspect(text)
   const open = (issue, priority = 2, detail = '') => ({
@@ -203,7 +213,9 @@ export function step(call, person, text, assessment = null, readingStatus = null
             reply: 'Cháu chưa xác minh được. Bác nhắc lại năm sinh giúp cháu nhé.',
           }
     }
-    return call.parent ? { phase: 'callback', reply: callback } : { phase: 'ask', reply: question }
+    return call.parent
+      ? { phase: 'callback', reply: callbackPrompt }
+      : { phase: 'ask', reply: question }
   }
   if (assessment === 'urgent')
     return open('Cảnh báo từ mô hình', 0, 'Cần người trực kiểm tra lời kể gốc.')
@@ -240,18 +252,28 @@ export function step(call, person, text, assessment = null, readingStatus = null
     if (/dep moi|do dep|chi la dep|khong sung|khong phai|het lau roi/.test(line))
       return {
         phase: call.parent ? 'callback' : 'ask',
-        reply: call.parent ? callback : 'Dạ, cháu đã ghi nhận. Bác còn cần hỗ trợ gì nữa không ạ?',
+        reply: call.parent
+          ? callbackPrompt
+          : 'Dạ, cháu đã ghi nhận. Bác còn cần hỗ trợ gì nữa không ạ?',
       }
     return open(/sung|phu/.test(line) ? 'Chân sưng bất thường' : 'Cần xác minh lời kể', 1)
   }
   if (call.phase === 'callback') {
-    const yes =
-      /^(?:vang[, ]+)?(?:(?:toi|bac) )?(?:da duoc (?:ho tro|giup)|da nhan duoc (?:thuoc|su ho tro)|da co thuoc|co roi|co|roi|duoc ho tro roi)(?: roi)?(?: a)?[.! ]*$/.test(
-        line,
-      )
+    const yes = medicineCallback
+      ? /^(?:vang[, ]+)?(?:(?:toi|bac) )?(?:da )?(?:nhan duoc|nhan|co|lay duoc) thuoc(?: roi)?(?: a)?[.! ]*$/.test(
+          line,
+        )
+      : /^(?:vang[, ]+)?(?:(?:toi|bac) )?(?:da duoc (?:ho tro|giup)|da nhan duoc (?:thuoc|su ho tro)|da co thuoc|co roi|co|roi|duoc ho tro roi)(?: roi)?(?: a)?[.! ]*$/.test(
+          line,
+        )
     const no = /chua|khong|chang|nhung|van con/.test(line)
     if (!yes && !no)
-      return { phase: 'callback', reply: 'Bác xác nhận giúp cháu là đã được hỗ trợ hay chưa ạ?' }
+      return {
+        phase: 'callback',
+        reply: medicineCallback
+          ? callbackPrompt
+          : 'Bác xác nhận giúp cháu là đã được hỗ trợ hay chưa ạ?',
+      }
     return no
       ? { phase: 'pending', reply: 'Cháu sẽ chuyển lại cho điều dưỡng tiếp tục hỗ trợ bác.' }
       : { phase: 'confirmed', reply: 'Cảm ơn bác đã xác nhận. Cháu xin phép kết thúc cuộc gọi ạ.' }

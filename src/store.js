@@ -341,6 +341,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE INDEX IF NOT EXISTS last_answer ON calls(person,id DESC) WHERE phase NOT IN ('missed','verify','ended');
     CREATE INDEX IF NOT EXISTS missed_index ON calls(person,id DESC) WHERE phase='missed';
     CREATE INDEX IF NOT EXISTS clip_case ON d3_clips(caseId);
+    CREATE INDEX IF NOT EXISTS callback_latest ON calls(parent,id DESC);
     CREATE INDEX IF NOT EXISTS callback_index ON calls(parent,phase);
     CREATE INDEX IF NOT EXISTS event_log ON events(caseId,id DESC);
     CREATE TABLE IF NOT EXISTS changes(id INTEGER PRIMARY KEY,v INTEGER NOT NULL);
@@ -833,7 +834,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         }
       }
 
-      const base = step(c, p, text, signal, readingStatus),
+      const medicineCallback = c.parent && getCase(c.parent)?.issue === 'Sắp hết thuốc'
+      const base = step(c, p, text, signal, readingStatus, medicineCallback),
         next = dialogueBranch(c, p, text, base, decision)
       if (c.phase === 'verify' && next.phase === 'ask' && c.turns[0].advice) {
         next.reply =
@@ -916,7 +918,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           c.parent,
           now,
           'confirm',
-          'Người bệnh xác nhận đã được hỗ trợ trong cuộc gọi #' + id,
+          (medicineCallback
+            ? 'Người bệnh xác nhận đã có thuốc trong cuộc gọi #'
+            : 'Người bệnh xác nhận đã được hỗ trợ trong cuộc gọi #') + id,
           { sub: 'Người bệnh', role: 'patient' },
         )
       if (c.parent && ['failed', 'pending', 'case'].includes(next.phase))
@@ -954,13 +958,25 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         c.person,
       )
 
+      // Vietnam calendar days (UTC+7), using the start of each call.
+      const today = Math.floor((c.created + 7 * 3600000) / dayMs) * dayMs - 7 * 3600000
+      const consecutiveDays =
+        streak > 1 &&
+        one(
+          "SELECT id FROM calls WHERE person=? AND id>? AND id<? AND phase='missed' AND created>=? AND created<? LIMIT 1",
+          c.person,
+          lastAnswered,
+          id,
+          today - dayMs,
+          today,
+        )
       let note
       let caseId = c.parent
       if (streak === 1) {
         note = watchCase
           ? 'S1 (lần 1 · hồ sơ đang theo dõi sát): Không bắt máy. Bỏ bước chờ dài, hẹn gọi lại sau 30 phút và chuẩn bị báo người thân.'
           : 'S1 (lần 1): Không bắt máy. Hệ thống hẹn tự động gọi lại sau 15 phút.'
-      } else if (streak === 2) {
+      } else if (!consecutiveDays && streak === 2) {
         if (watchCase && p.relative) {
           note = `S1 (lần 2 · hồ sơ theo dõi sát): Đã nhắn người thân (${p.relativeName || 'đã đăng ký'}) chưa liên lạc được — ghi rõ chưa phải báo khẩn.`
           enqueueOutbox(now, 's1.relative_non_urgent', id, {
@@ -976,7 +992,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             'S1 (lần 2): Không bắt máy. Hẹn gọi lại sau 60 phút kèm gửi SMS nhắc bác (mô phỏng).'
           enqueueOutbox(now, 's1.sms_reminder', id, { person: c.person, pseudoId: p.pseudoId })
         }
-      } else if (streak === 3) {
+      } else if (!consecutiveDays && streak === 3) {
         if (p.relative) {
           note = `S1 (lần 3 trong ngày): Đã nhắn người thân (${p.relativeName || 'đã đăng ký'}) là chưa liên lạc được — ghi rõ chưa phải báo khẩn.`
           enqueueOutbox(now, 's1.relative_non_urgent', id, {
@@ -989,20 +1005,36 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             'S1 (lần 3 trong ngày): Chưa liên lạc được, hồ sơ không có người thân đăng ký — theo dõi sang ngày thứ hai.'
         }
       } else {
+        const reason = consecutiveDays
+          ? '2 ngày liên tiếp không gặp'
+          : streak + ' lần nhỡ liên tiếp'
+        const existing =
+          c.parent ||
+          one(
+            "SELECT id FROM cases WHERE person=? AND status!='closed' AND issue=? ORDER BY id DESC LIMIT 1",
+            c.person,
+            'Không liên lạc được nhiều lần',
+          )?.id
         note =
-          'S1 (2 ngày liên tiếp không gặp): Đã mở ca ưu tiên để điều dưỡng trực gọi kiểm tra hoặc nhờ trạm y tế địa phương.'
-        if (!c.parent) {
-          caseId = open(
+          'S1 (' +
+          reason +
+          '): ' +
+          (existing
+            ? 'Tiếp tục theo dõi tại ca #' + existing + '.'
+            : 'Đã mở ca ưu tiên để điều dưỡng kiểm tra.')
+        caseId =
+          existing ||
+          open(
             c.person,
             id,
             now,
             'Không liên lạc được nhiều lần',
-            'Không bắt máy sau chuỗi gọi nhắc S1 (2 ngày liên tiếp)',
+            'Không bắt máy sau chuỗi gọi nhắc S1 (' + reason + ')',
             1,
             note,
             false,
           )
-        }
+        if (existing && !c.parent) event(existing, now, 'missed', note)
       }
       if (c.parent) {
         event(c.parent, now, 'missed', `Gọi lại xác nhận #${id} không bắt máy (lần ${streak}).`)

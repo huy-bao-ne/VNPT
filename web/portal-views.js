@@ -78,7 +78,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
         <div class="s1-ladder-box ${picked.missedStreak ? 'has-missed' : ''}">
           <div class="between" style="gap:8px;flex-wrap:wrap;margin-bottom:8px">
             <b>${icon('ClockAlert', 15)} Theo dõi bỏ lỡ &amp; 4 bậc gọi nhắc S1</b>
-            <small>${picked.missedStreak ? `Đang ở bậc ${Math.min(4, picked.missedStreak)}/4` : 'Đang nghe máy đều'}</small>
+            <small>${picked.missedStreak ? `Đang ở bậc ${picked.reminderStage}/4` : 'Đang nghe máy đều'}</small>
           </div>
           <div class="s1-steps">
             ${s1Steps
@@ -86,7 +86,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
                 ([
                   stepNum,
                   label,
-                ]) => `<div class="s1-step ${picked.missedStreak >= stepNum ? 'hit' : ''}">
+                ]) => `<div class="s1-step ${picked.reminderStage >= stepNum ? 'hit' : ''}">
                   <i>${stepNum}</i><span>${esc(label)}</span>
                 </div>`,
               )
@@ -214,7 +214,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
                 </div>
                 <div class="sched-p-counts">
                   <span>Đã gọi <b>${it.totalCalls}</b> · Nghe <b>${it.answeredCalls}</b></span>
-                  <span class="${it.missedTotal ? 'danger' : ''}">Bỏ lỡ <b>${it.missedTotal}</b>${it.missedStreak ? ` (bậc ${Math.min(4, it.missedStreak)})` : ''}</span>
+                  <span class="${it.missedTotal ? 'danger' : ''}">Bỏ lỡ <b>${it.missedTotal}</b>${it.missedStreak ? ` (bậc ${it.reminderStage})` : ''}</span>
                 </div>
                 ${stateBadge(it.state, it)}
               </button>`,
@@ -614,8 +614,17 @@ export function renderVnptPage(ctx, helpers) {
               <label>Bot ID ${ctx.setup.smartBot?.hasBotId ? '· Để trống để dùng bot đã cấu hình' : '· Nhập mã từ cài đặt SmartBot'}
                 <input name="botId" maxlength="100" placeholder="Nhập Bot ID tạo trên cổng VNPT SmartBot">
               </label>
+              <label>Thử mô hình thật · Không ghi vào hồ sơ
+                <select id="smartbot-probe"><option value="">Tự nhập câu giả lập</option>
+                ${Object.entries(ctx.setup.smartBot?.probes || {})
+                  .map(
+                    ([label, text]) =>
+                      `<option value="${esc(label)}">${esc(label)} · ${esc(text)}</option>`,
+                  )
+                  .join('')}</select>
+              </label>
               <label>Câu thử nghiệm (tự động che họ tên, SĐT trước khi gửi)
-                <input name="text" maxlength="400" value="Cháu ơi bác Nguyễn Văn An muốn hỏi lịch tái khám tuần này" required>
+                <input name="text" maxlength="400" value="Tôi muốn đổi lịch tái khám." required>
               </label>
               <button class="btn wide" type="submit">${icon('Send', 16)} Gửi thử VNPT SmartBot</button>
             </form>

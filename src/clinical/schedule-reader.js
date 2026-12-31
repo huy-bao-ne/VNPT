@@ -53,7 +53,7 @@ export function scheduleReader(db, all, revision) {
       ...args,
     )
     const cases = all(
-      `SELECT id,person,priority,status FROM cases WHERE status!='closed'
+      `SELECT id,person,priority,status,issue FROM cases WHERE status!='closed'
       ${ids ? 'AND person IN (' + slots(ids) + ')' : ''} ORDER BY priority,id DESC`,
       ...args,
     )
@@ -68,7 +68,15 @@ export function scheduleReader(db, all, revision) {
       it.eligible =
         !it.activeCallId && !it.openCase && it.state !== 'case_opened' && it.lastPhase !== 'failed'
     }
-    if (!ids) cached = { rev, expires: now + 2500, result }
+    if (!ids) {
+      const searches = new Map(
+        result.items.map((it) => [
+          it.personId,
+          normalize(it.name + ' nb-' + String(it.personId).padStart(4, '0') + ' ' + it.pseudoId),
+        ]),
+      )
+      cached = { rev, expires: now + 2500, result, searches, queries: new Map() }
+    }
     return result
   }
 
@@ -127,23 +135,30 @@ export function scheduleReader(db, all, revision) {
     return snapshot(() => {
       const { items, summary } = roster()
       const q = normalize(String(options.q || '').slice(0, 80)).replace(/\s+/g, ' ')
-      const matches = q
-        ? items.filter(
-            (it) =>
-              String(it.personId) === q ||
-              normalize(
-                it.name + ' nb-' + String(it.personId).padStart(4, '0') + ' ' + it.pseudoId,
-              ).includes(q),
-          )
-        : items
-      const callBuckets = Object.fromEntries(keys.map((k) => [k, { count: 0, items: [] }]))
-      for (const it of matches) callBuckets[it.bucket].count++
       const bucket = keys.includes(options.bucket) ? options.bucket : ''
-      const filtered = bucket ? matches.filter((it) => it.bucket === bucket) : matches
-      if (bucket === 'waitingHuman')
-        filtered.sort(
-          (a, b) => a.openCase.priority - b.openCase.priority || a.openCase.id - b.openCase.id,
-        )
+      const key = JSON.stringify([bucket, q])
+      let selection = cached.queries.get(key)
+      if (!selection) {
+        const counts = Object.fromEntries(keys.map((k) => [k, 0]))
+        const filtered = []
+        let matched = 0
+        for (const it of items) {
+          if (q && String(it.personId) !== q && !cached.searches.get(it.personId).includes(q))
+            continue
+          counts[it.bucket]++
+          matched++
+          if (!bucket || bucket === it.bucket) filtered.push(it)
+        }
+        if (bucket === 'waitingHuman')
+          filtered.sort(
+            (a, b) => a.openCase.priority - b.openCase.priority || a.openCase.id - b.openCase.id,
+          )
+        selection = { counts, filtered, matched }
+        if (cached.queries.size >= 8) cached.queries.delete(cached.queries.keys().next().value)
+        cached.queries.set(key, selection)
+      }
+      const { counts, filtered, matched } = selection
+      const callBuckets = Object.fromEntries(keys.map((k) => [k, { count: counts[k], items: [] }]))
       const total = filtered.length
       const current = Math.min(
         Math.max(1, parseInt(index) || 1),
@@ -163,7 +178,7 @@ export function scheduleReader(db, all, revision) {
         total,
         current,
         limit,
-        matched: matches.length,
+        matched,
         notifications: all('SELECT * FROM notifications ORDER BY id DESC LIMIT 12'),
       }
     })

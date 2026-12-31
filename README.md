@@ -8,6 +8,8 @@ CareLoop thay bệnh viện gọi điện hỏi thăm định kỳ bằng tiến
 
 ## v0.4.0
 
+Xem [đối chiếu với đề án và giới hạn bản demo](CARELOOP-REVIEW.md).
+
 **Hai luồng người dùng tách biệt (dễ đọc code & dễ demo song song 2 cửa sổ):**
 - **Luồng 1 — Cổng Bệnh viện (`/` · [web/index.html](web/index.html), [web/app.js](web/app.js)):** Dành cho **Bác sĩ trực** (quản trị lâm sàng: duyệt phác đồ C4, hủy khóa ghi âm C3, vận hành VNPT AI) và **Điều dưỡng trực** (tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày).
 - **Luồng 2 — Điện thoại Người bệnh (`/patient` · [web/patient.html](web/patient.html), [web/patient.js](web/patient.js), [web/patient.css](web/patient.css)):** Giao diện điện thoại cỡ chữ lớn cho người cao tuổi, hiển thị **VNPT Voice Brandname**, phát giọng thật **VNPT SmartVoice 3 miền** (`0,9x` chậm rõ), có nút đỏ **Phím 5 · Báo khẩn cấp** và **tự đổ chuông theo thời gian thực** khi Điều dưỡng ở Luồng 1 bấm **Gọi lại xác nhận**.
@@ -28,7 +30,7 @@ Màn hình **Hệ sinh thái VNPT** hiển thị cấu hình trên máy chủ. S
 - **SmartReader** mặc định dùng OCR trên máy. Nút **Đọc mẫu bằng VNPT** chỉ gửi ảnh gốc do máy chủ chọn từ danh mục đơn giả lập. Kết quả cần đối chiếu trước khi lưu.
 - **VNPT SmartVoice TTS v2** hỗ trợ đầy đủ **6 giọng đọc 3 miền** (`female_north`, `male_north`, `female_central`, `male_central`, `female_south`, `male_south`) và tốc độ `0,9x`–`1,1x` cho người cao tuổi, dùng trực tiếp trong cuộc gọi mô phỏng, đọc lại ca và phòng thử giọng (`POST /api/vnpt/smartvoice/test`).
 - **VNPT eKYC** (`src/vnpt/ekyc.js`, `POST /api/vnpt/ekyc/verify`) gọi trực tiếp `file-service/v1/addFile`, `ai/v1/card/liveness`, `ai/v1/ocr/id`, `ai/v1/face/liveness` và `ai/v1/face/compare` có chữ ký số IDG; luôn che số CCCD và không lưu ảnh giấy tờ thô trong CareLoop.
-- **SmartBot** nhận câu đã qua bộ lọc nhận dạng nếu kịch bản cục bộ chưa phân loại được ở bước hỏi thăm và chưa cấu hình GenAI riêng. Mỗi yêu cầu có mã phiên ngẫu nhiên. CareLoop chỉ dùng nhãn cho phép để chọn câu soạn sẵn. Sau 1,7 giây hoặc khi không nhận được nhãn phù hợp, hệ thống tiếp tục theo cấu hình dự phòng. Phím 5 và câu xác minh không qua SmartBot. Phần gửi thử độc lập hiển thị phản hồi cho người trực.
+- **SmartBot** nhận câu đã qua bộ lọc nhận dạng nếu kịch bản cục bộ chưa phân loại được ở bước hỏi thăm và chưa cấu hình GenAI riêng. Mỗi yêu cầu có mã phiên ngẫu nhiên. CareLoop chỉ dùng nhãn cho phép để chọn câu soạn sẵn. Sau 3,3 giây hoặc khi không nhận được nhãn phù hợp, hệ thống tiếp tục theo cấu hình dự phòng. Phím 5 và câu xác minh không qua SmartBot. Phần gửi thử độc lập hiển thị phản hồi cho người trực.
 - [49 câu giả lập thuộc 7 ý định](datasets/smartbot-intents.json) dùng chung cho phân loại cục bộ và chuẩn bị kịch bản. Tạo Bot ID không tự huấn luyện bot. Chỉ dùng dữ liệu giả vì bộ lọc thông tin nhận dạng có thể bỏ sót.
 - [Cách nhập khóa trên Windows](deploy/README.md#khóa-vnface-và-smartvoice).
 
@@ -43,6 +45,15 @@ Bản cài đặt có hai chế độ. **CareLoop-Cluster.cmd** chạy PostgreSQ
 Chỉ dùng dữ liệu thử. Khi chưa có khóa VNPT, lịch gọi và thông báo là mô phỏng. Không có kết nối cấp cứu thật. Các sơ đồ dưới đây mô tả kiến trúc dự kiến. Bản v0.4 lưu âm thanh mã hóa trên ổ đĩa máy chủ, khóa trong cơ sở dữ liệu, chưa tách kho vật lý hay kết nối S3, OpenBao, WSO2 hoặc Keycloak.
 
 ---
+
+### Kiểm tra dịch vụ thật với dữ liệu giả
+
+Trong mục VNPT mở SmartBot, để trống Bot ID nếu đã cấu hình, chọn một câu mẫu và gửi. Màn hình so sánh nhãn mong đợi với nhãn trả về. Mỗi lượt dùng hạn mức VNPT và ghi nhật ký dịch vụ, không mở ca hay gọi điện.
+
+- `npm run test:vnpt` tổng hợp giọng đọc, chuyển WAV sang 16 kHz, nhận dạng rồi phân loại câu yêu cầu gặp điều dưỡng. Không dùng micro hoặc tổng đài.
+- `npm run test:smartbot` gửi 16 câu độc lập. Thiếu nhãn, sai nhãn hoặc lỗi kết nối đều khiến lệnh trả về mã khác 0.
+- `node --env-file=.env datasets/probe-smartbot.js headache symptom` chạy riêng các nhãn đã chọn.
+- Sau khi xuất Excel từ SmartBot, chạy `.\datasets\import-smartbot.ps1 -Path ..\data.xlsx` trong PowerShell để làm mới [bản lưu 344 câu](datasets/smartbot-console.json). Chỉ dùng bản xuất dữ liệu giả đã rà soát. Khởi động lại để nạp thay đổi. Bản lưu giúp đối chiếu nguyên câu khi mô hình cục bộ chưa rõ và không lấy được nhãn trực tuyến. Nhãn fallback chưa có câu mẫu.
 
 ## 1. Sơ đồ hệ thống
 

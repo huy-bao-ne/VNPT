@@ -31,6 +31,11 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
     missedCountByPerson.set(pid, list[0]?.streak ?? streak)
   }
 
+  const missedCases = new Set(
+    cases
+      .filter((c) => c.status !== 'closed' && c.issue === 'Không liên lạc được nhiều lần')
+      .map((c) => c.person),
+  )
   const openPriorityByPerson = new Map()
   for (const cs of cases) {
     if (cs.status !== 'closed') {
@@ -52,7 +57,11 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
     let dueAt = last ? last.created + (closeFollow ? 3.5 : 7) * 86400000 : now
     let state = 'scheduled'
 
-    if (streak === 1) {
+    if (missedCases.has(p.id)) {
+      dueAt = now
+      state = 'case_opened'
+      nextAction = 'Điều dưỡng kiểm tra ca mất liên lạc'
+    } else if (streak === 1) {
       const mins = openPrio !== undefined && openPrio <= 1 ? 30 : 15
       dueAt = (last?.created || now) + mins * 60000
       nextAction = `Gọi nhắc lần 2 sau ${mins} phút`
@@ -88,6 +97,7 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
       followTier: closeFollow ? 'close' : 'stable',
       cadenceLabel,
       missedStreak: streak,
+      reminderStage: missedCases.has(p.id) ? 4 : Math.min(4, streak),
       lowMed: Boolean(med?.lowBeforeVisit),
       estimatedPillsLeft: med?.estimatedLeft ?? null,
       lastCallId: last?.id ?? null,

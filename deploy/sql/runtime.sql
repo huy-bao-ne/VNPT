@@ -103,6 +103,7 @@ CREATE TABLE IF NOT EXISTS calls(
     CREATE INDEX IF NOT EXISTS last_answer ON calls(person,id DESC) WHERE phase NOT IN ('missed','verify','ended');
     CREATE INDEX IF NOT EXISTS missed_index ON calls(person,id DESC) WHERE phase='missed';
     CREATE INDEX IF NOT EXISTS clip_case ON d3_clips(caseId);
+    CREATE INDEX IF NOT EXISTS callback_latest ON calls(parent,id DESC);
     CREATE INDEX IF NOT EXISTS callback_index ON calls(parent,phase);
     CREATE INDEX IF NOT EXISTS event_log ON events(caseId,id DESC);
     CREATE TABLE IF NOT EXISTS wellness(

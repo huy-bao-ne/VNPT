@@ -13,6 +13,8 @@
     "test:load": "node tests/load.js",
     "format": "prettier --write src web tests server.js deploy/config.js",
     "test:cluster": "node tests/cluster.js",
+    "test:smartbot": "node --env-file=.env datasets/probe-smartbot.js --all",
+    "test:vnpt": "node --env-file=.env datasets/probe-smartbot.js --voice",
     "test:voice": "node tests/voice-load.js",
     "cluster": "node deploy/local.js",
     "cluster:stop": "node deploy/local.js --stop",

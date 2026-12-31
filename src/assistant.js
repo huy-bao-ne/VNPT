@@ -4,6 +4,21 @@ import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
 import examples from '../datasets/smartbot-intents.json' with { type: 'json' }
+import consoleExamples from '../datasets/smartbot-console.json' with { type: 'json' }
+const exactKey = (text) =>
+  text
+    .normalize('NFC')
+    .toLowerCase()
+    .trim()
+    .replace(/[.!?]+$/, '')
+    .replace(/\s+/g, ' ')
+const exact = new Map()
+for (const [label, phrases] of Object.entries(consoleExamples)) {
+  for (const phrase of phrases) {
+    const key = exactKey(phrase)
+    exact.set(key, exact.has(key) && exact.get(key) !== label ? null : label)
+  }
+}
 const labels = [...Object.keys(examples), 'unknown']
 const extraBotLabels = new Set([
   'stable',
@@ -128,6 +143,11 @@ export async function chat(
   const note = backgroundCheck(call, person, text)
   const local = { intent: infer(text), source: 'local', ...(note ? { note } : {}) }
   if (local.intent === 'dose') return local
+  const saved = exact.get(exactKey(text))
+  const offline =
+    saved && Object.hasOwn(smartBotRoutes, saved) && local.intent === 'unknown'
+      ? { ...local, intent: saved, source: 'smartbot_snapshot' }
+      : null
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
   if (!vnptGenAi && local.intent === 'unknown' && smartBot?.configured && smartBot.hasBotId) {
     try {
@@ -135,7 +155,7 @@ export async function chat(
         text,
         person,
         senderId: 'cl-' + crypto.randomUUID(),
-        timeoutMs: 1700,
+        timeoutMs: 3300,
       })
       const key = normalize(result.intent || '').replace(/[ -]+/g, '_')
       const intent = botIntents.get(key) ?? key
@@ -145,7 +165,7 @@ export async function chat(
       )
         return { ...local, intent, source: 'vnpt_smartbot' }
     } catch {
-      if (!model) return { ...local, source: 'fallback' }
+      if (!model) return offline ?? { ...local, source: 'fallback' }
     }
   }
   const context = call.turns
@@ -179,7 +199,7 @@ export async function chat(
       return { intent: value.intent, source: 'vnpt_genai', ...(note ? { note } : {}) }
     }
   }
-  if (!model) return local
+  if (!model) return offline ?? local
   try {
     const response = await request('http://127.0.0.1:11434/v1/chat/completions', {
       method: 'POST',

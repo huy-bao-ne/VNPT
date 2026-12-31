@@ -396,6 +396,22 @@ function metrics() {
     </section>`
         : ''
     }
+    ${
+      data.urgent.queue?.length
+        ? `<section class="card care-review" aria-label="Điều phối khẩn">
+      <b>Điều phối khẩn · ${data.urgent.waiting} ca chờ nhận</b>
+      <small>Hiển thị tối đa 5 ca gần hạn nhất · Thông báo dự phòng mô phỏng</small>
+      ${data.urgent.queue
+        .map((c) => {
+          const seconds = Math.ceil((c.deadline - data.now) / 1000)
+          return `<div class="between"><strong>${code(c.id)} · ${seconds > 0 ? 'Còn ' + seconds : 'Quá hạn ' + Math.abs(seconds)} giây</strong>
+        <span>${c.backup ? 'Đã chuyển dự phòng' : 'Chưa chuyển dự phòng'}</span>
+        ${btn('focus', 'Mở ca', 'Siren', 'btn urgent', c.id)}</div>`
+        })
+        .join('')}
+    </section>`
+        : ''
+    }
     <section class="card ops-command-board" aria-label="Bảng điều hành toàn hệ thống">
       <div class="ops-board-head">
         <div class="ops-board-title">
@@ -1320,6 +1336,16 @@ function renderPatientProfilePage(payload) {
       </div>
     </section>
 
+    ${
+      payload.visitWeeks?.length
+        ? `<section class="card care-review">
+      <b>Phiếu tái khám · 28 ngày gần nhất</b>
+      <small>Dữ liệu ghi nhận trong CareLoop, chia theo từng 7 ngày. Dấu — là chưa có số đo.</small>
+      <div style="overflow:auto"><table><thead><tr><th>Từ ngày</th><th>Cuộc gọi</th><th>Nhỡ</th><th>Huyết áp TB (mmHg)</th><th>Số lần đo</th><th>Ca mở mới</th><th>Khẩn</th></tr></thead>
+      <tbody>${payload.visitWeeks.map((w) => `<tr><td>${new Date(w.from).toLocaleDateString('vi-VN')}</td><td>${w.calls}</td><td>${w.missed}</td><td>${w.readings ? w.sys + '/' + w.dia : '—'}</td><td>${w.readings}</td><td>${w.opened}</td><td>${w.urgent}</td></tr>`).join('')}</tbody></table></div>
+    </section>`
+        : ''
+    }
     ${aiOverview}
     ${admissionsSection}
     ${encountersTable}
@@ -1467,7 +1493,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
-          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot · ' + esc(t.decision.intent) : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot · ' + esc(t.decision.intent) : t.decision?.source === 'smartbot_snapshot' ? ' · Mẫu cục bộ · ' + esc(t.decision.intent) : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
       )
       .join('')}</div>
     ${
@@ -2133,6 +2159,11 @@ async function run(action, id) {
         box.hidden = false
         box.innerHTML = '<small>Đang che danh tính G3 và gửi tới VNPT SmartBot…</small>'
       }
+      const selected = $('#smartbot-probe')?.value
+      const expected =
+        selected && form.text.value === subViewData?.setup?.smartBot?.probes?.[selected]
+          ? selected
+          : ''
       const out = await api('vnpt/smartbot/test', {
         botId: form?.botId?.value?.trim() || '',
         text: form?.text?.value?.trim() || '',
@@ -2141,6 +2172,7 @@ async function run(action, id) {
         box.hidden = false
         box.innerHTML = `<b>VNPT SmartBot (${out.ms} ms)</b>
           <div>Câu sau khi che G3: <code>${esc(out.redactedText)}</code></div>
+          <div>${expected ? 'Kỳ vọng ' + esc(expected) + ' · ' + (!out.intent ? 'VNPT không trả nhãn' : out.intent === expected ? 'Khớp' : 'Chưa khớp') : ''}</div>
           <div>Ý định: ${esc(out.intent || 'Chưa xác định')}</div>
           <div>Nhánh dự kiến: ${esc(Object.hasOwn(subViewData?.setup?.smartBot?.routes || {}, out.intent) ? subViewData.setup.smartBot.routes[out.intent] : 'Giữ luồng xử lý an toàn hiện tại')}</div><div>Phản hồi: <b>${esc(out.reply)}</b></div>`
       }
@@ -2643,6 +2675,12 @@ document.addEventListener('keydown', (e) => {
   }
 })
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'smartbot-probe') {
+    e.target.form.elements.namedItem('text').value =
+      subViewData?.setup?.smartBot?.probes?.[e.target.value] || ''
+    $('#smartbot-result').hidden = true
+    return
+  }
   if (e.target.id === 'sound') {
     sound = e.target.checked
     localStorage.sound = sound

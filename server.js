@@ -26,6 +26,7 @@ import {
   resolveVoiceSpeed,
 } from './src/voice.js'
 import { decodeBase64Image } from './src/vnpt/ekyc.js'
+import { examples as smartBotProbes } from './datasets/smartbot-probes.js'
 import { chat, smartBotRoutes, urgentIntent } from './src/assistant.js'
 import { screen, greeting, callback } from './src/dialogue.js'
 import { assess, redact } from './src/safety.js'
@@ -519,6 +520,7 @@ const server = http.createServer(async (req, res) => {
           smartBot: {
             ...readiness.smartBot,
             routes: smartBotRoutes,
+            probes: smartBotProbes,
             routed: jobs
               ? !!worker?.smartBot && !worker?.genAi
               : vnpt.config.smartBot && !vnpt.config.genAi,

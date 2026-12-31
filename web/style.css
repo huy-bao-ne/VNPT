@@ -729,6 +729,23 @@ dialog .panel-title {
     transform: scaleY(0.4);
   }
 }
+
+.care-review {display:grid;gap:12px;padding:18px;margin:12px 0;min-width:0;grid-template-columns:minmax(0,1fr)}
+.care-review .between {flex-wrap:wrap;gap:8px}
+.care-review table {width:100%;font-size:14px;text-align:left;white-space:nowrap}
+.care-review td,.care-review th {padding:10px;border-bottom:1px solid #dae6ea}
+.care-review strong {color:#ae2727}
+
+.quality-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: 16px;
+  padding: 16px 20px;
+  margin: 14px 0;
+}
+.quality-strip > div { display: grid; gap: 5px; font-size: 14px; }
+.quality-strip strong { font-size: 20px; color: #07685e; }
+.quality-strip small { color: #536477; line-height: 1.5; }
 .facts {
   font-size: 13px;
   color: var(--muted);

@@ -196,14 +196,17 @@ test('Ca khẩn không bị ẩn khi lọc, nhận đúng người và ghi hỗ 
   assert(first)
   const call = s.start(1)
   const id = s.respond(call.id, '5', 1).caseId
+  const urgentState = v.state({ page: 'cases', filter: 'closed', q: 'khong-khop' }).urgent
   assert.deepEqual(
-    { ...v.state({ page: 'cases', filter: 'closed', q: 'khong-khop' }).urgent },
+    { total: urgentState.total, waiting: urgentState.waiting, first: urgentState.first },
     {
       total: 2,
       waiting: 2,
       first,
     },
   )
+  assert.equal(urgentState.queue.length, 2)
+  assert.equal(urgentState.queue[0].id, first)
   assert.throws(() => s.addCaseNote(id, 'Chưa nhận', actor))
   s.take(first, actor)
   assert.equal(v.state().cases[0].id, id)

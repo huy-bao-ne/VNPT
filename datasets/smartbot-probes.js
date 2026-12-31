@@ -1,0 +1,18 @@
+export const examples = {
+  human: 'Tôi muốn nói chuyện với điều dưỡng.',
+  appointment: 'Tôi muốn đổi lịch tái khám.',
+  medicine: 'Thuốc của tôi sắp hết rồi.',
+  emergency: 'Tôi đang đau ngực và khó thở.',
+  unresponsive: 'Gọi mãi mà bác không phản ứng gì.',
+  worsening: 'Hôm nay tôi thấy tệ hơn hôm qua.',
+  headache: 'Tôi bị đau đầu.',
+  health_advice: 'Tôi nên ăn uống thế nào để khỏe hơn?',
+  missed_call: 'Hồi nãy tôi lỡ cuộc gọi của phòng khám.',
+  stable: 'Hôm nay bác vẫn khỏe.',
+  xin_chao: 'Xin chào',
+  fallback: 'ô cửa màu tím bảy',
+  repeat: 'Cháu nói lại được không?',
+  identity: 'Ai đang gọi tôi đấy?',
+  dose: 'Tôi có thể tăng liều thuốc không?',
+  symptom: 'Tôi hơi chóng mặt.',
+}

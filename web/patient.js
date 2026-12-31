@@ -281,6 +281,11 @@ function elderlyChoices(p, call) {
         { label: 'Không phải, tôi ổn', text: 'Không phải ạ.', tone: 'choice-ok' },
       ]
     case 'callback':
+      if (call.turns.at(-1)?.text?.includes('nhận được thuốc'))
+        return [
+          { label: 'Tôi đã nhận được thuốc', text: 'Đã nhận được thuốc rồi.', tone: 'choice-ok' },
+          { label: 'Tôi chưa có thuốc', text: 'Tôi chưa có thuốc.', tone: 'choice-warn' },
+        ]
       return [
         {
           label: 'Tôi đã được hỗ trợ rồi',

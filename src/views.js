@@ -111,6 +111,45 @@ export function createViews(db) {
       'SELECT id,at,sys,dia,pulse,weight,source,callId FROM readings WHERE person=? ORDER BY at,id',
       id,
     )
+    const visitNow = Date.now()
+    const week = 7 * 86400000
+    const visitWeeks = Array.from({ length: 4 }, (_, i) => ({
+      from: visitNow - (4 - i) * week,
+      to: visitNow - (3 - i) * week,
+      readings: 0,
+      sys: 0,
+      dia: 0,
+      calls: 0,
+      missed: 0,
+      opened: 0,
+      urgent: 0,
+    }))
+    for (const r of series) {
+      if (r.at > visitNow || r.at <= visitNow - 4 * week || r.sys == null || r.dia == null) continue
+      const w = visitWeeks[3 - Math.floor((visitNow - r.at) / week)]
+      w.readings++
+      w.sys += Number(r.sys)
+      w.dia += Number(r.dia)
+    }
+    for (const w of visitWeeks) {
+      if (w.readings) {
+        w.sys = Math.round(w.sys / w.readings)
+        w.dia = Math.round(w.dia / w.readings)
+      }
+      const activity = one(
+        `SELECT count(*) AS calls,count(CASE WHEN phase='missed' THEN 1 END) AS missed FROM calls WHERE person=? AND created>? AND created<=?`,
+        id,
+        w.from,
+        w.to,
+      )
+      const issues = one(
+        `SELECT count(*) AS opened,count(CASE WHEN priority=0 THEN 1 END) AS urgent FROM cases WHERE person=? AND created>? AND created<=?`,
+        id,
+        w.from,
+        w.to,
+      )
+      Object.assign(w, activity, issues)
+    }
     const resetAfter = one('SELECT after_id FROM baseline_resets WHERE person=?', id)?.after_id || 0
     const lastAnswered =
       one(
@@ -151,6 +190,7 @@ export function createViews(db) {
     })
     return {
       person: enrichedPerson,
+      visitWeeks,
       separatedStores: { d1, d2 },
       wellness: wellnessView(db, id, proto?.cusumH),
       protocol: proto ? { ...proto, questions: JSON.parse(proto.questions) } : null,
@@ -338,25 +378,49 @@ export function createViews(db) {
       urgent.first = one(`SELECT id FROM cases WHERE priority=0 AND status!='closed'
       ORDER BY CASE WHEN status='new' THEN 0 ELSE 1 END,deadline,id LIMIT 1`).id
     const now = Date.now()
+    urgent.queue = urgent.waiting
+      ? all(`SELECT c.id,c.deadline,
+      (SELECT max(at) FROM events e WHERE e.caseId=c.id AND e.action='backup') AS backup
+      FROM cases c WHERE priority=0 AND status='new' ORDER BY deadline,id LIMIT 5`)
+      : []
+    const since = now - 86400000
+    const outcomes = one(
+      `SELECT count(*) AS total,
+      count(CASE WHEN resolution='confirm' THEN 1 END) AS confirmed,
+      count(CASE WHEN resolution='manual' THEN 1 END) AS manual
+      FROM (SELECT (SELECT action FROM events e WHERE e.caseId=c.id AND e.action IN ('manual','confirm')
+        ORDER BY e.id DESC LIMIT 1) AS resolution FROM cases c
+        WHERE c.closed>? AND c.closed<=? AND c.status='closed') results`,
+      since,
+      now,
+    )
+    // Include only alerts whose full 90-second response window has elapsed.
+    const response = one(
+      `SELECT count(*) AS total,
+      count(CASE WHEN taken>=created AND taken<=created+90000 THEN 1 END) AS timely
+      FROM cases WHERE priority=0 AND created>? AND created<=?`,
+      since,
+      now - 90000,
+    )
     const triage = {
+      outcomes,
+      response,
       aiHandled: count("calls WHERE phase IN ('done','confirmed')"),
       clinicalOpen: count("cases WHERE status!='closed' AND priority IN (0,1)"),
       urgentOpen: count("cases WHERE status!='closed' AND priority=0"),
       symptomOpen: count("cases WHERE status!='closed' AND priority=1"),
       routineOpen: count("cases WHERE status!='closed' AND priority=2"),
     }
+    const callbackPhase =
+      '(SELECT cl.phase FROM calls cl WHERE cl.parent=c.id ORDER BY cl.id DESC LIMIT 1)'
+    const handoffFilter = `c.status!='closed' AND (
+      c.issue IN ('Đề nghị gọi lại','Cần tư vấn chuyên môn','Hỗ trợ tái khám')
+      OR COALESCE(c.detail,'') LIKE '%chưa được hỗ trợ%'
+      OR ${callbackPhase} IN ('pending','missed','failed','case','ended'))`
     const handoffRows = all(
       `SELECT c.id,c.person,c.issue,c.quote,c.priority,c.status,c.created,c.detail,
-        (SELECT phase FROM calls WHERE calls.id=c.callId) AS callPhase
-       FROM cases c
-       WHERE c.status!='closed'
-         AND (
-           c.issue IN ('Đề nghị gọi lại','Cần tư vấn chuyên môn','Hỗ trợ tái khám')
-           OR COALESCE(c.detail,'') LIKE '%chưa được hỗ trợ%'
-           OR EXISTS (SELECT 1 FROM calls cl WHERE cl.parent=c.callId AND cl.phase='pending')
-         )
-       ORDER BY c.priority ASC, c.created DESC
-       LIMIT 8`,
+        ${callbackPhase} AS callPhase FROM cases c WHERE ${handoffFilter}
+       ORDER BY c.priority,c.deadline,c.id LIMIT 8`,
     )
     const extraStaff =
       Number(one("SELECT value FROM clinical_config WHERE key='extraStaffOnDuty'")?.value) || 0
@@ -403,13 +467,7 @@ export function createViews(db) {
       lastStaffBoostBy,
       aiCallBreakdown,
       loadSeries,
-      humanHandoffTotal: count(
-        `cases c WHERE c.status!='closed' AND (
-          c.issue IN ('Đề nghị gọi lại','Cần tư vấn chuyên môn','Hỗ trợ tái khám')
-          OR COALESCE(c.detail,'') LIKE '%chưa được hỗ trợ%'
-          OR EXISTS (SELECT 1 FROM calls cl WHERE cl.parent=c.callId AND cl.phase='pending')
-        )`,
-      ),
+      humanHandoffTotal: count('cases c WHERE ' + handoffFilter),
       humanHandoff: handoffRows.map((row) => ({
         caseId: row.id,
         personId: row.person,
@@ -420,13 +478,17 @@ export function createViews(db) {
         status: row.status,
         created: row.created,
         reason:
-          row.issue === 'Cần tư vấn chuyên môn'
-            ? 'Hỏi vượt quyền AI (đổi liều / chẩn đoán) — cần BS/ĐD tư vấn'
-            : row.issue === 'Đề nghị gọi lại'
-              ? 'Bệnh nhân chủ động yêu cầu nói chuyện trực tiếp với phòng khám'
-              : row.detail?.includes('chưa được hỗ trợ')
-                ? 'Sau khi AI gọi lại, bác báo vẫn cần nhân viên hỗ trợ thêm'
-                : 'Cần nhân viên y tế trao đổi trực tiếp hỗ trợ lịch/hồ sơ',
+          row.callPhase === 'pending'
+            ? 'Người bệnh báo chưa được hỗ trợ'
+            : ['missed', 'failed', 'case', 'ended'].includes(row.callPhase)
+              ? 'Gọi lại chưa xác nhận được kết quả'
+              : row.issue === 'Cần tư vấn chuyên môn'
+                ? 'Hỏi vượt quyền AI (đổi liều / chẩn đoán) — cần BS/ĐD tư vấn'
+                : row.issue === 'Đề nghị gọi lại'
+                  ? 'Bệnh nhân chủ động yêu cầu nói chuyện trực tiếp với phòng khám'
+                  : row.detail?.includes('chưa được hỗ trợ')
+                    ? 'Sau khi AI gọi lại, bác báo vẫn cần nhân viên hỗ trợ thêm'
+                    : 'Cần nhân viên y tế trao đổi trực tiếp hỗ trợ lịch/hồ sơ',
       })),
     }
     const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
