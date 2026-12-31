@@ -203,22 +203,207 @@ function spark(values, k) {
 }
 function metrics() {
   const latest = data.values.at(-1)
+  const ops = data.operations || {
+    overdueCases: 0,
+    activeCalls: 0,
+    outboxPending: 0,
+    humanHandoffTotal: 0,
+    humanHandoff: [],
+  }
+  const rt = data.runtime || {}
+  const tr = data.triage || { aiHandled: 0, clinicalOpen: 0, urgentOpen: 0, symptomOpen: 0 }
+  const ch = rt.channels || {}
+  const tel = rt.telemetry || {}
+  const stt = ch.stt || { active: 0, limit: 6, rejected: 0, errors: 0, completed: 0 }
+  const tts = ch.tts || { active: 0, limit: 4, rejected: 0, errors: 0, completed: 0 }
+  const aiCh = ch.ai || { active: 0, limit: 4, rejected: 0, errors: 0, completed: 0 }
+  const up = ch.upload || { active: 0, limit: 8, rejected: 0, errors: 0, completed: 0 }
+
+  const pct = (c) => Math.min(100, Math.round(((c.active || 0) / Math.max(1, c.limit || 1)) * 100))
+  const channelStatus = (c) => {
+    const p = pct(c)
+    if (p >= 85 || c.rejected > 0) return { cls: 'overload', label: 'Quá tải / Chặn sớm' }
+    if (p >= 60 || c.errors > 0) return { cls: 'warn', label: 'Tải cao' }
+    return { cls: 'ok', label: 'Ổn định' }
+  }
+  const totalRejected =
+    (stt.rejected || 0) + (tts.rejected || 0) + (aiCh.rejected || 0) + (up.rejected || 0)
+  const hasOverload =
+    totalRejected > 0 ||
+    pct(stt) >= 85 ||
+    pct(tts) >= 85 ||
+    pct(aiCh) >= 85 ||
+    ops.overdueCases >= 3
+  const hasWarn =
+    !hasOverload && (ops.overdueCases > 0 || ops.outboxPending > 5 || ops.humanHandoffTotal > 0)
+  const overallBadge = hasOverload
+    ? {
+        cls: 'overload',
+        text: `Cảnh báo quá tải / SLA (${ops.overdueCases} quá hạn · ${totalRejected} chặn kênh)`,
+      }
+    : hasWarn
+      ? {
+          cls: 'warn',
+          text: `${ops.overdueCases ? ops.overdueCases + ' ca quá hạn SLA · ' : ''}${ops.humanHandoffTotal} người bệnh chờ gặp trực tiếp`,
+        }
+      : { cls: 'ok', text: 'Toàn hệ thống ổn định · Không có điểm quá tải' }
+
+  const fmtUptime = (sec) => {
+    const s = Math.max(0, Number(sec) || 0)
+    const h = Math.floor(s / 3600)
+    const m = Math.floor((s % 3600) / 60)
+    return h ? `${h}g ${m}p` : `${m}p ${s % 60}s`
+  }
+
   const cards = [
-    ['Clock3', 'Chờ tiếp nhận', 'cases-new', 1, 'amber'],
-    ['Activity', 'Đang xử lý', 'cases-taken', 2, 'blue'],
-    ['CircleCheckBig', 'Đã đóng · 24 giờ', 'cases-closed', 3, 'green'],
-    ['PhoneCall', 'Cuộc gọi · 24 giờ', 'history-open', 0, 'violet'],
+    [
+      'Clock3',
+      'Chờ tiếp nhận',
+      'cases-new',
+      1,
+      'amber',
+      ops.overdueCases ? `${ops.overdueCases} ca quá hạn SLA` : 'Đúng hạn SLA',
+    ],
+    [
+      'Activity',
+      'Đang xử lý',
+      'cases-taken',
+      2,
+      'blue',
+      `${tr.urgentOpen || 0} khẩn · ${tr.symptomOpen || 0} triệu chứng`,
+    ],
+    [
+      'CircleCheckBig',
+      'Đã đóng · 24 giờ',
+      'cases-closed',
+      3,
+      'green',
+      `${tr.aiHandled || 0} cuộc AI tự xử lý`,
+    ],
+    [
+      'PhoneCall',
+      'Cuộc gọi · 24 giờ',
+      'history-open',
+      0,
+      'violet',
+      ops.activeCalls ? `${ops.activeCalls} cuộc đang kết nối` : 'Sẵn sàng gọi S1',
+    ],
   ]
-  return (
-    '<section class="metrics" aria-label="Tình hình ca trực">' +
-    cards
-      .map(
-        ([i, label, target, k, tone]) =>
-          `<button data-do="metric" data-id="${target}" class="card stat ${tone}"><span>${icon(i, 22)}</span><div>${label}<strong>${latest[k]}</strong></div></button>`,
-      )
-      .join('') +
-    '</section>'
-  )
+
+  const rowsSystem = [
+    {
+      name: 'VNPT SmartVoice STT (Nghe)',
+      load: `${stt.active}/${stt.limit} luồng`,
+      pct: pct(stt),
+      detail: data.voice?.stt
+        ? `Sẵn sàng (${data.voice.sttMode}) · Đã xử lý ${stt.completed} lượt`
+        : 'Đang dùng micro trình duyệt / nhập chữ',
+      st: channelStatus(stt),
+    },
+    {
+      name: 'VNPT SmartVoice TTS (Đọc)',
+      load: `${tts.active}/${tts.limit} luồng`,
+      pct: pct(tts),
+      detail: data.voice?.tts
+        ? `Cache ${data.voice.cached || 0} câu · Tiếng đầu P50 ${tel.firstSoundMs?.count ? tel.firstSoundMs.p50 + 'ms' : '<0,8s'}`
+        : 'Chế độ đọc trình duyệt cục bộ',
+      st: channelStatus(tts),
+    },
+    {
+      name: 'Động cơ AI & An toàn (S2/A2/A3)',
+      load: `${aiCh.active}/${aiCh.limit} luồng`,
+      pct: pct(aiCh),
+      detail: `Trễ P50 ${tel.latencyMs?.count ? tel.latencyMs.p50 + 'ms' : '<50ms'} · Chạy nháp ${tel.draftEngine?.silenceThresholdMs || 500}ms · ${tel.draftEngine?.fillerPlayed || 0} câu đệm`,
+      st: channelStatus(aiCh),
+    },
+    {
+      name: 'Hàng đợi SLA & Outbox (N1/S6)',
+      load: ops.overdueCases ? `${ops.overdueCases} ca quá hạn` : '0 quá hạn',
+      pct: Math.min(100, ops.overdueCases * 25),
+      detail: `Hàng đợi ${rt.queue || 'local'} · Outbox chờ đẩy: ${ops.outboxPending} · RAM khẩn S4: ${rt.s4RamActive || 0}`,
+      st:
+        ops.overdueCases >= 3
+          ? { cls: 'overload', label: 'Quá hạn SLA' }
+          : ops.overdueCases > 0
+            ? { cls: 'warn', label: 'Cần nhận ngay' }
+            : { cls: 'ok', label: 'Đúng hạn' },
+    },
+  ]
+
+  return `
+    <section class="metrics" aria-label="Tình hình ca trực">
+      ${cards
+        .map(
+          ([i, label, target, k, tone, sub]) =>
+            `<button data-do="metric" data-id="${target}" class="card stat ${tone}"><span>${icon(i, 22)}</span><div>${label}<strong>${latest[k]}</strong><small class="stat-sub">${esc(sub)}</small></div></button>`,
+        )
+        .join('')}
+    </section>
+    <section class="card ops-command-board" aria-label="Bảng điều hành toàn hệ thống">
+      <div class="ops-board-head">
+        <div class="ops-board-title">
+          <b>${icon('Activity', 18)} Bảng điều hành &amp; Giám sát toàn hệ thống CareLoop × VNPT</b>
+          <small>Hoạt động liên tục ${fmtUptime(rt.uptimeSec)} · ${esc(data.voiceBrandname || 'BV_NGOAITRU')} · Tự động cập nhật theo thời gian thực</small>
+        </div>
+        <div class="ops-head-right">
+          <span class="ops-badge ${overallBadge.cls}"><i></i>${esc(overallBadge.text)}</span>
+          ${btn('monitor', 'Chi tiết kỹ thuật', 'SlidersHorizontal', 'btn')}
+        </div>
+      </div>
+      <div class="ops-board-grid">
+        <div class="ops-col ops-health">
+          <div class="ops-col-head">
+            <span>${icon('ShieldCheck', 15)} <b>Tình trạng các phân hệ &amp; Cảnh báo quá tải</b></span>
+            <small>${totalRejected ? `Đã chặn ${totalRejected} yêu cầu quá tải` : 'Chưa có kênh nào quá tải'}</small>
+          </div>
+          <div class="ops-sys-list">
+            ${rowsSystem
+              .map(
+                (r) => `<div class="ops-sys-row">
+                  <div class="ops-sys-top">
+                    <b>${esc(r.name)}</b>
+                    <span class="ops-load-tag">${esc(r.load)}</span>
+                    <span class="ops-pill ${r.st.cls}"><i></i>${esc(r.st.label)}</span>
+                  </div>
+                  <div class="ops-bar"><i class="${r.st.cls}" style="width:${Math.max(4, r.pct)}%"></i></div>
+                  <small>${esc(r.detail)}</small>
+                </div>`,
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="ops-col ops-handoff">
+          <div class="ops-col-head">
+            <span>${icon('Headphones', 15)} <b>Bệnh nhân cần gặp trực tiếp nhân viên y tế (sau AI)</b></span>
+            <span class="ops-count-pill ${ops.humanHandoffTotal ? 'has' : ''}">${ops.humanHandoffTotal} người chờ</span>
+          </div>
+          <p class="ops-col-desc">Các trường hợp sau khi trợ lý AI trao đổi, người bệnh vẫn muốn nói chuyện trực tiếp với điều dưỡng/bác sĩ hoặc hỏi tư vấn chuyên môn.</p>
+          <div class="handoff-list">
+            ${
+              ops.humanHandoff.length
+                ? ops.humanHandoff
+                    .slice(0, 5)
+                    .map(
+                      (h) => `<div class="handoff-row">
+                        <div class="handoff-main">
+                          <div class="handoff-who">
+                            <b>${esc(h.personName)}</b>
+                            <span class="mono">${code(h.caseId)}</span>
+                            <small>${when(h.created)}</small>
+                          </div>
+                          <div class="handoff-reason">${esc(h.reason)}</div>
+                          <small class="handoff-quote">“${esc(h.quote)}”</small>
+                        </div>
+                        ${btn('focus', 'Mở & Gọi', 'PhoneCall', 'btn primary handoff-btn', h.caseId)}
+                      </div>`,
+                    )
+                    .join('')
+                : `<div class="handoff-empty">${icon('CircleCheckBig', 18)}<span>Hiện không có bệnh nhân nào chờ nối máy trực tiếp thêm sau khi AI hỗ trợ.</span></div>`
+            }
+          </div>
+        </div>
+      </div>
+    </section>`
 }
 
 function showDetail() {

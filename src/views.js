@@ -342,6 +342,7 @@ export function createViews(db) {
     if (urgent.total)
       urgent.first = one(`SELECT id FROM cases WHERE priority=0 AND status!='closed'
       ORDER BY CASE WHEN status='new' THEN 0 ELSE 1 END,deadline,id LIMIT 1`).id
+    const now = Date.now()
     const triage = {
       aiHandled: count("calls WHERE phase IN ('done','confirmed')"),
       clinicalOpen: count("cases WHERE status!='closed' AND priority IN (0,1)"),
@@ -349,14 +350,60 @@ export function createViews(db) {
       symptomOpen: count("cases WHERE status!='closed' AND priority=1"),
       routineOpen: count("cases WHERE status!='closed' AND priority=2"),
     }
+    const handoffRows = all(
+      `SELECT c.id,c.person,c.issue,c.quote,c.priority,c.status,c.created,c.detail,
+        (SELECT phase FROM calls WHERE calls.id=c.callId) AS callPhase
+       FROM cases c
+       WHERE c.status!='closed'
+         AND (
+           c.issue IN ('Đề nghị gọi lại','Cần tư vấn chuyên môn','Hỗ trợ tái khám')
+           OR COALESCE(c.detail,'') LIKE '%chưa được hỗ trợ%'
+           OR EXISTS (SELECT 1 FROM calls cl WHERE cl.parent=c.callId AND cl.phase='pending')
+         )
+       ORDER BY c.priority ASC, c.created DESC
+       LIMIT 8`,
+    )
+    const operations = {
+      overdueCases: count("cases WHERE status='new' AND deadline<?", now),
+      activeCalls: count(
+        "calls WHERE phase IN ('verify','ask','clarify','follow','count','callback')",
+      ),
+      outboxPending: count("outbox WHERE status='pending'"),
+      humanHandoffTotal: count(
+        `cases c WHERE c.status!='closed' AND (
+          c.issue IN ('Đề nghị gọi lại','Cần tư vấn chuyên môn','Hỗ trợ tái khám')
+          OR COALESCE(c.detail,'') LIKE '%chưa được hỗ trợ%'
+          OR EXISTS (SELECT 1 FROM calls cl WHERE cl.parent=c.callId AND cl.phase='pending')
+        )`,
+      ),
+      humanHandoff: handoffRows.map((row) => ({
+        caseId: row.id,
+        personId: row.person,
+        personName: getPerson(row.person)?.name || 'Người bệnh #' + row.person,
+        issue: row.issue,
+        quote: row.quote,
+        priority: row.priority,
+        status: row.status,
+        created: row.created,
+        reason:
+          row.issue === 'Cần tư vấn chuyên môn'
+            ? 'Hỏi vượt quyền AI (đổi liều / chẩn đoán) — cần BS/ĐD tư vấn'
+            : row.issue === 'Đề nghị gọi lại'
+              ? 'Bệnh nhân chủ động yêu cầu nói chuyện trực tiếp với phòng khám'
+              : row.detail?.includes('chưa được hỗ trợ')
+                ? 'Sau khi AI gọi lại, bác báo vẫn cần nhân viên hỗ trợ thêm'
+                : 'Cần nhân viên y tế trao đổi trực tiếp hỗ trợ lịch/hồ sơ',
+      })),
+    }
     const values = metrics()
     const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
     return {
-      now: Date.now(),
+      now,
       revision: revision(),
       values,
       urgent,
       triage,
+      operations,
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
       people: [...peopleMap.values()],
       catalog: roster.map((p) => p.id),

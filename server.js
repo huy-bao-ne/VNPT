@@ -413,11 +413,26 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/revision') return send(200, { revision }, '/api/revision')
       if (url === '/api/state') {
         authorize(req, 'cases:read')
+        const voiceInfo = voice.info()
         return send(
           200,
           {
             ...(await view(params)),
-            voice: voice.info(),
+            voice: voiceInfo,
+            runtime: {
+              uptimeSec: Math.floor(process.uptime()),
+              storage: stats,
+              queue: jobs ? (jobs.ready() ? 'redis' : 'offline') : 'local',
+              channels: {
+                stt: voiceInfo.recognition,
+                tts: voiceInfo.speech,
+                ai: ai.stats,
+                upload: upload.stats,
+                vnpt: vnptWork.stats,
+              },
+              telemetry: metrics.snapshot(),
+              s4RamActive: emergencyVault.stats().activeInRam,
+            },
             modelEnabled: !!model,
             chatModel: !!chatModel,
           },
