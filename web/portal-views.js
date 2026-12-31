@@ -240,8 +240,8 @@ export function renderBenchmarkPage(ctx, helpers) {
             <div>${icon('Pill', 16)} 60 tình huống đếm thuốc A6 <b>${rep.a6Pills.correct}/${rep.a6Pills.tested} đúng</b></div>
             <div>${icon('UserRoundCheck', 16)} Xác minh mô phỏng <b>${rep.verification.matched}/30 đúng nhánh · ${rep.verification.disclosures}/15 lộ thông tin</b></div>
             <div>${icon('FileText', 16)} Phiếu A4 <b>Phát hiện ${rep.summaries.rejectedErrors}/30 lỗi · Loại nhầm ${rep.summaries.rejectedValid}/30</b></div>
-            <div>${icon('Clock3', 16)} Chạy nháp & Chờ dứt lời <b>${tel.draftEngine.silenceThresholdMs}ms · 0,8s / 1,5s / 2,2s</b></div>
-            <div>${icon('Radio', 16)} Câu đệm trung tính (>0,6s) <b>“${esc(tel.draftEngine.sampleFiller)}”</b></div>
+            <div>${icon('Clock3', 16)} Chạy nháp &amp; Chờ dứt lời <b>${tel.draftEngine.silenceThresholdMs}ms (bỏ nháp ${tel.draftEngine.dropRatePct}%) · 0,8s / 1,5s / 2,2s</b></div>
+            <div>${icon('Radio', 16)} Tiếng đầu tiên &amp; Câu đệm (&gt;0,6s) <b>${tel.firstSoundMs?.count ? `P50 ${tel.firstSoundMs.p50}ms · P95 ${tel.firstSoundMs.p95}ms · ` : ''}Đã phát ${tel.draftEngine.fillerPlayed} câu đệm · “${esc(tel.draftEngine.sampleFiller)}”</b></div>
           </div>
           <h3>Danh mục dữ liệu và kế hoạch thu thập</h3>
           <div class="audit-list" style="max-height:240px;margin-bottom:12px">

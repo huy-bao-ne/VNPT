@@ -4,7 +4,7 @@
 // - Tự động đọc to bằng VNPT SmartVoice TTS (tốc độ chậm 0,9x), có nút "Nghe lại câu hỏi".
 // - Nút "Bấm để nói" bằng micro và nút đỏ lớn "PHÍM 5 · BÁO KHẨN CẤP NGAY" luôn ở vị trí dễ bấm nhất.
 // - Mọi tùy chọn kỹ thuật (chọn hồ sơ mẫu, chọn giọng 3 miền) giấu gọn trong nút "⚙ Chọn người bệnh mẫu".
-import { playVoice, recordVoice } from './voice-client.js'
+import { playVoice, recordVoice, endOfSpeechWaitMs } from './voice-client.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -55,6 +55,9 @@ const state = {
   busy: false,
   speaking: false,
   listening: false,
+  fillerNote: '',
+  pendingInterruptedDraft: false,
+  draftThresholdMs: 500,
 }
 
 let reader = null
@@ -101,6 +104,7 @@ function stopAudio() {
   }
   if (state.speaking) window.speechSynthesis?.cancel()
   state.speaking = false
+  state.fillerNote = ''
 }
 
 function speakBotTurn(call, force = false) {
@@ -117,6 +121,7 @@ function speakBotTurn(call, force = false) {
         if (reader === r) {
           reader = null
           state.speaking = false
+          state.fillerNote = ''
           render()
         }
       },
@@ -124,6 +129,7 @@ function speakBotTurn(call, force = false) {
         if (reader === r) {
           reader = null
           state.speaking = false
+          state.fillerNote = ''
           toast(err)
           render()
         }
@@ -131,6 +137,20 @@ function speakBotTurn(call, force = false) {
       {
         region: state.ttsRegion || state.voice.defaultRegion || 'female_north',
         speed: state.ttsSpeed,
+        enableFiller: true,
+        fillerDelayMs: 600,
+        onFiller: (caption) => {
+          if (reader !== r) return
+          state.fillerNote = caption
+          render()
+        },
+        onFirstSound: ({ firstSoundMs, fillerUsed }) => {
+          api('telemetry/voice', { firstSoundMs, fillerUsed })
+            .then((res) => {
+              if (res?.draftThresholdMs) state.draftThresholdMs = res.draftThresholdMs
+            })
+            .catch(() => {})
+        },
       },
     )
     reader = r
@@ -410,7 +430,7 @@ function render() {
     bodyHtml += `
       <div class="bot-prompt-card">
         <div class="prompt-label">
-          <span>${state.speaking ? '<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span> Trợ lý đang đọc to…' : icon('AudioLines', 16) + ' Trợ lý CareLoop hỏi bác:'}</span>
+          <span>${state.speaking ? '<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span> ' + (state.fillerNote ? esc(state.fillerNote) : 'Trợ lý đang đọc to…') : icon('AudioLines', 16) + ' Trợ lý CareLoop hỏi bác:'}</span>
           <span>#${call.id}</span>
         </div>
         <p class="prompt-text">${esc(lastBot?.text || '')}</p>
@@ -522,10 +542,13 @@ async function sendTurn(text) {
   stopAudio()
   state.busy = true
   render()
+  const interruptedDraft = state.pendingInterruptedDraft
+  state.pendingInterruptedDraft = false
   try {
     state.call = await api('calls/' + state.call.id + '/turn', {
       text: text.trim(),
       version: state.call.turns.length,
+      ...(interruptedDraft ? { interruptedDraft: true } : {}),
     })
     if (state.call.phase === 'count')
       state.call.med = (await api('calls/' + state.call.id)).person.med
@@ -552,11 +575,12 @@ function toggleMic() {
   stopAudio()
   let r
   const current = () => recognition === r && state.call === initial
-  function finish(text, err) {
+  function finish(text, err, meta = {}) {
     if (!current()) return
     recognition = null
     state.listening = false
     micStatus = ''
+    state.pendingInterruptedDraft = Boolean(meta?.interruptedDraft)
     render()
     if (!text) return toast(err || 'Chưa nghe rõ. Bác thử nói lại hoặc gõ chữ nhé.')
     const input = $('#reply-input')
@@ -566,25 +590,67 @@ function toggleMic() {
     input.focus()
     toast('Bác kiểm tra lại rồi bấm Gửi nhé.')
   }
+  const waitMs = endOfSpeechWaitMs(initial.phase)
   if (state.voice.stt) {
     r = recordVoice(
-      (text) => finish(text),
+      (text, _recording, meta) => finish(text, '', meta),
       (err) => finish('', err),
       (msg) => {
         if (!current()) return
         micStatus = msg
         render()
       },
-      { retain: 'no', local: 'no' },
+      { retain: 'no', local: 'no', autoStopMs: waitMs, draftMs: state.draftThresholdMs },
     )
   } else {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
     if (!SR) return toast('Trình duyệt chưa hỗ trợ micro. Bác có thể bấm nút hoặc gõ chữ.')
     r = new SR()
     r.lang = 'vi-VN'
-    r.interimResults = false
-    r.onresult = (e) => finish(e.results[0]?.[0]?.transcript?.trim())
-    r.onerror = r.onend = () => finish('')
+    r.continuous = true
+    r.interimResults = true
+    let transcript = '',
+      endTimer = null,
+      draftTimer = null,
+      draftStarted = false,
+      interruptedDraft = false
+    const clearTimers = () => {
+      clearTimeout(endTimer)
+      clearTimeout(draftTimer)
+    }
+    r.onresult = (e) => {
+      if (!current()) return
+      transcript = Array.from(e.results)
+        .map((x) => x[0]?.transcript || '')
+        .join(' ')
+        .trim()
+      if (draftStarted) {
+        interruptedDraft = true
+        draftStarted = false
+      }
+      clearTimers()
+      const adaptiveMs = endOfSpeechWaitMs(initial.phase, transcript)
+      draftTimer = setTimeout(() => {
+        if (!current()) return
+        draftStarted = true
+        micStatus = `Đang chuẩn bị nháp (${(state.draftThresholdMs / 1000).toFixed(1)}s)…`
+        render()
+      }, state.draftThresholdMs)
+      endTimer = setTimeout(() => {
+        clearTimers()
+        try {
+          r.stop()
+        } catch {}
+      }, adaptiveMs)
+    }
+    r.onerror = () => {
+      clearTimers()
+      finish(transcript, '', { interruptedDraft })
+    }
+    r.onend = () => {
+      clearTimers()
+      finish(transcript, '', { interruptedDraft })
+    }
   }
   recognition = r
   state.listening = true

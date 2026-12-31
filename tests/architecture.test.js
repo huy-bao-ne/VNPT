@@ -5,7 +5,11 @@ import { createStore } from '../src/store.js'
 import { createViews } from '../src/views.js'
 import { createTokenManager } from '../src/security/tokens.js'
 import { createEmergencyVault } from '../src/security/emergency-vault.js'
-import { createMetricsRegistry } from '../src/observability/metrics.js'
+import {
+  createMetricsRegistry,
+  APPROVED_FILLERS,
+  endOfSpeechWaitMs,
+} from '../src/observability/metrics.js'
 import {
   runLiveBenchmark,
   ARCHITECTURE_27,
@@ -223,4 +227,44 @@ test('Cổng thiết bị G2 (Chế độ mở rộng), quản trị phác đồ
   assert.equal(botTurn.protocol.version, '2.2')
   assert.match(botTurn.text, /Bác đo huyết áp sáng nay bao nhiêu ạ/)
   assert.match(botTurn.text, /lát nữa bác đếm giúp cháu nhé/)
+})
+
+test('Độ trễ tiếng đầu tiên, câu đệm trung tính 0,6s, chờ dứt lời 0,8s/1,5s/2,2s và chạy nháp 0,5s -> 0,7s', () => {
+  // Chờ dứt lời thích ứng theo Mục 4.2 trang 12
+  assert.equal(endOfSpeechWaitMs('verify', '1954'), 800)
+  assert.equal(endOfSpeechWaitMs('callback', 'Rồi ạ'), 800)
+  assert.equal(endOfSpeechWaitMs('clarify', 'Đúng rồi'), 800)
+  assert.equal(endOfSpeechWaitMs('ask', 'Hôm nay bác hơi mệt'), 1500)
+  assert.equal(endOfSpeechWaitMs('ask', 'Hôm nay bác hơi mệt nhưng'), 2200)
+  assert.equal(endOfSpeechWaitMs('follow', 'Từ hôm qua với lại'), 2200)
+  assert.equal(endOfSpeechWaitMs('ask', 'Bác định nói là...'), 2200)
+
+  const m = createMetricsRegistry()
+  // Câu đệm xoay vòng không lặp liên tiếp và không chẩn đoán/trấn an
+  const seen = [m.nextFiller(), m.nextFiller(), m.nextFiller(), m.nextFiller()]
+  assert.deepEqual(seen, APPROVED_FILLERS)
+  for (const line of APPROVED_FILLERS) {
+    assert.doesNotMatch(line, /không sao|đừng lo|uống thêm|chẩn đoán|yên tâm|chắc là/i)
+  }
+
+  // Ghi nhận tiếng đầu tiên < 800ms và thích ứng chạy nháp 500ms -> 700ms khi bỏ nháp > 30%
+  m.recordFirstSound(240, { fillerUsed: false })
+  m.recordFirstSound(640, { fillerUsed: true })
+  assert.equal(m.snapshot().draftEngine.silenceThresholdMs, 500)
+  for (let i = 0; i < 10; i++) {
+    m.recordTurn(420, { interruptedDraft: i < 4, fillerUsed: false })
+  }
+  const snap = m.snapshot()
+  assert.equal(snap.draftEngine.silenceThresholdMs, 700)
+  assert.equal(snap.draftEngine.dropRatePct, 40)
+  assert.equal(snap.firstSoundMs.count, 2)
+  assert.equal(snap.firstSoundMs.p50, 240)
+  assert.equal(snap.firstSoundMs.p95, 640)
+  assert.equal(snap.draftEngine.fillerPlayed, 1)
+
+  const prom = m.toPrometheus()
+  assert.match(prom, /careloop_first_sound_p50_ms 240/)
+  assert.match(prom, /careloop_first_sound_p95_ms 640/)
+  assert.match(prom, /careloop_fillers_played_total 1/)
+  assert.match(prom, /careloop_draft_silence_threshold_ms 700/)
 })

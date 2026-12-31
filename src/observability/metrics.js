@@ -8,10 +8,30 @@ export const APPROVED_FILLERS = [
   'Vâng ạ, bác chờ cháu đối chiếu một chút nhé.',
 ]
 
+const UNFINISHED_RE =
+  /(?:\.{2,}|…|\b(?:nhung|ma|thi|voi lai|voi ca|voi|tai vi|boi vi|nen|hoac|hay la|ngoai ra|hon nua|con))\s*$/i
+
+// Chờ dứt lời thích ứng theo Mục 4.2 trang 12:
+// - Câu có/không hoặc xác minh ngắn: 0,8s
+// - Câu hỏi mở (triệu chứng, đếm thuốc): 1,5s
+// - Đang nói dở (kết bằng liên từ hoặc dấu lửng): 2,2s
+export function endOfSpeechWaitMs(phase = 'ask', partialText = '') {
+  const norm = String(partialText || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replaceAll('đ', 'd')
+    .trim()
+  if (norm && UNFINISHED_RE.test(norm)) return 2200
+  if (['verify', 'callback', 'clarify'].includes(phase)) return 800
+  return 1500
+}
+
 export function createMetricsRegistry() {
   const startedAt = Date.now()
   const httpCounts = new Map()
   const turnLatencies = []
+  const firstSoundLatencies = []
   let draftStarted = 0,
     draftDropped = 0,
     fillerPlayed = 0,
@@ -27,12 +47,27 @@ export function createMetricsRegistry() {
     httpCounts.set(key, (httpCounts.get(key) || 0) + 1)
   }
 
-  function recordTurn(ms, { urgent = false, interruptedDraft = false } = {}) {
+  function recordFirstSound(ms, { fillerUsed = false } = {}) {
+    if (!Number.isFinite(ms) || ms < 0) return
+    firstSoundLatencies.push(Math.max(1, Math.round(ms)))
+    if (firstSoundLatencies.length > 1000) firstSoundLatencies.shift()
+    if (fillerUsed) fillerPlayed++
+  }
+
+  function recordTurn(
+    ms,
+    { urgent = false, interruptedDraft = false, firstSoundMs, fillerUsed } = {},
+  ) {
     turnLatencies.push(Math.max(1, Math.round(ms)))
     if (turnLatencies.length > 1000) turnLatencies.shift()
     draftStarted++
     if (interruptedDraft) draftDropped++
-    if (ms > 600) fillerPlayed++
+    if (typeof fillerUsed === 'boolean') {
+      if (fillerUsed) fillerPlayed++
+    } else if (ms > 600) {
+      fillerPlayed++
+    }
+    if (Number.isFinite(firstSoundMs)) recordFirstSound(firstSoundMs, { fillerUsed: false })
     if (urgent) urgentTriggered++
   }
 
@@ -62,10 +97,12 @@ export function createMetricsRegistry() {
 
   function snapshot(extra = {}) {
     const lat = percentiles(turnLatencies)
+    const firstSound = percentiles(firstSoundLatencies)
     const dropRate = draftStarted ? Number(((draftDropped / draftStarted) * 100).toFixed(1)) : 0
     return {
       uptimeSec: Math.floor((Date.now() - startedAt) / 1000),
       latencyMs: lat,
+      firstSoundMs: firstSound,
       draftEngine: {
         silenceThresholdMs: currentDraftThresholdMs(),
         endOfSpeechWaitMs: { yesNo: 800, openQuestion: 1500, unfinished: 2200 },
@@ -74,7 +111,7 @@ export function createMetricsRegistry() {
         draftDropped,
         dropRatePct: dropRate,
         fillerPlayed,
-        sampleFiller: APPROVED_FILLERS[0],
+        sampleFiller: APPROVED_FILLERS[fillerCursor % APPROVED_FILLERS.length],
       },
       counters: {
         urgentTriggered,
@@ -99,6 +136,15 @@ export function createMetricsRegistry() {
       '# HELP careloop_turn_latency_p95_ms Do tre xu ly P95 cua luot hoi thoai',
       '# TYPE careloop_turn_latency_p95_ms gauge',
       `careloop_turn_latency_p95_ms ${snap.latencyMs.p95}`,
+      '# HELP careloop_first_sound_p50_ms Do tre tieng dau tien trung vi P50 (muc tieu < 800ms)',
+      '# TYPE careloop_first_sound_p50_ms gauge',
+      `careloop_first_sound_p50_ms ${snap.firstSoundMs.p50}`,
+      '# HELP careloop_first_sound_p95_ms Do tre tieng dau tien P95 (muc tieu < 1000ms)',
+      '# TYPE careloop_first_sound_p95_ms gauge',
+      `careloop_first_sound_p95_ms ${snap.firstSoundMs.p95}`,
+      '# HELP careloop_fillers_played_total So lan phat cau dem trung tinh sau 600ms',
+      '# TYPE careloop_fillers_played_total counter',
+      `careloop_fillers_played_total ${snap.draftEngine.fillerPlayed}`,
       '# HELP careloop_turn_total Tong so luot hoi thoai da xu ly',
       '# TYPE careloop_turn_total counter',
       `careloop_turn_total ${snap.latencyMs.count}`,
@@ -141,6 +187,7 @@ export function createMetricsRegistry() {
   return {
     recordHttp,
     recordTurn,
+    recordFirstSound,
     nextFiller,
     incDevice: () => {
       deviceIngested++

@@ -27,11 +27,11 @@ import {
 } from './src/voice.js'
 import { decodeBase64Image } from './src/vnpt/ekyc.js'
 import { chat } from './src/assistant.js'
-import { screen } from './src/dialogue.js'
+import { screen, greeting, callback } from './src/dialogue.js'
 import { assess, redact } from './src/safety.js'
 
 import { createEmergencyVault } from './src/security/emergency-vault.js'
-import { createMetricsRegistry } from './src/observability/metrics.js'
+import { createMetricsRegistry, APPROVED_FILLERS } from './src/observability/metrics.js'
 import {
   runLiveBenchmark,
   ARCHITECTURE_27,
@@ -183,8 +183,13 @@ async function processTurn(id, data) {
     emergencyVault.releaseCall(id)
     tokens.closeCallSession(id)
   }
+  const turnMeta = {
+    urgent: signal === 'urgent',
+    interruptedDraft: data.interruptedDraft === true,
+    ...(Number.isFinite(data.firstSoundMs) ? { firstSoundMs: Number(data.firstSoundMs) } : {}),
+  }
   if (res.caseId) metrics.incAudioSeal()
-  metrics.recordTurn(performance.now() - t0, { urgent: signal === 'urgent' })
+  metrics.recordTurn(performance.now() - t0, turnMeta)
   return res
 }
 
@@ -585,6 +590,45 @@ const server = http.createServer(async (req, res) => {
           'X-CareLoop-Speed': String(speed),
         })
         return res.end(audio)
+      }
+
+      if (url === '/api/voice/filler') {
+        const text =
+          typeof data.text === 'string' && APPROVED_FILLERS.includes(data.text)
+            ? data.text
+            : metrics.nextFiller()
+        if (!voice.info().tts) {
+          return send(200, { text, tts: false }, '/api/voice/filler')
+        }
+        const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
+        const speed = resolveVoiceSpeed(data.speed ?? 0.9)
+        const audio = await voice.synthesize(text, { region, speed })
+        metrics.recordHttp('POST', '/api/voice/filler', 200)
+        res.writeHead(200, {
+          'Content-Type': 'audio/wav',
+          'Content-Length': audio.length,
+          'X-CareLoop-Filler-Text': encodeURIComponent(text),
+          'X-CareLoop-Region': region,
+          'X-CareLoop-Speed': String(speed),
+        })
+        return res.end(audio)
+      }
+
+      if (url === '/api/telemetry/voice') {
+        if (
+          Number.isFinite(data.firstSoundMs) &&
+          data.firstSoundMs >= 0 &&
+          data.firstSoundMs <= 30000
+        ) {
+          metrics.recordFirstSound(Number(data.firstSoundMs), {
+            fillerUsed: data.fillerUsed === true,
+          })
+        }
+        return send(
+          200,
+          { ok: true, draftThresholdMs: metrics.snapshot().draftEngine.silenceThresholdMs },
+          '/api/telemetry/voice',
+        )
       }
 
       if (url === '/api/vnpt/smartvoice/summary') {
@@ -1082,6 +1126,19 @@ server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '12
       .catch(() => {})
   runRetention()
   setInterval(runRetention, 3600000).unref()
+  // Nạp sẵn cache SmartVoice TTS cho 4 câu đệm trung tính + lời chào/xác nhận để tiếng đầu tiên < 0,8s
+  if (voice.info().tts && process.env.CARELOOP_TEST !== '1' && env.CARELOOP_PREWARM_TTS !== '0') {
+    ;(async () => {
+      const region = voice.info().defaultRegion || 'female_north'
+      const phrases = [...APPROVED_FILLERS, greeting, callback]
+      for (const phrase of phrases) {
+        if (!server.listening) break
+        try {
+          await voice.synthesize(phrase, { region, speed: 0.9 })
+        } catch {}
+      }
+    })()
+  }
   if (env.DATABASE_URL) {
     if (env.EXTERNAL_ALERTS !== '1')
       setInterval(() => write('escalate', [], true).catch(() => {}), 1000).unref()

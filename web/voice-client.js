@@ -1,3 +1,25 @@
+export const APPROVED_FILLERS = [
+  'Dạ, con nghe rồi ạ.',
+  'Vâng, cháu đang ghi lại lời bác ạ.',
+  'Dạ, cháu vẫn đang lắng nghe bác ạ.',
+  'Vâng ạ, bác chờ cháu đối chiếu một chút nhé.',
+]
+
+const UNFINISHED_RE =
+  /(?:\.{2,}|…|\b(?:nhung|ma|thi|voi lai|voi ca|voi|tai vi|boi vi|nen|hoac|hay la|ngoai ra|hon nua|con))\s*$/i
+
+export function endOfSpeechWaitMs(phase = 'ask', partialText = '') {
+  const norm = String(partialText || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replaceAll('đ', 'd')
+    .trim()
+  if (norm && UNFINISHED_RE.test(norm)) return 2200
+  if (['verify', 'callback', 'clarify'].includes(phase)) return 800
+  return 1500
+}
+
 export function wav(samples) {
   const buffer = new ArrayBuffer(44 + samples.length * 2),
     view = new DataView(buffer)
@@ -25,11 +47,19 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
   let recorder,
     stream,
     timer,
-    stopRequested = false
+    vadTimer,
+    audioCtx,
+    stopRequested = false,
+    interruptedDraft = false
   const controller = new AbortController()
   const signal = controller.signal
   function release() {
     clearTimeout(timer)
+    clearInterval(vadTimer)
+    if (audioCtx) {
+      audioCtx.close().catch(() => {})
+      audioCtx = null
+    }
     stream?.getTracks().forEach((t) => t.stop())
   }
   function stop() {
@@ -58,8 +88,12 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         if (!signal.aborted) recordOptions.onWav(new Blob([body], { type: 'audio/wav' }))
         return
       }
+      const query = new URLSearchParams()
+      for (const k of ['id', 'version', 'retain', 'local']) {
+        if (recordOptions[k] !== undefined) query.set(k, String(recordOptions[k]))
+      }
       const r = await checked(
-        await fetch('/api/voice/stt?' + new URLSearchParams(recordOptions), {
+        await fetch('/api/voice/stt?' + query, {
           method: 'POST',
           headers: { 'Content-Type': 'audio/wav' },
           body,
@@ -67,7 +101,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         }),
       )
       const { transcript, recording } = await r.json()
-      if (!signal.aborted) onText(transcript, recording)
+      if (!signal.aborted) onText(transcript, recording, { interruptedDraft })
     } catch (e) {
       if (!signal.aborted) onError(e.message)
     }
@@ -93,10 +127,52 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         onError('Lỗi ghi âm.')
       }
       recorder.start()
+      const autoStopMs = Number(recordOptions.autoStopMs) || 0
+      const draftMs = Number(recordOptions.draftMs) || 500
+      if (autoStopMs > 0 && typeof AudioContext !== 'undefined') {
+        try {
+          audioCtx = new AudioContext()
+          const source = audioCtx.createMediaStreamSource(stream)
+          const analyser = audioCtx.createAnalyser()
+          analyser.fftSize = 512
+          source.connect(analyser)
+          const buf = new Float32Array(analyser.fftSize)
+          let spoke = false,
+            silentSince = 0,
+            draftActive = false
+          vadTimer = setInterval(() => {
+            if (signal.aborted || stopRequested) return
+            analyser.getFloatTimeDomainData(buf)
+            let sum = 0
+            for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
+            const rms = Math.sqrt(sum / buf.length)
+            const now = performance.now()
+            if (rms > 0.018) {
+              spoke = true
+              if (draftActive) {
+                interruptedDraft = true
+                draftActive = false
+                status('Bác cứ nói tiếp đi ạ…')
+              }
+              silentSince = 0
+            } else if (spoke) {
+              if (!silentSince) silentSince = now
+              const elapsed = now - silentSince
+              if (!draftActive && elapsed >= draftMs) {
+                draftActive = true
+                status(`Đang chuẩn bị nháp (${(draftMs / 1000).toFixed(1)}s)…`)
+              }
+              if (elapsed >= autoStopMs) stop()
+            }
+          }, 100)
+        } catch {}
+      }
       status(
         recordOptions.local === 'yes'
           ? 'Đang ghi cục bộ · Bấm micro để dừng.'
-          : 'Đang ghi âm · Bấm micro để gửi đến VNPT (tối đa 30 giây).',
+          : autoStopMs > 0
+            ? `Đang nghe · tự dừng sau ${(autoStopMs / 1000).toFixed(1)}s im lặng (hoặc bấm micro).`
+            : 'Đang ghi âm · Bấm micro để gửi đến VNPT (tối đa 30 giây).',
       )
       timer = setTimeout(stop, 29500)
     } catch {
@@ -109,18 +185,52 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
 export function playVoice(target, done, failed, options = {}) {
   const controller = new AbortController()
   const player = new Audio()
-  let url
+  const fillerPlayer = new Audio()
+  let url,
+    fillerUrl,
+    fillerTimer,
+    fillerPlaying = false,
+    fillerUsed = false,
+    firstSoundReported = false
+  const startedAt = performance.now()
+  const reportFirstSound = (usedFiller) => {
+    if (firstSoundReported) return
+    firstSoundReported = true
+    options.onFirstSound?.({
+      firstSoundMs: Math.max(1, Math.round(performance.now() - startedAt)),
+      fillerUsed: usedFiller,
+    })
+  }
+  const stopFiller = () => {
+    clearTimeout(fillerTimer)
+    fillerPlaying = false
+    fillerPlayer.pause()
+    if (fillerUrl) {
+      URL.revokeObjectURL(fillerUrl)
+      fillerUrl = null
+    }
+  }
   const abort = () => {
     controller.abort()
+    stopFiller()
     player.pause()
-    if (url) URL.revokeObjectURL(url)
+    if (url) {
+      URL.revokeObjectURL(url)
+      url = null
+    }
   }
   player.onended = () => {
-    if (url) URL.revokeObjectURL(url)
+    if (url) {
+      URL.revokeObjectURL(url)
+      url = null
+    }
     if (!controller.signal.aborted) done()
   }
   player.onerror = () => {
-    if (url) URL.revokeObjectURL(url)
+    if (url) {
+      URL.revokeObjectURL(url)
+      url = null
+    }
     if (!controller.signal.aborted) failed('Trình duyệt không phát được âm thanh.')
   }
   const payload = {
@@ -130,7 +240,44 @@ export function playVoice(target, done, failed, options = {}) {
     ...(options.region ? { region: options.region } : {}),
     ...(options.speed ? { speed: options.speed } : {}),
   }
+  async function triggerFiller() {
+    if (controller.signal.aborted || firstSoundReported) return
+    try {
+      const r = await fetch('/api/voice/filler', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: controller.signal,
+        body: JSON.stringify({
+          ...(options.region ? { region: options.region } : {}),
+          ...(options.speed ? { speed: options.speed } : {}),
+        }),
+      })
+      if (!r.ok || controller.signal.aborted || firstSoundReported) return
+      const ct = r.headers.get('content-type') || ''
+      const rawCaption = r.headers.get('x-careloop-filler-text')
+      const caption = rawCaption ? decodeURIComponent(rawCaption) : APPROVED_FILLERS[0]
+      if (ct.includes('audio/')) {
+        const blob = await r.blob()
+        if (controller.signal.aborted || firstSoundReported) return
+        fillerUsed = true
+        fillerPlaying = true
+        options.onFiller?.(caption)
+        fillerUrl = URL.createObjectURL(blob)
+        fillerPlayer.src = fillerUrl
+        reportFirstSound(true)
+        await fillerPlayer.play().catch(() => {})
+      } else {
+        const j = await r.json().catch(() => ({}))
+        fillerUsed = true
+        options.onFiller?.(j.text || caption)
+        reportFirstSound(true)
+      }
+    } catch {}
+  }
   async function start() {
+    if (options.enableFiller) {
+      fillerTimer = setTimeout(triggerFiller, options.fillerDelayMs ?? 600)
+    }
     try {
       const r = await checked(
         await fetch('/api/voice/tts', {
@@ -142,11 +289,29 @@ export function playVoice(target, done, failed, options = {}) {
       )
       const blob = await r.blob()
       if (controller.signal.aborted) return
+      clearTimeout(fillerTimer)
+      // Nếu câu đệm đang phát, chờ kết thúc nhẹ tối đa 1,4 giây để không bị cắt ngang câu
+      if (fillerPlaying && !fillerPlayer.ended && !fillerPlayer.paused) {
+        await new Promise((resolve) => {
+          const t = setTimeout(resolve, 1400)
+          fillerPlayer.onended = fillerPlayer.onerror = () => {
+            clearTimeout(t)
+            resolve()
+          }
+        })
+      }
+      stopFiller()
+      if (controller.signal.aborted) return
       url = URL.createObjectURL(blob)
       player.src = url
+      reportFirstSound(fillerUsed)
       await player.play()
     } catch (e) {
-      if (url) URL.revokeObjectURL(url)
+      stopFiller()
+      if (url) {
+        URL.revokeObjectURL(url)
+        url = null
+      }
       if (!controller.signal.aborted) failed(e.message)
     }
   }
