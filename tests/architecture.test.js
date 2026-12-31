@@ -200,4 +200,13 @@ test('Cổng thiết bị G2 (Chế độ mở rộng), quản trị phác đồ
   const prom = m.toPrometheus({ outboxPending: 0 })
   assert.match(prom, /careloop_turn_latency_p50_ms/)
   assert.match(prom, /careloop_urgent_alerts_total 1/)
+
+  // A1 lấy đúng câu hỏi bác sĩ vừa duyệt ở Phác đồ C4 + gợi ý đếm thuốc A6 khi sắp vơi
+  const call1 = s.start(1)
+  const afterVerify = s.respond(call1.id, String(PROFILES_60[0].year), 1)
+  const botTurn = afterVerify.turns.at(-1)
+  assert.equal(botTurn.protocol.code, 'THA-v2.1')
+  assert.equal(botTurn.protocol.version, '2.2')
+  assert.match(botTurn.text, /Bác đo huyết áp sáng nay bao nhiêu ạ/)
+  assert.match(botTurn.text, /lát nữa bác đếm giúp cháu nhé/)
 })

@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 import { dialogueBranch } from './assistant.js'
 import { greeting, question, step, normalize } from './dialogue.js'
-import { analyzeReadings, parseBloodPressure } from './cusum.js'
+import { analyzeReadings, parseBloodPressure, estimateMedication } from './cusum.js'
 import { createAudioVault, synthesizeDemoWav } from './security/audio-vault.js'
 import { DEFAULT_PROTOCOLS, DEFAULT_ROSTER } from './clinical/governance.js'
 
@@ -804,6 +804,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         const prompts = JSON.parse(protocol?.questions || '[]').filter(
           (q) => typeof q === 'string' && q.trim(),
         )
+        const medEst = estimateMedication(p)
         if (prompts.length) {
           const previous = one(
             "SELECT turns FROM calls WHERE person=? AND id<? AND phase NOT IN ('failed','verify','missed','ended') AND parent IS NULL ORDER BY id DESC LIMIT 1",
@@ -813,13 +814,20 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           const lastPrompt = previous
             ? JSON.parse(previous.turns).find((row) => row.protocol?.code === p.protocol)
             : null
-          const prompt =
-            prompts[
-              (prompts.findIndex((q) => 'Cảm ơn bác. ' + q === lastPrompt?.text) + 1) %
-                prompts.length
-            ]
+          const lastIdx = prompts.findIndex((q) => lastPrompt?.text?.includes(q))
+          const medPrompt = medEst?.lowBeforeVisit
+            ? prompts.find((q) => /\b(thuoc|vien|vi|xit|but tiem)\b/.test(normalize(q)))
+            : null
+          let prompt = medPrompt || prompts[(lastIdx + 1) % prompts.length]
+          if (medEst?.lowBeforeVisit && !medPrompt) {
+            prompt += ` Theo lịch cấp đơn, thuốc ${p.med} ước tính còn khoảng ${medEst.estimatedLeft} viên cho ${p.days} ngày tới hẹn — lát nữa bác đếm giúp cháu nhé.`
+          }
           next.reply = 'Cảm ơn bác. ' + prompt
-          next.protocol = { code: p.protocol, version: protocol.version }
+          next.protocol = {
+            code: p.protocol,
+            version: protocol.version,
+            lowMedHint: Boolean(medEst?.lowBeforeVisit),
+          }
         }
       }
       if (decision?.note && next.phase === 'case' && !next.detail?.includes('A5:')) {
