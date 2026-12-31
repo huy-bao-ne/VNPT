@@ -4269,13 +4269,37 @@ a.phone-preview {
   box-shadow: 0 1px 4px rgba(13, 43, 87, 0.12);
 }
 
-/* Wide 12-Month Patient Longitudinal EHR Dossier Modal */
-dialog.patient-dossier {
-  width: min(960px, 95vw);
-  max-width: 960px;
+/* Full-Page 12-Month Patient Longitudinal EHR Dossier */
+.ehr-page {
+  display: grid;
+  gap: 14px;
 }
-.dossier-top {
-  margin-bottom: 14px;
+.ehr-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ehr-back-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.ehr-back-wrap h1 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.2;
+}
+.dossier-hero {
+  padding: 18px 20px;
+}
+.ehr-page .dossier-section {
+  margin-bottom: 0;
+}
+.ehr-page .ai-assess-card {
+  margin-bottom: 0;
 }
 .dossier-kpis {
   display: grid;

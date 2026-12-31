@@ -134,7 +134,7 @@ try {
   await page.locator('.catalog-row').click()
   await check('Hồ sơ NB-0002')
   await check('CUSUM báo tăng chậm')
-  await click('Đóng')
+  await click('Quay lại')
   await click('Thu gọn hoặc mở menu')
   await click('Cuộc gọi AI')
   await click('Lịch sử đã gọi')

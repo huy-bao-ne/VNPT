@@ -39,7 +39,8 @@ let index = 1,
   seq = 0,
   searchTimer,
   extraPeople = new Map(),
-  subViewData = null
+  subViewData = null,
+  profileView = { id: null, offset: 0, returnTo: 'people' }
 const person = (id) => data.people.find((p) => p.id === id) || extraPeople.get(id)
 const age = (p) => Number(date(Date.now(), { year: 'numeric' })) - p.year + ' tuổi'
 const priority = ['Khẩn cấp', 'Ưu tiên', 'Thường']
@@ -163,9 +164,11 @@ function chrome() {
   const isCurrent = (id) =>
     id === 'home'
       ? ['home', 'cases'].includes(page)
-      : id === 'schedule'
-        ? ['schedule', 'history'].includes(page)
-        : page === id
+      : id === 'people'
+        ? ['people', 'patient-profile'].includes(page)
+        : id === 'schedule'
+          ? ['schedule', 'history'].includes(page)
+          : page === id
   const navBtn =
     (cls) =>
     ([id, i, label]) =>
@@ -358,7 +361,7 @@ function metrics() {
   ]
   const stablePct = br.total ? Math.round((br.stable / br.total) * 100) : 0
 
-  return `
+  return `<div id="home-metrics">
     <section class="metrics" aria-label="Tình hình ca trực">
       ${cards
         .map(
@@ -474,7 +477,8 @@ function metrics() {
           </div>
         </div>
       </div>
-    </section>`
+    </section>
+  </div>`
 }
 
 function showDetail() {
@@ -522,6 +526,11 @@ function renderQueue() {
 }
 function render() {
   chrome()
+  if (page === 'patient-profile') {
+    $('main').innerHTML = renderPatientProfilePage(subViewData)
+    return
+  }
+
   const title =
     page === 'home' || page === 'cases'
       ? 'Tổng quan ca trực'
@@ -1033,6 +1042,20 @@ async function timeline(id) {
   )
 }
 async function profile(id, offset = 0) {
+  if (dialog.open) dialog.close()
+  if (page !== 'patient-profile') profileView.returnTo = page === 'cases' ? 'home' : page
+  const payload = await api('people/' + id + '?offset=' + offset)
+  extraPeople.set(id, payload.person)
+  profileView.id = id
+  profileView.offset = offset
+  page = 'patient-profile'
+  subViewData = payload
+  document.body.classList.remove('show-menu')
+  render()
+  window.scrollTo(0, 0)
+}
+function renderPatientProfilePage(payload) {
+  if (!payload?.person) return empty('Đang tải hồ sơ bệnh án…')
   const {
     person: p,
     separatedStores,
@@ -1047,8 +1070,9 @@ async function profile(id, offset = 0) {
     missedStreak = 0,
     cases: list,
     total,
-  } = await api('people/' + id + '?offset=' + offset)
-  extraPeople.set(id, p)
+  } = payload
+  const id = p.id
+  const offset = profileView.offset || 0
   const cusumLabel =
     vitals?.status === 'urgent'
       ? '<span class="pill p0"><i></i>Vượt ngưỡng khẩn</span>'
@@ -1227,17 +1251,27 @@ async function profile(id, offset = 0) {
       </section>`
     : ''
 
-  modal(
-    'Hồ sơ ' + pid(id),
-    `<div class="dossier-top">
-      <div class="between" style="gap:12px;flex-wrap:wrap">
-        ${identity(p)}
-        <div class="actions" style="gap:8px;flex-wrap:wrap">
-          ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary', id)}
-          <a class="btn" href="/patient?person=${id}" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Mở điện thoại bác này ↗</a>
+  return `<div class="ehr-page">
+    <div class="ehr-page-head">
+      <div class="ehr-back-wrap">
+        ${btn('go', 'Quay lại', 'ArrowLeft', 'btn', profileView.returnTo || 'people')}
+        <div>
+          <h1>Hồ sơ ${pid(id)}</h1>
+          <div class="date">${esc(p.name)} · ${esc(p.sex)} · ${age(p)} (sinh ${p.year}) · ${esc(p.condition || 'Ngoại trú')}${p.icd10 ? ' · ' + esc(p.icd10) : ''}</div>
         </div>
       </div>
-      <p style="margin:10px 0 12px">Năm sinh <b>${p.year}</b> · Bệnh mạn tính: <b>${esc(p.condition || 'Tăng huyết áp')}</b>${p.icd10 ? ` (<span class="mono">${esc(p.icd10)}</span>)` : ''} · Cơ sở quản lý chính: <b>${esc(h12.primaryFacility)}</b>${missedStreak ? ` · <span class="danger"><b>${missedStreak} lượt</b> chưa bắt máy (S1)</span>` : ''}</p>
+      <div class="actions" style="gap:8px;flex-wrap:wrap">
+        ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary', id)}
+        <a class="btn" href="/patient?person=${id}" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Mở điện thoại bác này ↗</a>
+      </div>
+    </div>
+
+    <section class="card dossier-hero">
+      <div class="between" style="gap:12px;flex-wrap:wrap;margin-bottom:10px">
+        ${identity(p)}
+        <span class="pill ${p.followTier === 'close' ? 'p1' : 'p2'}"><i></i>${p.followTier === 'close' ? 'Nhóm theo dõi sát (2 cuộc/tuần)' : 'Nhóm ổn định (1 cuộc/tuần)'}</span>
+      </div>
+      <p style="margin:0 0 12px">Cơ sở quản lý chính: <b>${esc(h12.primaryFacility)}</b> (${esc(h12.department)}) · Bệnh mạn tính: <b>${esc(p.condition || 'Tăng huyết áp')}</b>${p.icd10 ? ` (<span class="mono">${esc(p.icd10)}</span>)` : ''}${missedStreak ? ` · <span class="danger"><b>${missedStreak} lượt</b> chưa bắt máy (S1)</span>` : ''}</p>
       ${storeSplit}
       <div class="dossier-kpis">
         <div class="dkpi"><small>Lượt khám (12 tháng)</small><strong>${h12.totalVisits}</strong><span>${esc(h12.primaryFacility)}</span></div>
@@ -1245,7 +1279,8 @@ async function profile(id, offset = 0) {
         <div class="dkpi ${h12.abnormalCount ? 'amber' : 'ok'}"><small>Triệu chứng bất thường</small><strong>${h12.abnormalCount}</strong><span>Đợt ghi nhận 12 tháng qua</span></div>
         <div class="dkpi"><small>Thuốc hiện dùng</small><strong>${esc(p.med)}</strong><span>${medication ? `Còn ~${medication.estimatedLeft}/${medication.dispensed} viên · Hẹn ${p.days} ngày` : `${p.daily} viên/ngày`}</span></div>
       </div>
-    </div>
+    </section>
+
     ${aiOverview}
     ${admissionsSection}
     ${encountersTable}
@@ -1263,14 +1298,17 @@ async function profile(id, offset = 0) {
         </div>
       </div>
     </div>
-    ${recentCallsHtml}
-    <section class="dossier-section">
-      <div class="dossier-head"><b>${icon('Inbox', 16)} Lịch sử ca mở trên CareLoop (${total})</b><small>Bấm để mở nhật ký chi tiết ca</small></div>
-      ${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}
-      ${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}
-    </section>`,
-    'patient-dossier',
-  )
+    <div class="dossier-two-col">
+      <div>${recentCallsHtml}</div>
+      <div>
+        <section class="dossier-section">
+          <div class="dossier-head"><b>${icon('Inbox', 16)} Lịch sử ca mở trên CareLoop (${total})</b><small>Bấm để mở nhật ký chi tiết ca</small></div>
+          ${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}
+          ${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}
+        </section>
+      </div>
+    </div>
+  </div>`
 }
 function voiceOptionsHtml() {
   const voices = data.voice?.voices || [
@@ -1603,6 +1641,8 @@ async function refresh(partial = false) {
   ]
   if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
     jobs.push(api(page === 'schedule' ? page + '?index=' + schedulePage : page))
+  } else if (page === 'patient-profile' && profileView.id) {
+    jobs.push(api('people/' + profileView.id + '?offset=' + (profileView.offset || 0)))
   }
   const [result, sub] = await Promise.all(jobs)
   if (ticket !== seq) return
@@ -1611,11 +1651,19 @@ async function refresh(partial = false) {
   index = data.current
   if (
     !partial ||
-    ['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)
+    [
+      'schedule',
+      'vault',
+      'governance',
+      'vnpt',
+      'datasets',
+      'benchmark',
+      'patient-profile',
+    ].includes(page)
   )
     return render()
   chrome()
-  if (page === 'home') $('.metrics').outerHTML = metrics()
+  if (page === 'home' && $('#home-metrics')) $('#home-metrics').outerHTML = metrics()
   rows()
 }
 function filterRows() {
