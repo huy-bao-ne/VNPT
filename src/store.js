@@ -163,12 +163,14 @@ export function flushOutbox(db, now = Date.now()) {
     } else if (job.topic === 'urgent.dropped_45s') {
       notify.run(
         now,
-        'Rớt máy khẩn 45s (S4)',
+        data.scenario === 'response_timeout' ? 'Chưa có phản hồi (S4)' : 'Rớt máy khẩn 45s (S4)',
         roster.primaryNurse,
         job.refId,
         data.callId || null,
         1,
-        `Rớt máy khi đang khẩn CA-${String(job.refId).padStart(4, '0')}: yêu cầu người trực gọi lại trong 45 giây không chờ người bệnh gọi.`,
+        data.scenario === 'response_timeout'
+          ? 'Chưa có phản hồi trên màn hình. Kiểm tra liên lạc ngay, chưa xác định nguyên nhân.'
+          : `Rớt máy khi đang khẩn CA-${String(job.refId).padStart(4, '0')}: yêu cầu người trực gọi lại trong 45 giây không chờ người bệnh gọi.`,
       )
     } else if (job.topic === 'urgent.alone_bridge') {
       notify.run(
@@ -733,8 +735,21 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     }
   }
 
-  function start(person, parent = null) {
+  function start(person, parent = null, missedId = null, advice = false) {
     return tx(() => {
+      if (missedId != null) {
+        const prior = getCall(missedId)
+        const latest = one('SELECT id FROM calls WHERE person=? ORDER BY id DESC LIMIT 1', person)
+        expect(
+          prior.person === person &&
+            prior.phase === 'missed' &&
+            latest?.id === missedId &&
+            parent === null,
+          'Cuộc gọi nhỡ đã thay đổi. Vui lòng tải lại.',
+          409,
+        )
+        parent = prior.parent && getCase(prior.parent)?.status === 'taken' ? prior.parent : null
+      }
       if (parent !== null) {
         const c = getCase(parent)
         expect(c?.status === 'taken', 'Hãy tiếp nhận ca trước khi gọi lại.', 409)
@@ -753,7 +768,24 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       )
       expect(!ongoing, 'Hồ sơ đang có cuộc gọi. Mở cuộc gọi đang diễn ra để tiếp tục.', 409)
       const now = clock()
-      const id = insertCall(person, now, 'verify', [msg('bot', greeting)], parent)
+      const intro = missedId
+        ? 'Cảm ơn bác đã gọi lại CareLoop. Bác cho cháu xin năm sinh để xác minh lại nhé.'
+        : advice
+          ? 'Cháu là trợ lý AI CareLoop. Trước khi trao đổi, bác cho cháu xin năm sinh nhé.'
+          : greeting
+      const id = insertCall(
+        person,
+        now,
+        'verify',
+        [
+          {
+            ...msg('bot', intro),
+            ...(missedId ? { missedId } : {}),
+            ...(advice ? { advice: true } : {}),
+          },
+        ],
+        parent,
+      )
       if (parent) event(parent, now, 'call', 'Bắt đầu gọi lại xác nhận #' + id)
       audit(
         now,
@@ -803,7 +835,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
 
       const base = step(c, p, text, signal, readingStatus),
         next = dialogueBranch(c, p, text, base, decision)
-      if (c.phase === 'verify' && next.phase === 'ask') {
+      if (c.phase === 'verify' && next.phase === 'ask' && c.turns[0].advice) {
+        next.reply =
+          'Bác muốn hỏi điều gì về sức khỏe ạ? Cháu có thể giúp bác theo dõi triệu chứng và chuẩn bị đi khám.'
+        next.topic = 'advice'
+      } else if (c.phase === 'verify' && next.phase === 'ask') {
         const protocol = one(
           'SELECT questions,version FROM clinical_protocols WHERE code=?',
           p.protocol,
@@ -859,6 +895,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         {
           ...msg('bot', next.reply),
           decision,
+          ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
         },
       )
@@ -1362,7 +1399,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     return tx(() => {
       const c = getCall(callId)
       const cs = one('SELECT * FROM cases WHERE callId=?', callId)
-      expect(cs && cs.priority === 0, 'Chỉ áp dụng cho cuộc gọi đang có ca khẩn cấp.', 409)
+      expect(
+        cs && cs.priority === 0 && cs.status !== 'closed',
+        'Chỉ áp dụng cho cuộc gọi đang có ca khẩn cấp.',
+        409,
+      )
       const now = clock()
       let reply, logNote, topic
       switch (scenario) {
@@ -1569,6 +1610,55 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     },
     recordVnptEvent,
     handleEmergencyContext,
+    // Chỉ chạy trong bản diễn thử. Không biến sự im lặng thành lời kể hay chẩn đoán.
+    checkResponse: (id, version) =>
+      tx(() => {
+        const call = getCall(id)
+        if (call.turns.length !== version) return null
+        const now = clock()
+        if (call.phase === 'case') {
+          const cs = one("SELECT * FROM cases WHERE callId=? AND priority=0 AND status='new'", id)
+          if (
+            !cs ||
+            one("SELECT id FROM events WHERE caseId=? AND action='response_timeout'", cs.id)
+          )
+            return null
+          event(
+            cs.id,
+            now,
+            'response_timeout',
+            'Không có phản hồi trên màn hình sau cảnh báo khẩn. Kiểm tra liên lạc ngay, chưa rõ nguyên nhân.',
+          )
+          enqueueOutbox(now, 'urgent.dropped_45s', cs.id, {
+            callId: id,
+            scenario: 'response_timeout',
+          })
+          flushOutbox(db, now)
+          return { caseId: cs.id, priority: 0 }
+        }
+        if (call.phase !== 'follow') return null
+        const issue = 'Mất phản hồi khi hỏi thêm triệu chứng'
+        const caseId = open(
+          call.person,
+          id,
+          now,
+          issue,
+          call.turns.at(-2).text,
+          1,
+          'Bản thử chưa nhận được câu trả lời sau 45 giây. Cần điều dưỡng kiểm tra lại liên lạc.',
+          false,
+        )
+        event(caseId, now, 'response_timeout', issue)
+        call.turns.push(
+          msg(
+            'bot',
+            'Bản thử chưa nhận được câu trả lời. Đã mở ca để người trực kiểm tra lại liên lạc.',
+          ),
+        )
+        run("UPDATE calls SET phase='case',turns=? WHERE id=?", JSON.stringify(call.turns), id)
+        flushOutbox(db, now)
+        return { caseId, priority: 1 }
+      }),
     take: (id, actor) => tx(() => take(id, clock(), actor)),
     addCaseNote: (id, note, actor) =>
       tx(() => {
@@ -1721,6 +1811,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       tx(() => {
         expect(active.includes(getCall(id).phase), 'Cuộc gọi đã kết thúc.', 409)
         run("UPDATE calls SET phase='ended' WHERE id=?", id)
+        return getCall(id)
       }),
   }
 }

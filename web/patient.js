@@ -189,6 +189,16 @@ function elderlyChoices(p, call) {
         { label: 'Trả lời năm 1900 (mẫu sai)', text: '1900', tone: 'soft' },
       ]
     case 'follow':
+      if (call.turns.at(-1)?.topic === 'headache')
+        return [
+          { label: 'Có dấu hiệu vừa kể', text: 'Có', tone: 'choice-warn' },
+          {
+            label: 'Không, nhưng vẫn còn đau',
+            text: 'Không, nhưng vẫn còn đau',
+            tone: 'choice-blue',
+          },
+          { label: 'Tôi không chắc', text: 'Tôi không chắc', tone: 'soft' },
+        ]
       return [
         {
           label: 'Từ hôm qua, hôm nay thấy mệt hơn',
@@ -201,6 +211,13 @@ function elderlyChoices(p, call) {
       // Chỉ đổi gợi ý trong màn hình đóng vai. Máy chủ vẫn xử lý câu trả lời.
       const prompt = normalize(call.turns.at(-1)?.text)
       const sample = (text, tone = 'choice-warn') => ({ label: text, text, tone })
+      if (call.turns.at(-1)?.topic === 'advice')
+        return [
+          sample('Mấy hôm nay đau đầu có phải do trời lạnh không?', 'choice-blue'),
+          sample('Tôi hơi mệt'),
+          sample('Hôm nay bác thấy nặng hơn hôm qua'),
+          sample('Bác đau ngực và khó thở'),
+        ]
       const medicine = sample('Thuốc sắp hết, chỉ còn 2 viên')
       const appointment = sample('Tôi muốn đổi lịch tái khám', 'choice-blue')
       const ok = sample('Tôi vẫn khỏe', 'choice-ok')
@@ -283,6 +300,7 @@ async function syncState() {
   const initial = state.call
   const data = await api('state?page=phone&person=' + state.personId)
   if (ticket !== syncId || initial !== state.call) return
+  state.missedId = data.missedId
   state.people = data.people
   state.voice = data.voice || state.voice
   state.voiceBrandname = data.voiceBrandname || 'BV_NGOAITRU'
@@ -417,9 +435,11 @@ function render() {
         <h2>Chào bác ${esc(p.name.split(' ').at(-1))}!</h2>
         <p>Bác có thể trả lời bằng giọng nói hoặc chọn câu trả lời trên màn hình.</p>
       </div>
+      ${state.missedId ? '<button class="big-btn blue" data-act="return-call">Gọi lại phòng khám</button>' : ''}
       <button class="big-btn green" data-act="start" ${state.busy ? 'disabled' : ''}>
         ${icon('PhoneCall', 24)} Nhận cuộc gọi hỏi thăm ngay
       </button>
+      <button class="big-btn soft" data-act="advice">Hỏi về sức khỏe</button>
       <button class="big-btn red" data-act="sos-now" ${state.busy ? 'disabled' : ''}>
         ${icon('Siren', 24)} GỌI KHẨN CẤP NGAY (PHÍM 5)
       </button>`
@@ -433,6 +453,7 @@ function render() {
           <span>${state.speaking ? '<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span> ' + (state.fillerNote ? esc(state.fillerNote) : 'Trợ lý đang đọc to…') : icon('AudioLines', 16) + ' Trợ lý CareLoop hỏi bác:'}</span>
           <span>#${call.id}</span>
         </div>
+        ${state.session.localDemo && call.phase === 'follow' ? '<small>Mô phỏng · Sau 45 giây chưa trả lời, người trực sẽ thấy yêu cầu kiểm tra liên lạc.</small>' : ''}
         <p class="prompt-text">${esc(lastBot?.text || '')}</p>
         <div class="replay-row">
           <button class="big-btn soft" style="min-height:46px;font-size:15px" data-act="replay">
@@ -496,11 +517,12 @@ function render() {
     bodyHtml += `
       <div class="result-card ${isUrgent ? 'urgent' : ''}">
         <strong>${esc(END_LABELS[call.phase] || 'Đã xong cuộc gọi')}</strong>
-        <div>${esc(lastBot?.text || '')}</div>
+        <div>${call.phase === 'missed' ? 'Bác có thể gọi lại khi thuận tiện.' : call.phase === 'ended' ? 'Bác đã gác máy.' : esc(lastBot?.text || '')}</div>
+        ${call.phase === 'missed' ? '<button class="big-btn blue" data-act="return-call">Gọi lại phòng khám</button>' : ''}
       </div>
       ${liveStatusBlock}
       ${
-        call.caseId && isUrgent && !lc?.closed
+        call.caseId && isUrgent && lc?.status !== 'closed'
           ? `<div class="choice-stack">
               <button class="big-btn choice-warn" data-act="s4" data-id="alone">Tôi đang ở một mình (giữ máy giúp tôi)</button>
               <button class="big-btn choice-blue" data-act="s4" data-id="someone_calling_115">Có người nhà đang gọi 115 rồi</button>
@@ -693,10 +715,18 @@ document.addEventListener('click', async (e) => {
   const act = btn.dataset.act
   const id = btn.dataset.id
   try {
-    if (act === 'start') {
+    if (['start', 'return-call', 'advice'].includes(act)) {
       state.busy = true
       render()
-      state.call = await api('calls', { person: state.personId })
+      state.call = await api('calls', {
+        person: state.personId,
+        ...(act === 'return-call'
+          ? { missedId: state.call?.phase === 'missed' ? state.call.id : state.missedId }
+          : {}),
+        ...(act === 'advice' ? { advice: true } : {}),
+      })
+      state.missedId = null
+      state.liveCase = null
       state.incoming = null
       state.busy = false
       render()
@@ -735,6 +765,7 @@ document.addEventListener('click', async (e) => {
       )
       state.busy = false
       state.incoming = null
+      await syncState()
       toast('Đã ghi nhận bác chưa nghe máy.')
       render()
     } else if (act === 'replay') {

@@ -123,8 +123,13 @@ setInterval(async () => {
 }, 1000).unref()
 
 // Khởi tạo phiên gọi mới: ghi vào SQLite, nạp liên hệ khẩn tạm vào RAM S4 và cấp gói che danh tính tối thiểu cho G3.
-async function startCallSession(personId, parentId) {
-  const { call, person: p } = await mutate('startSession', [personId, parentId])
+async function startCallSession(personId, parentId, missedId, advice) {
+  const { call, person: p } = await mutate('startSession', [
+    personId,
+    parentId,
+    missedId,
+    advice === true,
+  ])
   const s4Tok = emergencyVault.stage(call.id, p)
   tokens.openCallSession(call.id, p, s4Tok)
   return call
@@ -134,6 +139,21 @@ async function startCallSession(personId, parentId) {
 // 1. Luật khẩn S2 chạy trước và nhảy lên đầu hàng đợi nếu có dấu hiệu nguy kịch.
 // 2. Sau bước xác minh, gọi song song A3 (kiểm tra an toàn) và A2 (VNPT GenAI / Qwen3 / TF-IDF) sau khi G3 che danh tính.
 // 3. Nếu mở ca khẩn thì giữ liên hệ trong RAM S4 tối đa 30 phút; cuộc gọi thường kết thúc sẽ xóa ngay gói RAM.
+function watchResponse(call) {
+  if (!localDemo || !(call.phase === 'follow' || call.priority === 0)) return
+  // Mốc minh họa kể từ phản hồi máy chủ, không phải tín hiệu ngất từ micro.
+  setTimeout(async () => {
+    try {
+      const result = await mutate('checkResponse', [call.id, call.turns.length], true)
+      if (result?.priority === 1) {
+        emergencyVault.releaseCall(call.id)
+        tokens.closeCallSession(call.id)
+      }
+    } catch {
+      console.warn('Không thể kiểm tra phản hồi của phiên mô phỏng', call.id)
+    }
+  }, 45000).unref()
+}
 async function processTurn(id, data) {
   const t0 = performance.now()
   const { text, version } = data
@@ -150,6 +170,7 @@ async function processTurn(id, data) {
     if (wav) samples.delete(data.recording)
     if (res.caseId) emergencyVault.promoteUrgent(id, res.caseId)
     tokens.closeCallSession(id)
+    watchResponse(res)
     metrics.recordTurn(performance.now() - t0, { urgent: true })
     return res
   }
@@ -195,6 +216,7 @@ async function processTurn(id, data) {
     emergencyVault.releaseCall(id)
     tokens.closeCallSession(id)
   }
+  watchResponse(res)
   const turnMeta = {
     urgent: res.priority === 0 || signal === 'urgent',
     interruptedDraft: data.interruptedDraft === true,
@@ -1200,7 +1222,11 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/calls')
-        return send(201, await startCallSession(data.person, data.parent), '/api/calls')
+        return send(
+          201,
+          await startCallSession(data.person, data.parent, data.missedId, data.advice),
+          '/api/calls',
+        )
 
       const m = url.match(
         /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|note|close|dispatch-115)$/,

@@ -5,6 +5,15 @@ import { estimateMedication } from './cusum.js'
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
 import examples from '../datasets/smartbot-intents.json' with { type: 'json' }
 const labels = [...Object.keys(examples), 'unknown']
+const extraBotLabels = new Set([
+  'stable',
+  'headache',
+  'health_advice',
+  'worsening',
+  'unresponsive',
+  'emergency',
+  'missed_call',
+])
 const tokens = (text) => {
   const words = normalize(text)
     .split(/[^a-z0-9]+/)
@@ -130,7 +139,10 @@ export async function chat(
       })
       const key = normalize(result.intent || '').replace(/[ -]+/g, '_')
       const intent = botIntents.get(key) ?? key
-      if (Object.hasOwn(smartBotRoutes, intent))
+      if (
+        Object.hasOwn(smartBotRoutes, intent) ||
+        ((labels.includes(intent) || extraBotLabels.has(intent)) && intent !== 'unknown')
+      )
         return { ...local, intent, source: 'vnpt_smartbot' }
     } catch {
       if (!model) return { ...local, source: 'fallback' }
@@ -200,8 +212,53 @@ export async function chat(
 }
 
 export function dialogueBranch(c, p, text, base, decision) {
+  const line = normalize(text)
+  if (base.priority === 0 || c.phase === 'verify') return base
+  const current = !/\b(khong|chua|da het|het roi|hom qua da het)\b/.test(line)
+  const worse =
+    current &&
+    /\b(tro nang|nang (?:hon|dan|them)|chuyen nang|xau di|met hon|dau hon|te hon|cang .*cang|tang dan|yeu han|sung to hon)\b/.test(
+      line,
+    )
+  const headFollow = c.phase === 'follow' && c.turns.at(-1)?.topic === 'headache'
+  const confirmedDanger =
+    headFollow && /^(?:co|dung|vang|phai)\b/.test(line) && !/\b(khong|chua)\b/.test(line)
+  const newDanger =
+    headFollow &&
+    current &&
+    /\b(du doi|dot ngot|yeu tay|yeu chan|kho noi|noi kho|mat thi luc|lu lan)\b/.test(line)
+  if (confirmedDanger || newDanger)
+    return {
+      phase: 'case',
+      priority: 0,
+      issue: 'Đau đầu kèm dấu hiệu khẩn',
+      reply:
+        'Bác hãy gọi ngay 115 tại Việt Nam hoặc nhờ người gần đó gọi. Đây là bản mô phỏng, chưa có cuộc gọi thật.',
+    }
+  if (base.phase === 'clarify' || base.issue === 'Huyết áp vượt ngưỡng theo dõi') return base
+  if (worse || (decision?.intent === 'worsening' && base.issue === 'Cần kiểm tra lời kể'))
+    return {
+      phase: 'case',
+      priority: 1,
+      issue:
+        c.phase === 'follow' ? 'Cần kiểm tra triệu chứng' : 'Người bệnh báo diễn biến nặng hơn',
+      detail:
+        c.phase === 'follow'
+          ? 'Diễn biến nặng hơn · Lời kể ban đầu: ' + c.turns.at(-2).text
+          : 'Cần người trực đánh giá diễn biến.',
+      reply:
+        'Bác hãy liên hệ ngay nhân viên y tế để được đánh giá. Nếu cần cấp cứu tại Việt Nam, hãy gọi 115. Ca ưu tiên trong ứng dụng chỉ là mô phỏng.',
+    }
   if (c.phase === 'follow') {
-    if (base.priority === 0) return base
+    if (headFollow)
+      return {
+        phase: 'case',
+        priority: 1,
+        issue: 'Cần đánh giá đau đầu',
+        detail: 'Lời kể ban đầu: ' + c.turns.at(-2).text,
+        reply:
+          'Nếu đây là cơn đau đầu mới, nhất là sau tuổi 50, bác cần đi khám ngay. Nếu đau kéo dài chưa đỡ, bác nên đi khám sớm. Bác ghi lại thời điểm, mức đau và triệu chứng đi kèm để báo bác sĩ nhé.',
+      }
     return {
       phase: 'case',
       priority: 1,
@@ -225,35 +282,56 @@ export function dialogueBranch(c, p, text, base, decision) {
   }
   if (base.issue !== 'Cần kiểm tra lời kể') return base
   const ask = (reply) => ({ phase: 'ask', reply })
-  const line = normalize(text)
+  // Nhãn mô hình không được tự đóng ca, tự xác minh, hoặc thay thế đường khẩn S2.
+  const intentHead = /\b(?:dau|nhuc) dau\b/.test(line)
+  const askingDose = /\b(lieu|thuoc|ke don|may vien|uong gi|chan doan)\b/.test(line)
+  if (intentHead && !askingDose && !/\bkhong (?:bi )?(?:dau|nhuc) dau/.test(line))
+    return {
+      phase: 'follow',
+      topic: 'headache',
+      reply:
+        'Cháu chưa thể kết luận nguyên nhân, kể cả do trời lạnh. Nếu đau đột ngột dữ dội, yếu tay chân, khó nói, lú lẫn hoặc mất thị lực, bác hãy gọi 115 ngay tại Việt Nam. Bác có dấu hiệu nào vừa kể không ạ?',
+    }
   let intent = decision?.intent
+  if (/\b(goi nho|lo cuoc goi|nho may)\b/.test(line)) intent = 'missed_call'
+  if (/\b(tu van suc khoe|can theo doi gi|muon hoi ve suc khoe)\b/.test(line))
+    intent = 'health_advice'
+  if (
+    /^(?:bac|toi) (?:thay |hoi )?(?:hoi met|met nhe|ngu khong ngon|an uong kem)[.! ]*$/.test(line)
+  )
+    intent = 'symptom'
   if (ROLE_BOUNDARY_GUARD.test(line)) {
     intent = 'dose'
   }
   if (!intent) return base
   switch (intent) {
+    case 'emergency':
+    case 'unresponsive':
+      return {
+        ...base,
+        priority: 0,
+        issue:
+          intent === 'unresponsive'
+            ? 'Cần xác minh khẩn · Không đáp ứng'
+            : 'Cần xác minh báo khẩn ngay',
+        reply: 'Nếu đang cần cấp cứu ở Việt Nam, hãy gọi ngay 115. CareLoop chỉ mô phỏng cảnh báo.',
+      }
     case 'worsening':
       return { ...base, issue: 'Người nghe báo tình trạng xấu đi', priority: 1 }
-    case 'headache':
-      return { ...base, issue: 'Cần kiểm tra lời kể về đau đầu', priority: 1 }
-    case 'health_advice':
-      return {
-        ...base,
-        issue: 'Yêu cầu tư vấn sức khỏe',
-        reply:
-          'Cháu sẽ chuyển câu hỏi cho nhân viên y tế. Cháu không thể chẩn đoán hay chỉ định điều trị ạ.',
-      }
     case 'missed_call':
-      return {
-        ...base,
-        issue: 'Đề nghị liên hệ lại sau cuộc gọi nhỡ',
-        reply: 'Cháu đã ghi nhận để nhân viên kiểm tra lịch sử gọi và liên hệ lại ạ.',
-      }
+      return ask('Cảm ơn bác đã gọi lại. Hôm nay bác cảm thấy thế nào ạ?')
     case 'stable':
-      if (decision.note) return base
+      if (decision?.note) return base
       return c.turns.at(-1)?.decision?.intent === 'stable'
         ? base
-        : ask('Cảm ơn bác đã chia sẻ. Bác còn điều gì cần phòng khám hỗ trợ không ạ?')
+        : ask('Bác còn cần hỗ trợ gì về thuốc hay lịch khám không ạ?')
+    case 'headache':
+    case 'health_advice':
+      return {
+        phase: 'follow',
+        reply:
+          'Bác lo nhất về triệu chứng nào, bắt đầu từ khi nào và có nặng hơn không ạ? Cháu không chẩn đoán hay đổi thuốc qua điện thoại.',
+      }
     case 'xin_chao':
       return ask('Cháu chào bác. Hôm nay bác cần phòng khám hỗ trợ gì ạ?')
     case 'fallback':

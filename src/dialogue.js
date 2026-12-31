@@ -20,6 +20,38 @@ const uncertain =
 export function inspect(text) {
   const line = normalize(text)
   if (line === '5') return { risk: 'urgent', symptoms: ['phim 5'] }
+  // Lệnh gọi khẩn và lời người bên cạnh báo mất phản hồi có thể đến trước xác minh.
+  const request =
+    /^(?:115|mot mot nam)[.! ]*$/.test(line) ||
+    /\b(?:goi|keu) (?:ngay |gap |gium |giup |cho |ho |toi |bac |co |chu |xe )*(?:115|mot mot nam|xe cuu thuong)\b/.test(
+      line,
+    )
+  const collapse =
+    /\b(mat y thuc|lim di|goi khong (?:tinh|dap|tra loi)|nga quy|khong (?:con )?phan ung|dang noi .*ngat|goi mai .*khong dap|vua (?:bi )?(?:ngat|bat tinh)|(?:me|ba|bo|ong|cha) toi (?:dang )?(?:bat tinh|ngat xiu))\b/.test(
+      line,
+    )
+  const danger =
+    /\b(?:dau|nhuc) dau\b/.test(line) &&
+    /du doi|dot ngot|bua bo|noi kho|kho noi|noi khong ro|yeu (?:mot ben|tay|chan)|lu lan|mat thi luc|khong nhin thay|cung co|dap dau|khung khiep/.test(
+      line,
+    )
+  if (request || collapse || danger || /\b(?:len con dau tim|nhoi mau co tim cap)\b/.test(line)) {
+    if (
+      /\b(?:hom qua|truoc day|tuan truoc|da khoi|nam ngoai|gia su|neu|khong (?:can )?goi|dung goi|(?:khong|chua) (?:he )?(?:bi )?(?:ngat|bat tinh|dau dau|mat y thuc|lim di)|da tinh lai|khong du doi)\b/.test(
+        line,
+      ) &&
+      !/\b(?:nhung|bay gio|hien gio|luc nay)\b/.test(line)
+    ) {
+      if (!/\b(?:dau nguc|kho tho|khong tho noi)\b/.test(line))
+        return { risk: 'unclear', symptoms: [] }
+    } else
+      return {
+        risk: 'urgent',
+        symptoms: [
+          collapse ? 'bat tinh' : danger ? 'dau dau co dau hieu khan' : 'yeu cau ho tro khan',
+        ],
+      }
+  }
   const bp = parseBloodPressure(text)
   if (
     bp &&
@@ -97,6 +129,8 @@ function classifyUrgentIssue(symptoms, bp) {
     return bp.dia === null
       ? `Cảnh báo huyết áp (chỉ nghe được ${bp.sys} mmHg)`
       : `Cơn huyết áp nguy kịch (${bp.sys}/${bp.dia} mmHg)`
+  if (symptoms.includes('yeu cau ho tro khan')) return 'Yêu cầu hỗ trợ khẩn'
+  if (symptoms.includes('dau dau co dau hieu khan')) return 'Đau đầu kèm dấu hiệu khẩn'
   const chest = symptoms.some((x) => x.includes('nguc'))
   const breathing = symptoms.some((x) => x.includes('tho'))
   const stroke = symptoms.some((x) => /meo mieng|liet|yeu|noi /.test(x))
@@ -141,7 +175,7 @@ export function step(call, person, text, assessment = null, readingStatus = null
     detail,
     reply:
       priority === 0
-        ? 'Đã mở ca khẩn mô phỏng cho người trực. Không có cuộc gọi thật nào được thực hiện.'
+        ? 'Nếu cần cấp cứu tại Việt Nam, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
         : 'Cháu đã ghi nhận để điều dưỡng kiểm tra và liên hệ lại với bác ạ.',
   })
   if (risk === 'urgent') {
@@ -198,7 +232,9 @@ export function step(call, person, text, assessment = null, readingStatus = null
   if (call.phase === 'clarify') {
     if (
       /^(dung|co|phai|vang|u|dang bi)\b/.test(line) &&
-      /nguc|kho tho|cap cuu|meo mieng|ngat/.test(normalize(call.turns.at(-2)?.text || ''))
+      /nguc|kho tho|cap cuu|meo mieng|ngat|115|bat tinh|mat y thuc|dau dau|lim di/.test(
+        normalize(call.turns.at(-2)?.text || ''),
+      )
     )
       return open('Xác nhận dấu hiệu khẩn', 0)
     if (/dep moi|do dep|chi la dep|khong sung|khong phai|het lau roi/.test(line))
