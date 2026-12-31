@@ -22,7 +22,7 @@ const methods = writer
       },
       turnContext(id) {
         const call = store.getCall(id)
-        return { call, person: store.profile(call.person) }
+        return { call, person: store.profile(call.person), asking: store.isAsking(id) }
       },
       context(id) {
         const c = store.getCall(id)

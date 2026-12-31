@@ -10,7 +10,9 @@ import {
   playVoice,
   recordVoice,
   endOfSpeechWaitMs,
+  isUnfinished,
 } from './voice-client.js'
+import { createCallMonitor } from './call-monitor.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -36,6 +38,7 @@ const END_LABELS = {
   case: 'Đã chuyển thông tin sang phòng khám',
   done: 'Cảm ơn bác đã trả lời.',
   ended: 'Đã kết thúc cuộc gọi.',
+  dropped: 'Cuộc gọi bị gián đoạn',
   missed: 'Bác chưa nghe máy — phòng khám sẽ gọi lại sau.',
   pending: 'Đã báo bác sĩ liên hệ hỗ trợ thêm cho bác.',
   confirmed: 'Tuyệt vời! Bác đã xác nhận được hỗ trợ xong.',
@@ -64,6 +67,125 @@ const state = {
   fillerNote: '',
   pendingInterruptedDraft: false,
   draftThresholdMs: 500,
+  mic: 'unused',
+  limits: null,
+  checking: false,
+  offline: false,
+  cutWords: '',
+  unsent: null,
+  releasedId: null,
+}
+
+// Ca khẩn đã báo bác sĩ nhưng máy vẫn giữ, để biết ngay khi người bệnh ngừng phản hồi.
+const isHeld = (call) =>
+  call?.phase === 'case' &&
+  state.releasedId !== call.id &&
+  (state.liveCase?.id === call.caseId ? state.liveCase.priority : call.priority) === 0 &&
+  !(state.liveCase?.id === call.caseId && state.liveCase.status === 'closed')
+const isLive = (call) => Boolean(call && (ACTIVE_PHASES.has(call.phase) || isHeld(call)))
+
+const CHECK_PROMPT = 'Bác ơi, bác còn nghe cháu nói không ạ?'
+const MIC_HELP = {
+  denied: 'Micro chưa được cấp quyền. Bác bấm biểu tượng ổ khóa cạnh địa chỉ trang để cho phép.',
+  missing: 'Không tìm thấy micro. Bác cắm tai nghe có micro hoặc dùng nút bấm.',
+  muted: 'Micro đang bị tắt tiếng, cháu không nghe được bác.',
+  lost: 'Micro vừa bị ngắt, cháu không nghe được bác.',
+}
+let voiceActive = false
+const monitor = createCallMonitor({
+  limits: () => state.limits,
+  send: (id, data) => api('calls/' + id + '/signal', data),
+  onAsk() {
+    state.checking = true
+    speakCheck()
+    render()
+  },
+  onLink(on) {
+    state.offline = !on
+    render()
+    if (on) resend().catch(() => {})
+  },
+  onEnded(out) {
+    const call = state.call
+    if (state.busy || !call) return
+    if (isHeld(call)) state.releasedId = call.id
+    else if (ACTIVE_PHASES.has(call.phase) && !ACTIVE_PHASES.has(out.phase))
+      state.call = {
+        ...call,
+        phase: out.phase,
+        caseId: out.caseId || call.caseId,
+        dropped: out.status === 'lost',
+      }
+    else return
+    leaveHandsFree()
+    stopAudio()
+    render()
+  },
+})
+setInterval(() => monitor.tick(), 500)
+// Cập nhật bộ theo dõi theo trạng thái màn hình, gọi mỗi lần vẽ lại.
+let shownCall = null
+function syncMonitor() {
+  if (shownCall !== state.call?.id) {
+    shownCall = state.call?.id
+    state.checking = false
+    state.cutWords = ''
+  }
+  if (!state.limits || !isLive(state.call)) {
+    state.checking = state.offline = false
+    return monitor.stop()
+  }
+  monitor.set({
+    speaking: state.speaking,
+    busy: state.busy,
+    handsFree: Boolean(handsFree),
+    voice: voiceActive || (state.listening && !handsFree),
+    mic: state.mic,
+  })
+  monitor.watch(state.call.id, isHeld(state.call))
+}
+function setMic(mic) {
+  const next = mic === 'on' && !handsFree ? 'unused' : mic
+  if (next === state.mic) return
+  state.mic = next
+  if (next === 'lost' && handsFree) {
+    leaveHandsFree()
+    toast(MIC_HELP.lost)
+  }
+  render()
+}
+// Người bệnh chạm màn hình hoặc gõ phím nghĩa là vẫn còn liên lạc.
+for (const type of ['pointerdown', 'keydown'])
+  document.addEventListener(type, ({ target }) => {
+    const act = target.closest?.('[data-act]')?.dataset.act
+    if (['pickup', 'decline', 'hangup', 'reset'].includes(act)) return
+    monitor.activity()
+    if (!state.checking) return
+    state.checking = false
+    // Vẽ lại sau khi cú chạm đã hoàn tất, để không làm mất nút đang bấm.
+    if (!act) render()
+  })
+window.addEventListener('offline', () => monitor.connection(false))
+window.addEventListener('online', () => monitor.connection(true))
+
+// Câu trả lời kẹt lại lúc mất mạng. Cuộc gọi còn thì gửi tiếp, đã đóng thì gửi bổ sung cho bác sĩ.
+async function resend() {
+  const { unsent } = state
+  if (!unsent) return
+  state.unsent = null
+  const { call } = await api('calls/' + unsent.id)
+  if (call.turns.slice(unsent.version).some((t) => t.by === 'user')) {
+    if (state.call?.id === unsent.id) await syncState()
+    return render()
+  }
+  if (state.call?.id === unsent.id && isLive(state.call) && isLive({ ...state.call, ...call }))
+    return sendTurn(unsent.text)
+  const out = await monitor.late(unsent.id, unsent.text)
+  if (out?.caseId && state.call?.id === unsent.id) {
+    state.call = { ...state.call, phase: 'case', caseId: out.caseId, priority: 0 }
+    toast(`Đã gửi lời bác tới bác sĩ, ${code(out.caseId)}.`)
+  }
+  render()
 }
 
 let handsFree = null
@@ -84,6 +206,8 @@ function leaveHandsFree() {
   if (!handsFree) return
   handsFree.stream?.getTracks().forEach((t) => t.stop())
   handsFree = null
+  voiceActive = false
+  if (state.mic === 'on') state.mic = 'unused'
   stopAudio()
 }
 document.addEventListener('visibilitychange', () => {
@@ -107,7 +231,7 @@ function toast(msg) {
 
 clientHeaders['X-CareLoop-Client'] = 'patient'
 async function api(path, body) {
-  const r = await fetch(
+  const request = fetch(
     '/api/' + path,
     body
       ? {
@@ -117,6 +241,11 @@ async function api(path, body) {
         }
       : { headers: clientHeaders },
   )
+  const r = await request.catch(() => {
+    throw Object.assign(Error('Mất kết nối. Nếu đang nguy cấp, bác gọi ngay 115.'), {
+      offline: true,
+    })
+  })
   const out = await r.json().catch(() => ({}))
   if (!r.ok) throw Error(out.error || 'Chưa kết nối được, bác thử bấm lại nhé.')
   return out
@@ -143,8 +272,39 @@ function stopPlayback() {
   state.fillerNote = ''
 }
 
+// Đọc câu hỏi lại mà không ngắt micro đang nghe.
+function speakCheck() {
+  if (!state.ttsEnabled && !handsFree) return
+  stopPlayback()
+  state.speaking = true
+  const end = () => {
+    if (reader !== r) return
+    reader = null
+    state.speaking = false
+    render()
+  }
+  let r
+  if (state.voice.tts) {
+    r = playVoice({ check: true }, end, end, {
+      region: state.ttsRegion || state.voice.defaultRegion || 'female_north',
+      speed: state.ttsSpeed,
+    })
+    reader = r
+    r.start()
+  } else if (window.speechSynthesis) {
+    r = new SpeechSynthesisUtterance(CHECK_PROMPT)
+    r.lang = 'vi-VN'
+    r.rate = state.ttsSpeed
+    r.onend = r.onerror = end
+    reader = r
+    speechSynthesis.speak(r)
+    // Một số trình duyệt không báo đọc xong, nên tự kết thúc để bộ đếm chạy tiếp.
+    setTimeout(end, 6000)
+  } else state.speaking = false
+}
+
 function speakBotTurn(call, force = false) {
-  if (!ACTIVE_PHASES.has(call?.phase) || call.phase === 'verify') leaveHandsFree()
+  if (!isLive(call) || call.phase === 'verify') leaveHandsFree()
   if ((!state.ttsEnabled && !force && !handsFree) || !call?.turns?.length) return
   const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
   if (!lastBot) return
@@ -371,6 +531,7 @@ async function syncState() {
   if (ticket !== syncId || initial !== state.call) return
   state.botReady = data.testBotReady
   state.missedId = data.missedId
+  state.limits = data.monitor
   state.people = data.people
   state.voice = data.voice || state.voice
   state.voiceBrandname = data.voiceBrandname || 'BV_NGOAITRU'
@@ -472,6 +633,7 @@ function render() {
   if (!state.session?.role) return renderLogin()
   const p = currentPerson()
   if (!p) return
+  syncMonitor()
   updateLab()
   renderDrawer()
   updateDialectBtn()
@@ -485,14 +647,14 @@ function render() {
   const typing = editing && document.activeElement === $('#reply-input')
   const isActive = Boolean(call && ACTIVE_PHASES.has(call.phase))
 
-  let bodyHtml = ''
+  let bodyHtml = isLive(call) && !state.incoming ? alertsHtml() : ''
 
   // Chuông gọi đến từ bác sĩ (khi bên Cổng Bệnh viện bấm Gọi lại xác nhận)
   if (state.incoming && !isActive) {
     bodyHtml += `
       <div class="ring-banner">
         <strong>${icon('PhoneIncoming', 22)} Phòng khám đang gọi cho bác!</strong>
-        <p>${esc(state.voiceBrandname)} gọi ${state.incoming.parent ? 'xác nhận bác đã được hỗ trợ chưa.' : 'để hỏi thăm bác.'}</p>
+        <p>${esc(state.voiceBrandname)} gọi ${state.incoming.callback ? 'lại vì cuộc gọi vừa rồi bị gián đoạn.' : state.incoming.parent ? 'xác nhận bác đã được hỗ trợ chưa.' : 'để hỏi thăm bác.'}</p>
         <div class="choice-stack">
           <button class="big-btn green" data-act="pickup" data-id="${state.incoming.id}">${icon('PhoneCall', 22)} Nghe máy</button>
           <button class="big-btn soft" data-act="decline" data-id="${state.incoming.id}">Để sau</button>
@@ -528,7 +690,6 @@ function render() {
           <span>${state.speaking ? '<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span> ' + (state.fillerNote ? esc(state.fillerNote) : 'Trợ lý đang đọc to…') : icon('AudioLines', 16) + ' Trợ lý CareLoop hỏi bác:'}</span>
           <span>#${call.id}</span>
         </div>
-        ${state.session.localDemo && call.phase === 'follow' ? '<small>Mô phỏng · Sau 45 giây chưa trả lời, người trực sẽ thấy yêu cầu kiểm tra liên lạc.</small>' : ''}
         <p class="prompt-text">${esc(lastBot?.text || '')}</p>
         ${sourceHtml(lastBot?.source)}
         <div class="replay-row">
@@ -604,6 +765,7 @@ function render() {
     const lc = state.liveCase?.id === call.caseId ? state.liveCase : null
     const isUrgent = call.phase === 'case' && (lc?.priority ?? call.priority) === 0
     const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
+    const held = isHeld(call)
     const liveStatusBlock = call.caseId
       ? `<div class="live-tracker ${lc?.status === 'closed' ? 'done' : lc?.status === 'taken' ? 'taken' : 'waiting'}" role="status">
         <strong>${lc?.status === 'closed' ? 'Phòng khám đã đóng ca' : lc?.status === 'taken' ? 'Phòng khám đã tiếp nhận' : call.parent && !lc ? 'Đang cập nhật kết quả' : 'Đang chờ tiếp nhận'}</strong>
@@ -612,21 +774,22 @@ function render() {
       : ''
     bodyHtml += `
       <div class="result-card ${isUrgent ? 'urgent' : ''}">
-        <strong>${esc(END_LABELS[call.phase] || 'Đã xong cuộc gọi')}</strong>
-        <div>${call.phase === 'missed' ? 'Bác có thể gọi lại khi thuận tiện.' : call.phase === 'ended' ? 'Bác đã gác máy.' : esc(lastBot?.text || '')}</div>
+        <strong>${esc(call.dropped ? END_LABELS.dropped : END_LABELS[call.phase] || 'Đã xong cuộc gọi')}</strong>
+        <div>${call.dropped || call.phase === 'dropped' ? 'Cháu chưa nghe bác trả lời. Phòng khám sẽ tự gọi lại cho bác.' : call.phase === 'missed' ? 'Bác có thể gọi lại khi thuận tiện.' : call.phase === 'ended' ? 'Bác đã gác máy.' : esc(lastBot?.text || '')}</div>
         ${call.phase === 'missed' ? '<button class="big-btn blue" data-act="return-call">Gọi lại phòng khám</button>' : ''}
       </div>
       ${liveStatusBlock}
       ${
         call.caseId && isUrgent && lc?.status !== 'closed'
           ? `<div class="choice-stack">
+              ${held ? holdHtml() : ''}
               <button class="big-btn choice-warn" data-act="s4" data-id="alone">Tôi đang ở một mình (giữ máy giúp tôi)</button>
               <button class="big-btn choice-blue" data-act="s4" data-id="someone_calling_115">Có người nhà đang gọi 115 rồi</button>
             </div>`
           : ''
       }
       <button class="big-btn blue" data-act="reset">
-        ${icon('ArrowLeft', 20)} Quay về màn hình chính
+        ${icon(held ? 'PhoneOff' : 'ArrowLeft', 20)} ${held ? 'Gác máy' : 'Quay về màn hình chính'}
       </button>`
   }
 
@@ -652,7 +815,35 @@ function render() {
   if (previous && previous !== turn) window.scrollTo(0, 0)
 }
 
-async function sendTurn(text) {
+// Cảnh báo của cuộc gọi: AI đang hỏi lại, mất mạng hoặc micro không hoạt động.
+function alertsHtml() {
+  const lost = monitor.lost && !state.offline
+  return [
+    state.offline
+      ? `<div class="link-alert red" role="alert">${icon('WifiOff', 24)}<span><b>Mất kết nối Internet</b>Cháu đang thử kết nối lại. Nếu đang nguy cấp, bác gọi ngay 115.</span></div>`
+      : '',
+    MIC_HELP[state.mic]
+      ? `<div class="link-alert" role="alert">${icon('MicOff', 24)}<span><b>Lỗi thiết bị</b>${MIC_HELP[state.mic]}</span></div>`
+      : '',
+    state.checking || lost
+      ? `<div class="link-alert blue" role="alert"><span><b>${CHECK_PROMPT}</b>${lost ? 'Cháu chưa nghe bác trả lời nên đã báo phòng khám. Phòng khám sẽ gọi lại.' : 'Bác nói hoặc bấm nút dưới đây nhé.'}</span>
+          <button class="big-btn green" data-act="here">Tôi vẫn nghe</button></div>`
+      : '',
+  ].join('')
+}
+// Màn hình giữ máy sau khi đã báo khẩn: vẫn nghe tiếp để biết người bệnh còn phản hồi.
+function holdHtml() {
+  const canTalk = state.voice.stt && state.voice.tts
+  const status = state.busy
+    ? 'Đang ghi lại lời bác…'
+    : state.speaking
+      ? 'Trợ lý đang nói…'
+      : micStatus || 'Cháu đang nghe, bác cứ nói nhé.'
+  return `<div class="hold-line" role="status">${icon('PhoneCall', 20)}<span><b>Cháu vẫn đang giữ máy với bác</b>${handsFree ? esc(status) : 'Bác cần gì cứ nói hoặc bấm nút.'}</span></div>
+    ${canTalk ? `<button class="big-btn ${handsFree ? 'soft' : 'green'}" data-act="handsfree">${icon('Mic', 22)} ${handsFree ? 'Tắt rảnh tay' : 'Bật micro để nói tiếp'}</button>` : ''}`
+}
+
+async function sendTurn(text, tapped = false) {
   if (state.busy || !state.call || !text?.trim()) return
   syncId++
   stopAudio()
@@ -660,12 +851,27 @@ async function sendTurn(text) {
   render()
   const interruptedDraft = state.pendingInterruptedDraft
   state.pendingInterruptedDraft = false
+  const sent = { id: state.call.id, version: state.call.turns.length, text: text.trim() }
+  const draft = state.cutWords
+  const held = isHeld(state.call)
   try {
-    state.call = await api('calls/' + state.call.id + '/turn', {
-      text: text.trim(),
-      version: state.call.turns.length,
-      ...(interruptedDraft ? { interruptedDraft: true } : {}),
-    })
+    const { repeat, ...call } = held
+      ? await api('calls/' + sent.id + '/hold', { text: sent.text })
+      : await api('calls/' + sent.id + '/turn', {
+          text: sent.text,
+          version: sent.version,
+          ...(interruptedDraft ? { interruptedDraft: true } : {}),
+          ...(tapped ? { tapped: true } : {}),
+          ...(draft ? { draft } : {}),
+        })
+    state.call = call
+    state.cutWords = ''
+    state.checking = false
+    monitor.reset()
+    if (held) {
+      render()
+      return speakBotTurn(state.call)
+    }
     if (state.hangupRequested) {
       if (ACTIVE_PHASES.has(state.call.phase))
         state.call = await api('calls/' + state.call.id + '/end', {})
@@ -683,6 +889,11 @@ async function sendTurn(text) {
       toast(`Đã báo ca ${code(state.call.caseId)} sang Cổng Bệnh viện!`)
     }
   } catch (err) {
+    if (err.offline) {
+      state.unsent = { ...sent, text: [draft, sent.text].filter(Boolean).join(' ') }
+      state.cutWords = ''
+      monitor.connection(false)
+    }
     leaveHandsFree()
     throw err
   } finally {
@@ -712,9 +923,31 @@ function toggleMic(duringPlayback = false) {
     if (!current()) return
     recognition = null
     state.listening = false
+    voiceActive = false
     micStatus = ''
     state.pendingInterruptedDraft = Boolean(meta?.interruptedDraft)
     if (session && session === handsFree) {
+      // Im lặng hoặc nghe chưa rõ thì cứ nghe tiếp, bộ theo dõi sẽ quyết định lúc hỏi lại.
+      if (monitor.id && ['idle', 'unclear'].includes(meta?.code)) {
+        toggleMic(state.speaking)
+        return
+      }
+      if (text && !err && !isHeld(initial) && !state.cutWords && isUnfinished(text)) {
+        state.cutWords = text.trim().slice(0, 300)
+        toggleMic()
+        monitor
+          .cut(state.cutWords, initial.turns.length)
+          .then((out) => {
+            if (!out?.call || state.call !== initial) return
+            state.cutWords = ''
+            state.call = out.call
+            monitor.reset()
+            speakBotTurn(state.call)
+            render()
+          })
+          .catch(() => {})
+        return
+      }
       if (!text?.trim() || err || text.length > 500) {
         leaveHandsFree()
         render()
@@ -736,7 +969,7 @@ function toggleMic(duringPlayback = false) {
   if (state.voice.stt) {
     r = recordVoice(
       (text, _recording, meta) => finish(text, '', meta),
-      (err) => finish('', err),
+      (err, code) => finish('', err, { code }),
       (msg) => {
         if (!current()) return
         micStatus = msg
@@ -744,6 +977,15 @@ function toggleMic(duringPlayback = false) {
       },
       {
         session,
+        onMic: (mic) => {
+          if (!session || session === handsFree) setMic(mic)
+        },
+        onVoice: () => {
+          if (!current()) return
+          voiceActive = true
+          syncMonitor()
+        },
+        ...(monitor.id ? { idleMs: 60000 } : {}),
         isSpeaking: () => current() && state.speaking,
         duck: (quiet) => {
           if (current()) reader?.duck?.(quiet)
@@ -798,7 +1040,9 @@ function toggleMic(duringPlayback = false) {
         } catch {}
       }, adaptiveMs)
     }
-    r.onerror = () => {
+    r.onerror = (e) => {
+      if (e.error === 'not-allowed') setMic('denied')
+      if (e.error === 'audio-capture') setMic('missing')
       clearTimers()
       finish(transcript, '', { interruptedDraft })
     }
@@ -868,15 +1112,18 @@ document.addEventListener('click', async (e) => {
   const id = btn.dataset.id
   try {
     if (act === 'handsfree') {
-      if (!ACTIVE_PHASES.has(state.call?.phase) || state.call.phase === 'verify' || document.hidden)
-        return
+      if (!isLive(state.call) || state.call.phase === 'verify' || document.hidden) return
       if (recognition) stopAudio()
       handsFree = { speaker }
+      state.mic = 'unused'
       toggleMic(state.speaking)
       return
     }
     if (['reset', 'hangup', 'noanswer', 'emergency', 'decline'].includes(act)) leaveHandsFree()
-    if (['start', 'return-call', 'advice'].includes(act)) {
+    if (act === 'here') {
+      state.checking = false
+      render()
+    } else if (['start', 'return-call', 'advice'].includes(act)) {
       state.busy = true
       render()
       state.call = await api('calls', {
@@ -934,7 +1181,7 @@ document.addEventListener('click', async (e) => {
     } else if (act === 'choice') {
       const p = currentPerson()
       const list = elderlyChoices(p, state.call)
-      if (list[Number(id)]) await sendTurn(list[Number(id)].text)
+      if (list[Number(id)]) await sendTurn(list[Number(id)].text, true)
     } else if (act === 'emergency') {
       await sendTurn('5')
     } else if (act === 'noanswer') {
@@ -949,9 +1196,14 @@ document.addEventListener('click', async (e) => {
       const out = await api('calls/' + state.call.id + '/emergency-context', { scenario: id })
       state.call = { ...out, priority: state.call.priority }
       toast(out.logNote || 'Đã báo tình huống cho bác sĩ trực')
+      if (id === 'someone_calling_115') {
+        leaveHandsFree()
+        state.releasedId = state.call.id
+      } else if (handsFree) speakBotTurn(state.call)
       render()
     } else if (act === 'reset') {
       stopAudio()
+      if (isHeld(state.call)) monitor.hangup()
       state.call = null
       state.liveCase = null
       await syncState()
@@ -1010,7 +1262,7 @@ document.addEventListener('submit', async (e) => {
       const input = $('#reply-input')
       const val = input.value.trim()
       if (!val) return
-      await sendTurn(val)
+      await sendTurn(val, true)
     }
   } catch (err) {
     toast(err.message)

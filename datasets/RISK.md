@@ -51,3 +51,26 @@ Trên [450 câu mẫu ba miền](sentences-450.json), 300 câu gắn nhãn khẩ
 - [ ] Thời hạn liên hệ cho từng mức.
 - [ ] Đo độ nhạy và tỉ lệ báo thừa trên dữ liệu đã được bác sĩ gán nhãn.
 - [ ] Nội dung và nguồn của kho tra cứu.
+
+## Ngưỡng giám sát cuộc gọi
+
+Các số dưới đây do nhóm đặt cho buổi thử, chưa được thẩm định lâm sàng. Quản trị viên đổi được trong giới hạn cho phép ở **Ca trực & Đầu số**. Mã nguồn ở `src/clinical/call-monitor.js`.
+
+| Ngưỡng | Mặc định | Giới hạn |
+| --- | --- | --- |
+| Cuộc gọi thường, hỏi lại sau khi im lặng | 10 giây | 5–60 |
+| Đang có ca khẩn hoặc nguy cơ cao, hỏi lại sau khi im lặng | 5 giây | 3–30 |
+| Chờ trả lời sau mỗi lần hỏi lại | 8 giây | 4–30 |
+| Không dùng micro, hỏi lại sau khi không chạm màn hình | 45 giây | 15–300 |
+| Coi là mất kết nối khi hết tín hiệu | 15 giây | 8–60 |
+| Tự gọi lại ca khẩn | 10 giây | 5–120 |
+| Tự gọi lại cuộc gọi thường | 120 giây | 30–3600 |
+| Đổ chuông mỗi lần gọi lại | 30 giây | 15–90 |
+| Số lần tự gọi lại | 3 lần | 1–5 |
+
+- Khi không nghe được giọng, thời gian chờ trả lời và thời gian hỏi lại của ca khẩn dài gấp đôi, vì chỉ biết người bệnh còn đó qua thao tác chạm.
+- Cảnh báo khẩn gửi ngay khi nhận ra dấu hiệu nguy hiểm, không phụ thuộc ngưỡng nào ở trên.
+- Im lặng, mất mạng và lỗi micro chỉ cho biết **mất liên lạc**. Hệ thống không suy ra người bệnh ngất.
+- Câu nói dở được đoán từ từ nối ở cuối câu như “và”, “nhưng”, nên có thể đoán sai.
+
+Cần thẩm định ít nhất ba việc trước khi dùng thật: thời gian im lặng phù hợp với người cao tuổi nói chậm, số lần và khoảng cách gọi lại, và người phải nhận báo khi gọi lại không được.

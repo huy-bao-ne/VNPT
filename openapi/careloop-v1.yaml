@@ -172,6 +172,40 @@ paths:
       responses:
         '200': { description: Đã cập nhật điều phối S4 và đẩy sự kiện vào Outbox }
 
+  /api/calls/{id}/signal:
+    post:
+      summary: Trang gọi báo nhịp kết nối, micro và im lặng. Máy chủ quyết định báo bác sĩ và gọi lại
+      security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind]
+              properties:
+                kind: {type: string, enum: [beat, ask, cut, heard, lost, gap, hangup, late]}
+                mic: {type: string, enum: ['on', unused, denied, missing, muted, lost]}
+                words: {type: string, maxLength: 500, description: Phần câu đã nghe với cut, hoặc câu gửi bù với late}
+                seconds: {type: number, description: Thời gian mất kết nối với gap}
+                version: {type: integer, description: Số lượt thoại hiện có, dùng với cut}
+      responses:
+        '200': { description: Trạng thái theo dõi live, asking, lost hoặc ended, kèm giai đoạn cuộc gọi và mã ca }
+        '400': { description: Tín hiệu không hợp lệ }
+
+  /api/calls/{id}/hold:
+    post:
+      summary: Ghi lời người bệnh nói thêm khi đang giữ máy sau báo khẩn, không hạ mức ca
+      security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {type: object, required: [text], properties: {text: {type: string, maxLength: 500}}}
+      responses:
+        '200': { description: Đã ghi lời vào cuộc gọi và nhật ký ca }
+        '409': { description: Cuộc gọi khẩn đã kết thúc }
+
   /api/datasets:
     get:
       summary: Danh mục dữ liệu mô phỏng và kế hoạch thu giọng

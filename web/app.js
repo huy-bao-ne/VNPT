@@ -56,6 +56,7 @@ const phases = {
   case: 'Đã mở ca',
   done: 'Hoàn tất',
   ended: 'Đã dừng',
+  dropped: 'Bị gián đoạn',
   missed: 'Không bắt máy (S1)',
   pending: 'Chưa được hỗ trợ',
   confirmed: 'Đã xác nhận',
@@ -208,6 +209,58 @@ const HISTORY = {
   confirm: 'Người bệnh',
   backup: 'Dự phòng',
   dispatch_115: '115 mô phỏng',
+  open: 'Ca xử lý',
+  alert: 'Hệ thống',
+  response_timeout: 'Giám sát cuộc gọi',
+}
+const historyLabel = (action) =>
+  HISTORY[action] || (action.startsWith('call_') ? 'Giám sát cuộc gọi' : '')
+const clock = (ms) => date(ms, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+function callbackText(c) {
+  if (!c) return 'Chưa cần gọi lại'
+  const tries = `${c.attempts}/${c.max} lần`
+  return {
+    queued: `Tự gọi lại lúc ${clock(c.due)} (đã gọi ${tries})`,
+    ringing: `Đang gọi lại, ${tries}`,
+    done: 'Đã liên lạc lại được với người bệnh',
+    failed: `Đã gọi ${tries} chưa được. Cần liên hệ trực tiếp`,
+    cancelled: 'Đã dừng gọi lại vì ca đã đóng',
+  }[c.status]
+}
+// Tình trạng liên lạc với người bệnh trong và sau cuộc gọi khẩn.
+const contacts = new Map()
+let contactOpen = false
+function contactPanel(c, contact) {
+  if (!contact) return ''
+  const lost = contact.status === 'lost'
+  const levels = ['Khẩn cấp', 'Cần can thiệp', 'Cần theo dõi']
+  const row = (label, value, bad) =>
+    `<div class="${bad ? 'bad' : ''}"><span>${label}</span><b>${value}</b></div>`
+  const now = {
+    live: 'Đang giữ máy, còn liên lạc',
+    asking: 'AI đang hỏi người bệnh còn nghe máy không',
+    lost: 'Mất phản hồi, chưa rõ nguyên nhân',
+    ended: 'Cuộc gọi đã kết thúc',
+  }[contact.status]
+  return `<section class="contact-panel ${lost ? 'lost' : ''}" aria-label="Liên lạc với người bệnh">
+    <div class="contact-head">${icon(lost ? 'PhoneOff' : 'PhoneCall', 18)}<b>${now}</b><span class="contact-level p${c.priority}"><i></i>${levels[c.priority] || levels[2]}</span></div>
+    <p>Lời cuối của người bệnh: “${esc(contact.words)}”</p>
+    <div class="contact-grid">
+      ${row('Thời điểm mất phản hồi', contact.lostAt ? clock(contact.lostAt) + ' · ' + short(contact.lostAt) : 'Chưa xảy ra', lost)}
+      ${row('Nguyên nhân ghi nhận', contact.reason ? esc(contact.reason) : 'Không có', false)}
+      ${row('Micro', esc(contact.mic), !contact.micOk)}
+      ${row('Tín hiệu kết nối gần nhất', clock(contact.seen) + ' · ' + short(contact.seen), false)}
+      ${row('Gọi lại', callbackText(contact.callback), contact.callback?.status === 'failed')}
+    </div>
+    ${lost ? '<small>Im lặng chỉ cho biết mất liên lạc, không phải bằng chứng người bệnh ngất.</small>' : ''}
+    <details class="risk-history contact-history" ${contactOpen ? 'open' : ''}><summary>Lịch sử cảnh báo (${contact.history.length})</summary>
+      <ol>${contact.history
+        .map(
+          (h) =>
+            `<li><time>${clock(h.at)} · ${short(h.at)}</time><div><small>${historyLabel(h.action)}</small><p>${esc(h.note)}</p></div></li>`,
+        )
+        .join('')}</ol></details>
+  </section>`
 }
 const levelName = (key) =>
   [...RISKS, ['unknown', 'Chưa đủ dữ liệu']].find(([k]) => k === key)?.[1] || ''
@@ -220,7 +273,7 @@ function riskHistory(r) {
       .map(
         (
           h,
-        ) => `<li><time>${when(h.at)}</time><div><small>${HISTORY[h.action] || ''}${h.caseId ? ' · ' + code(h.caseId) : ''}</small>
+        ) => `<li><time>${when(h.at)}</time><div><small>${historyLabel(h.action)}${h.caseId ? ' · ' + code(h.caseId) : ''}</small>
         ${h.to && h.from !== h.to ? `<span>${h.from ? esc(levelName(h.from)) + ' → ' : ''}${riskTag({ level: h.to, label: levelName(h.to) })}</span>` : ''}
         <p>${esc(h.note)}</p></div></li>`,
       )
@@ -235,6 +288,20 @@ function workBoard(work) {
   return `<section class="card risk-board" aria-label="Xử lý tự động">
     <div class="risk-board-head"><b>${icon('ListChecks', 16)} Xử lý tự động theo mức nguy cơ</b>
       <small>${work.proposed} đề xuất chờ duyệt · ${work.planned} lịch bổ sung đã duyệt · ${work.collect} người cần thu thập thêm thông tin</small></div>
+    ${
+      work.callbacks.total
+        ? `<div class="risk-queue callback-queue"><small class="work-title">Hàng đợi gọi lại sau khi cuộc gọi bị gián đoạn (${work.callbacks.total})</small>
+        ${work.callbacks.items
+          .map(
+            (
+              c,
+            ) => `<div class="handoff-row"><div class="handoff-main"><div class="handoff-who"><b>${esc(c.name)}</b>${c.urgent ? '<span class="contact-level p0"><i></i>Khẩn cấp</span>' : ''}</div>
+            <small class="handoff-quote">${esc(c.reason)} · ${c.status === 'ringing' ? `Đang gọi lại lần ${c.attempts}` : `Gọi lại lúc ${clock(c.due)}`}</small></div>
+            ${c.caseId ? btn('focus', 'Mở ca', 'ClipboardCheck', 'btn handoff-btn', c.caseId) : btn('person', 'Xem hồ sơ', 'UserRound', 'btn handoff-btn', c.person)}</div>`,
+          )
+          .join('')}</div>`
+        : ''
+    }
     <div class="work-grid">
       <div class="risk-queue"><small class="work-title">Đề xuất gọi hỏi thăm bổ sung</small>
         ${
@@ -264,8 +331,9 @@ function workBoard(work) {
   </section>`
 }
 // Thanh cảnh báo ca khẩn chưa ai nhận, hiện ở mọi trang của bác sĩ.
-let alarms = { items: [], total: 0 }
+let alarms = { items: [], total: 0, lost: [] }
 let alarmed = null
+let lostKnown = null
 async function loadAlarms() {
   if (session?.role !== 'doctor') return
   alarms = await api('alerts')
@@ -273,8 +341,12 @@ async function loadAlarms() {
   const known = alarmed
   alarmed = new Set(alarms.items.map((c) => c.id + ':' + c.since))
   const fresh = known && alarms.items.find((c) => !known.has(c.id + ':' + c.since))
+  const missing = lostKnown && alarms.lost.find((c) => !lostKnown.has(c.callId + ':' + c.lost))
+  lostKnown = new Set(alarms.lost.map((c) => c.callId + ':' + c.lost))
   renderAlarm()
-  if (fresh) toast(`Ca khẩn mới ${code(fresh.id)}: ${fresh.name} · ${fresh.issue}`)
+  if (missing)
+    toast(`${missing.name} vừa mất phản hồi (${code(missing.caseId)}): ${missing.reason}`)
+  else if (fresh) toast(`Ca khẩn mới ${code(fresh.id)}: ${fresh.name} · ${fresh.issue}`)
 }
 // Thanh cảnh báo xuống dòng tùy bề ngang, nên tiêu đề phải bám theo chiều cao thật của nó.
 new ResizeObserver(() =>
@@ -283,18 +355,38 @@ new ResizeObserver(() =>
 function renderAlarm() {
   const host = $('#alarm')
   const c = alarms.items[0]
-  host.hidden = !c
+  const gone = !c && alarms.lost[0]
+  host.hidden = !c && !gone
   document.title =
     (alarms.total ? `(${alarms.total}) Ca khẩn · ` : '') + 'CareLoop · ' + ROLES[PORTAL].portal
-  if (!c) {
-    host.innerHTML = ''
+  if (gone) {
+    // Ca đã có bác sĩ nhận nhưng người bệnh vừa mất phản hồi.
+    host.dataset.key = ''
+    host.innerHTML = `${icon('PhoneOff', 22)}<div><b>Người bệnh vừa mất phản hồi · ${esc(gone.name)}</b>
+      <span>${code(gone.caseId)} · ${clock(gone.lost)} · ${esc(gone.reason)}</span></div>
+      <div class="alarm-actions">${btn('focus', 'Mở ca', 'ClipboardCheck', 'btn', gone.caseId)}</div>`
     return
   }
-  const key = c.id + ':' + c.since + c.ack + c.backup + alarms.total
+  if (!c) {
+    host.innerHTML = ''
+    host.dataset.key = ''
+    return
+  }
+  const key =
+    c.lostAt +
+    (c.callback?.status || '') +
+    (c.callback?.due || '') +
+    c.id +
+    ':' +
+    c.since +
+    c.ack +
+    c.backup +
+    alarms.total
   if (host.dataset.key !== key) {
     host.dataset.key = key
     host.innerHTML = `${icon('Siren', 22)}<div><b>Ca khẩn chưa có người nhận · ${esc(c.name)}</b>
       <span>${code(c.id)} · ${esc(c.issue)}${alarms.total > 1 ? ` · còn ${alarms.total - 1} ca khẩn khác` : ''}</span>
+      ${c.lostAt ? `<span class="alarm-lost">${icon('PhoneOff', 15)} Mất phản hồi lúc ${clock(c.lostAt)}, ${esc(c.lostWhy)}. ${callbackText(c.callback)}.</span>` : ''}
       <small id="alarm-left" aria-live="off"></small></div>
       <div class="alarm-actions">${btn('take', 'Tiếp nhận ngay', 'UserRoundCheck', 'btn', c.id)}${c.ack ? '<small>Đã xem</small>' : btn('ack', 'Đã xem', 'Eye', 'btn ghost', c.id)}</div>`
   }
@@ -1204,6 +1296,7 @@ function detail() {
     <div class="detail-body">
       <div class="case-topic">${badge(c)}<h2>${esc(c.issue)}</h2></div>
       <div class="case-time">${icon('Clock3', 16)} <span>${status}</span><span>${stamp}</span></div>
+      <div id="live-contact">${contactPanel(c, contacts.get(c.id))}</div>
 
       <section class="detail-section patient-section">
         <div class="section-head">
@@ -1287,6 +1380,8 @@ async function enrichDetail(c) {
   try {
     const [prof, tl] = await Promise.all([api('people/' + c.person), api('cases/' + caseId)])
     if (selected !== caseId || current !== $('#live-clinical-telemetry')) return
+    contacts.set(caseId, tl.contact)
+    $('#live-contact').innerHTML = contactPanel(c, tl.contact)
     const pFull = prof?.person
     if (pFull) {
       extraPeople.set(pFull.id, pFull)
@@ -3056,11 +3151,15 @@ document.addEventListener('click', (e) => {
     dispatch(b.dataset.do, b.dataset.id)
   }
 })
-// Màn hình tự cập nhật nên phải nhớ bác sĩ đang mở phần lịch sử.
+// Màn hình tự cập nhật nên phải nhớ bác sĩ đang mở phần lịch sử nào.
+// Ghi ngay lúc bấm, vì sự kiện toggle đến sau và mất nếu trang vừa vẽ lại.
 document.addEventListener(
-  'toggle',
+  'click',
   (e) => {
-    if (e.target.matches('.risk-history')) historyOpen = e.target.open
+    const box = e.target.closest('summary')?.parentElement
+    if (!box?.matches('.risk-history')) return
+    if (box.matches('.contact-history')) contactOpen = !box.open
+    else historyOpen = !box.open
   },
   true,
 )

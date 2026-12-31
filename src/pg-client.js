@@ -62,7 +62,7 @@ function dialect(sql) {
   if (sql.startsWith('INSERT OR REPLACE'))
     sql = sql.replace(' OR REPLACE', '') + ' ON CONFLICT(key) DO UPDATE SET value=excluded.value'
   if (
-    /^INSERT INTO (calls|cases|events|outbox|readings|notifications|audit_log|vnpt_logs)\b/i.test(
+    /^INSERT INTO (calls|cases|events|outbox|readings|notifications|audit_log|vnpt_logs|callbacks|call_log)\b/i.test(
       sql,
     )
   )

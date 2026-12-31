@@ -16,7 +16,7 @@ const RULES = [
   ['POST', /^\/api\/audio\/[^/]+\/shred$/, ['system:manage']],
   ['*', /^\/api\/prescriptions\//, ['records:clinical']],
   ['POST', /^\/api\/(voice\/(stt|tts|filler)|telemetry\/voice)$/, CALL],
-  ['POST', /^\/api\/calls(\/\d+\/(turn|end|no-answer|emergency-context))?$/, CALL],
+  ['POST', /^\/api\/calls(\/\d+\/(turn|end|no-answer|emergency-context|signal|hold))?$/, CALL],
   ['POST', /^\/api\/cases\/\d+\/ai-review$/, ['clinical:review']],
   ['POST', /^\/api\/vnpt\/(smartvoice|smartbot)\/test$/, ['system:manage', 'patient:call']],
   ['POST', /^\/api\/vnpt\/(health|ekyc\/verify|his\/pull)$/, ['system:manage']],

@@ -31,6 +31,7 @@ import { decodeBase64Image } from './src/vnpt/ekyc.js'
 import { examples as smartBotProbes } from './datasets/smartbot-probes.js'
 import { chat, smartBotRoutes, urgentIntent } from './src/assistant.js'
 import { screen, greeting, callback } from './src/dialogue.js'
+import { CHECK_PROMPT, onlyPresence } from './src/clinical/call-monitor.js'
 import { assess, redact } from './src/safety.js'
 
 import { createEmergencyVault } from './src/security/emergency-vault.js'
@@ -164,6 +165,8 @@ async function startCallSession(personId, parentId, missedId, advice) {
 // 1. Luật khẩn S2 chạy trước và nhảy lên đầu hàng đợi nếu có dấu hiệu nguy kịch.
 // 2. Sau bước xác minh, gọi song song A3 (kiểm tra an toàn) và A2 (VNPT GenAI / Qwen3 / TF-IDF) sau khi G3 che danh tính.
 // 3. Nếu mở ca khẩn thì giữ liên hệ trong RAM S4 tối đa 30 phút; cuộc gọi thường kết thúc sẽ xóa ngay gói RAM.
+// Mốc minh họa cho cửa sổ mô phỏng của bác sĩ, nơi không có micro và nhịp kết nối.
+// Cuộc gọi trên trang người bệnh do src/clinical/call-monitor.js theo dõi.
 function watchResponse(call) {
   if (!localDemo || !(call.phase === 'follow' || call.priority === 0)) return
   // Mốc minh họa kể từ phản hồi máy chủ, không phải tín hiệu ngất từ micro.
@@ -181,7 +184,11 @@ function watchResponse(call) {
 }
 async function processTurn(id, data) {
   const t0 = performance.now()
-  const { text, version } = data
+  const { version } = data
+  let { text } = data
+  // Phần câu đã nghe được trước khi người bệnh ngừng đột ngột, ghép với phần nói tiếp.
+  if (typeof data.draft === 'string' && data.draft.trim() && typeof text === 'string')
+    text = (onlyPresence(text) ? data.draft : data.draft + ' ' + text).trim().slice(0, 500)
   if (typeof text !== 'string' || !text.trim() || text.length > 500 || !Number.isInteger(version))
     throw fault(400, 'Lời thoại không hợp lệ.')
   const sample = samples.get(data.recording)
@@ -199,9 +206,14 @@ async function processTurn(id, data) {
     metrics.recordTurn(performance.now() - t0, { urgent: true })
     return res
   }
-  const { call, person } = await write('turnContext', [id])
+  const { call, person, asking } = await write('turnContext', [id])
   if (!active.includes(call.phase) || version !== call.turns.length)
     throw fault(409, 'Cuộc gọi đã thay đổi.')
+  // “Còn nghe” không phải câu trả lời cho câu hỏi sức khỏe, nên đọc lại câu hỏi đó.
+  if (asking && !data.tapped && !data.draft && onlyPresence(text)) {
+    await mutate('signal', [id, { kind: 'heard' }])
+    return { ...call, repeat: true }
+  }
   // Ưu tiên hồ sơ che danh tính tối thiểu từ RAM của phiên gọi (R1 -> G3) nếu đang có trong RAM
   const ramPkg = tokens.getCallSession(id)
   const redactTarget = ramPkg?.redactProfile || person
@@ -252,6 +264,15 @@ async function processTurn(id, data) {
   return res
 }
 
+// Nhịp kết nối đều đặn không đổi dữ liệu trên màn hình nên không xóa bộ nhớ đệm.
+async function sendSignal(id, data) {
+  const beat = data.kind === 'beat'
+  // Đang nói dở một câu có dấu hiệu khẩn thì báo ngay, không chờ xem người bệnh có nói tiếp không.
+  if (data.kind === 'cut' && typeof data.words === 'string' && screen(data.words) === 'urgent')
+    return { call: await processTurn(id, { text: data.words, version: data.version }) }
+  return beat ? write('signal', [id, data]) : mutate('signal', [id, data], true)
+}
+
 async function receive(req, limit) {
   const chunks = []
   let size = 0
@@ -283,6 +304,7 @@ for (const name of [
   'prescription.js',
   'wellness.js',
   'voice-client.js',
+  'call-monitor.js',
   'style.css',
   'logo.svg',
 ]) {
@@ -309,7 +331,7 @@ for (const set of ['latin', 'vietnamese'])
     ),
   ])
 const iconNames =
-  'LayoutDashboard Inbox Users PhoneCall History Settings CircleHelp Bell CalendarDays ChevronDown ChevronRight ChevronLeft ChevronsLeft ChevronRight Hospital PhoneOutgoing PhoneIncoming PhoneOff Siren Clock3 CircleCheckBig Headphones Search ListFilter SlidersHorizontal X Plus Play Pause Volume2 VolumeX Mic Send Check CheckCheck UserRoundCheck ClipboardList FileText Timer Activity HeartPulse Ellipsis Menu Phone RefreshCw ArrowLeft ArrowRight AudioLines Radio MessageSquareText CircleAlert TriangleAlert Pill CalendarClock BadgeCheck PhoneForwarded Eye PanelLeft ShieldCheck UserRound ArrowUpRight Stethoscope FlaskConical Maximize2 SquareArrowOutUpRight NotebookText ClipboardCheck ClockAlert ListChecks Video'.split(
+  'LayoutDashboard Inbox Users PhoneCall History Settings CircleHelp Bell CalendarDays ChevronDown ChevronRight ChevronLeft ChevronsLeft ChevronRight Hospital PhoneOutgoing PhoneIncoming PhoneOff MicOff WifiOff Siren Clock3 CircleCheckBig Headphones Search ListFilter SlidersHorizontal X Plus Play Pause Volume2 VolumeX Mic Send Check CheckCheck UserRoundCheck ClipboardList FileText Timer Activity HeartPulse Ellipsis Menu Phone RefreshCw ArrowLeft ArrowRight AudioLines Radio MessageSquareText CircleAlert TriangleAlert Pill CalendarClock BadgeCheck PhoneForwarded Eye PanelLeft ShieldCheck UserRound ArrowUpRight Stethoscope FlaskConical Maximize2 SquareArrowOutUpRight NotebookText ClipboardCheck ClockAlert ListChecks Video'.split(
     ' ',
   )
 const svg = Object.fromEntries(
@@ -690,6 +712,8 @@ const server = http.createServer(async (req, res) => {
           const item = await write('getCase', [data.caseId])
           if (!item?.quote) throw fault(404, 'Không tìm thấy lời kể của ca.')
           textToSpeak = item.quote
+        } else if (data.check === true) {
+          textToSpeak = CHECK_PROMPT
         } else {
           if (!Number.isSafeInteger(data.callId)) throw fault(400, 'Thiếu mã cuộc gọi.')
           const c = await write('getCall', [data.callId])
@@ -1291,7 +1315,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const m = url.match(
-        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|ack|note|close|dispatch-115|ai-review)$/,
+        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|signal|hold|take|ack|note|close|dispatch-115|ai-review)$/,
       )
       if (m) {
         const id = Number(m[2])
@@ -1304,6 +1328,10 @@ const server = http.createServer(async (req, res) => {
             tokens.closeCallSession(id)
             return send(200, out, '/api/calls/end')
           }
+          case 'calls/signal':
+            return send(200, await sendSignal(id, data), '/api/calls/signal')
+          case 'calls/hold':
+            return send(200, await mutate('holdTurn', [id, data.text], true), '/api/calls/hold')
           case 'calls/no-answer': {
             const out = await mutate('noAnswer', [id])
             emergencyVault.releaseCall(id)
@@ -1401,7 +1429,7 @@ server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '12
   if (voice.info().tts && process.env.CARELOOP_TEST !== '1' && env.CARELOOP_PREWARM_TTS !== '0') {
     ;(async () => {
       const region = voice.info().defaultRegion || 'female_north'
-      const phrases = [...APPROVED_FILLERS, greeting, callback]
+      const phrases = [...APPROVED_FILLERS, CHECK_PROMPT, greeting, callback]
       for (const phrase of phrases) {
         if (!server.listening) break
         try {

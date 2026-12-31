@@ -252,7 +252,7 @@ export function riskActions(db) {
     ).map((r) => r.id)
     if (fresh.length) return fresh
     return all(
-      `SELECT person FROM risk_state WHERE checked<? AND level!='unknown' ORDER BY checked LIMIT ${limit}`,
+      `SELECT person FROM risk_state WHERE checked=0 OR (checked<? AND level!='unknown') ORDER BY checked LIMIT ${limit}`,
       now - RECHECK,
     ).map((r) => r.person)
   }

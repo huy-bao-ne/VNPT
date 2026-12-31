@@ -91,6 +91,27 @@ Mở cổng bác sĩ và điện thoại người bệnh ở hai cửa sổ cạ
 
 Thông báo và liên hệ 115 đều là mô phỏng. Tiêu chí là bản nháp và [cần chuyên gia y tế thẩm định](datasets/RISK.md) trước khi dùng với bệnh nhân thật.
 
+### Demo mất phản hồi giữa cuộc gọi
+
+Mở `/doctor` và `/patient?person=9` ở hai cửa sổ. Nên cấu hình VNPT SmartVoice để dùng rảnh tay. Khi chưa có, trang gọi vẫn theo dõi qua thao tác chạm và gõ chữ.
+
+1. **Người bệnh** · Nhận cuộc gọi, xác minh **1957**, bật **trò chuyện rảnh tay** rồi nói “Bác đang thấy đau ngực, khó thở quá cháu ơi”.
+2. **Bác sĩ** · Thanh đỏ báo ca khẩn ngay, không chờ đo im lặng.
+3. **Người bệnh** · Im lặng. Sau khoảng 5 giây, trợ lý hỏi “Bác ơi, bác còn nghe cháu nói không ạ?”. Tiếp tục im lặng thêm 8 giây.
+4. **Bác sĩ** · Thanh đỏ thêm giờ mất phản hồi, nguyên nhân và trạng thái gọi lại. Mở ca để xem lời cuối, micro, kết nối gần nhất và lịch sử cảnh báo.
+5. **Người bệnh** · Sau 10 giây, máy đổ chuông gọi lại. Nghe máy và xác minh, cổng bác sĩ báo đã liên lạc lại được.
+
+| Tình huống | Hệ thống làm |
+| --- | --- |
+| Đang nói rồi ngừng khi chưa hết câu | Hỏi còn nghe máy không, giữ phần đã nghe để ghép với câu tiếp theo |
+| Báo dấu hiệu nguy hiểm rồi mất phản hồi | Giữ ca khẩn, báo thêm cho bác sĩ, xếp gọi lại sớm |
+| Im lặng ở cuộc gọi thường | Hỏi lại hai lần rồi mới dừng, sau đó gọi lại |
+| Micro bị chặn, tắt tiếng hoặc bị rút | Báo lỗi thiết bị cho hai bên và chuyển sang nút bấm |
+| Mất Internet hoặc đóng trang | Máy chủ tự nhận ra khi hết tín hiệu, xếp gọi lại. Câu chưa gửi được gửi bù khi có mạng |
+| Người bệnh gác máy | Ghi nhận kết thúc, ca đang mở giữ nguyên |
+
+Tự gọi lại là mô phỏng trên trang web, không gọi ra số điện thoại. Quá số lần gọi, hệ thống mở ca hoặc nhắc bác sĩ liên hệ trực tiếp. Quản trị viên đổi các ngưỡng ở **Ca trực & Đầu số**. Đây là số của bản thử, [cần chuyên gia y tế thẩm định](datasets/RISK.md#ngưỡng-giám-sát-cuộc-gọi).
+
 ### Theo dõi quá tải với vai quản trị viên
 
 1. Mở **Cổng quản trị viên** ở `/admin`, có thể đặt cạnh cửa sổ của bác sĩ.
@@ -105,10 +126,10 @@ Thông báo và liên hệ 115 đều là mô phỏng. Tiêu chí là bản nhá
 | Cuộc gọi nhỡ | Chọn **Không bắt máy** rồi **Gọi lại phòng khám**. | Hệ thống yêu cầu xác minh lại trước khi tiếp tục. |
 | Triệu chứng nhẹ | “Tôi hơi mệt.” | Trợ lý hỏi thêm về thời điểm và diễn biến. |
 | Tình trạng nặng hơn | “Hôm nay tôi mệt hơn hôm qua nhiều.” | Kiểm tra mức ưu tiên và lý do mở ca trên cổng. |
-| Khẩn cấp hoặc mất phản hồi | Trong mô phỏng, bấm **phím 5** hoặc nói “Tôi đau ngực và khó thở”. | Ca khẩn xuất hiện ngay. Trong demo cục bộ, nếu chưa ai nhận ca và không có phản hồi tiếp theo, kiểm tra nhật ký sau 45 giây. |
+| Khẩn cấp hoặc mất phản hồi | Bấm **phím 5** hoặc nói “Tôi đau ngực và khó thở”, rồi để yên máy. | Ca khẩn xuất hiện ngay, sau đó trợ lý hỏi lại và cổng bác sĩ báo mất phản hồi. |
 | Tư vấn sức khỏe | Chọn **Hỏi về sức khỏe**, hỏi “Đau đầu mấy hôm nay có phải do trời lạnh?” | Trợ lý hỏi về dấu hiệu nguy hiểm trước khi hướng dẫn bước tiếp theo và tránh kết luận nguyên nhân. |
 
-Mốc 45 giây tính từ lượt phản hồi trên máy chủ. Bộ đếm nằm trong bộ nhớ của tiến trình demo. Im lặng chỉ là tín hiệu cần kiểm tra liên lạc, không đủ để kết luận người bệnh ngất.
+Cửa sổ **Mô phỏng cuộc gọi** của bác sĩ không có micro và nhịp kết nối, nên vẫn dùng mốc minh họa 45 giây trong demo cục bộ. Im lặng chỉ là tín hiệu cần kiểm tra liên lạc, không đủ để kết luận người bệnh ngất.
 
 ## Thử giọng nói
 
@@ -188,10 +209,10 @@ flowchart TD
 
 | Thành phần | Điểm bắt đầu |
 | --- | --- |
-| Giao diện | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) |
+| Giao diện | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js) |
 | Máy chủ | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml) |
 | Hội thoại | [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js) |
-| Nghiệp vụ | [Lịch gọi](src/clinical/scheduler.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
+| Nghiệp vụ | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
 | Dịch vụ | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js) |
 | Vận hành | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Kiểm thử tự động](tests/) |
 
@@ -208,6 +229,7 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm test` | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp. |
 | `npm run test:eval` | Đánh giá các kịch bản trên bộ dữ liệu mẫu. |
 | `npm run test:ui` | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt. |
+| `npm run test:calls` | Chạy sáu tình huống mất liên lạc trên trình duyệt với micro giả lập. |
 | `npm run test:load` | Đo tải ứng dụng cục bộ trong môi trường thử riêng. |
 | `npm run test:smartbot` | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật. |
 | `npm run test:vnpt` | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật. |

@@ -372,6 +372,15 @@ export function renderRosterPage(ctx, helpers) {
             <label>Bác sĩ trực chính (nhận ca S4/S5)<input name="primaryDoctor" value="${esc(r.primaryDoctor || '')}" required maxlength="80"></label>
             <label>Bác sĩ dự phòng<input name="backupDoctor" value="${esc(r.backupDoctor || '')}" required maxlength="80"></label>
             <label>Chuyển ca khẩn cho dự phòng sau (giây)<input name="backupEscalateSec" type="number" min="15" max="300" step="1" value="${esc(r.backupEscalateSec || 45)}" required></label>
+            <fieldset class="monitor-form"><legend>Giám sát cuộc gọi trên web</legend>
+              <p>Ngưỡng bản thử, cần chuyên gia y tế thẩm định trước khi dùng thật. Cảnh báo khẩn luôn gửi ngay, không chờ các mốc này.</p>
+              ${ctx.monitor
+                .map(
+                  (m) =>
+                    `<label>${esc(m.label)} ${m.key === 'callbackMax' ? '(lần)' : '(giây)'}<input name="${m.key}" type="number" min="${m.min}" max="${m.max}" step="1" value="${m.value}" required></label>`,
+                )
+                .join('')}
+            </fieldset>
             <label>Trạm y tế phối hợp địa bàn<input name="healthStation" value="${esc(r.healthStation || '')}" required maxlength="80"></label>
             <label>Đường dây nóng bệnh viện<input name="hospitalHotline" value="${esc(r.hospitalHotline || '')}" required maxlength="40"></label>
             <button class="btn primary wide" type="submit">${icon('Check', 17)} Lưu cấu hình ca trực</button>

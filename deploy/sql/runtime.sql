@@ -35,6 +35,24 @@ CREATE TABLE IF NOT EXISTS calls(
     );
     CREATE UNIQUE INDEX IF NOT EXISTS risk_task_once ON risk_tasks(person,kind) WHERE status IN ('open','proposed','accepted');
 
+    -- Giám sát cuộc gọi trên web: tình trạng gần nhất, nhật ký và hàng đợi gọi lại
+    CREATE TABLE IF NOT EXISTS call_watch(
+      callId BIGINT PRIMARY KEY,person BIGINT NOT NULL,caseId BIGINT,status TEXT NOT NULL,mic TEXT NOT NULL,reason TEXT,
+      words TEXT,started BIGINT NOT NULL,seen BIGINT NOT NULL,asked BIGINT,lost BIGINT
+    );
+    CREATE INDEX IF NOT EXISTS call_watch_live ON call_watch(status,seen);
+    CREATE INDEX IF NOT EXISTS call_watch_case ON call_watch(caseId);
+    CREATE TABLE IF NOT EXISTS call_log(
+      id BIGSERIAL PRIMARY KEY,callId BIGINT NOT NULL,person BIGINT NOT NULL,caseId BIGINT,at BIGINT NOT NULL,kind TEXT NOT NULL,note TEXT
+    );
+    CREATE INDEX IF NOT EXISTS call_log_call ON call_log(callId,id);
+    CREATE TABLE IF NOT EXISTS callbacks(
+      id BIGSERIAL PRIMARY KEY,person BIGINT NOT NULL,callId BIGINT NOT NULL,caseId BIGINT,ring BIGINT,reason TEXT,urgent BIGINT NOT NULL,
+      status TEXT NOT NULL,attempts BIGINT NOT NULL,due BIGINT NOT NULL,created BIGINT NOT NULL,updated BIGINT NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS callback_once ON callbacks(person) WHERE status IN ('queued','ringing');
+    CREATE INDEX IF NOT EXISTS callback_case ON callbacks(caseId);
+
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
       id BIGSERIAL PRIMARY KEY,name TEXT,year BIGINT,sex TEXT,med TEXT,daily BIGINT,days BIGINT,
@@ -146,7 +164,7 @@ CREATE OR REPLACE FUNCTION notify_change() RETURNS trigger LANGUAGE plpgsql AS $
  BEGIN UPDATE changes SET v=v+1 WHERE id=1; RETURN NULL; END $$;
 DO $$ DECLARE tab text;
 BEGIN
- FOREACH tab IN ARRAY ARRAY['wellness','calls','cases','events','readings','d3_keys','clinical_protocols','clinical_config','vnpt_logs','people','risk_log','risk_tasks'] LOOP
+ FOREACH tab IN ARRAY ARRAY['wellness','calls','cases','events','readings','d3_keys','clinical_protocols','clinical_config','vnpt_logs','people','risk_log','risk_tasks','call_log','callbacks'] LOOP
  EXECUTE format('CREATE OR REPLACE TRIGGER invalidate AFTER INSERT OR UPDATE OR DELETE ON %I FOR EACH STATEMENT EXECUTE FUNCTION notify_change()',tab);
  END LOOP;
 END $$;

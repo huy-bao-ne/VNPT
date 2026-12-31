@@ -7,6 +7,10 @@ export const APPROVED_FILLERS = [
   'Vâng ạ, bác chờ cháu đối chiếu một chút nhé.',
 ]
 
+// Câu dừng ở từ nối, như “bác đang đau ngực và…”, cho thấy người bệnh ngừng khi chưa nói xong.
+const CUT_RE =
+  /(?:\.{2,}|…|(?:^|\s)(?:nhưng|nhưng mà|thì|và|với lại|vì|tại|nên|hoặc|hay là|ngoài ra|hơn nữa|bị|đang|rất|của|là)\.?)\s*$/i
+export const isUnfinished = (text) => CUT_RE.test(String(text || '').normalize('NFC'))
 const UNFINISHED_RE =
   /(?:\.{2,}|…|\b(?:nhung|ma|thi|voi lai|voi ca|voi|tai vi|boi vi|nen|hoac|hay la|ngoai ra|hon nua|con))\s*$/i
 
@@ -46,6 +50,16 @@ export function wav(samples) {
   view.setUint32(40, samples.length * 2, true)
   samples.forEach((s, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true))
   return buffer
+}
+const unclear = (message) => Object.assign(Error(message), { code: 'unclear' })
+// Lỗi thiết bị cần báo rõ, vì micro hỏng không có nghĩa là người bệnh im lặng.
+const MIC_ERRORS = {
+  NotAllowedError: 'denied',
+  SecurityError: 'denied',
+  NotFoundError: 'missing',
+  OverconstrainedError: 'missing',
+  NotReadableError: 'lost',
+  AbortError: 'lost',
 }
 async function checked(response) {
   if (!response.ok) throw Error((await response.json()).error)
@@ -99,7 +113,8 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
   async function finish(chunks) {
     if (signal.aborted) return
     release()
-    if (session && !spoke) return onError('Chưa nghe rõ. Bác có thể bật lại chế độ rảnh tay.')
+    if (session && !spoke)
+      return onError('Chưa nghe rõ. Bác có thể bật lại chế độ rảnh tay.', 'idle')
     status(
       recordOptions.local === 'yes'
         ? 'Đang xử lý âm thanh cục bộ…'
@@ -108,9 +123,9 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
     try {
       const ctx = new OfflineAudioContext(1, 1, 16000)
       const audio = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
-      if (audio.length < 3200) throw Error('Câu quá ngắn. Hãy thử lại.')
+      if (audio.length < 3200) throw unclear('Câu quá ngắn. Hãy thử lại.')
       const offset = Math.floor(trimMs * 16)
-      if (audio.length - offset < 3200) throw Error('Chưa nghe rõ. Bác thử nói lại nhé.')
+      if (audio.length - offset < 3200) throw unclear('Chưa nghe rõ. Bác thử nói lại nhé.')
       const body = wav(
         audio.getChannelData(0).subarray(offset, Math.min(offset + 480000, Math.ceil(endMs * 16))),
       )
@@ -134,7 +149,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
       const { transcript, recording } = await r.json()
       if (!signal.aborted) onText(transcript, recording, { interruptedDraft })
     } catch (e) {
-      if (!signal.aborted) onError(e.message)
+      if (!signal.aborted) onError(e.message, e.code)
     }
   }
   async function start() {
@@ -151,6 +166,12 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
           },
         }))
       if (signal.aborted) return release()
+      recordOptions.onMic?.('on')
+      for (const t of stream.getAudioTracks()) {
+        t.onmute = () => recordOptions.onMic?.('muted')
+        t.onunmute = () => recordOptions.onMic?.('on')
+        t.onended = () => recordOptions.onMic?.('lost')
+      }
       if (stopRequested) {
         release()
         onError('Chưa ghi âm. Bấm lại để nói.')
@@ -158,7 +179,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
       }
       if (session) {
         if (!stream.getAudioTracks().some((t) => t.readyState === 'live'))
-          throw Error('Micro đã ngắt.')
+          throw Object.assign(Error('Micro đã ngắt.'), { name: 'AbortError' })
         session.stream = stream
         stream.getAudioTracks().forEach((t) => {
           t.enabled = !(session.speaker && recordOptions.isSpeaking?.())
@@ -218,9 +239,10 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                   stream.getAudioTracks().forEach((t) => {
                     t.enabled = true
                   })
+                // Có bộ giám sát cuộc gọi thì nó hỏi lại, micro cứ tiếp tục nghe.
                 idleTimer = setTimeout(() => {
                   if (!spoke && !signal.aborted) stop()
-                }, 15000)
+                }, recordOptions.idleMs ?? 15000)
                 if (recordOptions.isSpeaking) status('Đến lượt bác nói · Tự gửi khi bác ngừng nói')
               }
               // Lower playback briefly before accepting an interruption. Echo should
@@ -250,6 +272,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                   clearTimeout(timer)
                   timer = setTimeout(stop, Math.max(1, 29500 - (now - firstVoice)))
                   status('Đang nghe bác nói…')
+                  recordOptions.onVoice?.()
                 }
                 spoke = true
                 if (draftActive) {
@@ -296,9 +319,10 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
               : 'Đang ghi âm · Bấm micro để gửi đến VNPT (tối đa 30 giây).',
       )
       timer = setTimeout(stop, session && recordOptions.isSpeaking ? 90000 : 29500)
-    } catch {
+    } catch (e) {
       if (signal.aborted) return release()
       abort()
+      if (MIC_ERRORS[e?.name]) recordOptions.onMic?.(MIC_ERRORS[e.name])
       onError('Không mở được micro. Kiểm tra quyền trình duyệt.')
     }
   }
@@ -356,9 +380,11 @@ export function playVoice(target, done, failed, options = {}) {
     if (!controller.signal.aborted) failed('Trình duyệt không phát được âm thanh.')
   }
   const payload = {
-    ...(target.caseId
-      ? { caseId: target.caseId }
-      : { callId: target.id, version: target.turns.length }),
+    ...(target.check
+      ? { check: true }
+      : target.caseId
+        ? { caseId: target.caseId }
+        : { callId: target.id, version: target.turns.length }),
     ...(options.region ? { region: options.region } : {}),
     ...(options.speed ? { speed: options.speed } : {}),
   }

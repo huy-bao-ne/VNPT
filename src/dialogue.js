@@ -142,6 +142,10 @@ export function parsePillCount(line) {
   return null
 }
 
+export function urgentIssue(text) {
+  const { symptoms, bp } = inspect(text)
+  return classifyUrgentIssue(symptoms, bp)
+}
 function classifyUrgentIssue(symptoms, bp) {
   if (symptoms.includes('huyet ap nguy kich') && bp)
     return bp.dia === null

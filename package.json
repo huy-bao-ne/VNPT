@@ -10,6 +10,7 @@
     "test": "node --test tests/*.test.js",
     "test:eval": "node --test tests/evaluation.test.js",
     "test:ui": "node tests/browser.js",
+    "test:calls": "node tests/calls-ui.js",
     "test:load": "node tests/load.js",
     "format": "prettier --write src web tests server.js deploy/config.js",
     "test:cluster": "node tests/cluster.js",

@@ -14,6 +14,13 @@ import { buildSummary, verifySummary } from './summary.js'
 import { scheduleReader } from './clinical/schedule-reader.js'
 import { RISK_LEVELS, classifyRisk, directionOf, riskCriteria, riskTrend } from './clinical/risk.js'
 import { readRiskInputs } from './clinical/risk-data.js'
+import {
+  MONITOR_SETTINGS,
+  REASONS,
+  lastWords,
+  micLabel,
+  monitorSettings,
+} from './clinical/call-monitor.js'
 import { lookup } from './knowledge.js'
 
 // Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
@@ -94,6 +101,7 @@ export function createViews(db) {
     const enriched = attachSummary(item)
     return {
       item: enriched,
+      contact: contact(item),
       person: getPerson(item.person),
       events: all('SELECT * FROM events WHERE caseId=? ORDER BY id DESC LIMIT 100', id),
       notifications: all(
@@ -327,7 +335,7 @@ export function createViews(db) {
       `SELECT at,action,note,caseId,before_level,after_level,reason,source FROM risk_log WHERE person=?
        UNION ALL
        SELECT e.at,e.action,e.note,e.caseId,NULL,NULL,NULL,NULL FROM events e JOIN cases c ON c.id=e.caseId
-       WHERE c.person=? AND e.action IN ('raise','repeat','ack','take','backup','dispatch_115','manual','confirm')
+       WHERE c.person=? AND (e.action LIKE 'call\\_%' ESCAPE '\\' OR e.action IN ('raise','repeat','ack','take','backup','dispatch_115','manual','confirm','response_timeout'))
        ORDER BY at DESC LIMIT 30`,
       id,
       id,
@@ -339,6 +347,53 @@ export function createViews(db) {
       to: r.after_level,
     }))
   }
+  const callbackOf = (where, ...args) => {
+    const c = one(
+      `SELECT id,status,attempts,due,updated,urgent,ring FROM callbacks WHERE ${where} ORDER BY id DESC LIMIT 1`,
+      ...args,
+    )
+    return c ? { ...c, max: settings().callbackMax } : null
+  }
+  const settings = () => monitorSettings(all('SELECT key,value FROM clinical_config'))
+  // Tình trạng liên lạc gần nhất với người bệnh của một ca. Ca không có cuộc gọi được giám sát thì để trống.
+  function contact(c) {
+    const watches = all('SELECT * FROM call_watch WHERE caseId=? ORDER BY callId DESC', c.id)
+    if (!watches.length) return null
+    const w = watches[0]
+    const lost = watches.find((x) => x.lost)
+    const from = lost || w
+    const call = one('SELECT turns FROM calls WHERE id=?', from.callId)
+    return {
+      callId: w.callId,
+      status: w.status,
+      lostAt: lost?.lost || null,
+      reason: lost ? REASONS[lost.reason] || REASONS.offline : null,
+      words: from.words || lastWords(JSON.parse(call.turns)) || c.quote,
+      mic: micLabel(w.mic),
+      micOk: ['on', 'unused'].includes(w.mic),
+      seen: w.seen,
+      callback: callbackOf('caseId=?', c.id),
+      history: all(
+        `SELECT at,action,note FROM events WHERE caseId=? AND (action LIKE 'call\\_%' ESCAPE '\\'
+         OR action IN ('open','alert','raise','repeat','backup','ack','take','manual','confirm'))
+         ORDER BY id DESC LIMIT 30`,
+        c.id,
+      ),
+    }
+  }
+  // Hàng đợi gọi lại sau khi cuộc gọi bị gián đoạn.
+  function callbackQueue() {
+    const open = "status IN ('queued','ringing')"
+    return {
+      total: count('callbacks WHERE ' + open),
+      items: all(
+        `SELECT b.id,b.person,b.caseId,b.reason,b.urgent,b.status,b.attempts,b.due,p.name
+         FROM callbacks b JOIN people p ON p.id=b.person WHERE b.${open}
+         ORDER BY b.urgent DESC,b.due LIMIT 4`,
+      ).map((c) => ({ ...c, reason: REASONS[c.reason] })),
+    }
+  }
+
   // Ca khẩn chưa ai tiếp nhận, kèm mốc sẽ chuyển người trực dự phòng.
   function alerts() {
     const cfg = Object.fromEntries(
@@ -357,17 +412,32 @@ export function createViews(db) {
         `SELECT c.id,c.person,c.issue,c.created,p.name,${last('raise')} AS raised,
          ${last('backup')} AS backup,${last('ack')} AS ack
          FROM cases c JOIN people p ON p.id=c.person WHERE c.priority=0 AND c.status='new'
-         ORDER BY c.deadline,c.id LIMIT 5`,
+         ORDER BY (SELECT count(*) FROM call_watch w WHERE w.caseId=c.id AND w.status='lost') DESC,
+         c.deadline,c.id LIMIT 5`,
       ).map(({ raised, ...c }) => {
         const since = raised || c.created
+        const w = one(
+          "SELECT lost,reason FROM call_watch WHERE caseId=? AND status='lost' ORDER BY callId DESC LIMIT 1",
+          c.id,
+        )
         return {
           ...c,
+          lostAt: w?.lost || null,
+          lostWhy: w ? REASONS[w.reason] : null,
+          callback: w ? callbackOf('caseId=?', c.id) : null,
           since,
           backupAt: since + wait,
           backup: c.backup >= since,
           ack: c.ack >= since,
         }
       }),
+      // Mất liên lạc trong 10 phút qua ở mọi ca còn mở, kể cả ca bác sĩ đã nhận.
+      lost: all(
+        `SELECT w.callId,w.caseId,w.lost,w.reason,p.name FROM call_watch w
+         JOIN people p ON p.id=w.person JOIN cases c ON c.id=w.caseId
+         WHERE w.status='lost' AND w.lost>? AND c.status!='closed' ORDER BY w.lost DESC LIMIT 5`,
+        Date.now() - 600000,
+      ).map((w) => ({ ...w, reason: REASONS[w.reason] })),
     }
   }
   // Việc hệ thống đã làm và đề xuất đang chờ bác sĩ trên trang tổng quan.
@@ -377,6 +447,7 @@ export function createViews(db) {
       proposed: tasks('checkin', 'proposed'),
       planned: tasks('checkin', 'accepted'),
       collect: tasks('collect', 'open'),
+      callbacks: callbackQueue(),
       proposals: all(
         `SELECT t.id,t.person,t.due,t.reason,p.name FROM risk_tasks t JOIN people p ON p.id=t.person
          WHERE t.kind='checkin' AND t.status='proposed' ORDER BY t.due,t.id LIMIT 3`,
@@ -397,7 +468,15 @@ export function createViews(db) {
     const roster = Object.fromEntries(
       all('SELECT key,value FROM clinical_config').map((r) => [r.key, r.value]),
     )
-    return { protocols, roster, risk: riskCriteria() }
+    const values = settings()
+    const monitor = Object.entries(MONITOR_SETTINGS).map(([key, [, min, max, label]]) => ({
+      key,
+      label,
+      min,
+      max,
+      value: values[key],
+    }))
+    return { protocols, roster, monitor, risk: riskCriteria() }
   }
 
   function vault() {
@@ -487,7 +566,7 @@ export function createViews(db) {
       const person = people.find((p) => p.id === Number(params.person)) || people[0]
       const calls = person
         ? all(
-            "SELECT id,person,created,phase,parent FROM calls WHERE person=? AND phase IN ('verify','ask','clarify','follow','count','callback') ORDER BY id DESC LIMIT 1",
+            "SELECT id,person,created,phase,parent,(SELECT max(b.id) FROM callbacks b WHERE b.ring=calls.id) AS callback FROM calls WHERE person=? AND phase IN ('verify','ask','clarify','follow','count','callback') ORDER BY id DESC LIMIT 1",
             person.id,
           )
         : []
@@ -498,6 +577,7 @@ export function createViews(db) {
         people,
         calls,
         missedId: latest?.phase === 'missed' ? latest.id : null,
+        monitor: settings(),
         revision: revision(),
         voiceBrandname: one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")?.value,
       }
@@ -637,7 +717,7 @@ export function createViews(db) {
     const handoffFilter = `c.status!='closed' AND (
       c.issue IN ('Đề nghị gọi lại','Cần tư vấn chuyên môn','Hỗ trợ tái khám')
       OR COALESCE(c.detail,'') LIKE '%chưa được hỗ trợ%'
-      OR ${callbackPhase} IN ('pending','missed','failed','case','ended'))`
+      OR ${callbackPhase} IN ('pending','missed','failed','case','ended','dropped'))`
     const handoffRows = all(
       `SELECT c.id,c.person,c.issue,c.quote,c.priority,c.status,c.created,c.detail,
         ${callbackPhase} AS callPhase FROM cases c WHERE ${handoffFilter}
@@ -701,7 +781,7 @@ export function createViews(db) {
         reason:
           row.callPhase === 'pending'
             ? 'Người bệnh báo chưa được hỗ trợ'
-            : ['missed', 'failed', 'case', 'ended'].includes(row.callPhase)
+            : ['missed', 'failed', 'case', 'ended', 'dropped'].includes(row.callPhase)
               ? 'Gọi lại chưa xác nhận được kết quả'
               : row.issue === 'Cần tư vấn chuyên môn'
                 ? 'Hỏi vượt quyền AI (đổi liều / chẩn đoán) — cần bác sĩ tư vấn'

@@ -11,6 +11,7 @@ import { DEFAULT_PROTOCOLS, DEFAULT_ROSTER } from './clinical/governance.js'
 import { active } from './clinical/phases.js'
 import { caseCode, caseWriter } from './clinical/cases.js'
 import { riskActions } from './clinical/risk-actions.js'
+import { callMonitor, MONITOR_SETTINGS } from './clinical/call-monitor.js'
 
 export const people = PROFILES_60
 export { active }
@@ -91,14 +92,31 @@ export function sweepRisk(db, now = Date.now()) {
   }
 }
 
-// Việc chạy mỗi giây. Cảnh báo khẩn luôn chạy trước và không bị lỗi của phần rà soát chặn lại.
+// Tìm cuộc gọi mất tín hiệu và thực hiện các lượt gọi lại đã đến hạn.
+export function sweepCalls(db, now = Date.now()) {
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    callMonitor(db).sweep(now)
+    flushOutbox(db, now)
+    db.exec('COMMIT')
+  } catch (e) {
+    db.exec('ROLLBACK')
+    throw e
+  }
+}
+
+// Việc chạy mỗi giây. Cảnh báo khẩn luôn chạy trước và không bị lỗi của các phần rà soát chặn lại.
 export function tick(db) {
   escalate(db)
-  try {
-    sweepRisk(db)
-  } catch (e) {
-    console.error('Rà soát nguy cơ chưa chạy được:', e.message)
-  }
+  for (const [name, sweep] of [
+    ['cuộc gọi', sweepCalls],
+    ['nguy cơ', sweepRisk],
+  ])
+    try {
+      sweep(db)
+    } catch (e) {
+      console.error(`Rà soát ${name} chưa chạy được:`, e.message)
+    }
 }
 
 export function flushOutbox(db, now = Date.now()) {
@@ -166,6 +184,21 @@ export function flushOutbox(db, now = Date.now()) {
         null,
         1,
         `${caseCode(job.refId)} cần bác sĩ can thiệp: ${data.reason}.`,
+      )
+    } else if (['call.lost', 'call.mic', 'callback.failed'].includes(job.topic)) {
+      const text = {
+        'call.lost': `mất phản hồi, ${data.cause}. Chưa rõ nguyên nhân. Hệ thống đang gọi lại.`,
+        'call.mic': `không nghe được người bệnh. ${data.mic}.`,
+        'callback.failed': `đã tự gọi lại ${data.attempts} lần chưa được. Cần liên hệ trực tiếp.`,
+      }[job.topic]
+      notify.run(
+        now,
+        'Giám sát cuộc gọi',
+        roster.primaryDoctor,
+        job.refId,
+        data.callId || null,
+        1,
+        `${caseCode(job.refId)}: ${text}`,
       )
     } else if (job.topic === 's1.sms_reminder') {
       notify.run(
@@ -312,6 +345,24 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     );
     CREATE UNIQUE INDEX IF NOT EXISTS risk_task_once ON risk_tasks(person,kind) WHERE status IN ('open','proposed','accepted');
 
+    -- Giám sát cuộc gọi trên web: tình trạng gần nhất, nhật ký và hàng đợi gọi lại
+    CREATE TABLE IF NOT EXISTS call_watch(
+      callId INTEGER PRIMARY KEY,person INTEGER NOT NULL,caseId INTEGER,status TEXT NOT NULL,mic TEXT NOT NULL,reason TEXT,
+      words TEXT,started INTEGER NOT NULL,seen INTEGER NOT NULL,asked INTEGER,lost INTEGER
+    );
+    CREATE INDEX IF NOT EXISTS call_watch_live ON call_watch(status,seen);
+    CREATE INDEX IF NOT EXISTS call_watch_case ON call_watch(caseId);
+    CREATE TABLE IF NOT EXISTS call_log(
+      id INTEGER PRIMARY KEY,callId INTEGER NOT NULL,person INTEGER NOT NULL,caseId INTEGER,at INTEGER NOT NULL,kind TEXT NOT NULL,note TEXT
+    );
+    CREATE INDEX IF NOT EXISTS call_log_call ON call_log(callId,id);
+    CREATE TABLE IF NOT EXISTS callbacks(
+      id INTEGER PRIMARY KEY,person INTEGER NOT NULL,callId INTEGER NOT NULL,caseId INTEGER,ring INTEGER,reason TEXT,urgent INTEGER NOT NULL,
+      status TEXT NOT NULL,attempts INTEGER NOT NULL,due INTEGER NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS callback_once ON callbacks(person) WHERE status IN ('queued','ringing');
+    CREATE INDEX IF NOT EXISTS callback_case ON callbacks(caseId);
+
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
       id INTEGER PRIMARY KEY,name TEXT,year INTEGER,sex TEXT,med TEXT,daily INTEGER,days INTEGER,
@@ -424,6 +475,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE TRIGGER IF NOT EXISTS change_cfg AFTER INSERT ON clinical_config BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_risk_log AFTER INSERT ON risk_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS risk_task_edit AFTER UPDATE ON risk_tasks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS new_call_log AFTER INSERT ON call_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS callback_add AFTER INSERT ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS callback_edit AFTER UPDATE ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_vnpt_log AFTER INSERT ON vnpt_logs BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     `)
   if (!connection) {
@@ -570,6 +624,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   const cases = caseWriter(db)
   const enqueueOutbox = cases.enqueue
   const risks = riskActions(db)
+  const monitor = callMonitor(db)
   // Tính lại mức nguy cơ ngay trong giao dịch vừa ghi. Lỗi ở đây chỉ hủy phần tính lại,
   // không được làm mất cuộc gọi hay ca khẩn vừa mở, và lượt rà soát sau sẽ làm bù.
   function settle(person, now, source) {
@@ -660,6 +715,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     expect(getCase(id)?.status === 'taken', 'Ca chưa được nhận hoặc đã đóng.', 409)
     run("UPDATE cases SET status='closed',closed=? WHERE id=?", now, id)
     event(id, now, action, note)
+    monitor.caseClosed(id, now)
     run(
       "UPDATE calls SET phase='ended' WHERE parent=? AND phase IN ('verify','callback','clarify')",
       id,
@@ -824,6 +880,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       }
       const p = profile(person)
       expect(Number.isInteger(person) && !!p)
+      monitor.makeWay(person, clock())
       const ongoing = one(
         "SELECT id FROM calls WHERE person=? AND phase IN ('verify','ask','clarify','follow','count','callback') ORDER BY id DESC LIMIT 1",
         person,
@@ -874,6 +931,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       text = text.trim()
       const now = clock(),
         p = profile(c.person)
+      const asked = { ...c, turns: [...c.turns] }
 
       let readingStatus = null
       if (c.phase !== 'verify') {
@@ -976,6 +1034,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         JSON.stringify(c.turns),
         id,
       )
+      monitor.answered(asked, next.phase, now)
       let caseId = c.parent
       if (next.phase === 'case') {
         caseId = cases.report({
@@ -1017,6 +1076,13 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         409,
       )
       const now = clock()
+      // Lượt tự gọi lại có lịch thử lại riêng.
+      if (c.turns[0].callback) {
+        run("UPDATE calls SET phase='missed' WHERE id=?", id)
+        monitor.missed(c, now, 'người bệnh chưa nghe máy')
+        flushOutbox(db, now)
+        return getCall(id)
+      }
       const p = profile(c.person)
       const lastAnswered =
         one(
@@ -1500,6 +1566,15 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           )
           setCfg.run('backupEscalateSec', String(sec))
         }
+        for (const [key, [, min, max, label]] of Object.entries(MONITOR_SETTINGS)) {
+          if (roster[key] === undefined) continue
+          const value = Number(roster[key])
+          expect(
+            Number.isInteger(value) && value >= min && value <= max,
+            `${label}: chọn từ ${min} đến ${max}.`,
+          )
+          setCfg.run(key, String(value))
+        }
         audit(
           now,
           actor.sub,
@@ -1562,6 +1637,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       run('UPDATE calls SET turns=? WHERE id=?', JSON.stringify(c.turns), callId)
       event(cs.id, now, 's4_' + scenario, logNote)
       enqueueOutbox(now, topic, cs.id, { callId, scenario })
+      // Đã nhường đường dây cho 115 thì im lặng là bình thường, ngừng hỏi lại.
+      const watch = monitor.watchOf(callId)
+      if (scenario === 'someone_calling_115' && watch) monitor.finish(watch, now, 'yield')
       if (scenario === 'no_answer_45s') {
         if (!one("SELECT id FROM events WHERE caseId=? AND action='backup'", cs.id))
           event(cs.id, now, 'backup', 'Báo người trực dự phòng và trạm y tế (mô phỏng)')
@@ -1733,7 +1811,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     checkResponse: (id, version) =>
       tx(() => {
         const call = getCall(id)
-        if (call.turns.length !== version) return null
+        // Cuộc gọi có giám sát thật thì không dùng mốc minh họa này.
+        if (call.turns.length !== version || monitor.watchOf(id)) return null
         const now = clock()
         if (call.phase === 'case') {
           const cs = caseOfCall(id)
@@ -1783,6 +1862,15 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         return { caseId, priority: 1 }
       }),
     caseOfCall,
+    signal: (id, data) =>
+      tx(() => {
+        const now = clock()
+        const out = monitor.signal(id, data, now)
+        flushOutbox(db, now)
+        return out
+      }),
+    holdTurn: (id, text) => tx(() => monitor.holdTurn(id, text, clock())),
+    isAsking: (id) => monitor.watchOf(id)?.status === 'asking',
     take: (id, actor) => tx(() => take(id, clock(), actor)),
     // Bác sĩ báo đã thấy cảnh báo. Đồng hồ chuyển dự phòng vẫn chạy tới khi có người tiếp nhận.
     acknowledge: (id, actor = demoDoctor) =>
@@ -1991,8 +2079,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       }),
     end: (id) =>
       tx(() => {
-        expect(active.includes(getCall(id).phase), 'Cuộc gọi đã kết thúc.', 409)
+        const call = getCall(id)
+        expect(active.includes(call.phase), 'Cuộc gọi đã kết thúc.', 409)
         run("UPDATE calls SET phase='ended' WHERE id=?", id)
+        monitor.hungUp(call, clock())
+        flushOutbox(db, clock())
         settle(getCall(id).person, clock(), 'cuộc gọi #' + id)
         return getCall(id)
       }),

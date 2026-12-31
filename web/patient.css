@@ -1139,3 +1139,56 @@ body {
   color: #1252ab;
   font-weight: 650;
 }
+
+/* Cảnh báo kết nối, micro và câu hỏi lại khi im lặng */
+.link-alert {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px;
+  border: 2px solid #e2a33c;
+  border-radius: 16px;
+  background: #fff8e8;
+  color: #6b3d00;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.link-alert svg {
+  flex: 0 0 auto;
+}
+.link-alert span {
+  flex: 1 1 200px;
+}
+.link-alert b {
+  display: block;
+  font-size: 19px;
+}
+.link-alert.red {
+  border-color: #e59a9a;
+  background: #fff2f2;
+  color: #8b1420;
+}
+.link-alert.blue {
+  border-color: #8db7f2;
+  background: #eef5ff;
+  color: #12407f;
+}
+.hold-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid #a2d7c8;
+  border-radius: 14px;
+  background: #eff8f5;
+  color: #174f46;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.hold-line svg {
+  flex: 0 0 auto;
+}
+.hold-line b {
+  display: block;
+}
