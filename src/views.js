@@ -277,6 +277,8 @@ export function createViews(db) {
       if (['0', '1', '2'].includes(params.level)) {
         where.push('priority=?')
         args.push(+params.level)
+      } else if (params.level === 'clinical') {
+        where.push('priority IN (0,1)')
       }
       order =
         filter === 'closed'
@@ -340,6 +342,13 @@ export function createViews(db) {
     if (urgent.total)
       urgent.first = one(`SELECT id FROM cases WHERE priority=0 AND status!='closed'
       ORDER BY CASE WHEN status='new' THEN 0 ELSE 1 END,deadline,id LIMIT 1`).id
+    const triage = {
+      aiHandled: count("calls WHERE phase IN ('done','confirmed')"),
+      clinicalOpen: count("cases WHERE status!='closed' AND priority IN (0,1)"),
+      urgentOpen: count("cases WHERE status!='closed' AND priority=0"),
+      symptomOpen: count("cases WHERE status!='closed' AND priority=1"),
+      routineOpen: count("cases WHERE status!='closed' AND priority=2"),
+    }
     const values = metrics()
     const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
     return {
@@ -347,6 +356,7 @@ export function createViews(db) {
       revision: revision(),
       values,
       urgent,
+      triage,
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
       people: [...peopleMap.values()],
       catalog: roster.map((p) => p.id),

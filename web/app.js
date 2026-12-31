@@ -241,12 +241,21 @@ function renderQueue() {
     ['taken', 'Đang xử lý'],
     ['closed', 'Đã đóng'],
   ]
+  const chipLabels = ['Mọi mức', 'Khẩn cấp', 'Triệu chứng · Ưu tiên', 'Lịch hẹn · Thường']
+  const tr = data.triage || { aiHandled: 0, clinicalOpen: 0, routineOpen: 0 }
   return `<div class="panels"><section class="card queue">
-    <div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi xử lý' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
+    <div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi cần BS &amp; ĐD' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
     <button data-do="reset" class="link" hidden>Xóa bộ lọc</button></div>
+    <div class="queue-triage-strip">
+      <div class="triage-ai-note">
+        ${icon('ShieldCheck', 15)}
+        <span>AI đã tự xử lý &amp; lưu nhật ký <b>${tr.aiHandled}</b> cuộc gọi ổn định — chỉ đẩy ca có triệu chứng hoặc cần hỗ trợ lên đây.</span>
+      </div>
+      ${btn('go', 'Nhật ký gọi', 'History', 'link triage-link', 'history')}
+    </div>
     <div id="tools">${searchField()}</div>
     <div class="tabs">${statuses.map(([id, t]) => btn('tab', t, '', 'tab', id)).join('')}</div>
-    <div class="prio-filters" aria-label="Lọc nhanh mức độ">${['Mọi mức', ...priority]
+    <div class="prio-filters" aria-label="Lọc nhanh mức độ">${chipLabels
       .map((label, i) => {
         const val = i === 0 ? 'all' : String(i - 1)
         return `<button class="prio-chip pr-${val}" data-do="setlevel" data-id="${val}">${label}</button>`
@@ -335,18 +344,43 @@ function rows() {
     selected = items[0]?.id
   }
   $('#total').textContent = data.total
-  $('#rows').innerHTML =
-    items
-      .map((c) => {
-        const p = person(c.person)
-        return `<button class="case-row ${selected === c.id ? 'chosen' : ''}" aria-pressed="${selected === c.id}" data-do="select" data-id="${c.id}">
+  const rowHtml = (c) => {
+    const p = person(c.person)
+    return `<button class="case-row ${selected === c.id ? 'chosen' : ''}" aria-pressed="${selected === c.id}" data-do="select" data-id="${c.id}">
       ${avatar(p)}
       <span class="case-line"><b>${esc(p.name)}</b>${badge(c)}</span>
       <span class="problem">${esc(c.issue)}</span>
       <span class="case-line meta"><span class="st-${c.status}">${states[c.status]}</span><span>${when(c.closed || c.created)}</span></span>
       </button>`
-      })
-      .join('') || empty('Không có ca phù hợp')
+  }
+  const shouldGroup = !query && level === 'all' && filter !== 'closed' && items.length > 0
+  if (shouldGroup) {
+    const urgentList = items.filter((c) => c.priority === 0)
+    const symptomList = items.filter((c) => c.priority === 1)
+    const routineList = items.filter((c) => c.priority === 2)
+    const routineOpen = routineList.some((c) => c.id === selected)
+    $('#rows').innerHTML =
+      (urgentList.length
+        ? `<div class="queue-group-head g-urgent">${icon('Siren', 14)}<span>Khẩn cấp · Can thiệp ngay</span><b>${urgentList.length}</b></div>` +
+          urgentList.map(rowHtml).join('')
+        : '') +
+      (symptomList.length
+        ? `<div class="queue-group-head g-symptom">${icon('Stethoscope', 14)}<span>Báo triệu chứng &amp; thuốc · Cần BS/ĐD</span><b>${symptomList.length}</b></div>` +
+          symptomList.map(rowHtml).join('')
+        : '') +
+      (routineList.length
+        ? `<details class="routine-collapse" ${routineOpen ? 'open' : ''}>
+            <summary class="queue-group-head g-routine">
+              ${icon('CalendarDays', 14)}
+              <span>Hỗ trợ lịch hẹn &amp; hành chính (không phải triệu chứng)</span>
+              <b>${routineList.length}</b>
+            </summary>
+            ${routineList.map(rowHtml).join('')}
+          </details>`
+        : '')
+  } else {
+    $('#rows').innerHTML = items.map(rowHtml).join('') || empty('Không có ca phù hợp')
+  }
   detail()
 }
 function waveform() {
