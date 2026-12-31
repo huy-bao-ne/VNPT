@@ -864,13 +864,15 @@ async function enrichDetail(c) {
     }
     const tlSlot = $('#live-case-timeline')
     if (tlSlot && tl?.events?.length) {
-      const evs = tl.events.filter((e) => e.caseId === caseId).slice(0, 4)
-      if (evs.length) {
-        tlSlot.innerHTML = `<div class="inline-timeline">
-          <b>${icon('History', 14)} Tiến trình xử lý trực tiếp</b>
+      const evs = tl.events
+        .filter((e) => e.caseId === caseId && ['support', 'dispatch_115'].includes(e.action))
+        .slice(0, 4)
+      tlSlot.innerHTML = evs.length
+        ? `<div class="inline-timeline">
+          <b>${icon('NotebookText', 14)} Ghi chú hỗ trợ &amp; Điều phối gần đây</b>
           ${evs.map((e) => `<div><span>${esc(e.note)}</span><small>${when(e.at)}</small></div>`).join('')}
         </div>`
-      }
+        : ''
     }
   } catch {
     if (current?.isConnected) current.textContent = 'Không tải được dữ liệu. Mở hồ sơ để thử lại.'
