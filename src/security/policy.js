@@ -10,6 +10,7 @@ const RULES = [
   ['GET', /^\/api\/(alerts|stream)$/, ['cases:read']],
   ['GET', /^\/api\/schedule$/, ['schedule:manage']],
   ['GET', /^\/api\/people\/\d+$/, ['records:clinical']],
+  ['POST', /^\/api\/people\/\d+\/memory$/, ['records:clinical']],
   ['GET', /^\/api\/calls\/\d+$/, ['records:clinical', 'patient:call']],
   ['GET', /^\/api\/cases\/\d+$/, ['cases:read', 'patient:call']],
   ['GET', /^\/api\/audio\/[^/]+$/, ['audio:decrypt']],

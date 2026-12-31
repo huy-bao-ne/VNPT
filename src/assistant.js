@@ -2,6 +2,7 @@ import { educationalTurn } from './knowledge.js'
 import { followConversation, contextDetail } from './conversation.js'
 import { normalize, screen } from './dialogue.js'
 import { redact } from './safety.js'
+import { outsideText } from './clinical/memory.js'
 import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
@@ -175,7 +176,8 @@ export async function chat(
     .filter((t) => !t.text.includes('[Đã ẩn'))
     .map((t) => ({
       role: t.by === 'bot' ? 'assistant' : 'user',
-      content: redact(t.text, person),
+      // Không gửi lời kể của những lần trước ra ngoài.
+      content: redact(outsideText(t), person),
     }))
   const messages = [
     {

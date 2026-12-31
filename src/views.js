@@ -1,3 +1,4 @@
+import { readMemory } from './clinical/memory.js'
 import { wellnessView } from './clinical/wellness.js'
 import {
   describeMedication,
@@ -234,6 +235,7 @@ export function createViews(db) {
         currentCase: latestOpenCase,
       }),
       risk: personRisk(enrichedPerson),
+      memory: readMemory(all, id),
       missedStreak,
       cases: personCases,
       total: count('cases WHERE person=?', id),

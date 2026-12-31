@@ -176,6 +176,41 @@ try {
   await sleep(2100)
   assert.equal((await api('cases/' + held)).contact.callback.status, 'ringing')
   assert.equal((await api('state?page=home')).risk.work.callbacks.items[0].caseId, held)
+  // Trí nhớ qua hai ngày và tín hiệu gửi lại, trên cùng lược đồ PostgreSQL.
+  const twice = { kind: 'ask', mic: 'on', key: 'thu-gui-lai' }
+  const again = await api('calls', { person: 41 }, 201)
+  const reply = (c, text) => api('calls/' + c.id + '/turn', { text, version: c.turns.length })
+  let talk = await reply(again, String((await api('people/41')).person.year))
+  assert.equal((await api('calls/' + talk.id + '/signal', twice)).status, 'asking')
+  assert.equal(
+    (await api('calls/' + talk.id + '/signal', { ...twice, resent: true })).status,
+    'asking',
+  )
+  const asks = await db.query(
+    "SELECT count(*) n FROM careloop.call_log WHERE callId=$1 AND kind='ask'",
+    [talk.id],
+  )
+  assert.equal(Number(asks.rows[0].n), 1)
+  talk = await reply(talk, 'Hôm nay bác hơi chóng mặt, sáng nay bác quên uống thuốc.')
+  assert.equal(talk.phase, 'case')
+  await db.query('UPDATE careloop.patient_memory SET updated=updated-86400000 WHERE person=41')
+  talk = await reply(
+    await api('calls', { person: 41 }, 201),
+    String((await api('people/41')).person.year),
+  )
+  assert.match(talk.turns.at(-1).text, /hôm qua bà có chia sẻ với cháu là bà bị chóng mặt/)
+  await reply(talk, 'Đỡ nhiều rồi cháu.')
+  const remembered = (await api('people/41')).memory
+  const dizzy = remembered.items.find((r) => r.topic === 'dizzy')
+  assert.deepEqual([dizzy.status, dizzy.callId, dizzy.history.length], ['improving', talk.id, 2])
+  assert.match(remembered.calls[0].text, /đã đỡ/)
+  const fix = { action: 'edit', id: dizzy.id, updated: dizzy.updated, status: 'resolved' }
+  await api('people/41/memory', fix)
+  await api('people/41/memory', fix, 409)
+  await api('people/42/memory', fix, 409)
+  token = admin
+  await api('people/41/memory', fix, 403)
+  token = doctor
   const live = await fetch(base + 'stream', { headers: { Authorization: 'Bearer ' + token } })
   const pushed = live.body.getReader()
   assert.match(Buffer.from((await pushed.read()).value).toString(), /data: \d+/)

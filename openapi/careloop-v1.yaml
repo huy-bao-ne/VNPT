@@ -131,7 +131,35 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200': { description: Hồ sơ kèm huyết áp và ước tính thuốc A6. wellness.metrics chứa nhật ký đã lưu. wellness.demo là ví dụ riêng. risk chứa mức nguy cơ bốn mức, lý do và diễn biến 7 ngày. }
+        '200': { description: Hồ sơ kèm huyết áp và ước tính thuốc A6. wellness.metrics chứa nhật ký đã lưu. wellness.demo là ví dụ riêng. risk chứa mức nguy cơ bốn mức, lý do và diễn biến 7 ngày. memory chứa điều AI ghi nhớ kèm nguồn và tóm tắt cuộc gọi. }
+
+  /api/people/{id}/memory:
+    post:
+      summary: Bác sĩ thêm, sửa, bỏ điều AI ghi nhớ hoặc chọn cách xưng hô. Bản cũ được giữ trong lịch sử
+      security: [{ bearerAuth: ['records:clinical'] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: {type: string, enum: [add, edit, remove, address]}
+                kind: {type: string, enum: [symptom, instruction, note], description: Dùng với add}
+                text: {type: string, maxLength: 200}
+                status: {type: string, enum: [open, improving, resolved], description: Dùng với edit}
+                id: {type: integer, description: Mã điều ghi nhớ, dùng với edit và remove}
+                updated: {type: integer, description: Phiên bản đang xem, dùng với edit và remove}
+      responses:
+        '200': { description: Mã điều ghi nhớ }
+        '400': { description: Nội dung không hợp lệ }
+        '409': { description: Đã có bản mới hơn hoặc không thuộc hồ sơ này }
 
   /api/calls:
     post:
@@ -189,6 +217,8 @@ paths:
                 words: {type: string, maxLength: 500, description: Phần câu đã nghe với cut, hoặc câu gửi bù với late}
                 seconds: {type: number, description: Thời gian mất kết nối với gap}
                 version: {type: integer, description: Số lượt thoại hiện có, dùng với cut}
+                key: {type: string, maxLength: 40, description: Mã riêng của tín hiệu. Gửi lại cùng mã thì máy chủ chỉ tính một lần}
+                resent: {type: boolean, description: Bản gửi lại sau khi mất mạng}
       responses:
         '200': { description: Trạng thái theo dõi live, asking, lost hoặc ended, kèm giai đoạn cuộc gọi và mã ca }
         '400': { description: Tín hiệu không hợp lệ }

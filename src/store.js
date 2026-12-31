@@ -12,6 +12,15 @@ import { active } from './clinical/phases.js'
 import { caseCode, caseWriter } from './clinical/cases.js'
 import { riskActions } from './clinical/risk-actions.js'
 import { callMonitor, MONITOR_SETTINGS } from './clinical/call-monitor.js'
+import {
+  ADDRESSES,
+  MEMORY_STATUS,
+  addressOf,
+  factsIn,
+  interpret,
+  memoryKeeper,
+  speakTo,
+} from './clinical/memory.js'
 
 export const people = PROFILES_60
 export { active }
@@ -360,8 +369,27 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       id INTEGER PRIMARY KEY,person INTEGER NOT NULL,callId INTEGER NOT NULL,caseId INTEGER,ring INTEGER,reason TEXT,urgent INTEGER NOT NULL,
       status TEXT NOT NULL,attempts INTEGER NOT NULL,due INTEGER NOT NULL,created INTEGER NOT NULL,updated INTEGER NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS call_keys(key TEXT PRIMARY KEY,callId INTEGER NOT NULL,at INTEGER NOT NULL);
     CREATE UNIQUE INDEX IF NOT EXISTS callback_once ON callbacks(person) WHERE status IN ('queued','ringing');
     CREATE INDEX IF NOT EXISTS callback_case ON callbacks(caseId);
+
+    -- Trí nhớ dài hạn của từng người bệnh, nhật ký nguồn của mỗi thay đổi, và tóm tắt sau cuộc gọi
+    CREATE TABLE IF NOT EXISTS patient_memory(
+      id INTEGER PRIMARY KEY,person INTEGER NOT NULL,kind TEXT NOT NULL,topic TEXT NOT NULL,text TEXT NOT NULL,status TEXT NOT NULL,
+      quote TEXT,source TEXT NOT NULL,callId INTEGER,turn INTEGER,at INTEGER NOT NULL,updated INTEGER NOT NULL,actor TEXT,active INTEGER NOT NULL
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS memory_once ON patient_memory(person,topic) WHERE active=1;
+    CREATE TABLE IF NOT EXISTS memory_log(
+      id INTEGER PRIMARY KEY,memory INTEGER NOT NULL,person INTEGER NOT NULL,at INTEGER NOT NULL,action TEXT NOT NULL,
+      status TEXT NOT NULL,text TEXT NOT NULL,quote TEXT,callId INTEGER,turn INTEGER,actor TEXT
+    );
+    CREATE INDEX IF NOT EXISTS memory_log_person ON memory_log(person,id DESC);
+    CREATE INDEX IF NOT EXISTS memory_log_memory ON memory_log(memory,id DESC);
+    CREATE INDEX IF NOT EXISTS memory_log_call ON memory_log(callId);
+    CREATE TABLE IF NOT EXISTS call_summaries(
+      callId INTEGER PRIMARY KEY,person INTEGER NOT NULL,at INTEGER NOT NULL,text TEXT NOT NULL,items TEXT NOT NULL,asked TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS call_summary_person ON call_summaries(person,callId DESC);
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
@@ -478,6 +506,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE TRIGGER IF NOT EXISTS new_call_log AFTER INSERT ON call_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS callback_add AFTER INSERT ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS callback_edit AFTER UPDATE ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS memory_add AFTER INSERT ON memory_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_vnpt_log AFTER INSERT ON vnpt_logs BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     `)
   if (!connection) {
@@ -625,18 +654,26 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   const enqueueOutbox = cases.enqueue
   const risks = riskActions(db)
   const monitor = callMonitor(db)
+  const memory = memoryKeeper(db)
   // Tính lại mức nguy cơ ngay trong giao dịch vừa ghi. Lỗi ở đây chỉ hủy phần tính lại,
   // không được làm mất cuộc gọi hay ca khẩn vừa mở, và lượt rà soát sau sẽ làm bù.
   function settle(person, now, source) {
-    db.exec('SAVEPOINT risk')
-    try {
+    guarded('tính lại mức nguy cơ', () => {
       risks.assess([].concat(person), now, source)
       flushOutbox(db, now)
-      db.exec('RELEASE SAVEPOINT risk')
+    })
+  }
+  function guarded(what, work) {
+    db.exec('SAVEPOINT extra')
+    try {
+      const out = work()
+      db.exec('RELEASE SAVEPOINT extra')
+      return out
     } catch (e) {
-      db.exec('ROLLBACK TO SAVEPOINT risk')
-      db.exec('RELEASE SAVEPOINT risk')
-      console.error('Chưa tính lại được mức nguy cơ:', e.message)
+      db.exec('ROLLBACK TO SAVEPOINT extra')
+      db.exec('RELEASE SAVEPOINT extra')
+      console.error(`Chưa ${what} được:`, e.message)
+      return null
     }
   }
 
@@ -954,43 +991,42 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       }
 
       const medicineCallback = c.parent && getCase(c.parent)?.issue === 'Sắp hết thuốc'
-      const base = step(c, p, text, signal, readingStatus, medicineCallback),
-        next = dialogueBranch(c, p, text, base, decision)
+      const base = step(c, p, text, signal, readingStatus, medicineCallback)
+      let next = dialogueBranch(c, p, text, base, decision)
+      const plan = c.turns.at(-1).plan
+      if (plan && c.phase !== 'verify')
+        next =
+          guarded('hỏi tiếp theo trí nhớ', () =>
+            memory.follow({ state: { ...plan, at: now }, next, text, person: p, signal }),
+          ) || next
+      // “Thuốc còn đủ không?” – “Không” là thiếu thuốc, không phải mọi việc đều ổn.
+      else if (next.phase === 'done' && c.turns.at(-1).protocol) {
+        const recall = c.turns.at(-1).text
+        if (interpret({ kind: 'protocol', topic: 'supply', recall }, text)?.missed)
+          next = {
+            phase: 'count',
+            reply: 'Bác đếm lại và đọc giúp cháu tên trên vỉ cùng số viên còn lại nhé.',
+          }
+      }
+      const address = addressOf(p, now, memory.addressChoice(p.id))
       if (c.phase === 'verify' && next.phase === 'ask' && c.turns[0].advice) {
         next.reply =
           'Bác muốn hỏi điều gì về sức khỏe ạ? Cháu có thể giúp bác theo dõi triệu chứng và chuẩn bị đi khám.'
         next.topic = 'advice'
       } else if (c.phase === 'verify' && next.phase === 'ask') {
-        const protocol = one(
-          'SELECT questions,version FROM clinical_protocols WHERE code=?',
-          p.protocol,
-        )
-        const prompts = JSON.parse(protocol?.questions || '[]').filter(
-          (q) => typeof q === 'string' && q.trim(),
-        )
-        const medEst = estimateMedication(p)
-        if (prompts.length) {
-          const previous = one(
-            "SELECT turns FROM calls WHERE person=? AND id<? AND phase NOT IN ('failed','verify','missed','ended') AND parent IS NULL ORDER BY id DESC LIMIT 1",
-            c.person,
-            c.id,
-          )
-          const lastPrompt = previous
-            ? JSON.parse(previous.turns).find((row) => row.protocol?.code === p.protocol)
-            : null
-          const lastIdx = prompts.findIndex((q) => lastPrompt?.text?.includes(q))
-          const medPrompt = medEst?.lowBeforeVisit
-            ? prompts.find((q) => /\b(thuoc|vien|vi|xit|but tiem)\b/.test(normalize(q)))
-            : null
-          let prompt = medPrompt || prompts[(lastIdx + 1) % prompts.length]
-          if (medEst?.lowBeforeVisit && !medPrompt) {
-            prompt += ` Theo lịch cấp đơn, thuốc ${p.med} ước tính còn khoảng ${medEst.estimatedLeft} viên cho ${p.days} ngày tới hẹn — lát nữa bác đếm giúp cháu nhé.`
-          }
-          next.reply = 'Cảm ơn bác. ' + prompt
-          next.protocol = {
-            code: p.protocol,
-            version: protocol.version,
-            lowMedHint: Boolean(medEst?.lowBeforeVisit),
+        const profileOf = { medicine: estimateMedication(p), limits: protocolLimits(p.protocol) }
+        const agenda = guarded('đọc trí nhớ', () => memory.plan(p, c, now, profileOf))
+        const name = p.name.trim().split(/\s+/).at(-1)
+        if (agenda) {
+          // Đã từng trò chuyện: hỏi tiếp chuyện lần trước rồi mới tới câu theo bệnh nền.
+          Object.assign(next, memory.ask(agenda))
+          next.reply = `Cảm ơn bác ${name}. ${next.reply}`
+          next.name = name
+        } else {
+          const item = memory.protocolItem(p, c, now, profileOf)
+          if (item) {
+            next.reply = 'Cảm ơn bác. ' + item.say
+            next.protocol = item.protocol
           }
         }
       }
@@ -1009,6 +1045,17 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           issue: 'Cần người trực tiếp tục',
           reply: 'Cháu đã chuyển lời để nhân viên hỗ trợ bác ạ.',
         })
+      // Một câu có nhiều vấn đề thì ca phải ghi đủ, không chỉ vấn đề nhận ra đầu tiên.
+      if (next.phase === 'case' && ['Quên uống thuốc', 'Chóng mặt'].includes(next.issue)) {
+        const told = factsIn(text, p).filter((f) => f.status === 'open' && f.kind !== 'appointment')
+        const names = [...new Set([...told.map((f) => f.text), next.issue])]
+        if (names.length > 1) {
+          next.issue = names.map((x, i) => (i ? x[0].toLowerCase() + x.slice(1) : x)).join(', ')
+          next.reply = 'Dạ, cháu đã ghi nhận tình trạng của bác để bác sĩ theo dõi ạ.'
+        }
+      }
+      if (c.phase !== 'verify' || ['ask', 'callback'].includes(next.phase))
+        next.reply = speakTo(next.reply, address)
       const verifying = c.phase === 'verify' && next.phase !== 'case'
       const userTurnIndex = c.turns.length + 1
       c.turns.push(
@@ -1021,7 +1068,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         {
           ...msg('bot', next.reply),
           decision,
-          ...(next.memory ? { memory: next.memory, suggestions: next.suggestions } : {}),
+          ...(next.memory ? { memory: next.memory } : {}),
+          ...(next.suggestions ? { suggestions: next.suggestions } : {}),
+          ...(next.plan ? { plan: next.plan } : {}),
+          ...(next.recall ? { recall: next.recall } : {}),
+          ...(next.name ? { name: next.name } : {}),
           ...(next.source ? { source: next.source } : {}),
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
@@ -1036,18 +1087,36 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       )
       monitor.answered(asked, next.phase, now)
       let caseId = c.parent
-      if (next.phase === 'case') {
+      // Vấn đề báo giữa cuộc gọi được mở ca ngay, cuộc gọi vẫn hỏi tiếp.
+      const report = next.report || (next.phase === 'case' && !next.reported ? next : null)
+      if (next.reported) caseId = caseOfCall(id)?.id ?? caseId
+      if (report) {
         caseId = cases.report({
           person: c.person,
           callId: id,
           now,
-          issue: next.issue,
+          issue: report.issue,
           quote: text,
-          priority: next.priority,
-          detail: next.detail,
+          priority: report.priority,
+          detail: report.detail,
           urgentAgain: true,
         }).id
         if (wav && c.phase !== 'verify') sealTurnClip(p, id, caseId, userTurnIndex, text, now, wav)
+      }
+      if (c.phase !== 'verify') {
+        guarded('ghi trí nhớ', () => {
+          memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now })
+          memory.summarize(c, now)
+        })
+        const better = next.heard?.kind === 'symptom' && next.heard.status !== 'open'
+        const waiting = better && cases.findOpen({ person: c.person, issue: next.heard.text })
+        if (waiting)
+          event(
+            waiting.id,
+            now,
+            'recall',
+            `Cuộc gọi #${id}: người bệnh báo ${next.heard.status === 'improving' ? 'đã đỡ' : 'đã hết'} ${next.heard.text.toLowerCase()} · “${text}”. Ca vẫn mở để bác sĩ xem.`,
+          )
       }
       if (next.phase === 'confirmed')
         close(
@@ -1891,6 +1960,40 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         expect(task, 'Đề xuất đã được xử lý hoặc không còn cần nữa.', 409)
         audit(now, actor.sub, actor.role, 'cases:write', 'risk_task', `RT-${id}`, task.status)
         return { id, status: task.status, due: task.due }
+      }),
+    // Bác sĩ sửa điều AI ghi nhớ. Mọi thay đổi giữ lại bản cũ trong nhật ký.
+    editMemory: (person, data = {}, actor = demoDoctor) =>
+      tx(() => {
+        const p = profile(person)
+        expect(p, 'Không tìm thấy hồ sơ.', 404)
+        const { action, kind, status } = data
+        const text = typeof data.text === 'string' ? data.text.trim() : ''
+        expect(['add', 'edit', 'remove', 'address'].includes(action), 'Chọn thao tác hợp lệ.')
+        expect(text.length <= 200, 'Nội dung tối đa 200 ký tự.')
+        if (action === 'add')
+          expect(
+            ['symptom', 'instruction', 'note'].includes(kind) && text.length >= 3,
+            'Chọn loại và nhập nội dung từ 3 ký tự.',
+          )
+        if (action === 'address') expect(ADDRESSES.includes(text), 'Chọn cách xưng hô.')
+        if (action === 'edit') {
+          expect(status === undefined || MEMORY_STATUS.includes(status), 'Tình trạng không hợp lệ.')
+          expect(text.length >= 2 || (status && !text), 'Nhập nội dung cần sửa.')
+        }
+        const now = clock()
+        const id = memory.edit(person, { ...data, text }, now, actor.sub)
+        expect(id, 'Điều này đã thay đổi hoặc không thuộc hồ sơ. Tải lại để xem bản mới.', 409)
+        // Nhật ký kiểm toán chỉ ghi mã, không ghi nội dung sức khỏe.
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'cases:write',
+          'memory_' + action,
+          p.pseudoId,
+          'Trí nhớ AI #' + id,
+        )
+        return { id }
       }),
     addCaseNote: (id, note, actor) =>
       tx(() => {

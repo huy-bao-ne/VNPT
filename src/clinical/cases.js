@@ -124,5 +124,5 @@ export function caseWriter(db) {
     return { id: c.id, created: false }
   }
 
-  return { event, enqueue, open, raise, report }
+  return { event, enqueue, open, raise, report, findOpen }
 }

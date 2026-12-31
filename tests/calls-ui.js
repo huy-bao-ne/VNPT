@@ -1,4 +1,4 @@
-// Chạy sáu tình huống mất liên lạc trên trình duyệt thật, với micro giả lập bằng máy phát âm.
+// Chạy bảy tình huống mất liên lạc trên trình duyệt thật, với micro giả lập bằng máy phát âm.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -290,7 +290,36 @@ try {
     assert(await board.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await shot(board, 'calls-mobile')
   }
-  await Promise.all([demo(), cut(), denied(), silent(), offline()])
+  // 7. Mạng đứt đúng lúc gửi tín hiệu hỏi lại: gửi lại khi có mạng, hai bên cùng trạng thái.
+  const flicker = async () => {
+    const f = await patient(20)
+    const seen = []
+    let cutOnce = false
+    await f.page.route('**/api/calls/*/signal', async (route) => {
+      const { kind, resent } = route.request().postDataJSON()
+      if (kind === 'ask' && !cutOnce) {
+        cutOnce = true
+        await f.context.setOffline(true)
+        setTimeout(() => f.context.setOffline(false), 3000)
+        return route.abort('internetdisconnected')
+      }
+      const res = await route.fetch().catch(() => null)
+      if (!res) return route.abort('internetdisconnected')
+      const out = await res.json()
+      seen.push({ kind, resent: Boolean(resent), status: out.status })
+      await route.fulfill({ response: res, json: out })
+    })
+    await f.start()
+    await f.act('handsfree')
+    await f.page.getByText('Cuộc gọi bị gián đoạn').waitFor({ timeout: 30000 })
+    assert.deepEqual(
+      seen.find((x) => x.kind === 'ask'),
+      { kind: 'ask', resent: true, status: 'asking' },
+    )
+    assert.equal(seen.at(-1).status, 'lost')
+    await f.context.close()
+  }
+  await Promise.all([demo(), cut(), denied(), silent(), offline(), flicker()])
   assert.deepEqual(errors, [])
   console.log('Call monitor UI test passed')
 } finally {

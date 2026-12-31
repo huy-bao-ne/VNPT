@@ -312,6 +312,13 @@ export function callMonitor(db) {
         ),
       ),
     })
+    // Bản gửi lại của tín hiệu đã nhận, do phản hồi trước bị mất giữa đường.
+    const key = typeof data.key === 'string' ? data.key.slice(0, 40) : ''
+    if (key && one('SELECT 1 AS x FROM call_keys WHERE key=?', key)) {
+      if (w) setWatch(id, { seen: now })
+      return answer()
+    }
+    if (key) run('INSERT INTO call_keys(key,callId,at) VALUES(?,?,?)', key, id, now)
     if (data.kind === 'late') return { ...answer(), ...lateWords(call, clip(data.words), now) }
     if (!held && !active.includes(call.phase)) {
       if (w && !['ended', 'lost'].includes(w.status)) finish(w, now, 'finished')
@@ -380,7 +387,7 @@ export function callMonitor(db) {
         w,
         now,
         'ask',
-        `${data.kind === 'cut' ? 'Đang nói thì ngừng đột ngột' : 'Người bệnh im lặng'}. AI hỏi: “${CHECK_PROMPT}”`,
+        `${data.kind === 'cut' ? 'Đang nói thì ngừng đột ngột' : 'Người bệnh im lặng'}. AI hỏi: “${CHECK_PROMPT}”${data.resent === true ? ' (báo muộn vì mạng gián đoạn)' : ''}`,
       )
     } else if (data.kind === 'heard') heard(w, now, 'Người bệnh đã phản hồi lại.')
     else if (data.kind === 'lost' && w.status === 'asking') interrupted(w, call, 'silence', now)
@@ -492,6 +499,7 @@ export function callMonitor(db) {
 
   // Chạy mỗi giây trên máy chủ, nên vẫn phát hiện được khi trình duyệt tắt hẳn hoặc rớt mạng.
   function sweep(now) {
+    run('DELETE FROM call_keys WHERE at<?', now - 60 * minute)
     const s = settings()
     for (const w of all(
       `SELECT * FROM call_watch WHERE status IN ('live','asking') AND (seen<? OR (status='asking' AND asked<?)) LIMIT 50`,

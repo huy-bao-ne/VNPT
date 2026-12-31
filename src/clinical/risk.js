@@ -146,7 +146,7 @@ function aboutOthers(part) {
   return Boolean(m) && !SELF.test(part.slice(m.index + m[0].length))
 }
 
-function symptomsIn(text) {
+export function symptomsIn(text) {
   const found = new Set()
   // “Đỡ mệt” và “do mệt” giống nhau khi bỏ dấu nên đổi trước.
   const raw = text.normalize('NFC').toLowerCase().replaceAll('đỡ', 'bớt')

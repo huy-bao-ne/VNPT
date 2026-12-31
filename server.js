@@ -305,6 +305,7 @@ for (const name of [
   'wellness.js',
   'voice-client.js',
   'call-monitor.js',
+  'memory.js',
   'style.css',
   'logo.svg',
 ]) {
@@ -357,11 +358,15 @@ const svg = Object.fromEntries(
 files.set('/icons.js', ['text/javascript', 'export default ' + JSON.stringify(svg)])
 
 const server = http.createServer(async (req, res) => {
+  let caller = null
   const send = (status, obj, routeTag = 'api') => {
     if ([429, 503].includes(status)) res.setHeader('Retry-After', '1')
     metrics.recordHttp(req.method, routeTag, status)
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify(obj ?? { ok: true }))
+    // Kế hoạch hỏi và bản gửi ra ngoài là dữ liệu nội bộ, màn hình người bệnh không cần.
+    const hide =
+      caller?.role === 'patient' && ((k, v) => (k === 'plan' || k === 'recall' ? undefined : v))
+    res.end(JSON.stringify(obj ?? { ok: true }, hide || undefined))
   }
   res.setHeader('Cache-Control', 'no-store')
   res.setHeader('X-Content-Type-Options', 'nosniff')
@@ -392,7 +397,7 @@ const server = http.createServer(async (req, res) => {
     }
     let actor
     if ((url.startsWith('/api/') && url !== '/api/auth/token') || url === '/metrics')
-      actor = authorize(req, requiredScopes(req.method, url))
+      actor = caller = authorize(req, requiredScopes(req.method, url))
 
     if (req.method === 'POST' && url === '/api/prescriptions/ocr') {
       if (req.headers['content-type'] !== 'image/png') throw fault(415, 'Cần gửi ảnh PNG.')
@@ -720,7 +725,8 @@ const server = http.createServer(async (req, res) => {
           const last = c.turns.at(-1)
           if (last.by !== 'bot' || data.version !== c.turns.length)
             throw fault(409, 'Lời thoại đã thay đổi.')
-          textToSpeak = last.text
+          // Tên người bệnh chỉ hiện trên màn hình, không gửi tới dịch vụ giọng nói.
+          textToSpeak = spokenText(last)
         }
         const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
         const speed = resolveVoiceSpeed(data.speed)
@@ -794,7 +800,9 @@ const server = http.createServer(async (req, res) => {
           )
         if (!turns.some((t) => t.by === 'user')) throw fault(422, 'Chưa có lời kể sau xác minh.')
         const text = turns
-          .map((t) => (t.by === 'bot' ? 'Trợ lý: ' : 'Người nghe: ') + redact(t.text, person))
+          .map(
+            (t) => (t.by === 'bot' ? 'Trợ lý: ' : 'Người nghe: ') + redact(outsideText(t), person),
+          )
           .join('\n')
         const { summary } = await vnptWork.run(() => voice.summarize(text))
         await mutate('recordVnptEvent', [
@@ -1289,6 +1297,13 @@ const server = http.createServer(async (req, res) => {
         const doctor = { sub: actor.sub, role: actor.role }
         const out = await mutate('decideRiskTask', [Number(taskMatch[1]), data.decision, doctor])
         return send(200, out, '/api/risk-tasks/:id')
+      }
+
+      const memoryMatch = url.match(/^\/api\/people\/(\d+)\/memory$/)
+      if (memoryMatch) {
+        const doctor = { sub: actor.sub, role: actor.role }
+        const out = await mutate('editMemory', [Number(memoryMatch[1]), data, doctor])
+        return send(200, out, '/api/people/:id/memory')
       }
 
       if (url === '/api/devices/readings') {

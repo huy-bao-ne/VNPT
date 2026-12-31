@@ -1,3 +1,4 @@
+import { outsideText } from './clinical/memory.js'
 import { fault } from './voice.js'
 import { Queue, QueueEvents, Worker } from 'bullmq'
 import IORedis from 'ioredis'
@@ -52,7 +53,7 @@ export function jobsClient(env) {
       if (!ready() || !(await workerInfo())) throw Error('queue unavailable')
       const safe = {
         phase: call.phase,
-        turns: call.turns.slice(-5).map((t) => ({ by: t.by, text: redact(t.text, p) })),
+        turns: call.turns.slice(-5).map((t) => ({ by: t.by, text: redact(outsideText(t), p) })),
       }
       const job = await bounded(
         turns.add(

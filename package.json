@@ -11,6 +11,8 @@
     "test:eval": "node --test tests/evaluation.test.js",
     "test:ui": "node tests/browser.js",
     "test:calls": "node tests/calls-ui.js",
+    "test:memory": "node tests/memory-ui.js",
+    "demo:memory": "node deploy/demo-memory.js",
     "test:load": "node tests/load.js",
     "format": "prettier --write src web tests server.js deploy/config.js",
     "test:cluster": "node tests/cluster.js",

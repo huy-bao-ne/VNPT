@@ -4315,6 +4315,10 @@ a.phone-preview {
   display: grid;
   gap: 14px;
 }
+/* Bảng khám rộng tự cuộn trong khung, không kéo giãn cả trang trên điện thoại. */
+.ehr-page > * {
+  min-width: 0;
+}
 .ehr-page-head {
   display: flex;
   align-items: center;
@@ -5735,4 +5739,124 @@ body[data-portal='admin'] .vnpt-live-pill {
   .contact-head .contact-level {
     margin-left: 0;
   }
+}
+
+/* Điều AI ghi nhớ về người bệnh */
+.memory-card {
+  margin-bottom: 14px;
+  padding: 16px;
+  display: grid;
+  gap: 12px;
+}
+.memory-head {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.memory-head small,
+.memory-row small,
+.memory-calls small,
+.memory-calls time,
+.memory-source time {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.memory-head .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.memory-card h3 {
+  margin: 4px 0 0;
+  font-size: 13.5px;
+}
+.memory-card .hint {
+  margin: 0;
+}
+.memory-list,
+.memory-calls,
+.memory-source ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.memory-row {
+  padding: 11px 0;
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid #edf1f6;
+  font-size: 14px;
+}
+.memory-row q,
+.memory-source q {
+  color: #4c5f7d;
+  overflow-wrap: anywhere;
+}
+.memory-status {
+  color: #475872;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.memory-open .memory-status {
+  color: #a34b00;
+}
+.memory-improving .memory-status {
+  color: #075ea8;
+}
+.memory-resolved .memory-status {
+  color: #08734f;
+}
+.memory-foot {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+}
+.memory-source {
+  flex: 1;
+  min-width: 0;
+}
+.memory-source summary {
+  cursor: pointer;
+  color: #40536f;
+}
+.memory-source li,
+.memory-calls li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.memory-calls li {
+  border-top: 1px solid #edf1f6;
+}
+.memory-source q {
+  display: block;
+}
+.memory-card .link {
+  min-height: 0;
+  padding: 0;
+  font-size: 12.5px;
+}
+.memory-field {
+  display: grid;
+  gap: 5px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.memory-field textarea,
+.memory-field select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #cfd9e6;
+  border-radius: 9px;
+  background: white;
+  font: inherit;
+  font-weight: 400;
 }

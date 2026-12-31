@@ -74,7 +74,8 @@ test('Mức giảm không tự đóng ca khẩn, dù nhiều ngày sau vẫn ch�
   const { s, clock, call, open } = setup(t)
   const { caseId } = call(9, 'Bác đau tức ngực, khó thở')
   s.take(caseId)
-  assert.equal(call(9, 'Bác vẫn khỏe.', 'Không cần gì').phase, 'done')
+  // Lần này AI hỏi lại dấu hiệu khẩn vừa kể, rồi tới thuốc và câu theo bệnh nền.
+  assert.equal(call(9, 'Bác vẫn khỏe.', 'Bác uống rồi.', 'Không ạ.', 'Không ạ.').phase, 'done')
   for (const days of [1, 8, 30]) {
     clock.now += days * day
     for (let i = 0; i < 4; i++) sweepRisk(s.db, clock.now)
@@ -181,7 +182,7 @@ test('Theo dõi thì đề xuất lịch, bác sĩ duyệt mới vào lịch g�
   assert.throws(() => s.decideRiskTask(proposed.id, 'dismiss'), { status: 409 })
   // Gọi xong thì lịch bổ sung hoàn tất.
   clock.now += day
-  call(12, 'Bác vẫn khỏe.', 'Không cần gì')
+  call(12, 'Hết rồi.', 'Bác uống rồi.', 'Còn đủ.', 'Không ạ.')
   assert.equal(task(12, 'checkin').status, 'done')
   assert.equal(log(12).at(-1).after_level, 'watch')
   // Vẫn ở mức theo dõi: rà lại không đề xuất thêm, có dấu hiệu mới thì đề xuất lại.

@@ -94,7 +94,8 @@ const MIC_HELP = {
 let voiceActive = false
 const monitor = createCallMonitor({
   limits: () => state.limits,
-  send: (id, data) => api('calls/' + id + '/signal', data),
+  // Mạng yếu có thể treo yêu cầu, nên quá 8 giây thì coi là chưa tới và gửi lại.
+  send: (id, data) => api('calls/' + id + '/signal', data, 8000),
   onAsk() {
     state.checking = true
     speakCheck()
@@ -173,6 +174,15 @@ async function resend() {
   const { unsent } = state
   if (!unsent) return
   state.unsent = null
+  try {
+    await deliver(unsent)
+  } catch (e) {
+    // Mạng lại đứt giữa chừng thì giữ câu này cho lần sau.
+    if (e.offline) state.unsent = unsent
+    throw e
+  }
+}
+async function deliver(unsent) {
   const { call } = await api('calls/' + unsent.id)
   if (call.turns.slice(unsent.version).some((t) => t.by === 'user')) {
     if (state.call?.id === unsent.id) await syncState()
@@ -180,7 +190,7 @@ async function resend() {
   }
   if (state.call?.id === unsent.id && isLive(state.call) && isLive({ ...state.call, ...call }))
     return sendTurn(unsent.text)
-  const out = await monitor.late(unsent.id, unsent.text)
+  const out = await monitor.late(unsent.id, unsent.text, (unsent.key ||= monitor.newKey()))
   if (out?.caseId && state.call?.id === unsent.id) {
     state.call = { ...state.call, phase: 'case', caseId: out.caseId, priority: 0 }
     toast(`Đã gửi lời bác tới bác sĩ, ${code(out.caseId)}.`)
@@ -230,7 +240,7 @@ function toast(msg) {
 }
 
 clientHeaders['X-CareLoop-Client'] = 'patient'
-async function api(path, body) {
+async function api(path, body, wait) {
   const request = fetch(
     '/api/' + path,
     body
@@ -238,6 +248,7 @@ async function api(path, body) {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', ...clientHeaders },
           body: JSON.stringify(body),
+          ...(wait ? { signal: AbortSignal.timeout(wait) } : {}),
         }
       : { headers: clientHeaders },
   )
@@ -247,7 +258,10 @@ async function api(path, body) {
     })
   })
   const out = await r.json().catch(() => ({}))
-  if (!r.ok) throw Error(out.error || 'Chưa kết nối được, bác thử bấm lại nhé.')
+  if (!r.ok)
+    throw Object.assign(Error(out.error || 'Chưa kết nối được, bác thử bấm lại nhé.'), {
+      status: r.status,
+    })
   return out
 }
 
@@ -422,6 +436,14 @@ function elderlyChoices(p, call) {
         { label: 'Tôi không nhớ rõ lắm', text: 'Bác không nhớ rõ.', tone: 'choice-blue' },
       ]
     case 'ask': {
+      if (call.turns.at(-1)?.suggestions)
+        return [...call.turns.at(-1).suggestions, 'Thuốc sắp hết, chỉ còn 2 viên'].map(
+          (text, i) => ({
+            text,
+            label: text,
+            tone: ['choice-ok', 'choice-blue', 'choice-warn', 'choice-warn'][i],
+          }),
+        )
       if (call.turns.at(-1)?.source)
         return [
           {
@@ -938,7 +960,10 @@ function toggleMic(duringPlayback = false) {
         monitor
           .cut(state.cutWords, initial.turns.length)
           .then((out) => {
-            if (!out?.call || state.call !== initial) return
+            if (state.call !== initial) return
+            // Máy chủ đã nhận câu này ở lần gửi trước, chỉ cần lấy kết quả.
+            if (!out) return syncState().then(render)
+            if (!out.call) return
             state.cutWords = ''
             state.call = out.call
             monitor.reset()

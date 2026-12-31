@@ -108,9 +108,34 @@ Mở `/doctor` và `/patient?person=9` ở hai cửa sổ. Nên cấu hình VNPT
 | Im lặng ở cuộc gọi thường | Hỏi lại hai lần rồi mới dừng, sau đó gọi lại |
 | Micro bị chặn, tắt tiếng hoặc bị rút | Báo lỗi thiết bị cho hai bên và chuyển sang nút bấm |
 | Mất Internet hoặc đóng trang | Máy chủ tự nhận ra khi hết tín hiệu, xếp gọi lại. Câu chưa gửi được gửi bù khi có mạng |
+| Mạng đứt đúng lúc hỏi lại | Trang gọi gửi lại tín hiệu tới khi máy chủ xác nhận, mỗi tín hiệu chỉ tính một lần, rồi hỏi lại thành tiếng |
 | Người bệnh gác máy | Ghi nhận kết thúc, ca đang mở giữ nguyên |
 
 Tự gọi lại là mô phỏng trên trang web, không gọi ra số điện thoại. Quá số lần gọi, hệ thống mở ca hoặc nhắc bác sĩ liên hệ trực tiếp. Quản trị viên đổi các ngưỡng ở **Ca trực & Đầu số**. Đây là số của bản thử, [cần chuyên gia y tế thẩm định](datasets/RISK.md#ngưỡng-giám-sát-cuộc-gọi).
+
+### Demo AI nhớ người bệnh qua ba ngày
+
+```bash
+npm run demo:memory
+```
+
+Lệnh này dựng một kho riêng `data/demo-tri-nho.sqlite`, chạy sẵn cuộc gọi của hôm kia và hôm qua qua đúng bộ hội thoại, in lời thoại ra màn hình rồi mở máy chủ ở cổng 3220. Bạn gọi cuộc thứ ba. Kho đang dùng không bị đụng tới.
+
+1. **Hôm kia** · Bác Thu kể “Hôm nay bác hơi chóng mặt, sáng nay bác quên uống thuốc”. Hệ thống ghi hai điều và mở ca. Bác sĩ thêm một câu cần hỏi.
+2. **Hôm qua** · Sau khi xác minh, AI hỏi lại chóng mặt, rồi chuyện uống thuốc, câu của bác sĩ và câu theo bệnh nền. Bác báo đã đỡ.
+3. **Hôm nay** · Mở `/patient?person=9`, thử xác minh sai để thấy AI không nhắc gì tới bệnh, rồi xác minh **1957**. AI nhớ là đã đỡ và hỏi tiếp. Trả lời “Hết hẳn rồi cháu”.
+4. **Bác sĩ** · Mở hồ sơ người bệnh, phần **Điều AI ghi nhớ**. Chọn **Nguồn và lịch sử** để xem từng lần thay đổi, bấm vào cuộc gọi để tới đúng câu nói gốc. Sửa, bỏ hoặc thêm chỉ dẫn rồi gọi lại để thấy AI dùng bản mới.
+
+| Thông tin | AI dùng để |
+| --- | --- |
+| Tuổi, giới tính | Chọn xưng hô, bác sĩ có thể đổi |
+| Triệu chứng chưa hết | Hỏi lại, tối đa hai điều mỗi cuộc gọi. Dấu hiệu khẩn đứng trước |
+| Đơn thuốc | Hỏi đã uống thuốc chưa. Hai lần liền đã uống thì ba ngày sau mới hỏi lại |
+| Bệnh nền và số đo | Chọn câu trong phác đồ đã duyệt, kèm số đo gần nhất |
+| Chỉ dẫn của bác sĩ | Câu kết thúc bằng dấu hỏi thì AI hỏi, còn lại đọc nguyên văn ở cuối cuộc gọi |
+| Lịch tái khám | Nhắc khi còn từ 7 ngày trở xuống |
+
+Điều người bệnh đã nói trong ngày thì không hỏi lại, trừ dấu hiệu khẩn. Người bệnh báo đỡ không tự đóng ca. Trước khi xác minh, AI không đọc và không ghi trí nhớ. Lời kể của những lần trước và tên người bệnh không gửi tới mô hình ngôn ngữ hay dịch vụ phân tích, còn dịch vụ giọng nói nhận câu cần đọc đã bỏ tên. AI chỉ nhớ các cuộc gọi từ bản cập nhật này trở đi.
 
 ### Theo dõi quá tải với vai quản trị viên
 
@@ -212,7 +237,7 @@ flowchart TD
 | Giao diện | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js) |
 | Máy chủ | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml) |
 | Hội thoại | [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js) |
-| Nghiệp vụ | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
+| Nghiệp vụ | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
 | Dịch vụ | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js) |
 | Vận hành | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Kiểm thử tự động](tests/) |
 
@@ -229,7 +254,8 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm test` | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp. |
 | `npm run test:eval` | Đánh giá các kịch bản trên bộ dữ liệu mẫu. |
 | `npm run test:ui` | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt. |
-| `npm run test:calls` | Chạy sáu tình huống mất liên lạc trên trình duyệt với micro giả lập. |
+| `npm run test:calls` | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập. |
+| `npm run test:memory` | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ. |
 | `npm run test:load` | Đo tải ứng dụng cục bộ trong môi trường thử riêng. |
 | `npm run test:smartbot` | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật. |
 | `npm run test:vnpt` | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật. |

@@ -19,6 +19,7 @@ import {
   renderBenchmarkPage,
   renderVnptPage,
 } from './portal-views.js'
+import { memoryCard, memoryForm, openSources } from './memory.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -205,6 +206,7 @@ const HISTORY = {
   repeat: 'Ca xử lý',
   ack: 'Bác sĩ',
   take: 'Bác sĩ',
+  recall: 'Cuộc gọi sau',
   manual: 'Bác sĩ',
   confirm: 'Người bệnh',
   backup: 'Dự phòng',
@@ -442,6 +444,12 @@ const identity = (p) =>
   `<span class="identity">${avatar(p)}<span><b>${esc(p.name)}</b><small>${p.sex} · ${age(p)}</small></span></span>`
 
 const viewHelpers = { esc, icon, btn, when, pid, code }
+// Trí nhớ đang hiện trên màn hình, để biểu mẫu sửa đúng bản bác sĩ vừa xem.
+let shownMemory = null
+function memorySection(memory, id) {
+  shownMemory = { person: id, ...memory }
+  return memoryCard(memory, id, viewHelpers)
+}
 
 function toast(message) {
   if (dialog.open) {
@@ -1463,7 +1471,7 @@ async function enrichDetail(c) {
               : ''
           }
         </div>
-      </section>`
+      </section>${memorySection(prof.memory, c.person)}`
     }
     const slot = $('#live-clinical-telemetry')
     if (slot && prof) {
@@ -1817,6 +1825,7 @@ function renderPatientProfilePage(payload) {
         : ''
     }
     ${riskCard(payload.risk)}
+    ${memorySection(payload.memory, id)}
     ${aiOverview}
     ${admissionsSection}
     ${encountersTable}
@@ -2403,6 +2412,46 @@ async function run(action, id) {
       await refresh()
       toast('Đã lưu kết quả kiểm định ' + code(n))
       break
+    case 'memory-add':
+      modal('Thêm điều AI cần nhớ', memoryForm('add', n, null, viewHelpers))
+      break
+    case 'memory-address':
+      modal('Cách xưng hô', memoryForm('address', n, shownMemory.address, viewHelpers))
+      break
+    case 'memory-edit': {
+      const row = shownMemory.items.find((x) => x.id === n)
+      if (row)
+        modal('Sửa điều AI ghi nhớ', memoryForm('edit', shownMemory.person, row, viewHelpers))
+      break
+    }
+    case 'memory-save':
+    case 'memory-remove': {
+      const form = $('#memory-form')
+      const field = (name) => form.elements[name]?.value
+      await api('people/' + form.dataset.id + '/memory', {
+        action: action === 'memory-remove' ? 'remove' : form.dataset.action,
+        id: Number(form.dataset.memory) || undefined,
+        updated: Number(form.dataset.updated) || undefined,
+        kind: field('kind'),
+        text: field('text'),
+        status: field('status'),
+      })
+      dialog.close()
+      await refresh()
+      toast(
+        action === 'memory-remove'
+          ? 'Đã bỏ khỏi trí nhớ của AI'
+          : 'Đã lưu. AI sẽ dùng từ cuộc gọi sau',
+      )
+      break
+    }
+    case 'memory-source': {
+      const [callId, turnNo] = id.split('-').map(Number)
+      const ctx = await api('calls/' + callId)
+      extraPeople.set(ctx.person.id, ctx.person)
+      conversation(ctx.call, false, turnNo)
+      break
+    }
     case 'dispatch115': {
       const c = data.cases.find((x) => x.id === n)
       if (!c) break
@@ -3157,6 +3206,10 @@ document.addEventListener(
   'click',
   (e) => {
     const box = e.target.closest('summary')?.parentElement
+    if (box?.matches('.memory-source')) {
+      const id = Number(box.dataset.memory)
+      box.open ? openSources.delete(id) : openSources.add(id)
+    }
     if (!box?.matches('.risk-history')) return
     if (box.matches('.contact-history')) contactOpen = !box.open
     else historyOpen = !box.open
@@ -3168,6 +3221,7 @@ document.addEventListener('submit', (e) => {
   if (['login', 'dataset-search'].includes(e.target.id)) return
   if (e.target.id === 'schedule-search') return dispatch('sched-find', '')
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
+  if (e.target.id === 'memory-form') return dispatch('memory-save', e.target.dataset.id)
   if (e.target.id === 'ai-review-form') return dispatch('save-ai-review', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')
     return dispatch('confirm-dispatch115', e.target.dataset.id)

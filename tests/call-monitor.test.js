@@ -273,7 +273,8 @@ test('Trang gọi: đếm im lặng, hỏi lại đúng số lần, chỉ gửi 
   let time = 0,
     asks = 0,
     links = [],
-    offline = false
+    offline = false,
+    status = 'live'
   const sent = []
   const limits = {
     silenceAskSec: 10,
@@ -289,7 +290,9 @@ test('Trang gọi: đếm im lặng, hỏi lại đúng số lần, chỉ gửi 
     send: async (id, data) => {
       if (offline) throw Object.assign(Error('mạng'), { offline: true })
       sent.push(data.kind)
-      return { status: 'live', phase: 'ask', sensitive: false }
+      if (data.kind !== 'beat' && data.kind !== 'gap')
+        status = { ask: 'asking', lost: 'lost' }[data.kind] || 'live'
+      return { status, phase: 'ask', sensitive: false }
     },
   })
   const run = async (sec) => {
@@ -348,4 +351,99 @@ test('Trang gọi: đếm im lặng, hỏi lại đúng số lần, chỉ gửi 
   await run(5)
   assert.deepEqual(links, [false, true])
   assert(sent.includes('gap'))
+})
+
+// Nối bộ theo dõi của trình duyệt với máy chủ thật qua mạng có thể mất gói theo từng chiều.
+function linked(t, ...lines) {
+  const ctx = setup(t)
+  const { s, clock } = ctx
+  const c = ctx.open(9, ...lines)
+  const net = { drop: null, asks: 0, sent: [] }
+  const m = createCallMonitor({
+    limits: () => ({
+      silenceAskSec: 10,
+      silenceUrgentSec: 5,
+      silenceConfirmSec: 8,
+      tapAskSec: 45,
+    }),
+    now: () => clock.now,
+    onAsk: () => net.asks++,
+    send: async (id, data) => {
+      const lost = net.drop?.(data)
+      if (lost === 'request') throw Object.assign(Error('mạng'), { offline: true })
+      net.sent.push(data.kind)
+      const out = s.signal(id, data)
+      if (lost === 'response') throw Object.assign(Error('mạng'), { offline: true })
+      return out
+    },
+  })
+  const run = async (sec, until = () => false) => {
+    for (let i = 0; i < sec * 2 && !until(); i++) {
+      clock.now += 500
+      m.tick()
+      if (i % 2) sweepCalls(s.db, clock.now)
+      await new Promise(setImmediate)
+    }
+  }
+  m.set({ handsFree: true, mic: 'on' })
+  m.watch(c.id, lines.length > 0)
+  const status = () =>
+    s.db.prepare('SELECT status FROM call_watch WHERE callId=?').get(c.id)?.status
+  return { ...ctx, c, m, net, run, status }
+}
+
+for (const side of ['request', 'response'])
+  test(`Mạng chớp đúng lúc gửi câu hỏi lại, mất ${side === 'request' ? 'yêu cầu' : 'phản hồi'}: hai bên vẫn khớp`, async (t) => {
+    const { m, net, run, status, view, c, log } = linked(t, DANGER)
+    net.drop = (data) => (data.kind === 'ask' ? side : null)
+    await run(20, () => net.asks === 1)
+    // Mạng chỉ đứt 3 giây, chưa đủ để máy chủ coi là mất kết nối.
+    net.drop = () => 'request'
+    await run(3)
+    assert.equal(m.lost, false)
+    net.drop = null
+    await run(6)
+    assert.equal(status(), 'asking')
+    assert.equal(log(c.id).filter((x) => x.kind === 'ask').length, 1)
+    // Lúc đứt mạng giọng đọc có thể không phát được, nên hỏi lại thành tiếng khi có mạng.
+    assert.equal(net.asks, 2)
+    await run(20, () => m.lost)
+    await run(2)
+    assert.equal(m.lost, true)
+    assert.equal(status(), 'lost')
+    assert.equal(view.timeline(c.caseId).contact.callback.status, 'queued')
+  })
+
+test('Mất gói ở “mất phản hồi” và “đã phản hồi”: gửi lại một lần, không ghi trùng', async (t) => {
+  const { m, net, run, status, callback, c, log } = linked(t, DANGER)
+  const once = (kind) => {
+    let used = false
+    return (data) => (data.kind === kind && !used ? ((used = true), 'response') : null)
+  }
+  net.drop = once('lost')
+  await run(20, () => m.lost)
+  await run(6)
+  assert.equal(status(), 'lost')
+  assert.equal(log(c.id).filter((x) => x.kind === 'lost').length, 1)
+  net.drop = once('heard')
+  m.activity()
+  await run(4.5)
+  assert.equal(status(), 'live')
+  assert.equal(callback(9).status, 'done')
+  assert.equal(log(c.id).filter((x) => x.kind === 'back').length, 1)
+})
+
+test('Mất mạng lâu giữa lúc chờ trả lời: có mạng lại thì hỏi lại từ đầu, không báo lệch', async (t) => {
+  const { m, net, run, status } = linked(t, DANGER)
+  await run(20, () => status() === 'asking')
+  net.drop = () => 'request'
+  await run(25)
+  assert.equal(status(), 'lost')
+  net.drop = null
+  await run(5)
+  assert.equal(status(), 'asking')
+  assert.equal(m.lost, false)
+  await run(20, () => m.lost)
+  await run(1)
+  assert.equal(status(), 'lost')
 })

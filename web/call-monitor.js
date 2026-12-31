@@ -19,45 +19,84 @@ export function createCallMonitor({
     since = 0,
     lastBeat = 0,
     offlineSince = 0,
-    beating = false,
-    chain = Promise.resolve()
+    sending = false
+  // Tín hiệu chờ máy chủ xác nhận, gửi lại theo đúng thứ tự cho tới khi được nhận.
+  const queue = []
   let state = { speaking: false, busy: false, voice: false, handsFree: false, mic: 'unused' }
   const careful = () => urgent || sensitive
   const heardable = () => state.handsFree && ['on', 'unused'].includes(state.mic)
 
-  // Gửi lần lượt để máy chủ nhận đúng thứ tự “đã hỏi” rồi mới tới “mất phản hồi”.
+  const newKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10)
+  // Lỗi mạng và lỗi tạm thời của máy chủ thì thử lại, lỗi do nội dung thì bỏ.
+  const retryable = (e) => e.offline || e.status === 429 || e.status >= 500
+
+  // Khóa giúp máy chủ bỏ qua bản gửi lại khi tín hiệu đã tới nơi mà phản hồi bị mất.
   function post(kind, extra = {}) {
-    const target = id
-    const job = chain.then(async () => {
-      try {
-        const out = await send(target, { kind, mic: state.mic, ...extra })
-        if (target !== id) return out
-        sensitive = Boolean(out.sensitive)
-        if (offlineSince) {
-          const seconds = (now() - offlineSince) / 1000
-          offlineSince = 0
-          since = now()
-          onLink(true, seconds)
-          if (out.status !== 'ended') await send(target, { kind: 'gap', mic: state.mic, seconds })
-        }
-        if (out.status === 'ended' || (out.status === 'lost' && !urgent)) onEnded(out)
-        return out
-      } catch (e) {
-        if (target === id && e.offline && !offlineSince) {
-          offlineSince = now()
-          onLink(false, 0)
-        }
-        return null
-      }
+    return new Promise((resolve) => {
+      const body = { kind, mic: state.mic, ...extra, ...(kind === 'beat' ? {} : { key: newKey() }) }
+      queue.push({ target: id, kind, body, resolve })
+      flush()
     })
-    chain = job
-    return job
+  }
+  async function flush() {
+    if (sending) return
+    sending = true
+    while (queue.length) {
+      const item = queue[0]
+      let out = null
+      try {
+        out = await send(item.target, item.body)
+      } catch (e) {
+        if (retryable(e)) {
+          if (e.offline && id && !offlineSince) {
+            offlineSince = now()
+            onLink(false, 0)
+          }
+          // Nhịp kết nối cũ không cần gửi lại, nhịp sau sẽ thay thế.
+          if (item.kind === 'beat') item.resolve(null)
+          else {
+            item.body.resent = true
+            break
+          }
+        }
+      }
+      queue.shift()
+      if (out && item.target === id) settle(item, out)
+      item.resolve(out)
+      if (!out && offlineSince) break
+    }
+    sending = false
+  }
+  // Khớp trạng thái hai bên sau mỗi lần máy chủ trả lời.
+  function settle(item, out) {
+    sensitive = Boolean(out.sensitive)
+    if (offlineSince) {
+      const seconds = (now() - offlineSince) / 1000
+      offlineSince = 0
+      since = now()
+      onLink(true, seconds)
+      if (out.status !== 'ended') post('gap', { seconds })
+      // Lúc mất mạng người bệnh có thể chưa nghe được câu hỏi, nên hỏi lại thành tiếng và đếm lại.
+      if (stage && !lost && out.status !== 'ended') onAsk()
+    }
+    if (out.status === 'ended' || (out.status === 'lost' && !urgent)) return onEnded(out)
+    if (state.busy || queue.some((x) => x !== item && x.target === id && x.kind !== 'gap')) return
+    if (out.status === 'lost') lost = true
+    else if (out.status === 'live' && lost) {
+      // Máy chủ chưa ghi nhận mất phản hồi, nên hỏi lại từ đầu thay vì tự kết luận.
+      reset()
+    } else if (out.status === 'live' && stage && ['beat', 'gap'].includes(item.kind)) post('ask')
+  }
+  function reset() {
+    stage = 0
+    lost = false
+    since = now()
   }
   function beat() {
-    if (beating) return
-    beating = true
     lastBeat = now()
-    post('beat').finally(() => (beating = false))
+    // Tín hiệu đang chờ cũng cho máy chủ biết trang gọi còn mở.
+    if (queue.length) flush()
+    else post('beat')
   }
   // Im lặng: hỏi lại trước, hết lượt hỏi mà vẫn im thì mới báo mất phản hồi.
   function quiet(kind = 'ask', extra) {
@@ -131,11 +170,7 @@ export function createCallMonitor({
       post('heard')
     },
     // Máy chủ đã nhận câu trả lời, bắt đầu đếm lại từ đầu.
-    reset() {
-      stage = 0
-      lost = false
-      since = now()
-    },
+    reset,
     // Đang nói thì ngừng đột ngột: hỏi ngay, không chờ hết ngưỡng im lặng.
     cut(words, version) {
       if (!id) return Promise.resolve(null)
@@ -146,9 +181,10 @@ export function createCallMonitor({
     hangup() {
       return id ? post('hangup') : Promise.resolve(null)
     },
-    late(callId, words) {
-      return send(callId, { kind: 'late', words })
+    late(callId, words, key) {
+      return send(callId, { kind: 'late', words, key })
     },
+    newKey,
     connection(on) {
       if (!id) return
       if (on) beat()
@@ -158,8 +194,12 @@ export function createCallMonitor({
       }
     },
     tick() {
-      if (!id) return
       const t = now()
+      // Tín hiệu gác máy của cuộc gọi vừa đóng vẫn phải tới được máy chủ.
+      if (!id) {
+        if (queue.length && t - lastBeat >= BEAT_MS) beat()
+        return
+      }
       if (t - lastBeat >= BEAT_MS) beat()
       if (state.speaking || state.busy || state.voice || offlineSince) {
         since = t
