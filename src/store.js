@@ -1228,6 +1228,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       expect(!keyRow.destroyedAt, 'Khóa của đoạn ghi âm này đã được hủy trước đó.', 409)
       const now = clock()
       run('UPDATE d3_keys SET keyHex=NULL, ivHex=NULL, destroyedAt=? WHERE clipId=?', now, clipId)
+      audioVault.removeBlob(clipId)
       audit(
         now,
         actor,
@@ -1235,9 +1236,37 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         'governance:write',
         'crypto_shred_c3',
         clipId,
-        'Đã xóa khóa AES-256-GCM trong cơ sở dữ liệu C3',
+        'Đã hủy khóa AES-256-GCM trong C3 và xóa tệp mã hóa D3',
       )
       return { clipId, destroyedAt: now }
+    })
+  }
+
+  // Tự động quét hủy khóa C3 & xóa tệp ghi âm D3 quá thời hạn lưu trữ (Mục 5.3 & Luật 91/2025/QH15 Điều 14).
+  function purgeExpiredAudio(now = clock()) {
+    return tx(() => {
+      const expired = all(
+        'SELECT clipId FROM d3_keys WHERE destroyedAt IS NULL AND expiresAt <= ?',
+        now,
+      )
+      for (const row of expired) {
+        run(
+          'UPDATE d3_keys SET keyHex=NULL, ivHex=NULL, destroyedAt=? WHERE clipId=?',
+          now,
+          row.clipId,
+        )
+        audioVault.removeBlob(row.clipId)
+        audit(
+          now,
+          'Hệ thống lưu trữ (C3)',
+          'system',
+          'system:retention',
+          'auto_shred_expired_c3',
+          row.clipId,
+          'Tự động hủy khóa C3 & xóa tệp D3 hết hạn lưu trữ theo Luật 91/2025/QH15 Điều 14',
+        )
+      }
+      return { purged: expired.length, clipIds: expired.map((r) => r.clipId) }
     })
   }
 
@@ -1488,6 +1517,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     ingestDeviceReading,
     openAudioClip,
     shredAudioKey,
+    purgeExpiredAudio,
     updateGovernance,
     applySmartReader,
     importHis(rows) {

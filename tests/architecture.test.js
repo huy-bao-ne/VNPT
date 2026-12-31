@@ -118,6 +118,20 @@ test('Tách kho D1/D2 bằng pseudoId, mã hóa ghi âm D3 AES-256-GCM và hủy
   // Hủy khóa C3 -> không thể giải mã nữa (HTTP 410)
   s.shredAudioKey(clip.clipId, 'BS. Trần Quốc Bảo')
   assert.throws(() => s.openAudioClip(clip.clipId), { status: 410 })
+
+  // Tự động quét hủy khóa C3 & xóa tệp D3 hết hạn sau 30 ngày (Luật 91/2025/QH15 Điều 14)
+  const call2 = s.start(2)
+  s.respond(call2.id, String(PROFILES_60[1].year), 1)
+  const out2 = s.respond(call2.id, '5', 3, null, null, source)
+  const clip2 = v.vault().clips.find((c) => c.caseId === out2.caseId)
+  assert(clip2 && !clip2.destroyedAt)
+  const beforeExpiry = s.purgeExpiredAudio(clip2.expiresAt - 1000)
+  assert.equal(beforeExpiry.clipIds.includes(clip2.clipId), false)
+  assert.deepEqual(s.openAudioClip(clip2.clipId, 'ĐD. Minh Anh', 'nurse'), source)
+  const purged = s.purgeExpiredAudio(clip2.expiresAt + 1000)
+  assert.equal(purged.purged, 1)
+  assert.deepEqual(purged.clipIds, [clip2.clipId])
+  assert.throws(() => s.openAudioClip(clip2.clipId), { status: 410 })
 })
 
 test('JWT phân quyền cổng G2, gói phiên RAM R1 và kho liên hệ khẩn S4 tự xóa', () => {

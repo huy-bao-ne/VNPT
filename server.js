@@ -1073,6 +1073,15 @@ server.maxConnections = 2048
 server.requestTimeout = 15000
 server.headersTimeout = 12000
 server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '127.0.0.1', () => {
+  // Tự động quét hủy khóa C3 & xóa tệp ghi âm D3 quá hạn (Luật 91/2025/QH15 Điều 14)
+  const runRetention = () =>
+    write('purgeExpiredAudio', [])
+      .then((r) => {
+        for (let i = 0; i < (r?.purged || 0); i++) metrics.incAudioShred()
+      })
+      .catch(() => {})
+  runRetention()
+  setInterval(runRetention, 3600000).unref()
   if (env.DATABASE_URL) {
     if (env.EXTERNAL_ALERTS !== '1')
       setInterval(() => write('escalate', [], true).catch(() => {}), 1000).unref()

@@ -89,7 +89,7 @@ export function renderVaultPage(ctx, helpers) {
       <section class="card queue">
         <div class="panel-title"><h2>Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · ổ đĩa máy chủ)</h2></div>
         <div class="detail-body">
-          <p class="hint">Mỗi đoạn âm thanh mã hóa bằng một khóa 256-bit riêng. Bấm <b>Hủy khóa C3</b> sẽ xóa khóa trong cơ sở dữ liệu và ngăn phát lại qua ứng dụng.</p>
+          <p class="hint">Mỗi đoạn âm thanh mã hóa bằng một khóa 256-bit riêng (hạn lưu 30 ngày theo Luật 91/2025/QH15 Điều 14). Hệ thống tự động quét hủy khóa &amp; xóa tệp quá hạn mỗi giờ; bấm <b>Hủy khóa C3</b> để hủy ngay lập tức.</p>
           <div class="audit-list">
             ${
               ctx.clips.length
