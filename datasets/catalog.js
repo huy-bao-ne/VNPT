@@ -9,6 +9,14 @@ function dataset(key, title, file, rows, note, kind = 'Kịch bản') {
 }
 const groups = [
   dataset(
+    'vn_diseases_vimedical',
+    'Danh mục bệnh Việt Nam (ViMedical + ICD-10)',
+    'vn-diseases-vimedical.json',
+    data.VN_DISEASES_VIMEDICAL,
+    '40 bệnh mạn tính và ngoại trú phổ biến tại Việt Nam chuẩn hóa từ PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh, CC BY-NC-SA 4.0) kèm mã ICD-10 Bộ Y tế và mô tả triệu chứng tiếng Việt.',
+    'Tham chiếu y khoa VN',
+  ),
+  dataset(
     'profiles_60',
     'Hồ sơ ngoại trú',
     'profiles-60.js',

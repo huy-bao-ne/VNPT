@@ -269,19 +269,41 @@ const streets = [
   'Điện Biên Phủ, Bình Thạnh',
   'Trần Hưng Đạo, Hoàn Kiếm',
 ]
+const coreIcd10 = [
+  'I10',
+  'I11.0',
+  'E11.9',
+  'I10',
+  'I50.9',
+  'I25.1',
+  'I50.0',
+  'E11.9',
+  'I10',
+  'E78.5',
+  'I10',
+  'E11.9',
+]
+
 const regimens = [
-  ['Amlodipin', 1, 30, 'Tăng huyết áp độ 1', 'THA-v2.1'],
-  ['Losartan', 1, 30, 'Tăng huyết áp độ 2', 'THA-v2.1'],
-  ['Valsartan', 1, 30, 'Tăng huyết áp kèm dày thất trái', 'THA-v2.1'],
-  ['Perindopril', 1, 30, 'Tăng huyết áp, bệnh mạch vành mạn', 'THA-v2.1'],
-  ['Metformin', 2, 60, 'Đái tháo đường típ 2', 'DTD-v1.8'],
-  ['Gliclazid', 1, 30, 'Đái tháo đường típ 2, rối loạn mỡ máu', 'DTD-v1.8'],
-  ['Empagliflozin', 1, 30, 'Đái tháo đường típ 2, bảo vệ tim thận', 'DTD-v1.8'],
-  ['Bisoprolol', 1, 30, 'Suy tim phân suất tống máu giảm nhẹ', 'STM-v1.4'],
-  ['Furosemid', 1, 30, 'Suy tim mạn độ II, theo dõi phù chân', 'STM-v1.4'],
-  ['Spironolacton', 1, 30, 'Suy tim mạn sau xuất viện', 'STM-v1.4'],
-  ['Budesonid', 2, 60, 'Bệnh phổi tắc nghẽn mạn tính (COPD)', 'COPD-v1.2'],
-  ['Tiotropium', 1, 30, 'COPD nhóm B, theo dõi khó thở gắng sức', 'COPD-v1.2'],
+  ['Amlodipin', 1, 30, 'Tăng huyết áp vô căn, rối loạn tiền đình', 'THA-v2.1', 'I10'],
+  ['Losartan', 1, 30, 'Tăng huyết áp độ 2, thoái hóa khớp gối', 'THA-v2.1', 'I10'],
+  ['Valsartan', 1, 30, 'Tăng huyết áp, trào ngược dạ dày thực quản', 'THA-v2.1', 'I10'],
+  ['Perindopril', 1, 30, 'Bệnh mạch vành mạn, mỡ máu cao', 'THA-v2.1', 'I25.1'],
+  ['Metformin', 2, 60, 'Đái tháo đường típ 2, gan nhiễm mỡ', 'DTD-v1.8', 'E11.9'],
+  ['Gliclazid', 1, 30, 'Đái tháo đường típ 2, rối loạn lipid máu', 'DTD-v1.8', 'E11.9'],
+  [
+    'Empagliflozin',
+    1,
+    30,
+    'Đái tháo đường típ 2, theo dõi bàn chân đái tháo đường',
+    'DTD-v1.8',
+    'E11.5',
+  ],
+  ['Bisoprolol', 1, 30, 'Suy tim mãn tính, rối loạn nhịp tim', 'STM-v1.4', 'I50.9'],
+  ['Furosemid', 1, 30, 'Suy tim sung huyết, phù cổ chân', 'STM-v1.4', 'I50.0'],
+  ['Spironolacton', 1, 30, 'Suy tim mạn, theo dõi suy thận mạn', 'STM-v1.4', 'I50.9'],
+  ['Budesonid', 2, 60, 'Bệnh phổi tắc nghẽn mạn tính (COPD)', 'COPD-v1.2', 'J44.9'],
+  ['Tiotropium', 1, 30, 'Hen suyễn mạn tính, viêm phế quản mạn', 'COPD-v1.2', 'J45.9'],
 ]
 const regions = ['north', 'central', 'south']
 
@@ -295,7 +317,7 @@ const generated48 = Array.from({ length: 48 }, (_, idx) => {
   const given = female
     ? femaleGivens[(n * 5) % femaleGivens.length]
     : maleGivens[(n * 5) % maleGivens.length]
-  const [med, daily, dispensed, condition, protocol] = regimens[idx % regimens.length]
+  const [med, daily, dispensed, condition, protocol, icd10] = regimens[idx % regimens.length]
   const year = 1946 + (n % 20)
   const days = 4 + (n % 11)
   const closeTier = idx % 10 < 3 // ~30% cần theo dõi sát (mục 3.3)
@@ -324,10 +346,14 @@ const generated48 = Array.from({ length: 48 }, (_, idx) => {
     region,
     mode,
     closeTier ? 'close' : 'stable',
+    icd10,
   ]
 })
 
-export const PROFILES_60 = [...core12, ...generated48].map(
+export const PROFILES_60 = [
+  ...core12.map((row, idx) => [...row, coreIcd10[idx]]),
+  ...generated48,
+].map(
   (
     [
       name,
@@ -345,6 +371,7 @@ export const PROFILES_60 = [...core12, ...generated48].map(
       region,
       mode,
       followTier,
+      icd10,
     ],
     i,
   ) => {
@@ -364,6 +391,7 @@ export const PROFILES_60 = [...core12, ...generated48].map(
       days,
       relative,
       condition,
+      icd10,
       protocol,
       dispensed,
       elapsedDays,

@@ -299,11 +299,12 @@ save(
     id:
       ['rx-lan', 'rx-minh', 'rx-hong', null, null, null, 'rx-hoa'][p.id - 1] || tag('RX', p.id - 1),
     personId: p.id,
+    icd10: p.icd10,
     title: 'NB-' + String(p.id).padStart(4, '0') + ' · ' + p.name + ' · ' + p.med,
     rawText: [
       'ĐƠN MẪU CARELOOP · DỮ LIỆU GIẢ LẬP',
       'Họ tên: ' + p.name + ' (' + p.year + ')',
-      'Chẩn đoán: ' + p.condition,
+      'Chẩn đoán: ' + p.condition + (p.icd10 ? ' (ICD-10: ' + p.icd10 + ')' : ''),
       '1. ' + p.med + ' - SL: ' + p.dispensed + ' viên - ' + p.daily + ' viên/ngày',
       'Hẹn tái khám sau: ' + p.days + ' ngày',
     ].join('\n'),

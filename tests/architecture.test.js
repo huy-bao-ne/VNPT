@@ -22,6 +22,7 @@ import {
   PILLS_60,
   CONVERSATIONS_40,
   VITALS_60DAYS,
+  VN_DISEASES_VIMEDICAL,
 } from '../datasets/index.js'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 
@@ -58,7 +59,18 @@ test('Danh mục dữ liệu, các phép đo văn bản và chuỗi giả lập'
   assert.equal(report.ablation40.careLoopCorrect, 40)
   assert(report.ablation40.careLoopCorrect > report.ablation40.baselineCorrect)
   assert.equal(ARCHITECTURE_27.length, 27)
-  assert.equal(getDatasetsCatalog().datasets.length, 13)
+  assert.equal(getDatasetsCatalog().datasets.length, 14)
+  assert.equal(VN_DISEASES_VIMEDICAL.length, 40)
+  assert(
+    VN_DISEASES_VIMEDICAL.every(
+      (d) => /^[A-Z]\d\d(\.\d)?$/.test(d.icd10) && d.sampleSymptoms.length >= 2,
+    ),
+  )
+  assert(PROFILES_60.every((p) => /^[A-Z]\d\d(\.\d)?$/.test(p.icd10)))
+  assert(PRIVACY_100.some((r) => r.keepTerm === 'Tăng huyết áp'))
+  assert(
+    PRIVACY_100.every((r) => !['Addison', 'Wilson', 'Cushing', 'Meniere'].includes(r.keepTerm)),
+  )
   assert.equal(getDatasetsCatalog().planned, 210)
   assert.equal(
     getDatasetsCatalog('verification_30').data.filter((x) => x.listener === 'other').length,

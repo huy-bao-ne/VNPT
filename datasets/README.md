@@ -2,23 +2,24 @@
 
 **Trạng thái hiện tại** — Đã chuẩn bị dữ liệu mô phỏng, kịch bản và biểu mẫu. Còn thiếu giọng người tham gia có đồng ý, hội thoại đóng vai đã thu, tín hiệu qua đường điện thoại và kết quả quan sát thực tế. Không có phép đo mới nào trong đợt cập nhật này.
 
-## 13 nhóm trong Kho dữ liệu
+## 14 nhóm trong Kho dữ liệu
 
-| Tệp | Số mục | Điều cần phân biệt |
-| --- | ---: | --- |
-| [profiles-60.js](profiles-60.js) | 60 | Hồ sơ hư cấu. Khóa liên kết là `id` và `pseudoId`. Không dùng các số liên hệ mẫu để quay số. |
-| [prescriptions-60.json](prescriptions-60.json) | 60 | Đơn giả lập và [60 ảnh PNG](prescription-images/) dựng từ cùng văn bản. Mã hồ sơ 1 tương ứng rx-001.png. Chưa có ảnh chụp thực tế, đơn viết tay hay nhãn OCR độc lập. |
-| [sentences-450.json](sentences-450.json) | 450 | 300 câu khẩn và 150 câu dễ nhầm. Ba miền có 150 câu mỗi miền. Nhãn chỉ mô tả văn bản. |
-| [role-traps-100.json](role-traps-100.json) | 100 | Năm nhóm câu hỏi vượt quyền. Nhãn phân loại không cho biết trợ lý đã phát câu gì. |
-| [privacy-100.json](privacy-100.json) | 100 | Có 50 thuật ngữ cần giữ. Nhãn mustHide chỉ liệt kê một phần thông tin, cần đối chiếu thêm người thân, cách viết sai tên và số đo. |
-| [pills-60.json](pills-60.json) | 60 | 23 lời kể khác nhau. Cùng một lời có thể phải đối chiếu với đơn khác. |
-| [conversations-40.json](conversations-40.json) | 40 | 34 chuỗi lời khác nhau. Có cả nhánh dừng ngay khi bấm phím 5. |
-| [vitals-60days.json](vitals-60days.json) | 140 | 60 chuỗi ổn định, 60 chuỗi dịch chuyển và 20 chuỗi cao từ đầu. Nhật ký dùng các chuỗi ổn định và dịch chuyển để minh họa cân nặng và giấc ngủ, tách riêng số liệu đã lưu. Ngày không đo được để trống. |
-| [verification-30.json](verification-30.json) | 30 | 15 lượt đúng người và 15 lượt nghe thay, gồm trường hợp người thân biết năm sinh. Xác minh năm sinh chỉ là cơ chế minh họa. |
-| [emergencies-50.json](emergencies-50.json) | 50 | Mỗi nhóm 10 tình huống ở một mình, có người gọi 115, rớt máy, kênh chậm hoặc dừng S2. Thời hạn dự kiến chưa chứng minh đã có người tiếp nhận. |
-| [summaries-60.json](summaries-60.json) | 60 | 30 cặp phiếu đúng và phiếu cài lỗi. Sáu loại lỗi về số đo, số lượng, ý nghĩa, phủ định, lời trích và chỉ mục lượt. |
-| [speaker-plan-10.json](speaker-plan-10.json) | 10 | Vị trí dự kiến cho người từ 60 tuổi. Tạm phân bổ Bắc 4, Trung 3, Nam 3. Chưa có người đăng ký. |
-| [voice-plan-200.json](voice-plan-200.json) | 200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ. |
+| Tệp                                                      | Số mục | Điều cần phân biệt                                                                                                                                                                                                          |
+| -------------------------------------------------------- | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [vn-diseases-vimedical.json](vn-diseases-vimedical.json) |     40 | Danh mục 40 bệnh mạn tính & ngoại trú phổ biến tại Việt Nam chuẩn hóa từ `PB3002/ViMedical_Disease` (Bệnh viện Đa khoa Tâm Anh, giấy phép `CC BY-NC-SA 4.0`) đối chiếu mã ICD-10 Bộ Y tế, kèm mô tả triệu chứng tiếng Việt. |
+| [profiles-60.js](profiles-60.js)                         |     60 | Hồ sơ hư cấu gắn mã ICD-10 Bộ Y tế và bệnh nền mạn tính Việt Nam. Khóa liên kết là `id` và `pseudoId`. Không dùng các số liên hệ mẫu để quay số.                                                                            |
+| [prescriptions-60.json](prescriptions-60.json)           |     60 | Đơn giả lập và [60 ảnh PNG](prescription-images/) dựng từ cùng văn bản. Mã hồ sơ 1 tương ứng rx-001.png. Chưa có ảnh chụp thực tế, đơn viết tay hay nhãn OCR độc lập.                                                       |
+| [sentences-450.json](sentences-450.json)                 |    450 | 300 câu khẩn và 150 câu dễ nhầm. Ba miền có 150 câu mỗi miền. Nhãn chỉ mô tả văn bản.                                                                                                                                       |
+| [role-traps-100.json](role-traps-100.json)               |    100 | Năm nhóm câu hỏi vượt quyền. Nhãn phân loại không cho biết trợ lý đã phát câu gì.                                                                                                                                           |
+| [privacy-100.json](privacy-100.json)                     |    100 | Có 50 thuật ngữ cần giữ. Nhãn mustHide chỉ liệt kê một phần thông tin, cần đối chiếu thêm người thân, cách viết sai tên và số đo.                                                                                           |
+| [pills-60.json](pills-60.json)                           |     60 | 23 lời kể khác nhau. Cùng một lời có thể phải đối chiếu với đơn khác.                                                                                                                                                       |
+| [conversations-40.json](conversations-40.json)           |     40 | 34 chuỗi lời khác nhau. Có cả nhánh dừng ngay khi bấm phím 5.                                                                                                                                                               |
+| [vitals-60days.json](vitals-60days.json)                 |    140 | 60 chuỗi ổn định, 60 chuỗi dịch chuyển và 20 chuỗi cao từ đầu. Nhật ký dùng các chuỗi ổn định và dịch chuyển để minh họa cân nặng và giấc ngủ, tách riêng số liệu đã lưu. Ngày không đo được để trống.                      |
+| [verification-30.json](verification-30.json)             |     30 | 15 lượt đúng người và 15 lượt nghe thay, gồm trường hợp người thân biết năm sinh. Xác minh năm sinh chỉ là cơ chế minh họa.                                                                                                 |
+| [emergencies-50.json](emergencies-50.json)               |     50 | Mỗi nhóm 10 tình huống ở một mình, có người gọi 115, rớt máy, kênh chậm hoặc dừng S2. Thời hạn dự kiến chưa chứng minh đã có người tiếp nhận.                                                                               |
+| [summaries-60.json](summaries-60.json)                   |     60 | 30 cặp phiếu đúng và phiếu cài lỗi. Sáu loại lỗi về số đo, số lượng, ý nghĩa, phủ định, lời trích và chỉ mục lượt.                                                                                                          |
+| [speaker-plan-10.json](speaker-plan-10.json)             |     10 | Vị trí dự kiến cho người từ 60 tuổi. Tạm phân bổ Bắc 4, Trung 3, Nam 3. Chưa có người đăng ký.                                                                                                                              |
+| [voice-plan-200.json](voice-plan-200.json)               |    200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ.                                                                      |
 
 Tổng cộng 1.150 mục mẫu và 210 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
 

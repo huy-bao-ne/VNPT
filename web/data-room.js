@@ -15,7 +15,7 @@ const $ = (s) => document.querySelector(s)
 const regions = { north: 'Bắc', central: 'Trung', south: 'Nam' }
 export function renderDataRoom(ctx, { esc, icon, btn }) {
   const list = ctx.datasets
-  const groups = ['Hồ sơ mẫu', 'Kịch bản', 'Mô phỏng', 'Kế hoạch']
+  const groups = ['Tham chiếu y khoa VN', 'Hồ sơ mẫu', 'Kịch bản', 'Mô phỏng', 'Kế hoạch']
   return `<div class="data-room">
  <section class="card data-banner">
   <div><small>ĐỀ ÁN · MỤC 4.3 VÀ 6.1</small><h2>Hồ sơ và dữ liệu hội thoại</h2>

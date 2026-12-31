@@ -1,0 +1,642 @@
+[
+  {
+    "id": "VN-ICD-001",
+    "icd10": "I10",
+    "title": "I10 · Tăng Huyết Áp",
+    "diseaseVi": "Tăng Huyết Áp",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi huyết áp tại nhà & cảnh báo cơn tăng huyết áp",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như nhức đầu, mỏi gáy, chóng mặt. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy nóng phừng mặt, khó thở. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị chảy máu cam. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-002",
+    "icd10": "I10",
+    "title": "I10 · Tăng Huyết Áp Vô Căn",
+    "diseaseVi": "Tăng Huyết Áp Vô Căn",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Bệnh mạn tính quản lý trọng tâm tại tuyến cơ sở",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau đầu, chóng mặt, mệt mỏi. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy khó thở và nóng phừng mặt. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị chảy máu cam. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-003",
+    "icd10": "I50.9",
+    "title": "I50.9 · Suy Tim",
+    "diseaseVi": "Suy Tim",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Theo dõi khó thở, phù chân, tăng cân nhanh",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như khó thở, mệt mỏi và sưng chân. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy ho khan, đầy hơi và ăn mất ngon. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị tăng cân, chóng mặt và ngất xỉu. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-004",
+    "icd10": "I50.9",
+    "title": "I50.9 · Suy Tim Mãn Tính",
+    "diseaseVi": "Suy Tim Mãn Tính",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Gọi định kỳ 2 lần/tuần kiểm tra triệu chứng ứ dịch",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như khó thở khi hoạt động hoặc khi nằm thẳng. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy ho và phù chân, mắt cá chân. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị mệt mỏi, chóng mặt hoặc choáng váng. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-005",
+    "icd10": "I50.0",
+    "title": "I50.0 · Suy Tim Sung Huyết",
+    "diseaseVi": "Suy Tim Sung Huyết",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Theo dõi phù cổ chân, khó thở khi nằm",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như mệt mỏi và sưng phù ở mắt cá chân, bàn chân và cẳng chân. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy khó thở khi nằm xuống. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị thức giấc vào ban đêm và khó thở. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-006",
+    "icd10": "I50.9",
+    "title": "I50.9 · Suy Tim Mất Bù",
+    "diseaseVi": "Suy Tim Mất Bù",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Nhóm nguy cơ cao cần mở ca ưu tiên/khẩn sớm",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như khó thở và tức ngực khi hít thở sâu. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy phù chân và ho vào ban đêm. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị khó thở khi nằm và thuyên giảm khi ngồi thẳng. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-007",
+    "icd10": "I25.1",
+    "title": "I25.1 · Bệnh Mạch Vành",
+    "diseaseVi": "Bệnh Mạch Vành",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Cảnh báo sớm đau tức ngực, đau thắt ngực",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau thắt ngực và khó thở khi gắng sức. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy nặng ngực, nghẹn thở và đau lan lên cổ. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau ngực trái khi căng thẳng và cơn đau giảm khi nghỉ ngơi. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-008",
+    "icd10": "I25.1",
+    "title": "I25.1 · Hẹp Mạch Vành",
+    "diseaseVi": "Hẹp Mạch Vành",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Cảnh báo đau ngực gắng sức & tuân thủ thuốc tim mạch",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi thường xuyên bị đau ngực khi chạy bộ và cảm giác này biến mất khi tôi nghỉ ngơi. Tôi có thể đang bị bệnh gì?",
+      "Tôi cảm thấy nặng ngực và khó thở khi leo cầu thang. Tôi có thể đang bị bệnh gì?",
+      "Tôi bị đau nhói ở ngực khi xúc động mạnh. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-009",
+    "icd10": "I20.9",
+    "title": "I20.9 · Đau Thắt Ngực",
+    "diseaseVi": "Đau Thắt Ngực",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Nhận diện dấu hiệu đau thắt ngực cần báo khẩn S2/S4",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau thắt ngực, lan xuống cánh tay trái và khó thở. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau ngực dữ dội, kèm theo đổ mồ hôi và buồn nôn. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau sau xương ức khi leo cầu thang, nhưng giảm khi nghỉ ngơi. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-010",
+    "icd10": "I21.4",
+    "title": "I21.4 · Nhồi Máu Cơ Tim Không ST Chênh Lên",
+    "diseaseVi": "Nhồi Máu Cơ Tim Không ST Chênh Lên",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi sau xuất viện, ưu tiên cắt lời khẩn khi đau ngực",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau ngực và khó thở. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau dạ dày, khó tiêu và ợ chua. Tôi có thể đang bị bệnh gì?",
+      "Tôi bị buồn nôn, khó chịu và chóng mặt. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-011",
+    "icd10": "I34.0",
+    "title": "I34.0 · Bệnh Hở Van Tim",
+    "diseaseVi": "Bệnh Hở Van Tim",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Theo dõi mệt, hồi hộp, khó thở khi gắng sức",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như khó thở khi nằm và mệt mỏi kéo dài. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy tim đập nhanh và đánh trống ngực liên tục. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay ho khan về đêm và không thể nằm thấp đầu. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-012",
+    "icd10": "I49.9",
+    "title": "I49.9 · Rối Loạn Nhịp Tim",
+    "diseaseVi": "Rối Loạn Nhịp Tim",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Ghi nhận nhịp tim bất thường, choáng váng, đánh trống ngực",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như hồi hộp, đánh trống ngực, và hụt hơi. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy khó thở, ran ngực, và yếu sức. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau ngực, vã mồ hôi, và chóng mặt. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-013",
+    "icd10": "I70.9",
+    "title": "I70.9 · Xơ Vữa Động Mạch",
+    "diseaseVi": "Xơ Vữa Động Mạch",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi tuân thủ thuốc mỡ máu và chống kết tập tiểu cầu",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau ngực khi tập thể dục. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy khó thở và mệt mỏi hơn bình thường. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau ngực, chấm dứt khi nghỉ ngơi. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-014",
+    "icd10": "I83.9",
+    "title": "I83.9 · Suy Giãn Tĩnh Mạch Chi Dưới",
+    "diseaseVi": "Suy Giãn Tĩnh Mạch Chi Dưới",
+    "group": "Tim mạch & Huyết áp",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Phân biệt nặng chân, phù cổ chân với suy tim",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như phù chân và bụng to. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau bụng và buồn nôn. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị ngứa ngáy khắp người. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-015",
+    "icd10": "E11.9",
+    "title": "E11.9 · Đái Tháo Đường",
+    "diseaseVi": "Đái Tháo Đường",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Quản lý đường huyết & nhắc thuốc ngoại trú",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như cảm thấy đói và mệt mỏi hơn bình thường, dù ăn uống đầy đủ. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy rất khát nước và đi tiểu nhiều lần trong ngày, hơn hẳn so với trước đây. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị khô miệng và ngứa da, đặc biệt là vào ban đêm. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-016",
+    "icd10": "E11.9",
+    "title": "E11.9 · Tiểu Đường Tuýp 2",
+    "diseaseVi": "Tiểu Đường Tuýp 2",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Bệnh mạn tính phổ biến ở người cao tuổi Việt Nam",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như rất khát và đi tiểu nhiều. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy nhìn mờ và cáu kỉnh. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị ngứa ran hoặc tê ở bàn tay hoặc bàn chân. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-017",
+    "icd10": "R73.0",
+    "title": "R73.0 · Tiền Tiểu Đường",
+    "diseaseVi": "Tiền Tiểu Đường",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Nhắc tái khám định kỳ và chế độ sinh hoạt",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như uống nhiều nước và đi tiểu nhiều lần. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy mệt mỏi, khó tập trung và hay đói bụng. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị mờ mắt và da ở cổ, nách bị sậm màu. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-018",
+    "icd10": "E11.5",
+    "title": "E11.5 · Bàn Chân Đái Tháo Đường",
+    "diseaseVi": "Bàn Chân Đái Tháo Đường",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Hỏi dấu hiệu tê bì, đau nhức, vết loét bàn chân",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như tê buốt bàn chân và cảm giác đi như trên cát. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy bàn chân lạnh buốt, da khô và nứt nẻ. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị chuột rút ở bàn chân và có vết loét nhỏ. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-019",
+    "icd10": "E11.4",
+    "title": "E11.4 · Bệnh Thần Kinh Đái Tháo Đường",
+    "diseaseVi": "Bệnh Thần Kinh Đái Tháo Đường",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Theo dõi tê bì tay chân ở bệnh nhân tiểu đường lâu năm",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như tê bì, cảm giác châm chích ở bàn chân và cẳng chân. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy chướng bụng, đầy hơi, ăn không tiêu sau khi ăn. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị chóng mặt khi thay đổi tư thế, nhịp tim nhanh khi nghỉ ngơi. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-020",
+    "icd10": "E11.3",
+    "title": "E11.3 · Bệnh Võng Mạc Tiểu Đường",
+    "diseaseVi": "Bệnh Võng Mạc Tiểu Đường",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Nhắc khám mắt định kỳ và theo dõi nhìn mờ",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như nhìn mờ và thấy những vùng sáng tối. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy khó nhìn vào ban đêm và màu sắc nhòe đi. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị thu hẹp tầm nhìn và nhìn mờ như có sương mù. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-021",
+    "icd10": "E78.5",
+    "title": "E78.5 · Rối Loạn Lipid Máu",
+    "diseaseVi": "Rối Loạn Lipid Máu",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Bệnh nền đi kèm tăng huyết áp/tiểu đường, kiểm tra thuốc Statin",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như tức ngực và khó thở. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau ở cổ và vai, kèm theo tim đập nhanh. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau chân khi đi bộ, kèm theo sự tích tụ cholesterol ở mắt cá chân. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-022",
+    "icd10": "E78.5",
+    "title": "E78.5 · Mỡ Máu Cao",
+    "diseaseVi": "Mỡ Máu Cao",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi tuân thủ thuốc hạ mỡ máu hàng ngày",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như xuất hiện các khối u hoặc nếp nhăn màu vàng ở bên dưới lớp da. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy có một vòng cung màu trắng ở xung quanh giác mạc của mắt. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay thấy nổi các cục u ở góc trong của mắt. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-023",
+    "icd10": "E04.2",
+    "title": "E04.2 · Bướu Tuyến Giáp Đa Nhân",
+    "diseaseVi": "Bướu Tuyến Giáp Đa Nhân",
+    "group": "Nội tiết & Chuyển hóa",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi triệu chứng run tay, hồi hộp, sụt cân",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như sụt cân, run tay và lo lắng. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy mệt mỏi, tăng cân và không chịu được lạnh. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đánh trống ngực, khó ngủ và có khối u ở cổ. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-024",
+    "icd10": "J44.9",
+    "title": "J44.9 · Bệnh Phổi Tắc Nghẽn Mạn Tính (COPD)",
+    "diseaseVi": "Bệnh Phổi Tắc Nghẽn Mạn Tính (COPD)",
+    "group": "Hô hấp mạn tính",
+    "protocol": "COPD-v1.2",
+    "careLoopRole": "Kiểm tra thuốc xịt, khó thở tăng dần và đợt cấp COPD",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như ho có đờm kéo dài và khó thở khi vận động. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy tức ngực và thở khò khè, đặc biệt là khi gắng sức. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị nhiễm trùng đường hô hấp và cảm thấy mệt mỏi thường xuyên. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-025",
+    "icd10": "J45.9",
+    "title": "J45.9 · Hen Suyễn",
+    "diseaseVi": "Hen Suyễn",
+    "group": "Hô hấp mạn tính",
+    "protocol": "COPD-v1.2",
+    "careLoopRole": "Theo dõi cơn khò khè ban đêm và lượng thuốc xịt cắt cơn",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như ho khan, khó thở, đặc biệt là vào ban đêm hoặc khi thời tiết thay đổi. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay thở khò khè, tức ngực và cảm thấy khó thở khi vận động mạnh. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy khó thở, ho dai dẳng về đêm và hay bị cảm lạnh. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-026",
+    "icd10": "J42",
+    "title": "J42 · Viêm Phế Quản Mạn Tính",
+    "diseaseVi": "Viêm Phế Quản Mạn Tính",
+    "group": "Hô hấp mạn tính",
+    "protocol": "COPD-v1.2",
+    "careLoopRole": "Theo dõi ho khạc đờm kéo dài và khó thở",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như ho dai dẳng, khạc đờm và khó thở. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy mệt mỏi, thở khò khè và ho có đờm màu xanh, vàng. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị tức ngực, ớn lạnh, sốt và ho nhiều. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-027",
+    "icd10": "I64",
+    "title": "I64 · Đột Quỵ",
+    "diseaseVi": "Đột Quỵ",
+    "group": "Thần kinh & Mạch máu não",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Cảnh báo tức thì dấu hiệu FAST: méo miệng, yếu liệt, nói ngọng",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như mặt bị méo, cười khó khăn và tê một bên tay. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy chóng mặt, mất thăng bằng và buồn nôn. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau đầu dữ dội và thị lực giảm sút. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-028",
+    "icd10": "I63.9",
+    "title": "I63.9 · Nhồi Máu Não",
+    "diseaseVi": "Nhồi Máu Não",
+    "group": "Thần kinh & Mạch máu não",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi phục hồi sau đột quỵ và tuân thủ thuốc phòng tái phát",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như liệt mặt, miệng méo và nhân trung lệch sang một bên. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy yếu liệt một tay và chân, kèm theo nói khó. Tôi có thể đang bị bệnh gì?",
+      "Tôi bị liệt nửa người, nói khó và giảm cảm giác. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-029",
+    "icd10": "I67.8",
+    "title": "I67.8 · Thiếu Máu Não",
+    "diseaseVi": "Thiếu Máu Não",
+    "group": "Thần kinh & Mạch máu não",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi hoa mắt, chóng mặt, đau đầu ở người cao tuổi",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau đầu, ù tai và chóng mặt thoáng qua. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy tê bì chân tay, thị lực suy giảm và mất ngủ. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay đau đầu dữ dội lan khắp đầu, kèm theo chóng mặt, buồn nôn. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-030",
+    "icd10": "H81.9",
+    "title": "H81.9 · Rối Loạn Tiền Đình",
+    "diseaseVi": "Rối Loạn Tiền Đình",
+    "group": "Thần kinh & Mạch máu não",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Cảnh báo nguy cơ té ngã do chóng mặt xoay tròn",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như chóng mặt thoáng qua khi thay đổi tư thế, ví dụ như từ nằm chuyển sang ngồi. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy chóng mặt dữ dội và kéo dài, không thể đi đứng vững. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị nôn ói nhiều và kéo dài kèm theo chóng mặt. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-031",
+    "icd10": "M15.9",
+    "title": "M15.9 · Thoái Hóa Khớp",
+    "diseaseVi": "Thoái Hóa Khớp",
+    "group": "Cơ xương khớp người cao tuổi",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi đau khớp, hạn chế vận động và tác dụng phụ thuốc giảm đau",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau nhức khớp, tăng đau khi vận động và giảm khi nghỉ ngơi. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy khớp sưng, cứng khớp và khó khăn khi cử động. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau nhức khớp, kèm theo tiếng kêu lục cục khi cử động. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-032",
+    "icd10": "M81.9",
+    "title": "M81.9 · Loãng Xương",
+    "diseaseVi": "Loãng Xương",
+    "group": "Cơ xương khớp người cao tuổi",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Phòng ngừa té ngã, đau lưng và tuân thủ bổ sung Canxi/Vitamin D",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau nhức đầu xương, mỏi dọc các xương dài, và đau âm ỉ kéo dài. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau tại vùng xương cột sống, thắt lưng, xương chậu và đầu gối, đặc biệt là khi vận động. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau lưng cấp, giảm chiều cao, và dáng đi lom khom. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-033",
+    "icd10": "M10.9",
+    "title": "M10.9 · Bệnh Gout",
+    "diseaseVi": "Bệnh Gout",
+    "group": "Cơ xương khớp người cao tuổi",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi cơn đau khớp cấp và thuốc hạ acid uric (Allopurinol)",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau khớp dữ dội ở ngón chân cái, sưng tấy và nóng đỏ. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau âm ỉ ở khớp cổ tay kéo dài vài tuần nay, kèm theo cứng khớp và khó cử động. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau khớp đột ngột vào ban đêm, đặc biệt là ở khớp gối và khuỷu tay. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-034",
+    "icd10": "M10.0",
+    "title": "M10.0 · Bệnh Gout Cấp Tính",
+    "diseaseVi": "Bệnh Gout Cấp Tính",
+    "group": "Cơ xương khớp người cao tuổi",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Phát hiện sớm sưng nóng đỏ khớp bàn chân để điều dưỡng hẹn khám",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau nhức dữ dội ở khớp ngón chân cái, sưng tấy và nóng đỏ. Cơn đau xuất hiện đột ngột vào ban đêm. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau nhức khớp gối, sưng to và nóng, khó khăn khi di chuyển. Cơn đau tăng lên khi chạm vào. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau nhức khớp cổ tay, cứng khớp, giảm khả năng vận động. Cơn đau xuất hiện vào ban đêm và đánh thức tôi. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-035",
+    "icd10": "K21.9",
+    "title": "K21.9 · Trào Ngược Dạ Dày Thực Quản",
+    "diseaseVi": "Trào Ngược Dạ Dày Thực Quản",
+    "group": "Tiêu hóa – Gan mật",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Phân biệt nóng rát sau xương ức với đau ngực tim mạch",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu ợ nóng, ợ chua, ợ hơi. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy đau tức ngực và buồn nôn. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị ợ chua vào ban đêm. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-036",
+    "icd10": "K25.9",
+    "title": "K25.9 · Viêm Loét Dạ Dày Tá Tràng",
+    "diseaseVi": "Viêm Loét Dạ Dày Tá Tràng",
+    "group": "Tiêu hóa – Gan mật",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Cảnh báo đau thượng vị, phân đen hoặc nôn ra máu khi dùng Aspirin",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như viêm, loét dạ dày tá tràng. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy các vết loét niêm mạc thường xuất hiện ở dạ dày và phần đầu của tá tràng. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau thượng vị. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-037",
+    "icd10": "K76.0",
+    "title": "K76.0 · Gan Nhiễm Mỡ",
+    "diseaseVi": "Gan Nhiễm Mỡ",
+    "group": "Tiêu hóa – Gan mật",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Bệnh nền chuyển hóa hay gặp kèm đái tháo đường và mỡ máu cao",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như đau bụng, chán ăn và vàng da. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy mệt mỏi, khó chịu vùng bụng trên bên phải. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị vàng da, vàng mắt và nước tiểu sậm màu. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-038",
+    "icd10": "B18.1",
+    "title": "B18.1 · Bệnh Viêm Gan B",
+    "diseaseVi": "Bệnh Viêm Gan B",
+    "group": "Tiêu hóa – Gan mật",
+    "protocol": "DTD-v1.8",
+    "careLoopRole": "Nhắc uống thuốc kháng virus đều và tái khám định kỳ men gan",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như sốt, mệt mỏi, chán ăn. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy buồn nôn và nôn. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị đau bụng. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-039",
+    "icd10": "N18.9",
+    "title": "N18.9 · Suy Thận Mạn",
+    "diseaseVi": "Suy Thận Mạn",
+    "group": "Thận – Tiết niệu & Mắt",
+    "protocol": "STM-v1.4",
+    "careLoopRole": "Theo dõi phù, tiểu ít, tăng huyết áp và tránh tự ý dùng thuốc",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như buồn nôn, nôn mửa và ăn uống kém ngon miệng. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy mệt mỏi, suy nhược, uể oải và gặp các vấn đề về giấc ngủ. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay bị tiểu nhiều hơn hoặc ít hơn, tiểu đêm và chuột rút các cơ bắp. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  },
+  {
+    "id": "VN-ICD-040",
+    "icd10": "N40",
+    "title": "N40 · Phì Đại Tuyến Tiền Liệt",
+    "diseaseVi": "Phì Đại Tuyến Tiền Liệt",
+    "group": "Thận – Tiết niệu & Mắt",
+    "protocol": "THA-v2.1",
+    "careLoopRole": "Theo dõi tiểu đêm nhiều lần làm gián đoạn giấc ngủ ở nam cao tuổi",
+    "sampleCountInSource": 20,
+    "sampleSymptoms": [
+      "Tôi hiện đang có các triệu chứng như tiểu nhiều lần trong đêm và cảm giác mót tiểu liên tục. Tôi có thể đang bị bệnh gì?",
+      "Tôi đang cảm thấy tia nước tiểu yếu và ngắt quãng, đôi khi còn bị bí tiểu. Tôi có thể đang bị bệnh gì?",
+      "Tôi hay phải rặn khi đi tiểu và cảm giác bàng quang không được làm trống hoàn toàn. Tôi có thể đang bị bệnh gì?"
+    ],
+    "source": "PB3002/ViMedical_Disease (BV Đa khoa Tâm Anh · CC BY-NC-SA 4.0) + ICD-10 Bộ Y tế"
+  }
+]
