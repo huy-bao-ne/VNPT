@@ -105,6 +105,7 @@ function serviceEnvironment(block) {
   for (const name of Object.keys(env)) {
     const key = name.toUpperCase()
     if (
+      key.startsWith('CARELOOP_TRIAL_') ||
       (key.startsWith('VNPT_') && !group?.test(key)) ||
       ['REDIS_PASSWORD', 'POSTGRES_PASSWORD'].includes(key) ||
       (block !== 'gateway' && /^CARELOOP_(.*_PASSWORD|JWT_SECRET)$/.test(key)) ||

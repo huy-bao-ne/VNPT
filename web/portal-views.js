@@ -632,6 +632,7 @@ export function renderVnptPage(ctx, helpers) {
           </details>
 
           <h3>Đồng bộ VNPT HIS & vnCallbot</h3>
+          <p class="hint">Thử một số riêng bằng <code>npm run phone:check</code> trên máy chủ. Xem deploy/PHONE.md để xin quyền gọi ra. Không dùng chiến dịch hồ sơ mẫu để thử điện thoại. HIS chỉ phục vụ đồng bộ bệnh viện.</p>
           <div class="vnpt-actions">
             ${btn('hispull', 'Đồng bộ lịch hẹn từ VNPT HIS', 'RefreshCw', 'btn primary wide')}
             ${btn('vncallbot', 'Chọn hồ sơ để xếp lịch gọi', 'PhoneForwarded', 'btn wide')}

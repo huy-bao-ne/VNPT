@@ -25,7 +25,8 @@ Xem [đối chiếu với đề án và giới hạn bản demo](CARELOOP-REVIEW
 
 Màn hình **Hệ sinh thái VNPT** hiển thị cấu hình trên máy chủ. Số ngày còn lại chỉ xuất hiện khi xác định được mốc thời gian. Nút kiểm tra có thể dùng hạn mức TTS, eKYC và dịch vụ tệp SmartReader. Với STT, SmartBot và vnFace, nút này chỉ đọc cấu hình.
 
-- **SmartVoice STT** trên `/patient` nhận giọng nói sau xác minh. Khi có khóa, micro gửi tối đa 30 giây đến VNPT, sau đó cho sửa lời vừa nhận trước khi bấm **Gửi**. Khi thiếu khóa, trình duyệt có thể dùng nhà cung cấp riêng. Luôn có thể gõ chữ.
+- **Gọi rảnh tay trên web** — Mở `CareLoop-Web.cmd`, vào http://127.0.0.1:3215/patient, nhận cuộc gọi và chọn năm sinh mẫu. Bấm **Bật trò chuyện rảnh tay** một lần và cho phép micro. Có thể nói chen khi AI đang đọc. Mỗi lượt được gửi đến VNPT sau khoảng 1,2–1,5 giây ngừng nói, tối đa 29,5 giây ghi âm. Chỉ nói thông tin giả lập. Micro tiếp tục nghe khi trợ lý đọc. Khi phát hiện âm thanh đủ lớn, trình duyệt hạ tiếng loa rồi ngắt phát nếu tín hiệu vẫn còn. Đầu câu được giữ lại khoảng 320 ms trước khi phát hiện. Nếu loa ngoài gây vọng, hãy giảm âm lượng hoặc dùng tai nghe. Chế độ tự tắt khi chuyển tab, gác máy, lỗi nhận dạng hoặc không phát hiện lời nói sau 15 giây. Dùng **Tắt rảnh tay** để trở về chế độ xem lại từng câu.
+- **SmartVoice STT** trên `/patient` khi không bật rảnh tay nhận giọng nói sau xác minh. Khi có khóa, micro gửi tối đa 30 giây đến VNPT, sau đó cho sửa lời vừa nhận trước khi bấm **Gửi**. Khi thiếu khóa, trình duyệt có thể dùng nhà cung cấp riêng. Luôn có thể gõ chữ.
 - **Tóm tắt bằng VNPT** trong chi tiết ca chỉ gửi lời thoại sau xác minh khi đã kết thúc cuộc gọi và người trực xác nhận. Màn hình hiển thị bản nháp riêng. Phiếu đối chiếu, hồ sơ và HIS không thay đổi.
 - **SmartReader** mặc định dùng OCR trên máy. Nút **Đọc mẫu bằng VNPT** chỉ gửi ảnh gốc do máy chủ chọn từ danh mục đơn giả lập. Kết quả cần đối chiếu trước khi lưu.
 - **VNPT SmartVoice TTS v2** hỗ trợ đầy đủ **6 giọng đọc 3 miền** (`female_north`, `male_north`, `female_central`, `male_central`, `female_south`, `male_south`) và tốc độ `0,9x`–`1,1x` cho người cao tuổi, dùng trực tiếp trong cuộc gọi mô phỏng, đọc lại ca và phòng thử giọng (`POST /api/vnpt/smartvoice/test`).
@@ -45,6 +46,8 @@ Bản cài đặt có hai chế độ. **CareLoop-Cluster.cmd** chạy PostgreSQ
 Chỉ dùng dữ liệu thử. Khi chưa có khóa VNPT, lịch gọi và thông báo là mô phỏng. Không có kết nối cấp cứu thật. Các sơ đồ dưới đây mô tả kiến trúc dự kiến. Bản v0.4 lưu âm thanh mã hóa trên ổ đĩa máy chủ, khóa trong cơ sở dữ liệu, chưa tách kho vật lý hay kết nối S3, OpenBao, WSO2 hoặc Keycloak.
 
 ---
+
+[Xin quyền HIS và thử một số điện thoại qua cổng tổng đài](deploy/PHONE.md)
 
 ### Kiểm tra dịch vụ thật với dữ liệu giả
 

@@ -60,6 +60,19 @@ const state = {
   draftThresholdMs: 500,
 }
 
+let handsFree = null
+function leaveHandsFree() {
+  if (!handsFree) return
+  handsFree.stream?.getTracks().forEach((t) => t.stop())
+  handsFree = null
+  stopAudio()
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && handsFree) {
+    leaveHandsFree()
+    render()
+  }
+})
 let reader = null
 let recognition = null
 let micStatus = ''
@@ -97,6 +110,9 @@ function stopAudio() {
     micStatus = ''
     state.listening = false
   }
+  stopPlayback()
+}
+function stopPlayback() {
   if (reader) {
     reader.abort?.()
     reader.pause?.()
@@ -108,7 +124,8 @@ function stopAudio() {
 }
 
 function speakBotTurn(call, force = false) {
-  if ((!state.ttsEnabled && !force) || !call?.turns?.length) return
+  if (!ACTIVE_PHASES.has(call?.phase) || call.phase === 'verify') leaveHandsFree()
+  if ((!state.ttsEnabled && !force && !handsFree) || !call?.turns?.length) return
   const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
   if (!lastBot) return
   stopAudio()
@@ -130,6 +147,7 @@ function speakBotTurn(call, force = false) {
           reader = null
           state.speaking = false
           state.fillerNote = ''
+          leaveHandsFree()
           toast(err)
           render()
         }
@@ -137,7 +155,7 @@ function speakBotTurn(call, force = false) {
       {
         region: state.ttsRegion || state.voice.defaultRegion || 'female_north',
         speed: state.ttsSpeed,
-        enableFiller: true,
+        enableFiller: !handsFree,
         fillerDelayMs: 600,
         onFiller: (caption) => {
           if (reader !== r) return
@@ -154,6 +172,7 @@ function speakBotTurn(call, force = false) {
       },
     )
     reader = r
+    if (handsFree) toggleMic(true)
     r.start()
     return
   }
@@ -452,7 +471,12 @@ function render() {
   } else if (isActive) {
     // Màn hình đang nghe gọi: 1 câu hỏi thật to + nút trả lời cỡ đại + nút micro + nút khẩn đỏ
     const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
-    const choices = elderlyChoices(p, call)
+    const choices = handsFree ? [] : elderlyChoices(p, call)
+    const canTalk = call.phase !== 'verify' && state.voice.stt && state.voice.tts
+    const lastSpoken = call.turns
+      .slice(3)
+      .filter((t) => t.by === 'user' && !t.text.includes('[Đã ẩn'))
+      .at(-1)
     bodyHtml += `
       <div class="bot-prompt-card">
         <div class="prompt-label">
@@ -469,7 +493,18 @@ function render() {
       </div>
 
       <div class="choice-stack">
-        ${call.phase === 'ask' ? '<b class="sample-label">Gợi ý trả lời cho hồ sơ mẫu</b>' : ''}
+        ${
+          canTalk
+            ? `<div class="free-talk ${handsFree ? 'live' : ''}">
+          <button class="big-btn ${handsFree ? 'soft' : 'green'}" data-act="handsfree" ${state.busy && !handsFree ? 'disabled' : ''}>
+            ${icon('Mic', 22)} ${handsFree ? 'Tắt rảnh tay' : 'Bật trò chuyện rảnh tay'}
+          </button>
+          <small role="status">${handsFree ? esc(state.busy ? 'Đang xử lý lời bác…' : state.speaking ? (micStatus.includes('xin quyền') ? micStatus : 'Trợ lý đang nói · Bác có thể nói chen') : micStatus || 'Chuẩn bị nghe…') : 'Micro nghe cả khi trợ lý nói. Bác có thể nói chen. Tự gửi giọng nói đến VNPT khi bác ngừng nói. Chỉ dùng lời thoại giả lập.'}</small>
+          ${handsFree && lastSpoken ? `<small>Bác vừa nói · ${esc(lastSpoken.text)}</small>` : ''}
+        </div>`
+            : ''
+        }
+        ${!handsFree && call.phase === 'ask' ? '<b class="sample-label">Gợi ý trả lời cho hồ sơ mẫu</b>' : ''}
         ${choices
           .map(
             (c, idx) =>
@@ -477,7 +512,7 @@ function render() {
           )
           .join('')}
         ${
-          call.phase === 'verify'
+          call.phase === 'verify' || handsFree
             ? ''
             : `<button class="big-btn mic-btn ${state.listening ? 'recording' : ''}" data-act="mic" ${state.busy ? 'disabled' : ''}>
           ${icon('Mic', 22)} ${state.listening ? 'Dừng ghi âm' : 'Bấm để nói'}
@@ -576,30 +611,47 @@ async function sendTurn(text) {
       version: state.call.turns.length,
       ...(interruptedDraft ? { interruptedDraft: true } : {}),
     })
+    if (state.hangupRequested) {
+      if (ACTIVE_PHASES.has(state.call.phase))
+        state.call = await api('calls/' + state.call.id + '/end', {})
+      return
+    }
     if (state.call.phase === 'count')
       state.call.med = (await api('calls/' + state.call.id)).person.med
+    if (state.hangupRequested) {
+      state.call = await api('calls/' + state.call.id + '/end', {})
+      return
+    }
     render()
     speakBotTurn(state.call)
     if (state.call.caseId && state.call.phase === 'case') {
       toast(`Đã báo ca ${code(state.call.caseId)} sang Cổng Bệnh viện!`)
     }
+  } catch (err) {
+    leaveHandsFree()
+    throw err
   } finally {
+    state.hangupRequested = false
     state.busy = false
     render()
   }
 }
 
-window.addEventListener('pagehide', stopAudio)
+window.addEventListener('pagehide', () => {
+  leaveHandsFree()
+  stopAudio()
+})
 
-function toggleMic() {
+function toggleMic(duringPlayback = false) {
   const initial = state.call
-  if (!initial || initial.phase === 'verify' || state.busy) return
+  if (!initial || initial.phase === 'verify' || (state.busy && !duringPlayback)) return
   if (recognition) {
     recognition.stop()
     return
   }
-  stopAudio()
+  if (!duringPlayback) stopAudio()
   let r
+  const session = handsFree
   const current = () => recognition === r && state.call === initial
   function finish(text, err, meta = {}) {
     if (!current()) return
@@ -607,6 +659,15 @@ function toggleMic() {
     state.listening = false
     micStatus = ''
     state.pendingInterruptedDraft = Boolean(meta?.interruptedDraft)
+    if (session && session === handsFree) {
+      if (!text?.trim() || err || text.length > 500) {
+        leaveHandsFree()
+        render()
+        return toast(err || 'Chưa nhận được câu hợp lệ. Bác bật lại rảnh tay nhé.')
+      }
+      sendTurn(text).catch((e) => toast(e.message))
+      return
+    }
     render()
     if (!text) return toast(err || 'Chưa nghe rõ. Bác thử nói lại hoặc gõ chữ nhé.')
     const input = $('#reply-input')
@@ -626,7 +687,20 @@ function toggleMic() {
         micStatus = msg
         render()
       },
-      { retain: 'no', local: 'no', autoStopMs: waitMs, draftMs: state.draftThresholdMs },
+      {
+        session,
+        isSpeaking: () => current() && state.speaking,
+        duck: (quiet) => {
+          if (current()) reader?.duck?.(quiet)
+        },
+        interrupt: () => {
+          if (current() && handsFree === session && state.speaking) stopPlayback()
+        },
+        retain: 'no',
+        local: 'no',
+        autoStopMs: session ? Math.max(1200, waitMs) : waitMs,
+        draftMs: state.draftThresholdMs,
+      },
     )
   } else {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition
@@ -713,12 +787,34 @@ $('#toggle-demo-opts')?.addEventListener('click', () => {
 
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-act]')
-  if (!btn || state.busy) return
+  if (!btn) return
+  if (btn.dataset.act === 'handsfree' && handsFree) {
+    leaveHandsFree()
+    render()
+    return
+  }
+  if (state.busy) {
+    if (btn.dataset.act === 'hangup' && handsFree) {
+      leaveHandsFree()
+      state.hangupRequested = true
+      render()
+    }
+    return
+  }
   cancelTestAudio()
   syncId++
   const act = btn.dataset.act
   const id = btn.dataset.id
   try {
+    if (act === 'handsfree') {
+      if (!ACTIVE_PHASES.has(state.call?.phase) || state.call.phase === 'verify' || document.hidden)
+        return
+      if (recognition) stopAudio()
+      handsFree = {}
+      toggleMic(state.speaking)
+      return
+    }
+    if (['reset', 'hangup', 'noanswer', 'emergency', 'decline'].includes(act)) leaveHandsFree()
     if (['start', 'return-call', 'advice'].includes(act)) {
       state.busy = true
       render()
@@ -823,6 +919,10 @@ document.addEventListener('change', async (e) => {
     render()
   } else if (e.target.id === 'pick-sound') {
     state.ttsEnabled = e.target.checked
+    if (!e.target.checked && handsFree) {
+      leaveHandsFree()
+      render()
+    }
     localStorage.patientSound = String(state.ttsEnabled)
   } else if (e.target.id === 'pick-region') {
     state.ttsRegion = e.target.value
@@ -894,7 +994,7 @@ const statusOf = (id, value, ok = false) => {
   node.dataset.ok = String(ok)
 }
 function updateLab() {
-  $('#lab').hidden = false
+  $('#lab').hidden = Boolean(handsFree)
   for (const [id, ready] of [
     ['stt', state.voice.stt],
     ['tts', state.voice.tts],

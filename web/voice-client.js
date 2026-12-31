@@ -51,19 +51,34 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
     audioCtx,
     stopRequested = false,
     interruptedDraft = false
+  const session = recordOptions.session
+  let spoke = false,
+    trimMs = 0,
+    voicedFrames = 0,
+    idleTimer
   const controller = new AbortController()
   const signal = controller.signal
   function release() {
     clearTimeout(timer)
     clearInterval(vadTimer)
+    clearTimeout(idleTimer)
     if (audioCtx) {
       audioCtx.close().catch(() => {})
       audioCtx = null
     }
-    stream?.getTracks().forEach((t) => t.stop())
+    stream?.getTracks().forEach((t) => {
+      if (session?.stream === stream) t.enabled = false
+      else t.stop()
+    })
   }
   function stop() {
     stopRequested = true
+    if (!recorder && !signal.aborted) {
+      controller.abort()
+      release()
+      onError('Đã hủy yêu cầu micro. Bác có thể chọn câu mẫu hoặc gõ chữ.')
+      return
+    }
     if (recorder?.state === 'recording') recorder.stop()
     release()
   }
@@ -72,8 +87,9 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
     stop()
   }
   async function finish(chunks) {
-    release()
     if (signal.aborted) return
+    release()
+    if (session && !spoke) return onError('Chưa nghe rõ. Bác có thể bật lại chế độ rảnh tay.')
     status(
       recordOptions.local === 'yes'
         ? 'Đang xử lý âm thanh cục bộ…'
@@ -83,7 +99,10 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
       const ctx = new OfflineAudioContext(1, 1, 16000)
       const audio = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
       if (audio.length < 3200) throw Error('Câu quá ngắn. Hãy thử lại.')
-      const body = wav(audio.getChannelData(0).subarray(0, 480000))
+      const offset = Math.floor(trimMs * 16)
+      if (audio.length - offset < 3200) throw Error('Chưa nghe rõ. Bác thử nói lại nhé.')
+      const body = wav(audio.getChannelData(0).subarray(offset, offset + 480000))
+      if (signal.aborted) return
       if (recordOptions.onWav) {
         if (!signal.aborted) recordOptions.onWav(new Blob([body], { type: 'audio/wav' }))
         return
@@ -108,15 +127,31 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
   }
   async function start() {
     try {
-      status('Đang xin quyền dùng micro…')
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, echoCancellation: true },
-      })
+      if (!session?.stream) status('Đang xin quyền dùng micro…')
+      stream =
+        session?.stream ||
+        (await navigator.mediaDevices.getUserMedia({
+          audio: {
+            channelCount: 1,
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+          },
+        }))
       if (signal.aborted) return release()
       if (stopRequested) {
         release()
         onError('Chưa ghi âm. Bấm lại để nói.')
         return
+      }
+      if (session) {
+        if (!stream.getAudioTracks().some((t) => t.readyState === 'live'))
+          throw Error('Micro đã ngắt.')
+        session.stream = stream
+        stream.getAudioTracks().forEach((t) => {
+          t.enabled = true
+        })
+        if (typeof AudioContext === 'undefined') throw Error('Không hỗ trợ')
       }
       recorder = new MediaRecorder(stream)
       const chunks = []
@@ -127,6 +162,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         onError('Lỗi ghi âm.')
       }
       recorder.start()
+      const started = performance.now()
       const autoStopMs = Number(recordOptions.autoStopMs) || 0
       const draftMs = Number(recordOptions.draftMs) || 500
       if (autoStopMs > 0 && typeof AudioContext !== 'undefined') {
@@ -137,47 +173,98 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
           analyser.fftSize = 512
           source.connect(analyser)
           const buf = new Float32Array(analyser.fftSize)
-          let spoke = false,
-            silentSince = 0,
+          if (session) {
+            if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})
+          }
+          let ducked = false,
+            firstVoice = 0,
+            noise = 0.006
+          let silentSince = 0,
             draftActive = false
-          vadTimer = setInterval(() => {
-            if (signal.aborted || stopRequested) return
-            analyser.getFloatTimeDomainData(buf)
-            let sum = 0
-            for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
-            const rms = Math.sqrt(sum / buf.length)
-            const now = performance.now()
-            if (rms > 0.018) {
-              spoke = true
-              if (draftActive) {
-                interruptedDraft = true
-                draftActive = false
-                status('Bác cứ nói tiếp đi ạ…')
+          vadTimer = setInterval(
+            () => {
+              if (signal.aborted || stopRequested) return
+              analyser.getFloatTimeDomainData(buf)
+              let sum = 0
+              for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
+              const rms = Math.sqrt(sum / buf.length)
+              const now = performance.now()
+              const playing = session && recordOptions.isSpeaking?.()
+              if (session && !playing && !spoke && !idleTimer) {
+                idleTimer = setTimeout(() => {
+                  if (!spoke && !signal.aborted) stop()
+                }, 15000)
+                if (recordOptions.isSpeaking) status('Đến lượt bác nói · Tự gửi khi bác ngừng nói')
               }
-              silentSince = 0
-            } else if (spoke) {
-              if (!silentSince) silentSince = now
-              const elapsed = now - silentSince
-              if (!draftActive && elapsed >= draftMs) {
-                draftActive = true
-                status(`Đang chuẩn bị nháp (${(draftMs / 1000).toFixed(1)}s)…`)
+              // Lower playback briefly before accepting an interruption. Echo should
+              // fade with the speaker; the caller's voice should remain audible.
+              const threshold = playing ? Math.max(ducked ? 0.018 : 0.032, noise * 2.6) : 0.018
+              if (rms > threshold) {
+                if (!voicedFrames) firstVoice = now
+                voicedFrames++
+              } else {
+                if (playing && !ducked) noise = 0.9 * noise + 0.1 * Math.min(rms, 0.018)
+                if (ducked) recordOptions.duck?.(false)
+                ducked = false
+                voicedFrames = 0
               }
-              if (elapsed >= autoStopMs) stop()
-            }
-          }, 100)
-        } catch {}
+              if (playing && !spoke && voicedFrames === 2) {
+                ducked = true
+                recordOptions.duck?.(true)
+              }
+              if (voicedFrames && (!session || spoke || voicedFrames >= (playing ? 5 : 2))) {
+                if (session && !spoke) {
+                  if (playing) recordOptions.interrupt?.()
+                  trimMs = Math.max(0, firstVoice - started - 320)
+                  clearTimeout(timer)
+                  timer = setTimeout(stop, Math.max(1, 29500 - (now - firstVoice)))
+                  status('Đang nghe bác nói…')
+                }
+                spoke = true
+                if (draftActive) {
+                  interruptedDraft = true
+                  draftActive = false
+                  status('Bác cứ nói tiếp đi ạ…')
+                }
+                silentSince = 0
+              } else if (spoke) {
+                if (!silentSince) silentSince = now
+                const elapsed = now - silentSince
+                if (!draftActive && elapsed >= draftMs) {
+                  draftActive = true
+                  status(
+                    session
+                      ? 'Bác có thể nói tiếp…'
+                      : `Đang chuẩn bị nháp (${(draftMs / 1000).toFixed(1)}s)…`,
+                  )
+                }
+                if (elapsed >= autoStopMs) stop()
+              }
+            },
+            session && recordOptions.isSpeaking ? 50 : 100,
+          )
+        } catch {
+          if (session) {
+            abort()
+            onError('Không thể tự nhận biết lúc bác nói xong. Bác dùng chế độ từng câu nhé.')
+            return
+          }
+        }
       }
       status(
-        recordOptions.local === 'yes'
-          ? 'Đang ghi cục bộ · Bấm micro để dừng.'
-          : autoStopMs > 0
-            ? `Đang nghe · tự dừng sau ${(autoStopMs / 1000).toFixed(1)}s im lặng (hoặc bấm micro).`
-            : 'Đang ghi âm · Bấm micro để gửi đến VNPT (tối đa 30 giây).',
+        session
+          ? 'Đến lượt bác nói · Tự gửi khi bác ngừng nói'
+          : recordOptions.local === 'yes'
+            ? 'Đang ghi cục bộ · Bấm micro để dừng.'
+            : autoStopMs > 0
+              ? `Đang nghe · tự dừng sau ${(autoStopMs / 1000).toFixed(1)}s im lặng (hoặc bấm micro).`
+              : 'Đang ghi âm · Bấm micro để gửi đến VNPT (tối đa 30 giây).',
       )
-      timer = setTimeout(stop, 29500)
+      timer = setTimeout(stop, session && recordOptions.isSpeaking ? 90000 : 29500)
     } catch {
-      release()
-      if (!signal.aborted) onError('Không mở được micro. Kiểm tra quyền trình duyệt.')
+      if (signal.aborted) return release()
+      abort()
+      onError('Không mở được micro. Kiểm tra quyền trình duyệt.')
     }
   }
   return { stop, abort, start }
@@ -315,5 +402,8 @@ export function playVoice(target, done, failed, options = {}) {
       if (!controller.signal.aborted) failed(e.message)
     }
   }
-  return { abort, start }
+  function duck(quiet) {
+    player.volume = fillerPlayer.volume = quiet ? 0.12 : 1
+  }
+  return { abort, start, duck }
 }

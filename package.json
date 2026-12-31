@@ -14,6 +14,8 @@
     "format": "prettier --write src web tests server.js deploy/config.js",
     "test:cluster": "node tests/cluster.js",
     "test:smartbot": "node --env-file=.env datasets/probe-smartbot.js --all",
+    "phone:check": "node --env-file=.env deploy/phone-trial.js",
+    "phone:trial": "node --env-file=.env deploy/phone-trial.js --dial",
     "test:vnpt": "node --env-file=.env datasets/probe-smartbot.js --voice",
     "test:voice": "node tests/voice-load.js",
     "cluster": "node deploy/local.js",

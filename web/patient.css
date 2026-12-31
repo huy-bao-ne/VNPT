@@ -291,6 +291,38 @@ body {
     box-shadow: 0 0 0 10px rgba(14, 159, 110, 0);
   }
 }
+
+.free-talk {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  background: #eff8f5;
+  color: #174f46;
+  border: 1px solid #a2d7c8;
+  border-radius: 20px;
+}
+.free-talk small {
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.free-talk.live {
+  background: #dff7ee;
+  border-color: #309c80;
+}
+.free-talk.live [role='status'] {
+  font-weight: 700;
+  font-size: 19px;
+}
+.free-talk.live [role='status']::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  background: #087456;
+  border-radius: 50%;
+  margin-right: 8px;
+}
 .ring-banner strong {
   display: flex;
   align-items: center;
