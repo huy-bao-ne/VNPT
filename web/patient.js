@@ -4,7 +4,7 @@
 // - Tự động đọc to bằng VNPT SmartVoice TTS (tốc độ chậm 0,9x), có nút "Nghe lại câu hỏi".
 // - Nút "Bấm để nói" bằng micro và nút đỏ lớn "PHÍM 5 · BÁO KHẨN CẤP NGAY" luôn ở vị trí dễ bấm nhất.
 // - Mọi tùy chọn kỹ thuật (chọn hồ sơ mẫu, chọn giọng 3 miền) giấu gọn trong nút "⚙ Chọn người bệnh mẫu".
-import { playVoice, recordVoice, endOfSpeechWaitMs } from './voice-client.js'
+import { pauseForTurn, playVoice, recordVoice, endOfSpeechWaitMs } from './voice-client.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -48,7 +48,7 @@ const state = {
       : Number(localStorage.patientPersonId)) || 1,
   ttsEnabled: localStorage.patientSound !== 'false',
   ttsRegion: localStorage.patientTtsRegion || '',
-  ttsSpeed: Number(localStorage.patientTtsSpeed) || 0.9,
+  ttsSpeed: Number(localStorage.patientTtsSpeed) || 1,
   call: null,
   liveCase: null,
   incoming: null,
@@ -61,6 +61,19 @@ const state = {
 }
 
 let handsFree = null
+let speaker = localStorage.careSpeaker !== 'no'
+let slowPause = localStorage.careSlowPause === 'yes'
+document.addEventListener('change', ({ target }) => {
+  if (target.id === 'speaker-mode') {
+    speaker = target.checked
+    localStorage.careSpeaker = speaker ? 'yes' : 'no'
+    render()
+  }
+  if (target.id === 'slow-mode') {
+    slowPause = target.checked
+    localStorage.careSlowPause = slowPause ? 'yes' : 'no'
+  }
+})
 function leaveHandsFree() {
   if (!handsFree) return
   handsFree.stream?.getTracks().forEach((t) => t.stop())
@@ -147,6 +160,7 @@ function speakBotTurn(call, force = false) {
           reader = null
           state.speaking = false
           state.fillerNote = ''
+          stopAudio()
           leaveHandsFree()
           toast(err)
           render()
@@ -496,10 +510,19 @@ function render() {
         ${
           canTalk
             ? `<div class="free-talk ${handsFree ? 'live' : ''}">
+          ${
+            handsFree
+              ? ''
+              : `<div class="talk-options">
+            <label><input type="checkbox" id="speaker-mode" ${speaker ? 'checked' : ''}> Loa ngoài · chống vọng</label>
+            <label><input type="checkbox" id="slow-mode" ${slowPause ? 'checked' : ''}> Chờ lâu hơn khi tôi nói chậm</label>
+          </div>`
+          }
           <button class="big-btn ${handsFree ? 'soft' : 'green'}" data-act="handsfree" ${state.busy && !handsFree ? 'disabled' : ''}>
             ${icon('Mic', 22)} ${handsFree ? 'Tắt rảnh tay' : 'Bật trò chuyện rảnh tay'}
           </button>
-          <small role="status">${handsFree ? esc(state.busy ? 'Đang xử lý lời bác…' : state.speaking ? (micStatus.includes('xin quyền') ? micStatus : 'Trợ lý đang nói · Bác có thể nói chen') : micStatus || 'Chuẩn bị nghe…') : 'Micro nghe cả khi trợ lý nói. Bác có thể nói chen. Tự gửi giọng nói đến VNPT khi bác ngừng nói. Chỉ dùng lời thoại giả lập.'}</small>
+          ${handsFree && speaker && state.speaking ? '<button class="big-btn blue" data-act="speak-now">Dừng đọc để tôi nói</button>' : ''}
+          <small role="status">${handsFree ? esc(state.busy ? 'Đang xử lý lời bác…' : state.speaking ? (micStatus.includes('xin quyền') ? micStatus : speaker ? 'Chờ trợ lý đọc xong rồi nói nhé.' : 'Trợ lý đang nói · Bác có thể nói chen') : micStatus || 'Chuẩn bị nghe…') : (speaker ? 'Micro tạm tắt khi trợ lý nói. ' : 'Có thể nói chen. Nên dùng tai nghe. ') + 'Tự gửi giọng nói tới VNPT khi ngừng nói. Chỉ dùng dữ liệu mẫu.'}</small>
           ${handsFree && lastSpoken ? `<small>Bác vừa nói · ${esc(lastSpoken.text)}</small>` : ''}
         </div>`
             : ''
@@ -698,7 +721,7 @@ function toggleMic(duringPlayback = false) {
         },
         retain: 'no',
         local: 'no',
-        autoStopMs: session ? Math.max(1200, waitMs) : waitMs,
+        autoStopMs: session ? pauseForTurn(initial.phase, slowPause) : waitMs,
         draftMs: state.draftThresholdMs,
       },
     )
@@ -788,6 +811,12 @@ $('#toggle-demo-opts')?.addEventListener('click', () => {
 document.addEventListener('click', async (e) => {
   const btn = e.target.closest('[data-act]')
   if (!btn) return
+  if (btn.dataset.act === 'speak-now' && handsFree && speaker) {
+    stopPlayback()
+    micStatus = 'Chuẩn bị nghe…'
+    render()
+    return
+  }
   if (btn.dataset.act === 'handsfree' && handsFree) {
     leaveHandsFree()
     render()
@@ -810,7 +839,7 @@ document.addEventListener('click', async (e) => {
       if (!ACTIVE_PHASES.has(state.call?.phase) || state.call.phase === 'verify' || document.hidden)
         return
       if (recognition) stopAudio()
-      handsFree = {}
+      handsFree = { speaker }
       toggleMic(state.speaking)
       return
     }
@@ -929,7 +958,7 @@ document.addEventListener('change', async (e) => {
     localStorage.patientTtsRegion = state.ttsRegion
     updateDialectBtn()
   } else if (e.target.id === 'pick-speed') {
-    state.ttsSpeed = Number(e.target.value) || 0.9
+    state.ttsSpeed = Number(e.target.value) || 1
     localStorage.patientTtsSpeed = String(state.ttsSpeed)
   }
 })

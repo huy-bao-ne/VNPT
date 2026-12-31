@@ -1090,3 +1090,19 @@ body {
     flex-wrap: wrap;
   }
 }
+
+.talk-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  text-align: left;
+  font-size: 16px;
+  cursor: pointer;
+}
+.talk-options input {
+  width: 20px;
+  height: 20px;
+  accent-color: #087767;
+  flex-shrink: 0;
+}

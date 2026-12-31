@@ -20,6 +20,12 @@ export function endOfSpeechWaitMs(phase = 'ask', partialText = '') {
   return 1500
 }
 
+// Rảnh tay dùng âm thanh thô, chưa có bản chép lời để đoán câu hoàn chỉnh.
+export function pauseForTurn(phase, slow = false) {
+  const short = ['callback', 'clarify'].includes(phase)
+  return slow ? (short ? 1200 : 1500) : short ? 650 : 950
+}
+
 export function wav(samples) {
   const buffer = new ArrayBuffer(44 + samples.length * 2),
     view = new DataView(buffer)
@@ -54,6 +60,8 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
   const session = recordOptions.session
   let spoke = false,
     trimMs = 0,
+    endMs = Infinity,
+    listenFrom = 0,
     voicedFrames = 0,
     idleTimer
   const controller = new AbortController()
@@ -101,7 +109,9 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
       if (audio.length < 3200) throw Error('Câu quá ngắn. Hãy thử lại.')
       const offset = Math.floor(trimMs * 16)
       if (audio.length - offset < 3200) throw Error('Chưa nghe rõ. Bác thử nói lại nhé.')
-      const body = wav(audio.getChannelData(0).subarray(offset, offset + 480000))
+      const body = wav(
+        audio.getChannelData(0).subarray(offset, Math.min(offset + 480000, Math.ceil(endMs * 16))),
+      )
       if (signal.aborted) return
       if (recordOptions.onWav) {
         if (!signal.aborted) recordOptions.onWav(new Blob([body], { type: 'audio/wav' }))
@@ -149,7 +159,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
           throw Error('Micro đã ngắt.')
         session.stream = stream
         stream.getAudioTracks().forEach((t) => {
-          t.enabled = true
+          t.enabled = !(session.speaker && recordOptions.isSpeaking?.())
         })
         if (typeof AudioContext === 'undefined') throw Error('Không hỗ trợ')
       }
@@ -176,6 +186,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
           if (session) {
             if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})
           }
+          let outputActive = Boolean(session && recordOptions.isSpeaking?.())
           let ducked = false,
             firstVoice = 0,
             noise = 0.006
@@ -190,7 +201,21 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
               const rms = Math.sqrt(sum / buf.length)
               const now = performance.now()
               const playing = session && recordOptions.isSpeaking?.()
+              // Không để đuôi âm của loa trở thành đầu câu tiếp theo.
+              if (session && !spoke && outputActive && !playing) {
+                voicedFrames = 0
+                ducked = false
+                listenFrom = now + (session.speaker ? 200 : 100)
+                status('Chuẩn bị nghe…')
+              }
+              outputActive = playing
+              if (session?.speaker && playing) return
+              if (now < listenFrom) return
               if (session && !playing && !spoke && !idleTimer) {
+                if (session.speaker)
+                  stream.getAudioTracks().forEach((t) => {
+                    t.enabled = true
+                  })
                 idleTimer = setTimeout(() => {
                   if (!spoke && !signal.aborted) stop()
                 }, 15000)
@@ -215,7 +240,11 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
               if (voicedFrames && (!session || spoke || voicedFrames >= (playing ? 5 : 2))) {
                 if (session && !spoke) {
                   if (playing) recordOptions.interrupt?.()
-                  trimMs = Math.max(0, firstVoice - started - 320)
+                  trimMs = Math.max(
+                    0,
+                    firstVoice - started - (playing ? 180 : 320),
+                    listenFrom - started,
+                  )
                   clearTimeout(timer)
                   timer = setTimeout(stop, Math.max(1, 29500 - (now - firstVoice)))
                   status('Đang nghe bác nói…')
@@ -238,7 +267,11 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                       : `Đang chuẩn bị nháp (${(draftMs / 1000).toFixed(1)}s)…`,
                   )
                 }
-                if (elapsed >= autoStopMs) stop()
+                if (elapsed >= autoStopMs) {
+                  // Giữ 300 ms cuối để không cắt mất âm nhẹ ở cuối câu.
+                  if (session) endMs = silentSince - started + 300
+                  stop()
+                }
               }
             },
             session && recordOptions.isSpeaking ? 50 : 100,
@@ -351,13 +384,14 @@ export function playVoice(target, done, failed, options = {}) {
         options.onFiller?.(caption)
         fillerUrl = URL.createObjectURL(blob)
         fillerPlayer.src = fillerUrl
-        reportFirstSound(true)
+        fillerPlayer.onplaying = () => {
+          if (fillerPlaying) reportFirstSound(true)
+        }
         await fillerPlayer.play().catch(() => {})
       } else {
         const j = await r.json().catch(() => ({}))
         fillerUsed = true
         options.onFiller?.(j.text || caption)
-        reportFirstSound(true)
       }
     } catch {}
   }
@@ -391,7 +425,9 @@ export function playVoice(target, done, failed, options = {}) {
       if (controller.signal.aborted) return
       url = URL.createObjectURL(blob)
       player.src = url
-      reportFirstSound(fillerUsed)
+      player.onplaying = () => {
+        if (!controller.signal.aborted) reportFirstSound(fillerUsed)
+      }
       await player.play()
     } catch (e) {
       stopFiller()

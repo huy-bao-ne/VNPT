@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { recordVoice } from '../web/voice-client.js'
+import { recordVoice, pauseForTurn } from '../web/voice-client.js'
 
 test('Rảnh tay: hai lượt, khoảng nghỉ ngắn, im lặng và hủy giữa câu', async (t) => {
   const original = new Map()
@@ -150,4 +150,44 @@ test('Rảnh tay: hai lượt, khoảng nghỉ ngắn, im lặng và hủy giữ
   assert.equal(opens, 1)
   assert.equal(tracksStopped, 0)
   assert.equal(track.enabled, false)
+
+  session.speaker = true
+  playing = true
+  const speaker = recordVoice(
+    (s) => results.push(s),
+    (e) => errors.push(e),
+    () => {},
+    {
+      session,
+      retain: 'no',
+      isSpeaking: () => playing,
+      autoStopMs: pauseForTurn('ask'),
+      interrupt: () => interrupts++,
+    },
+  )
+  await speaker.start()
+  assert.equal(track.enabled, false)
+  tick(15, 0.18)
+  assert.equal(interrupts, 1)
+  playing = false
+  tick(2, 0.15)
+  assert.equal(track.enabled, false)
+  tick(4, 0)
+  assert.equal(track.enabled, true)
+  tick(5, 0.08)
+  tick(7, 0)
+  assert.equal(track.enabled, true)
+  tick(5, 0.08)
+  tick(11, 0)
+  await new Promise((resolve) => setImmediate(resolve))
+  assert.equal(results[3], 'câu 4')
+  assert.equal(requests, 4)
+  assert.equal(errors.length, 1)
+})
+
+test('Khoảng nghỉ cho câu xác nhận, lời kể và người nói chậm', () => {
+  assert.equal(pauseForTurn('callback'), 650)
+  assert.equal(pauseForTurn('ask'), 950)
+  assert.equal(pauseForTurn('clarify', true), 1200)
+  assert.equal(pauseForTurn('follow', true), 1500)
 })

@@ -96,7 +96,7 @@ Mỗi bộ khóa có `TOKEN_ID`, `TOKEN_KEY` và `ACCESS_TOKEN` riêng. Khởi �
 ### Chọn cách trò chuyện
 
 - **Thử từng câu** · Tại `/patient`, mở phần **Thử hội thoại trực tiếp**. Bấm **Bấm để nói**, dừng ghi, sửa lời nhận dạng rồi chọn **Gửi SmartBot**. Chọn **Nghe bằng SmartVoice** để thử đầu ra. Mỗi câu là một lượt thử riêng, không tạo ca.
-- **Thử cả cuộc gọi** · Nhận cuộc gọi, xác minh năm sinh mẫu rồi chọn **Bật trò chuyện rảnh tay**. Cho phép micro và dùng tai nghe để giảm vọng. Micro tiếp tục nghe khi trợ lý đọc để bạn có thể nói chen. Lời nói được gửi tự động sau khoảng nghỉ. Chọn **Tắt rảnh tay** để quay lại chế độ xem trước từng câu.
+- **Thử cả cuộc gọi** · Nhận cuộc gọi, xác minh năm sinh mẫu rồi chọn **Bật trò chuyện rảnh tay**. Cho phép micro. **Loa ngoài · chống vọng** mặc định tạm tắt micro khi trợ lý đọc. Chọn **Dừng đọc để tôi nói** nếu muốn trả lời ngay. Khi dùng tai nghe, bỏ chọn chế độ loa ngoài trước khi bật rảnh tay để nói chen bằng giọng. Nếu hay ngắt quãng giữa câu, chọn **Chờ lâu hơn khi tôi nói chậm**. Lời nói được gửi tự động sau khoảng nghỉ. Chọn **Tắt rảnh tay** để quay lại chế độ xem trước từng câu.
 - **Thử gọi tới số di động** · Đọc [điều kiện thử tổng đài](deploy/PHONE.md) trước. Cần quyền riêng, số nhận đã đồng ý và giao diện kết nối được nhà cung cấp xác nhận. Thử giọng nói trên web không quay số.
 
 <details>
