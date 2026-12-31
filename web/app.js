@@ -64,11 +64,10 @@ const clinicalNav = [
   ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
 ]
 const systemNav = [
-  ['governance', 'Stethoscope', 'Phác đồ C4'],
-  ['vnpt', 'Radio', 'Hệ sinh thái VNPT'],
-  ['vault', 'ShieldCheck', 'Kho D1–D3 & Khóa'],
-  ['datasets', 'FileText', 'Kho dữ liệu'],
-  ['benchmark', 'ListChecks', 'Đo kiểm & 27 khối'],
+  ['governance', 'Stethoscope', 'Phác đồ & Câu hỏi AI'],
+  ['vnpt', 'Radio', 'Dịch vụ VNPT AI'],
+  ['vault', 'ShieldCheck', 'Bảo mật & Ghi âm'],
+  ['benchmark', 'ListChecks', 'Dữ liệu & Đo kiểm'],
 ]
 const nav = [...clinicalNav, ...systemNav]
 let data,
@@ -181,7 +180,9 @@ function chrome() {
         ? ['people', 'patient-profile'].includes(page)
         : id === 'schedule'
           ? ['schedule', 'history'].includes(page)
-          : page === id
+          : id === 'benchmark'
+            ? ['benchmark', 'datasets'].includes(page)
+            : page === id
   const navBtn =
     (cls) =>
     ([id, i, label]) =>
@@ -201,7 +202,6 @@ function chrome() {
       <a class="nav nav-patient" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall')}Điện thoại người bệnh</a>
       <div class="nav-group">Quản trị & VNPT AI</div>
       ${systemNav.map(navBtn('nav nav-sub')).join('')}
-      ${btn('monitor', 'Vận hành', 'Activity', 'nav nav-sub')}
     </nav>
     <div class="side-bottom">
     <div class="vnpt-live-pill ${data.voice?.tts ? 'ok' : ''}"><i></i><span>${data.voice?.tts ? 'VNPT TTS · Đã cấu hình' : 'Chế độ thử cục bộ'}</span></div>
@@ -352,7 +352,7 @@ function metrics() {
       'cases-closed',
       3,
       'green',
-      `${tr.aiHandled || 0} cuộc AI tự xử lý`,
+      `Có xác nhận · ${tr.outcomes?.confirmed ?? 0} ca`,
     ],
     [
       'PhoneCall',
@@ -364,6 +364,9 @@ function metrics() {
     ],
   ]
 
+  const { outcomes, response } = tr
+  const rate = (n, total) =>
+    total ? Math.round((100 * n) / total) + '% (' + n + '/' + total + ')' : 'Chưa có ca'
   const br = ops.aiCallBreakdown || { stable: 0, missed: 0, symptom: 0, urgent: 0, total: 0 }
   const brTotal = Math.max(1, br.total || 0)
   const barItems = [
@@ -383,6 +386,16 @@ function metrics() {
         )
         .join('')}
     </section>
+    ${
+      outcomes && response
+        ? `<section class="card quality-strip" aria-label="Kết quả chăm sóc trong 24 giờ">
+    <div><b>Đóng ca có xác nhận · 24 giờ</b><strong>${rate(outcomes.confirmed, outcomes.total)}</strong>
+    <small>Nhân viên đóng theo lý do đã ghi · ${outcomes.manual} ca${outcomes.total - outcomes.confirmed - outcomes.manual ? ' · Chưa rõ cách đóng ' + (outcomes.total - outcomes.confirmed - outcomes.manual) + ' ca' : ''}</small></div>
+    <div><b>Ca khẩn được nhận trong 90 giây · 24 giờ</b><strong>${rate(response.timely, response.total)}</strong>
+    <small>Tính từ lúc mở ca, chỉ gồm ca đã qua 90 giây. Dữ liệu mô phỏng.</small></div>
+    </section>`
+        : ''
+    }
     <section class="card ops-command-board" aria-label="Bảng điều hành toàn hệ thống">
       <div class="ops-board-head">
         <div class="ops-board-title">
@@ -466,7 +479,7 @@ function metrics() {
               <span>${ops.overdueCases ? 'Cần nhận' : 'Đúng hạn'}</span>
             </div>
           </div>
-          <div class="handoff-subhead">${icon('Headphones', 14)} Bệnh nhân sau AI muốn gặp nhân viên y tế</div>
+          <div class="handoff-subhead">${icon('Headphones', 14)} Cần nhân viên tiếp tục hỗ trợ</div>
           <div class="handoff-list">
             ${
               ops.humanHandoff.length
@@ -479,7 +492,7 @@ function metrics() {
                             <b>${esc(h.personName)}</b>
                             <span class="mono">${code(h.caseId)}</span>
                           </div>
-                          <small class="handoff-quote">“${esc(h.quote)}”</small>
+                          <small class="handoff-quote">${esc(h.reason)}</small><small class="handoff-quote">“${esc(h.quote)}”</small>
                         </div>
                         ${btn('focus', 'Mở & Gọi', 'PhoneCall', 'btn primary handoff-btn', h.caseId)}
                       </div>`,
@@ -549,7 +562,9 @@ function render() {
       ? 'Tổng quan ca trực'
       : ['schedule', 'history'].includes(page)
         ? 'Cuộc gọi AI'
-        : nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
+        : ['benchmark', 'datasets'].includes(page)
+          ? 'Dữ liệu & Đo kiểm'
+          : nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
   const today = date(Date.now(), {
     weekday: 'long',
     day: '2-digit',
@@ -560,10 +575,16 @@ function render() {
     ${btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary')}</div>`
   const callSubTabs = ['schedule', 'history'].includes(page)
     ? `<div class="call-subtabs" role="tablist" aria-label="Chế độ xem cuộc gọi AI">
-        ${btn('go', 'Lịch gọi sắp tới (S1)', 'CalendarClock', 'subtab' + (page === 'schedule' ? ' active' : ''), 'schedule')}
+        ${btn('go', 'Theo từng bệnh nhân', 'Users', 'subtab' + (page === 'schedule' ? ' active' : ''), 'schedule')}
         ${btn('go', 'Lịch sử đã gọi', 'History', 'subtab' + (page === 'history' ? ' active' : ''), 'history')}
       </div>`
-    : ''
+    : ['benchmark', 'datasets'].includes(page)
+      ? `<div class="call-subtabs" role="tablist" aria-label="Công cụ dữ liệu và đo kiểm">
+          ${btn('go', 'Đo kiểm độ chính xác', 'ListChecks', 'subtab' + (page === 'benchmark' ? ' active' : ''), 'benchmark')}
+          ${btn('go', 'Kho dữ liệu (14 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
+          ${btn('monitor', 'Vận hành máy chủ', 'Activity', 'subtab')}
+        </div>`
+      : ''
 
   if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
     const bodyHtml = !subViewData
@@ -1387,6 +1408,8 @@ function choices(p) {
         'Không phải ạ.',
       ]
     case 'callback':
+      if (call.turns.at(-1)?.text?.includes('nhận được thuốc'))
+        return ['Đã nhận được thuốc rồi.', 'Tôi chưa có thuốc.']
       return ['Đã được hỗ trợ rồi.', 'Chưa được hỗ trợ.']
   }
   return []
