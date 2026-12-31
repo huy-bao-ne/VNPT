@@ -222,6 +222,22 @@ function elderlyChoices(p, call) {
         { label: 'Trả lời năm 1900 (mẫu sai)', text: '1900', tone: 'soft' },
       ]
     case 'follow':
+      if (call.turns.at(-1)?.suggestions)
+        return call.turns
+          .at(-1)
+          .suggestions.map((text) => ({
+            text,
+            label:
+              text === 'Có'
+                ? 'Có dấu hiệu vừa kể'
+                : text === 'Không'
+                  ? 'Không có dấu hiệu vừa kể'
+                  : text,
+            tone:
+              text === 'Có' || text.includes('hơn.') || text === 'Nặng hơn'
+                ? 'choice-warn'
+                : 'choice-blue',
+          }))
       if (call.turns.at(-1)?.topic === 'headache')
         return [
           { label: 'Có dấu hiệu vừa kể', text: 'Có', tone: 'choice-warn' },

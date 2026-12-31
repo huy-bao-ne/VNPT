@@ -79,7 +79,10 @@ try {
                 version: 3,
               })
               if (answer.phase !== 'follow') throw Error('wrong intent')
-              await hit('follow', 'calls/' + c.id + '/turn', { text: 'Từ hôm qua', version: 5 })
+              await hit('follow', 'calls/' + c.id + '/turn', {
+                text: 'Từ hôm qua, vẫn vậy',
+                version: 5,
+              })
               break
             }
             case 1: {

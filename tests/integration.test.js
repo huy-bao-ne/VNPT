@@ -125,7 +125,7 @@ test('Đầy kênh từ chối sớm, giải phóng sau yêu cầu cuối', asyn
   assert.equal(l.stats.rejected, 1)
   assert.equal(await l.run(() => 2), 2)
 })
-test('AI cục bộ hỏi diễn biến rồi tạo ca kèm cả hai lượt', async (t) => {
+test('AI cục bộ nhớ thời điểm rồi hỏi diễn biến trước khi mở ca', async (t) => {
   const db = createStore(':memory:', false)
   t.after(() => db.db.close())
   const c = db.start(1),
@@ -135,9 +135,13 @@ test('AI cục bộ hỏi diễn biến rồi tạo ca kèm cả hai lượt', a
   assert.equal(d.intent, 'symptom')
   assert.equal(db.respond(c.id, text, 3, null, d).phase, 'follow')
   const reply = 'Từ sáng nay'
-  db.respond(c.id, reply, 5)
+  const follow = db.respond(c.id, reply, 5)
+  assert.equal(follow.phase, 'follow')
+  assert.equal(follow.turns.at(-1).memory.field, 'trend')
+  db.respond(c.id, 'Vẫn vậy', 7)
   const item = db.state().cases[0]
-  assert.equal(item.quote, reply)
+  assert.equal(item.quote, 'Vẫn vậy')
+  assert(item.detail.includes(reply))
   assert(item.detail.includes(text))
   assert.equal(infer('Bác nghe không rõ lắm'), 'repeat')
   assert.equal(infer('Bác muốn gặp y tá'), 'human')

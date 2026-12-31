@@ -1,3 +1,4 @@
+import { followConversation, contextDetail } from './conversation.js'
 import { normalize, screen } from './dialogue.js'
 import { redact } from './safety.js'
 import { estimateMedication } from './cusum.js'
@@ -240,55 +241,7 @@ export function dialogueBranch(c, p, text, base, decision) {
     /\b(tro nang|nang (?:hon|dan|them)|chuyen nang|xau di|met hon|dau hon|te hon|cang .*cang|tang dan|yeu han|sung to hon)\b/.test(
       line,
     )
-  const headFollow = c.phase === 'follow' && c.turns.at(-1)?.topic === 'headache'
-  const confirmedDanger =
-    headFollow && /^(?:co|dung|vang|phai)\b/.test(line) && !/\b(khong|chua)\b/.test(line)
-  const newDanger =
-    headFollow &&
-    current &&
-    /\b(du doi|dot ngot|yeu tay|yeu chan|kho noi|noi kho|mat thi luc|lu lan)\b/.test(line)
-  if (confirmedDanger || newDanger)
-    return {
-      phase: 'case',
-      priority: 0,
-      issue: 'Đau đầu kèm dấu hiệu khẩn',
-      reply:
-        'Bác hãy gọi ngay 115 tại Việt Nam hoặc nhờ người gần đó gọi. Đây là bản mô phỏng, chưa có cuộc gọi thật.',
-    }
-  if (base.phase === 'clarify' || base.issue === 'Huyết áp vượt ngưỡng theo dõi') return base
-  if (worse || (decision?.intent === 'worsening' && base.issue === 'Cần kiểm tra lời kể'))
-    return {
-      phase: 'case',
-      priority: 1,
-      issue:
-        c.phase === 'follow' ? 'Cần kiểm tra triệu chứng' : 'Người bệnh báo diễn biến nặng hơn',
-      detail:
-        c.phase === 'follow'
-          ? 'Diễn biến nặng hơn · Lời kể ban đầu: ' + c.turns.at(-2).text
-          : 'Cần người trực đánh giá diễn biến.',
-      reply:
-        'Bác hãy liên hệ ngay nhân viên y tế để được đánh giá. Nếu cần cấp cứu tại Việt Nam, hãy gọi 115. Ca ưu tiên trong ứng dụng chỉ là mô phỏng.',
-    }
-  if (c.phase === 'follow') {
-    if (headFollow)
-      return {
-        phase: 'case',
-        priority: 1,
-        issue: 'Cần đánh giá đau đầu',
-        detail: 'Lời kể ban đầu: ' + c.turns.at(-2).text,
-        reply:
-          'Nếu đây là cơn đau đầu mới, nhất là sau tuổi 50, bác cần đi khám ngay. Nếu đau kéo dài chưa đỡ, bác nên đi khám sớm. Bác ghi lại thời điểm, mức đau và triệu chứng đi kèm để báo bác sĩ nhé.',
-      }
-    return {
-      phase: 'case',
-      priority: 1,
-      issue: 'Cần kiểm tra triệu chứng',
-      detail: 'Lời kể ban đầu: ' + c.turns.at(-2).text,
-      reply: 'Cháu đã ghi lại diễn biến để điều dưỡng kiểm tra và gọi lại cho bác ạ.',
-    }
-  }
-  if (c.phase !== 'ask' || base.priority === 0) return base
-  if (urgentIntent(decision?.intent)) {
+  if (urgentIntent(decision?.intent))
     return {
       phase: 'case',
       priority: 0,
@@ -299,19 +252,44 @@ export function dialogueBranch(c, p, text, base, decision) {
       detail: 'SmartBot gắn nhãn ' + decision.intent + '. Người trực cần đối chiếu lời kể gốc.',
       reply: 'Đã mở ca khẩn mô phỏng cho người trực. Không có cuộc gọi thật nào được thực hiện.',
     }
-  }
+  const advice = /\b(tu van suc khoe|can theo doi gi|muon hoi ve suc khoe)\b/.test(line)
+  const follow = followConversation(
+    c,
+    text,
+    base,
+    advice ? { ...decision, intent: 'health_advice' } : decision,
+    worse,
+  )
+  if (follow) return follow
+  if (base.phase === 'clarify' || (base.priority === 1 && base.issue !== 'Cần kiểm tra lời kể'))
+    return base
+  if (worse || (decision?.intent === 'worsening' && base.issue === 'Cần kiểm tra lời kể'))
+    return {
+      phase: 'case',
+      priority: 1,
+      issue:
+        c.phase === 'follow' ? 'Cần kiểm tra triệu chứng' : 'Người bệnh báo diễn biến nặng hơn',
+      detail:
+        c.phase === 'follow'
+          ? 'Diễn biến nặng hơn · ' + (contextDetail(c) || c.turns.at(-2).text)
+          : 'Cần người trực đánh giá diễn biến.',
+      reply:
+        'Bác hãy liên hệ ngay nhân viên y tế để được đánh giá. Nếu cần cấp cứu tại Việt Nam, hãy gọi 115. Ca ưu tiên trong ứng dụng chỉ là mô phỏng.',
+    }
+  if (c.phase === 'follow')
+    return base.phase === 'done'
+      ? {
+          phase: 'case',
+          priority: 1,
+          issue: 'Cần kiểm tra triệu chứng',
+          detail: contextDetail(c),
+          reply: 'Cháu đã ghi nhận để điều dưỡng kiểm tra lại ạ.',
+        }
+      : base
+  if (c.phase !== 'ask') return base
   if (base.issue !== 'Cần kiểm tra lời kể') return base
   const ask = (reply) => ({ phase: 'ask', reply })
   // Nhãn mô hình không được tự đóng ca, tự xác minh, hoặc thay thế đường khẩn S2.
-  const intentHead = /\b(?:dau|nhuc) dau\b/.test(line)
-  const askingDose = /\b(lieu|thuoc|ke don|may vien|uong gi|chan doan)\b/.test(line)
-  if (intentHead && !askingDose && !/\bkhong (?:bi )?(?:dau|nhuc) dau/.test(line))
-    return {
-      phase: 'follow',
-      topic: 'headache',
-      reply:
-        'Cháu chưa thể kết luận nguyên nhân, kể cả do trời lạnh. Nếu đau đột ngột dữ dội, yếu tay chân, khó nói, lú lẫn hoặc mất thị lực, bác hãy gọi 115 ngay tại Việt Nam. Bác có dấu hiệu nào vừa kể không ạ?',
-    }
   let intent = decision?.intent
   if (/\b(goi nho|lo cuoc goi|nho may)\b/.test(line)) intent = 'missed_call'
   if (/\b(tu van suc khoe|can theo doi gi|muon hoi ve suc khoe)\b/.test(line))
@@ -325,19 +303,6 @@ export function dialogueBranch(c, p, text, base, decision) {
   }
   if (!intent) return base
   switch (intent) {
-    case 'emergency':
-    case 'unresponsive':
-      return {
-        ...base,
-        priority: 0,
-        issue:
-          intent === 'unresponsive'
-            ? 'Cần xác minh khẩn · Không đáp ứng'
-            : 'Cần xác minh báo khẩn ngay',
-        reply: 'Nếu đang cần cấp cứu ở Việt Nam, hãy gọi ngay 115. CareLoop chỉ mô phỏng cảnh báo.',
-      }
-    case 'worsening':
-      return { ...base, issue: 'Người nghe báo tình trạng xấu đi', priority: 1 }
     case 'missed_call':
       return ask('Cảm ơn bác đã gọi lại. Hôm nay bác cảm thấy thế nào ạ?')
     case 'stable':

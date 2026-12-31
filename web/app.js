@@ -1408,7 +1408,12 @@ function choices(p) {
     case 'verify':
       return [String(p.year), '1900']
     case 'follow':
-      return ['Từ hôm qua, hôm nay bác thấy mệt hơn.', 'Bác không nhớ rõ.']
+      return (
+        call.turns.at(-1)?.suggestions ?? [
+          'Từ hôm qua, hôm nay bác thấy mệt hơn.',
+          'Bác không nhớ rõ.',
+        ]
+      )
     case 'ask':
       return [
         'Dạo này bác ăn uống kém.',

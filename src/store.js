@@ -1,3 +1,4 @@
+import { contextDetail } from './conversation.js'
 import { parseDay, valuesOf, wellnessView } from './clinical/wellness.js'
 import { DatabaseSync } from 'node:sqlite'
 import { dirname, join } from 'node:path'
@@ -875,6 +876,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           }
         }
       }
+      if (next.phase === 'case' && c.phase === 'follow') {
+        const history = contextDetail(c)
+        if (history && !next.detail?.includes(history))
+          next.detail = [history, next.detail].filter(Boolean).join(' · ')
+      }
       if (decision?.note && next.phase === 'case' && !next.detail?.includes('A5:')) {
         next.detail = (next.detail ? next.detail + ' · ' : '') + decision.note
       }
@@ -897,6 +903,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         {
           ...msg('bot', next.reply),
           decision,
+          ...(next.memory ? { memory: next.memory, suggestions: next.suggestions } : {}),
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
         },
@@ -1677,7 +1684,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           issue,
           call.turns.at(-2).text,
           1,
-          'Bản thử chưa nhận được câu trả lời sau 45 giây. Cần điều dưỡng kiểm tra lại liên lạc.',
+          'Bản thử chưa nhận được câu trả lời sau 45 giây. Cần điều dưỡng kiểm tra lại liên lạc. ' +
+            contextDetail(call),
           false,
         )
         event(caseId, now, 'response_timeout', issue)
