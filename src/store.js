@@ -1583,6 +1583,65 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         )
         return { id, at: now }
       }),
+    dispatch115: (id, { note = '', notifyRelative = true } = {}, actor = demoNurse) =>
+      tx(() => {
+        const c = getCase(id)
+        expect(c, 'Không tìm thấy ca.', 404)
+        expect(c.status !== 'closed', 'Ca đã đóng, không thể điều phối cấp cứu.', 409)
+        const p = profile(c.person)
+        const now = clock()
+        if (c.status === 'new') take(id, now, actor)
+        const dispatchCode = 'CC115-' + String(id).padStart(4, '0')
+        const extra =
+          typeof note === 'string' && note.trim() ? ' · ' + note.trim().slice(0, 240) : ''
+        const addr = p?.address || 'Địa chỉ theo hồ sơ D1'
+        const msg = `${actor.sub} kích hoạt điều phối xe cấp cứu 115 (${dispatchCode} · mô phỏng) tới ${addr}${extra}`
+        event(id, now, 'dispatch_115', msg)
+        run(
+          'INSERT INTO notifications(at,caseId,channel,recipient,message,consentChecked) VALUES(?,?,?,?,?,1)',
+          now,
+          id,
+          'Cấp cứu 115 (mô phỏng)',
+          'Trung tâm cấp cứu 115',
+          `Điều phối xe cấp cứu tới ${addr} cho ${p?.name || 'người bệnh'} (${c.issue}).`,
+        )
+        let relativeNotified = false
+        if (notifyRelative && p?.relative && p?.relativeName) {
+          relativeNotified = true
+          run(
+            'INSERT INTO notifications(at,caseId,channel,recipient,message,consentChecked) VALUES(?,?,?,?,?,1)',
+            now,
+            id,
+            'SMS / Gọi người thân (S6)',
+            p.relativeName,
+            `Phòng khám đã kích hoạt điều phối cấp cứu 115 (${dispatchCode}) cho bác ${p.name}. Vui lòng giữ liên lạc.`,
+          )
+        }
+        enqueueOutbox(now, 'emergency.dispatch_115', `CA-${id}`, {
+          caseId: id,
+          dispatchCode,
+          pseudoId: p?.pseudoId,
+          relativeNotified,
+          simulated: true,
+        })
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'cases:write',
+          'dispatch_115',
+          `CA-${id}`,
+          `Điều phối xe cấp cứu 115 (mô phỏng · ${dispatchCode})`,
+        )
+        return {
+          ok: true,
+          caseId: id,
+          dispatchCode,
+          at: now,
+          address: addr,
+          relativeNotified,
+        }
+      }),
     close: (id, note, actor = demoNurse) =>
       tx(() => {
         expect(

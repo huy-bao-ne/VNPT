@@ -1,4 +1,6 @@
 import { wellnessView } from './clinical/wellness.js'
+import { describeMedication, summarizeDailyCalls } from './medications.js'
+import { PROFILES_60 } from '../datasets/profiles-60.js'
 // Lớp truy vấn chỉ đọc (R1 Views): cung cấp dữ liệu phân trang bảng ca, hồ sơ tách kho D1/D2,
 // lịch gọi S1, phác đồ C4, kho ghi âm mã hóa D3 và thống kê tích hợp hệ sinh thái VNPT.
 import { normalize } from './dialogue.js'
@@ -111,8 +113,24 @@ export function createViews(db) {
         id,
       )?.m || 0
     const missedStreak = count("calls WHERE person=? AND id>? AND phase='missed'", id, lastAnswered)
+    const recentCalls = all(
+      'SELECT id,created,phase,parent,turns FROM calls WHERE person=? ORDER BY id DESC LIMIT 14',
+      id,
+    )
+    const personCases = all(
+      'SELECT * FROM cases WHERE person=? ORDER BY id DESC LIMIT 20 OFFSET ?',
+      id,
+      offset,
+    )
+    const casesByCallId = new Map(
+      all(
+        'SELECT id,callId,issue,priority,status FROM cases WHERE person=? AND callId IS NOT NULL',
+        id,
+      ).map((row) => [row.callId, row]),
+    )
+    const icd10 = PROFILES_60.find((x) => x.id === person.id)?.icd10 || null
     return {
-      person,
+      person: { ...person, icd10 },
       separatedStores: { d1, d2 },
       wellness: wellnessView(db, id, proto?.cusumH),
       protocol: proto ? { ...proto, questions: JSON.parse(proto.questions) } : null,
@@ -122,12 +140,10 @@ export function createViews(db) {
       ),
       readings: series.slice(-28),
       medication: estimateMedication(person),
+      medicationDetail: describeMedication(person),
+      callHistory: summarizeDailyCalls(recentCalls, casesByCallId, person),
       missedStreak,
-      cases: all(
-        'SELECT * FROM cases WHERE person=? ORDER BY id DESC LIMIT 20 OFFSET ?',
-        id,
-        offset,
-      ),
+      cases: personCases,
       total: count('cases WHERE person=?', id),
     }
   }

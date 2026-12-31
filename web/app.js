@@ -378,6 +378,63 @@ function actions(c) {
     btn('manual', 'Đóng ca có lý do', '', 'link', c.id)
   )
 }
+let lastCallHistory = []
+let selectedDiaryCallId = null
+
+function renderCallDiaryPanel() {
+  const host = $('#live-call-diary')
+  if (!host) return
+  if (!lastCallHistory.length) {
+    host.innerHTML =
+      '<div class="diary-empty">Chưa có lịch sử cuộc gọi trước đó với bác. Bấm <b>Gọi lại xác nhận</b> hoặc <b>Mô phỏng cuộc gọi</b> để bắt đầu.</div>'
+    return
+  }
+  const active =
+    selectedDiaryCallId != null
+      ? lastCallHistory.find((item) => item.id === selectedDiaryCallId) || null
+      : null
+  const moodBadge = (m, label) =>
+    `<span class="diary-pill mood-${esc(m)}"><i></i>${esc(label)}</span>`
+  host.innerHTML = `
+    <div class="diary-table" role="list">
+      ${lastCallHistory
+        .slice(0, 8)
+        .map(
+          (
+            item,
+          ) => `<button type="button" class="diary-row ${active && item.id === active.id ? 'active' : ''}" data-do="pickday" data-id="${item.id}" aria-pressed="${Boolean(active && item.id === active.id)}">
+            <div class="diary-date"><b>${esc(item.dayLabel)}</b><small>${esc(item.timeLabel)}${item.parent ? ' · Gọi lại' : ''}</small></div>
+            <div class="diary-brief"><span>${esc(item.preview || item.headline)}</span><small>#${item.id} · ${item.turnCount} lượt · Bấm xem AI tóm tắt</small></div>
+            ${moodBadge(item.mood, item.moodLabel)}
+          </button>`,
+        )
+        .join('')}
+    </div>
+    ${
+      active
+        ? `<div class="diary-ai-box mood-${esc(active.mood)}">
+      <div class="between" style="margin-bottom:6px;gap:8px;flex-wrap:wrap">
+        <b>${icon('Stethoscope', 15)} AI tóm tắt sơ bộ ngày ${esc(active.dayLabel)} (${esc(active.timeLabel)})</b>
+        ${moodBadge(active.mood, active.moodLabel)}
+      </div>
+      <p class="diary-ai-text">${esc(active.aiSummary)}</p>
+      ${
+        active.quotes?.length
+          ? `<div class="diary-quotes">${active.quotes
+              .slice(0, 3)
+              .map((q) => `<span>“${esc(q)}”</span>`)
+              .join('')}</div>`
+          : ''
+      }
+      <div class="between" style="margin-top:8px;gap:8px;flex-wrap:wrap">
+        <small class="hint-inline">Tóm tắt bám sát nguyên văn lời bác nói để điều dưỡng theo dõi diễn biến từng ngày.</small>
+        ${btn('call', 'Mở toàn bộ hội thoại #' + active.id, 'MessageSquareText', 'link', active.id)}
+      </div>
+    </div>`
+        : '<div class="diary-prompt">Bấm vào một ngày ở bảng trên để AI tóm tắt sơ bộ tình trạng bác khỏe hay mệt trong ngày đó.</div>'
+    }`
+}
+
 function detail() {
   const c = data.cases.find((c) => c.id === selected)
   if (!c) {
@@ -385,6 +442,7 @@ function detail() {
     return
   }
   const p = person(c.person)
+  const age = p.year ? new Date().getFullYear() - p.year : null
   const closed = c.status === 'closed'
   const status = closed
     ? c.resolution === 'confirm'
@@ -408,31 +466,78 @@ function detail() {
     <div class="detail-body">
       <div class="case-topic">${badge(c)}<h2>${esc(c.issue)}</h2></div>
       <div class="case-time">${icon('Clock3', 16)} <span>${status}</span><span>${stamp}</span></div>
-      <div class="quote"><div class="quote-title">${icon('AudioLines', 18)} ${c.callId ? 'Lời người bệnh' : 'Thông tin ghi nhận'} <time>${when(c.created)}</time></div>
+
+      <section class="detail-section patient-section">
+        <div class="section-head">
+          <span>${icon('UserRound', 16)} <b>1 · Thông tin bệnh nhân &amp; Lịch sử bệnh nền</b></span>
+          <small class="mono" id="live-icd-tag">${pid(p.id)}</small>
+        </div>
+        <div class="clinical-snapshot">
+          <div><span>Họ tên &amp; Tuổi</span><b>${esc(p.name)} · ${esc(p.sex || '')}${age ? ` · ${age} tuổi (${p.year})` : ''}</b></div>
+          <div><span>Lịch sử bệnh nền</span><b id="live-condition-text">${esc(p.condition || 'Chưa ghi nhận')}</b></div>
+          <div><span>Liên hệ khẩn</span><b id="live-relative-text">${p.relative ? esc(p.relativeName || 'Đã đăng ký') : 'Chưa đồng ý báo'}</b></div>
+          <div><span>Phụ trách ca</span><b>${esc(c.owner || (c.taken ? 'Đã tiếp nhận' : 'Chưa có người nhận'))}</b></div>
+        </div>
+        <div class="patient-addr" id="live-patient-addr"></div>
+      </section>
+
+      <div class="quote"><div class="quote-title">${icon('AudioLines', 18)} ${c.callId ? 'Lời người bệnh mới nhất' : 'Thông tin ghi nhận'} <time>${when(c.created)}</time></div>
         <p>“${esc(c.quote)}”</p>
         <button class="player" data-do="read" data-id="${c.id}" title="Đọc văn bản bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng trình duyệt'}"><span class="play">${icon('Play', 13)}</span>${waveform()}<span>Đọc lời kể</span></button>
         ${clipBadge}
       </div>
       ${c.detail ? '<p class="hint case-note">' + esc(c.detail) + '</p>' : ''}
-      <div class="case-actions">${actions(c)}</div>
-      <div class="clinical-snapshot">
-        <div><span>Bệnh nền</span><b>${esc(p.condition || 'Chưa ghi nhận')}</b></div>
-        <div><span>Thuốc trong hồ sơ</span><b>${esc(p.med || 'Chưa rõ')}</b></div>
-        <div><span>Liên hệ khẩn</span><b>${p.relative ? esc(p.relativeName || 'Đã đăng ký') : 'Chưa đồng ý báo'}</b></div>
-        <div><span>Phụ trách ca</span><b>${esc(c.owner || (c.taken ? 'Đã tiếp nhận' : 'Chưa có người nhận'))}</b></div>
-      </div>
       ${summaryBox(c.callId, c.summary, c.summaryVerified)}
+
+      <section class="detail-section med-section">
+        <div class="section-head">
+          <span>${icon('Pill', 16)} <b>2 · Thuốc đang sử dụng</b></span>
+          <small>${esc(p.med || 'Theo đơn')}</small>
+        </div>
+        <div id="live-med-block"><small class="hint-inline">Đang tải thông tin thành phần &amp; liều lượng thuốc…</small></div>
+      </section>
+
+      <section class="detail-section diary-section">
+        <div class="section-head">
+          <span>${icon('CalendarDays', 16)} <b>3 · Lịch sử trò chuyện cùng bác theo ngày</b></span>
+          <small>Bấm từng ngày để xem AI tóm tắt</small>
+        </div>
+        <div id="live-call-diary"><small class="hint-inline">Đang tải lịch sử trò chuyện theo ngày…</small></div>
+      </section>
+
       <details id="vital-details" data-id="${c.id}" ${expanded ? 'open' : ''}>
         <summary>${icon('HeartPulse', 18)} Sinh hiệu, huyết áp và lượng thuốc</summary>
         <div id="live-clinical-telemetry"><small>Đang tải dữ liệu…</small></div>
       </details>
+
       <div id="live-case-timeline"></div>
-      <div class="secondary-actions">
-        ${c.callId && data.voice?.stt ? btn('summaryDraft', 'Tóm tắt bằng VNPT', 'FileText', 'btn', c.id) : ''}
-        ${btn('person', 'Hồ sơ chi tiết', 'UserRound', 'btn', p.id)}
-        ${btn('timeline', 'Xem nhật ký ca', 'History', 'btn', c.id)}
-        ${c.callId ? btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'btn', c.id) : btn('daily', 'Nhật ký số đo', 'Activity', 'btn', c.person)}
-      </div>
+
+      <section class="detail-section action-dock">
+        <div class="section-head">
+          <span>${icon('PhoneCall', 16)} <b>4 · Xử lý ca &amp; Điều phối khẩn cấp</b></span>
+          <small>${closed ? 'Ca đã đóng' : c.priority === 0 ? 'Ưu tiên xử lý ngay' : 'Theo dõi trực tiếp'}</small>
+        </div>
+        <div class="case-actions">
+          ${actions(c)}
+          ${
+            !closed
+              ? btn(
+                  'dispatch115',
+                  'Điều phối xe cấp cứu 115',
+                  'Siren',
+                  c.priority === 0 ? 'btn urgent wide' : 'btn urgent',
+                  c.id,
+                )
+              : ''
+          }
+        </div>
+        <div class="secondary-actions">
+          ${c.callId && data.voice?.stt ? btn('summaryDraft', 'Tóm tắt bằng VNPT', 'FileText', 'btn', c.id) : ''}
+          ${btn('person', 'Hồ sơ chi tiết', 'UserRound', 'btn', p.id)}
+          ${btn('timeline', 'Xem nhật ký ca', 'History', 'btn', c.id)}
+          ${c.callId ? btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'btn', c.id) : btn('daily', 'Nhật ký số đo', 'Activity', 'btn', c.person)}
+        </div>
+      </section>
     </div>`
   deadline()
   enrichDetail(c)
@@ -443,6 +548,52 @@ async function enrichDetail(c) {
   try {
     const [prof, tl] = await Promise.all([api('people/' + c.person), api('cases/' + caseId)])
     if (selected !== caseId || current !== $('#live-clinical-telemetry')) return
+    const pFull = prof?.person
+    if (pFull) {
+      extraPeople.set(pFull.id, pFull)
+      const icdTag = $('#live-icd-tag')
+      if (icdTag)
+        icdTag.textContent = `${pid(pFull.id)}${pFull.icd10 ? ' · ICD-10: ' + pFull.icd10 : ''}${pFull.protocol ? ' · ' + pFull.protocol : ''}`
+      const condEl = $('#live-condition-text')
+      if (condEl)
+        condEl.textContent = `${pFull.condition || 'Chưa ghi nhận'}${pFull.followTier === 'close' ? ' · Theo dõi sát' : ' · Theo dõi định kỳ'}`
+      const relEl = $('#live-relative-text')
+      if (relEl && pFull.relative && pFull.relativeName) {
+        relEl.textContent = `${pFull.relativeName}${pFull.relPhone ? ' · ' + pFull.relPhone : ''}`
+      }
+      const addrEl = $('#live-patient-addr')
+      if (addrEl && (pFull.address || pFull.phone)) {
+        addrEl.innerHTML = `${icon('Hospital', 14)} <span>Địa chỉ: <b>${esc(pFull.address || 'Chưa cập nhật')}</b>${pFull.phone ? ' · SĐT: <span class="mono">' + esc(pFull.phone) + '</span>' : ''}</span>`
+      }
+    }
+    const medSlot = $('#live-med-block')
+    if (medSlot && prof?.medicationDetail) {
+      const md = prof.medicationDetail
+      const m = prof.medication
+      const medPct = m?.dispensed
+        ? Math.min(100, Math.round((m.estimatedLeft / m.dispensed) * 100))
+        : 0
+      medSlot.innerHTML = `
+        <div class="med-detail-grid">
+          <div class="med-name-row">
+            <strong>${esc(md.brandLabel)}</strong>
+            <span class="med-class-tag">${esc(md.drugClass)}</span>
+          </div>
+          <div class="med-meta-list">
+            <div><span>Thành phần hoạt chất</span><b>${esc(md.ingredient)} (${esc(md.dosageForm)})</b></div>
+            <div><span>Liều lượng &amp; Cách dùng</span><b>${esc(md.dosageText)}</b></div>
+            <div><span>Lưu ý khi theo dõi</span><small>${esc(md.caution)}</small></div>
+          </div>
+          ${
+            m
+              ? `<div class="meter-row" style="margin-top:8px"><small>Ước tính còn <b>~${m.estimatedLeft}/${m.dispensed} viên</b> · Hẹn tái khám sau <b>${pFull.days} ngày</b>${m.lowBeforeVisit ? ' · <strong class="danger">Sắp vơi trước ngày hẹn!</strong>' : ''}</small><div class="meter"><i style="width:${medPct}%;background:${m.lowBeforeVisit ? '#d97706' : '#059669'}"></i></div></div>`
+              : ''
+          }
+        </div>`
+    }
+    lastCallHistory = prof?.callHistory || []
+    selectedDiaryCallId = null
+    renderCallDiaryPanel()
     const slot = $('#live-clinical-telemetry')
     if (slot && prof) {
       const v = prof.vitals
@@ -1049,6 +1200,58 @@ async function turn(text) {
 async function run(action, id) {
   const n = Number(id)
   switch (action) {
+    case 'pickday':
+      selectedDiaryCallId = selectedDiaryCallId === n ? null : n
+      renderCallDiaryPanel()
+      break
+    case 'dispatch115': {
+      const c = data.cases.find((x) => x.id === n)
+      if (!c) break
+      const prof = await api('people/' + c.person)
+      const p = prof.person
+      const age = p.year ? new Date().getFullYear() - p.year : ''
+      modal(
+        'Điều phối xe cấp cứu 115 · ' + code(n),
+        `<form id="dispatch115-form" data-id="${n}" class="gov-form">
+          <div class="dispatch-alert">
+            <b>${icon('Siren', 18)} Xác nhận điều phối cấp cứu ngoại viện 115</b>
+            <p>Hệ thống sẽ ghi nhận lệnh điều phối vào Nhật ký ca, Outbox S6 và thông báo đội trực. <i>(Bản demo không gọi tổng đài cấp cứu 115 thật.)</i></p>
+          </div>
+          <div class="clinical-snapshot" style="margin:10px 0">
+            <div><span>Người bệnh</span><b>${esc(p.name)} · ${esc(p.sex || '')}${age ? ` (${age} tuổi)` : ''}</b></div>
+            <div><span>Tình trạng báo khẩn</span><b class="danger">${esc(c.issue)}</b></div>
+            <div><span>Địa chỉ đón xe (D1)</span><b>${esc(p.address || 'Theo hồ sơ')}</b></div>
+            <div><span>SĐT &amp; Người thân</span><b>${esc(p.phone || '—')}${p.relative && p.relativeName ? ` · ${esc(p.relativeName)} (${esc(p.relPhone || '')})` : ''}</b></div>
+          </div>
+          <label>Chỉ đạo / thông tin bàn giao cho kíp cấp cứu 115
+            <textarea name="note" rows="3" maxlength="240" placeholder="Ví dụ: Bệnh nhân 72 tuổi đau ngực kèm khó thở, tăng huyết áp độ 2, mang sẵn monitor & oxy…">${esc(c.issue + ' · Bệnh nền: ' + (p.condition || '') + ' · Thuốc: ' + (p.med || ''))}</textarea>
+          </label>
+          ${
+            p.relative && p.relativeName
+              ? `<label class="toggle"><input type="checkbox" name="notifyRelative" checked> Báo đồng thời cho người thân (${esc(p.relativeName)}) theo cờ đồng ý S6</label>`
+              : '<p class="hint">Người bệnh chưa đăng ký đồng ý báo người thân — chỉ điều phối đội cấp cứu 115 & điều dưỡng trực.</p>'
+          }
+          <div class="actions" style="margin-top:10px">
+            <button type="submit" class="btn urgent wide">${icon('Siren', 17)} Xác nhận điều phối xe 115 (mô phỏng)</button>
+            ${btn('callback', 'Gọi trực tiếp bệnh nhân', 'PhoneCall', 'btn wide', n)}
+          </div>
+        </form>`,
+      )
+      break
+    }
+    case 'confirm-dispatch115': {
+      const form = $('#dispatch115-form')
+      const note = form?.note?.value?.trim() || ''
+      const notifyRelative = Boolean(form?.notifyRelative?.checked)
+      const out = await api('cases/' + n + '/dispatch-115', { note, notifyRelative })
+      dialog.close()
+      await refresh()
+      toast(
+        `Đã ghi nhận điều phối xe cấp cứu 115 (${out.dispatchCode} · mô phỏng) tới ${out.address}` +
+          (out.relativeNotified ? ' và báo người thân.' : '.'),
+      )
+      break
+    }
     case 'schedulePage':
       schedulePage = n
       await refresh()
@@ -1676,6 +1879,8 @@ document.addEventListener('submit', (e) => {
   e.preventDefault()
   if (['login', 'dataset-search'].includes(e.target.id)) return
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
+  if (e.target.id === 'dispatch115-form')
+    return dispatch('confirm-dispatch115', e.target.dataset.id)
   if (e.target.id === 'daily-entry') return dispatch('daily-save', e.target.dataset.id)
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
   if (e.target.id === 'roster-form') return dispatch('saveroster', '')

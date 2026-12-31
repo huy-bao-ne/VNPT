@@ -280,3 +280,34 @@ test('Độ trễ tiếng đầu tiên, câu đệm trung tính 0,6s, chờ dứ
   assert.match(prom, /careloop_fillers_played_total 1/)
   assert.match(prom, /careloop_draft_silence_threshold_ms 700/)
 })
+
+test('Hồ sơ 4 khung: dược lý thuốc, lịch sử trò chuyện AI theo ngày và điều phối cấp cứu 115', (t) => {
+  const s = createStore(':memory:', true)
+  t.after(() => s.db.close())
+  const v = createViews(s.db)
+
+  const prof = v.profile(1)
+  assert.equal(prof.person.icd10, 'I10')
+  assert.match(prof.medicationDetail.brandLabel, /Amlodipin/)
+  assert.match(prof.medicationDetail.ingredient, /Amlodipine/i)
+  assert.match(prof.medicationDetail.dosageText, /1 viên\/ngày/)
+  assert(prof.callHistory.length >= 1)
+  assert(prof.callHistory[0].aiSummary.length > 20)
+  assert(['urgent', 'tired', 'stable', 'missed'].includes(prof.callHistory[0].mood))
+
+  const c = s.start(1)
+  const out = s.respond(c.id, 'Đau tức ngực dữ dội và khó thở quá.', 1)
+  assert(out.caseId)
+  const dispatched = s.dispatch115(
+    out.caseId,
+    { note: 'Bệnh nhân 72 tuổi đau ngực khó thở', notifyRelative: true },
+    { sub: 'ĐD. Minh Anh', role: 'nurse' },
+  )
+  assert.equal(dispatched.ok, true)
+  assert.match(dispatched.dispatchCode, /^CC115-/)
+  assert.equal(dispatched.relativeNotified, true)
+  const tl = v.timeline(out.caseId)
+  assert.equal(tl.item.status, 'taken')
+  assert(tl.events.some((e) => e.action === 'dispatch_115'))
+  assert(tl.notifications.some((n) => n.channel.includes('115')))
+})
