@@ -1,5 +1,5 @@
 import { wellnessView } from './clinical/wellness.js'
-import { describeMedication, summarizeDailyCalls } from './medications.js'
+import { describeMedication, summarizeDailyCalls, buildAiAssessment } from './medications.js'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 // Lớp truy vấn chỉ đọc (R1 Views): cung cấp dữ liệu phân trang bảng ca, hồ sơ tách kho D1/D2,
 // lịch gọi S1, phác đồ C4, kho ghi âm mã hóa D3 và thống kê tích hợp hệ sinh thái VNPT.
@@ -129,19 +129,31 @@ export function createViews(db) {
       ).map((row) => [row.callId, row]),
     )
     const icd10 = PROFILES_60.find((x) => x.id === person.id)?.icd10 || null
+    const enrichedPerson = { ...person, icd10 }
+    const vitals = analyzeReadings(
+      series.filter((r) => r.id > resetAfter),
+      customLimits,
+    )
+    const medication = estimateMedication(person)
+    const callHistory = summarizeDailyCalls(recentCalls, casesByCallId, person)
+    const latestOpenCase = personCases.find((c) => c.status !== 'closed') || personCases[0] || null
     return {
-      person: { ...person, icd10 },
+      person: enrichedPerson,
       separatedStores: { d1, d2 },
       wellness: wellnessView(db, id, proto?.cusumH),
       protocol: proto ? { ...proto, questions: JSON.parse(proto.questions) } : null,
-      vitals: analyzeReadings(
-        series.filter((r) => r.id > resetAfter),
-        customLimits,
-      ),
+      vitals,
       readings: series.slice(-28),
-      medication: estimateMedication(person),
+      medication,
       medicationDetail: describeMedication(person),
-      callHistory: summarizeDailyCalls(recentCalls, casesByCallId, person),
+      callHistory,
+      aiAssessment: buildAiAssessment({
+        person: enrichedPerson,
+        vitals,
+        medication,
+        callHistory,
+        currentCase: latestOpenCase,
+      }),
       missedStreak,
       cases: personCases,
       total: count('cases WHERE person=?', id),

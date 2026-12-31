@@ -3941,3 +3941,107 @@ a.phone-preview {
     justify-content: center;
   }
 }
+
+/* AI Longitudinal Clinical Assessment Card (Pending Doctor Confirmation) */
+.ai-assess-card {
+  margin-bottom: 14px;
+  padding: 13px 15px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, #f5f9ff, #ffffff);
+  border: 1.5px solid #c7dbfb;
+  display: grid;
+  gap: 8px;
+}
+.ai-assess-card.lvl-urgent {
+  background: linear-gradient(180deg, #fff5f5, #ffffff);
+  border-color: #f6b8b8;
+}
+.ai-assess-card.lvl-priority {
+  background: linear-gradient(180deg, #fffbf0, #ffffff);
+  border-color: #f4d898;
+}
+.ai-assess-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ai-assess-head > span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  color: #0f2b54;
+}
+.ai-assess-badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 650;
+  background: #e6effe;
+  color: #16499e;
+}
+.ai-assess-badge.urgent {
+  background: #fee7e7;
+  color: #b41d1d;
+}
+.ai-assess-badge.priority {
+  background: #fef2d6;
+  color: #9a5404;
+}
+.ai-assess-badge.confirmed {
+  background: #e5f7ee;
+  color: #0f7247;
+}
+.ai-assess-sign {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #102646;
+  line-height: 1.4;
+}
+.ai-assess-trend {
+  margin: 0;
+  font-size: 12.5px;
+  color: #495d7d;
+}
+.ai-assess-reasons {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #2c4163;
+}
+.ai-assess-check {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: rgba(20, 74, 168, 0.06);
+  font-size: 12.5px;
+  color: #16335e;
+  line-height: 1.45;
+}
+.ai-assess-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 6px;
+  border-top: 1px dashed #dce6f5;
+}
+.ai-assess-foot small {
+  font-size: 11.5px;
+  color: #5e7190;
+  flex: 1 1 220px;
+}
+.ai-confirm-btn {
+  font-size: 12.5px;
+  padding: 6px 12px;
+  background: #0f47a3;
+  color: #ffffff;
+  border-color: #0f47a3;
+}
+.ai-confirm-btn:hover {
+  background: #0b3986;
+}

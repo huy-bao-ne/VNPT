@@ -707,6 +707,7 @@ function detail() {
       </div>
       ${c.detail ? '<p class="hint case-note">' + esc(c.detail) + '</p>' : ''}
       ${summaryBox(c.callId, c.summary, c.summaryVerified)}
+      <div id="live-ai-assessment"></div>
 
       <section class="detail-section med-section">
         <div class="section-head">
@@ -813,6 +814,40 @@ async function enrichDetail(c) {
     lastCallHistory = prof?.callHistory || []
     selectedDiaryCallId = null
     renderCallDiaryPanel()
+    const assessSlot = $('#live-ai-assessment')
+    if (assessSlot && prof?.aiAssessment) {
+      const ai = prof.aiAssessment
+      const confirmedEv = tl?.events?.find(
+        (e) =>
+          e.caseId === caseId && e.action === 'support' && e.note?.includes('Xác nhận đánh giá AI'),
+      )
+      assessSlot.innerHTML = `<section class="ai-assess-card lvl-${esc(ai.level)}">
+        <div class="ai-assess-head">
+          <span>${icon('Stethoscope', 16)} <b>Đánh giá sơ bộ của AI</b></span>
+          <span class="ai-assess-badge ${confirmedEv ? 'confirmed' : esc(ai.level)}">${confirmedEv ? '✓ Bác sĩ đã xác nhận' : 'Chờ bác sĩ xác nhận · ' + esc(ai.levelLabel)}</span>
+        </div>
+        <div class="ai-assess-sign">${esc(ai.suspectedSign)}</div>
+        <p class="ai-assess-trend">${esc(ai.trendNote)}</p>
+        <ul class="ai-assess-reasons">
+          ${ai.reasoning.map((r) => `<li>${esc(r)}</li>`).join('')}
+        </ul>
+        <div class="ai-assess-check"><b>Gợi ý bác sĩ kiểm tra:</b> ${esc(ai.doctorCheck)}</div>
+        <div class="ai-assess-foot">
+          <small>${esc(ai.disclaimer)}</small>
+          ${
+            c.status !== 'closed' && !confirmedEv
+              ? btn(
+                  'confirm-ai',
+                  'Bác sĩ xác nhận nhận định',
+                  'BadgeCheck',
+                  'btn ai-confirm-btn',
+                  caseId,
+                )
+              : ''
+          }
+        </div>
+      </section>`
+    }
     const slot = $('#live-clinical-telemetry')
     if (slot && prof) {
       const v = prof.vitals
@@ -1425,6 +1460,18 @@ async function run(action, id) {
       selectedDiaryCallId = selectedDiaryCallId === n ? null : n
       renderCallDiaryPanel()
       break
+    case 'confirm-ai': {
+      const c = data.cases.find((x) => x.id === n)
+      if (!c || c.status === 'closed') break
+      if (c.status === 'new') await api('cases/' + n + '/take', {})
+      const signText = $('.ai-assess-sign')?.textContent?.trim() || 'nhận định sơ bộ'
+      await api('cases/' + n + '/note', {
+        note: 'Xác nhận đánh giá AI: ' + signText.slice(0, 380),
+      })
+      await refresh()
+      toast('Đã lưu xác nhận đánh giá AI vào hồ sơ ca ' + code(n))
+      break
+    }
     case 'dispatch115': {
       const c = data.cases.find((x) => x.id === n)
       if (!c) break

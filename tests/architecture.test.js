@@ -294,6 +294,9 @@ test('Hồ sơ 4 khung: dược lý thuốc, lịch sử trò chuyện AI theo n
   assert(prof.callHistory.length >= 1)
   assert(prof.callHistory[0].aiSummary.length > 20)
   assert(['urgent', 'tired', 'stable', 'missed'].includes(prof.callHistory[0].mood))
+  assert(prof.aiAssessment.suspectedSign.length > 10)
+  assert(prof.aiAssessment.doctorCheck.length > 10)
+  assert.match(prof.aiAssessment.disclaimer, /xác nhận/i)
 
   const c = s.start(1)
   const out = s.respond(c.id, 'Đau tức ngực dữ dội và khó thở quá.', 1)

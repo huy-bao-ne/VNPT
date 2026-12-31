@@ -269,3 +269,158 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
     }
   })
 }
+
+// Tổng hợp đánh giá sơ bộ của AI từ nhiều lượt gọi + bệnh nền + thuốc + sinh hiệu (chờ bác sĩ xác nhận, không thay chẩn đoán).
+export function buildAiAssessment({
+  person = {},
+  vitals = null,
+  medication = null,
+  callHistory = [],
+  currentCase = null,
+} = {}) {
+  const recentQuotes = callHistory.flatMap((c) => c.quotes || []).slice(0, 6)
+  const combinedText = normalize(
+    [currentCase?.issue, currentCase?.quote, ...recentQuotes].filter(Boolean).join(' '),
+  )
+  const condNorm = normalize(person.condition || '')
+  const medNorm = normalize(person.med || '')
+
+  const totalCalls = callHistory.length
+  const urgentCalls = callHistory.filter((c) => c.mood === 'urgent').length
+  const tiredCalls = callHistory.filter((c) => c.mood === 'tired').length
+  const stableCalls = callHistory.filter((c) => c.mood === 'stable').length
+  const missedCalls = callHistory.filter((c) => c.mood === 'missed').length
+
+  let level = 'monitor'
+  let levelLabel = 'Theo dõi lâm sàng'
+  let suspectedSign = 'Dấu hiệu cần bác sĩ hỏi thêm để xác định nguyên nhân'
+  let reasoning = []
+  let doctorCheck = 'Xác minh trực tiếp diễn biến triệu chứng, sinh hiệu và mức độ tuân thủ thuốc.'
+
+  if (/meo mieng|liet|yeu nua nguoi|noi ngong|dot quy/.test(combinedText)) {
+    level = 'urgent'
+    levelLabel = 'Nguy cơ cấp cứu cao'
+    suspectedSign = 'Nghi ngờ dấu hiệu đột quỵ cấp (FAST dương tính)'
+    reasoning.push(
+      'Lời kể xuất hiện dấu hiệu thần kinh khu trú đột ngột (méo miệng / yếu liệt / nói ngọng).',
+    )
+    if (condNorm.includes('huyet ap'))
+      reasoning.push(`Bệnh nền ${person.condition} làm tăng nguy cơ biến cố mạch máu não.`)
+    doctorCheck =
+      'Xác nhận thời điểm khởi phát triệu chứng (giờ vàng đột quỵ) và kích hoạt điều phối 115 ngay.'
+  } else if (/dau.*nguc|tuc nguc|kho tho|khong tho|tho gap|tho doc/.test(combinedText)) {
+    level = 'urgent'
+    levelLabel = 'Nguy cơ cấp cứu cao'
+    suspectedSign =
+      'Nghi ngờ biến cố tim mạch – hô hấp cấp (cơn đau thắt ngực / suy tim mất bù / đợt cấp hô hấp)'
+    reasoning.push(
+      'Bệnh nhân báo trực tiếp triệu chứng đau tức ngực hoặc khó thở ngay trong cuộc gọi.',
+    )
+    if (person.condition)
+      reasoning.push(`Nền bệnh lý: ${person.condition} (${person.icd10 || 'ngoại trú'}).`)
+    doctorCheck =
+      'Đánh giá tính chất đau ngực, khó thở khi nghỉ, đo huyết áp/SpO2 nếu có và cân nhắc điều phối 115 ngay.'
+  } else if (/chan sung|sung|phu|dep.*chat|chat dep/.test(combinedText)) {
+    level = 'priority'
+    levelLabel = 'Cần bác sĩ xác nhận sớm'
+    suspectedSign =
+      condNorm.includes('suy tim') || condNorm.includes('than')
+        ? 'Nghi ngờ phù ngoại biên do ứ dịch (suy tim tiến triển hoặc suy giảm chức năng thận)'
+        : medNorm.includes('amlodipin')
+          ? 'Nghi ngờ phù ngoại biên (cần phân biệt tác dụng phụ thuốc Amlodipin với ứ dịch tim – thận)'
+          : 'Nghi ngờ phù chi dưới / suy giãn tĩnh mạch hoặc ứ dịch ngoại biên'
+    reasoning.push(
+      'Triệu chứng chân sưng / mang dép chật được bệnh nhân xác nhận lại khi trợ lý hỏi rõ.',
+    )
+    if (person.med)
+      reasoning.push(`Thuốc đang dùng: ${person.med} (${person.daily || 1} viên/ngày).`)
+    doctorCheck =
+      'Hỏi phù có ấn lõm hai bên cổ chân không, cân nặng 3 ngày qua có tăng nhanh và có kèm khó thở khi nằm không.'
+  } else if (/chong mat|hoa mat|choang|xay xam/.test(combinedText)) {
+    level = 'priority'
+    levelLabel = 'Cần bác sĩ xác nhận sớm'
+    suspectedSign =
+      'Nghi ngờ rối loạn tiền đình, tụt huyết áp tư thế hoặc cơn tăng huyết áp (nguy cơ té ngã cao)'
+    reasoning.push('Người bệnh phản ánh chóng mặt / choáng váng trên nền bệnh lý mạn tính.')
+    doctorCheck =
+      'Hỏi bệnh nhân đo lại huyết áp tại thời điểm chóng mặt, đánh giá tác dụng phụ thuốc hạ áp và dặn phòng té ngã.'
+  } else if (
+    vitals?.status === 'urgent' ||
+    vitals?.status === 'threshold' ||
+    vitals?.status === 'drift' ||
+    /huyet ap/.test(combinedText)
+  ) {
+    level = vitals?.status === 'urgent' ? 'urgent' : 'priority'
+    levelLabel = vitals?.status === 'urgent' ? 'Huyết áp nguy kịch' : 'Xu hướng huyết áp bất thường'
+    suspectedSign =
+      vitals?.status === 'drift'
+        ? 'Xu hướng tăng huyết áp dịch chuyển âm thầm (CUSUM vượt ngưỡng h=10 so với mốc cá nhân)'
+        : 'Tăng huyết áp vượt ngưỡng kiểm soát theo phác đồ ngoại trú'
+    if (vitals?.latest) {
+      reasoning.push(
+        `Huyết áp gần nhất ${vitals.latest.sys}/${vitals.latest.dia} mmHg${vitals.baseline ? ` (mốc cá nhân ${vitals.baseline.sys}/${vitals.baseline.dia} mmHg)` : ''}.`,
+      )
+    }
+    doctorCheck =
+      'Kiểm tra lại tuân thủ uống thuốc, chế độ ăn mặn, tình trạng đau đầu/nhìn mờ và xem xét hẹn tái khám sớm.'
+  } else if (
+    /het thuoc|sap het|quen uong|con \d+ vien|con hai vien/.test(combinedText) ||
+    medication?.lowBeforeVisit
+  ) {
+    level = 'priority'
+    levelLabel = 'Nguy cơ gián đoạn điều trị'
+    suspectedSign = 'Nguy cơ thiếu thuốc hoặc uống không đều trước kỳ tái khám'
+    if (medication) {
+      reasoning.push(
+        `Ước tính thuốc ${person.med} chỉ còn khoảng ${medication.estimatedLeft}/${medication.dispensed} viên trong khi còn ${person.days} ngày mới đến hẹn tái khám.`,
+      )
+    }
+    doctorCheck =
+      'Xác nhận số viên thuốc thực tế còn trong vỉ và hỗ trợ sắp xếp lịch cấp thuốc sớm để tránh ngưng thuốc đột ngột.'
+  } else if (/te.*ban chan|ban chan|an uong kem|met hon|kho ngu/.test(combinedText)) {
+    level = 'priority'
+    levelLabel = 'Theo dõi dấu hiệu kéo dài'
+    suspectedSign =
+      /ban chan/.test(combinedText) && condNorm.includes('duong')
+        ? 'Nghi ngờ dấu hiệu biến chứng thần kinh / bàn chân đái tháo đường'
+        : 'Dấu hiệu suy giảm toàn trạng (mệt mỏi, ăn ngủ kém) trên nền bệnh mạn tính'
+    reasoning.push('Triệu chứng kéo dài hoặc tăng lên so với các lượt hỏi thăm trước.')
+    doctorCheck =
+      'Đánh giá thời gian khởi phát, mức độ ảnh hưởng sinh hoạt và cân nhắc mời bác tái khám kiểm tra cận lâm sàng.'
+  } else if (/tu van chuyen mon|doi lieu|be doi|ngung thuoc/.test(combinedText)) {
+    level = 'priority'
+    levelLabel = 'Cần bác sĩ tư vấn trực tiếp'
+    suspectedSign = 'Người bệnh có thắc mắc liên quan điều chỉnh liều / chẩn đoán (vượt phạm vi AI)'
+    reasoning.push('AI đã từ chối đổi liều theo khóa an toàn A2 và chuyển sang bác sĩ phụ trách.')
+    doctorCheck = 'Bác sĩ gọi trao đổi trực tiếp để giải đáp và điều chỉnh đơn nếu cần.'
+  } else {
+    level = 'monitor'
+    levelLabel = 'Ổn định / Hỗ trợ hành chính'
+    suspectedSign = 'Chưa phát hiện dấu hiệu lâm sàng nguy hiểm qua các lượt gọi gần đây'
+    reasoning.push('Các câu trả lời gần nhất không có triệu chứng cấp tính.')
+    doctorCheck = 'Điều dưỡng hỗ trợ xác nhận lịch tái khám hoặc nhu cầu gọi lại của người bệnh.'
+  }
+
+  // Bổ sung tổng hợp dọc nhiều lượt gọi
+  const trendNote =
+    totalCalls > 0
+      ? `Tổng hợp ${totalCalls} lượt gọi gần đây: ${urgentCalls} lượt khẩn, ${tiredCalls} lượt có triệu chứng/mệt, ${stableCalls} lượt ổn định${missedCalls ? `, ${missedCalls} lượt chưa bắt máy` : ''}.`
+      : 'Đây là lượt ghi nhận đầu tiên trên hồ sơ theo dõi này.'
+
+  if (vitals?.latest && !reasoning.some((r) => r.includes('Huyết áp gần nhất'))) {
+    reasoning.push(
+      `Sinh hiệu gần nhất: huyết áp ${vitals.latest.sys}/${vitals.latest.dia} mmHg (CUSUM ${vitals.cusum}/${vitals.threshold}).`,
+    )
+  }
+
+  return {
+    level,
+    levelLabel,
+    suspectedSign,
+    trendNote,
+    reasoning,
+    doctorCheck,
+    disclaimer:
+      'Gợi ý sơ bộ do AI tổng hợp từ nhiều lượt gọi — cần bác sĩ đối chiếu & xác nhận lâm sàng.',
+  }
+}
