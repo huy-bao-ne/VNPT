@@ -1642,6 +1642,66 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           relativeNotified,
         }
       }),
+    requestStaffSupport: ({ addCount = 1, reason = '' } = {}, actor = demoNurse) =>
+      tx(() => {
+        const delta = Math.max(0, Math.min(4, Math.trunc(Number(addCount) || 1)))
+        const now = clock()
+        const curRow = one("SELECT value FROM clinical_config WHERE key='extraStaffOnDuty'")
+        const currentExtra = Number(curRow?.value) || 0
+        const nextExtra = delta === 0 ? 0 : Math.min(6, currentExtra + delta)
+        const upsertCfg = db.prepare(
+          'INSERT INTO clinical_config(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',
+        )
+        upsertCfg.run('extraStaffOnDuty', String(nextExtra))
+        upsertCfg.run('lastStaffBoostAt', String(now))
+        upsertCfg.run('lastStaffBoostBy', actor.sub)
+        const backupNurse =
+          one("SELECT value FROM clinical_config WHERE key='backupNurse'")?.value ||
+          'Điều dưỡng dự phòng'
+        const primaryDoctor =
+          one("SELECT value FROM clinical_config WHERE key='primaryDoctor'")?.value ||
+          'Bác sĩ trực trưởng'
+        const capacity = 5 + nextExtra * 4
+        const cleanReason =
+          typeof reason === 'string' && reason.trim()
+            ? reason.trim().slice(0, 240)
+            : 'Lượng bệnh nhân liên hệ và ca chờ tiếp nhận vượt ngưỡng công suất ca trực.'
+        const message =
+          delta === 0
+            ? `${actor.sub} đã đưa ca trực về định biên chuẩn (1 nhân sự trực · ngưỡng 5 ca).`
+            : `${actor.sub} báo quá tải hệ thống — đề nghị tăng cường +${delta} nhân viên y tế (${backupNurse} & ${primaryDoctor}). Tổng tăng cường: +${nextExtra} ĐD · Công suất nâng lên ${capacity} ca. Lý do: ${cleanReason}`
+        run(
+          'INSERT INTO notifications(at,caseId,channel,recipient,message,consentChecked) VALUES(?,NULL,?,?,?,1)',
+          now,
+          'Điều phối nhân sự (Quá tải)',
+          `${backupNurse} · ${primaryDoctor}`,
+          message,
+        )
+        enqueueOutbox(now, 'ops.staff_boost', `STAFF-${now}`, {
+          actor: actor.sub,
+          addCount: delta,
+          extraStaffOnDuty: nextExtra,
+          capacity,
+          reason: cleanReason,
+        })
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'cases:write',
+          'staff_boost',
+          `extraStaff=${nextExtra}`,
+          message,
+        )
+        return {
+          ok: true,
+          extraStaffOnDuty: nextExtra,
+          totalStaff: 1 + nextExtra,
+          capacity,
+          notified: `${backupNurse} & ${primaryDoctor}`,
+          at: now,
+        }
+      }),
     close: (id, note, actor = demoNurse) =>
       tx(() => {
         expect(

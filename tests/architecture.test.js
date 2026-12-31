@@ -313,4 +313,17 @@ test('Hồ sơ 4 khung: dược lý thuốc, lịch sử trò chuyện AI theo n
   assert.equal(tl.item.status, 'taken')
   assert(tl.events.some((e) => e.action === 'dispatch_115'))
   assert(tl.notifications.some((n) => n.channel.includes('115')))
+
+  // Báo quá tải & tăng cường nhân viên y tế nâng ngưỡng công suất ca trực
+  const before = v.state()
+  assert.equal(before.operations.shiftCapacity, 5)
+  assert(before.operations.aiCallBreakdown.total > 0)
+  assert.equal(before.operations.loadSeries.length, 8)
+  const boosted = s.requestStaffSupport(
+    { addCount: 2, reason: 'Đông bệnh nhân liên hệ cùng lúc' },
+    { sub: 'ĐD. Minh Anh', role: 'nurse' },
+  )
+  assert.equal(boosted.extraStaffOnDuty, 2)
+  assert.equal(boosted.capacity, 13)
+  assert.equal(v.state().operations.shiftCapacity, 13)
 })

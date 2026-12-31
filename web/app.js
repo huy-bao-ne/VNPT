@@ -201,52 +201,100 @@ function spark(values, k) {
     .join(' ')
   return `<svg class="spark" viewBox="0 0 102 40" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fill${k}" x1="0" y1="0" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".22"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="${d}V40H0Z" fill="url(#fill${k})"/><path d="${d}" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`
 }
+function loadLineChart(series, capacity) {
+  const pts = series?.length ? series : [{ label: 'Hiện tại', demand: 0, threshold: capacity || 5 }]
+  const W = 320,
+    H = 128,
+    padL = 26,
+    padR = 12,
+    padT = 14,
+    padB = 24
+  const cap = Math.max(1, Number(capacity) || 5)
+  const maxVal = Math.max(cap + 2, ...pts.map((p) => p.demand), 8)
+  const xAt = (i) =>
+    pts.length <= 1
+      ? (W - padL - padR) / 2 + padL
+      : padL + (i / (pts.length - 1)) * (W - padL - padR)
+  const yAt = (v) => padT + (1 - Math.min(v, maxVal) / maxVal) * (H - padT - padB)
+  const capY = yAt(cap)
+  const poly = pts.map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.demand).toFixed(1)}`).join(' ')
+  const area = `${padL},${H - padB} ${poly} ${xAt(pts.length - 1).toFixed(1)},${H - padB}`
+  const overloadedNow = (pts.at(-1)?.demand || 0) > cap
+  return `<svg class="load-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Biểu đồ đường mức tải tiếp nhận so với ngưỡng công suất">
+    <defs>
+      <linearGradient id="loadFill" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${overloadedNow ? '#dc2626' : '#1d5fd6'}" stop-opacity="0.22"/>
+        <stop offset="100%" stop-color="${overloadedNow ? '#dc2626' : '#1d5fd6'}" stop-opacity="0.02"/>
+      </linearGradient>
+    </defs>
+    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#dce6f5" stroke-width="1"/>
+    <line x1="${padL}" y1="${yAt(Math.round(maxVal / 2)).toFixed(1)}" x2="${W - padR}" y2="${yAt(Math.round(maxVal / 2)).toFixed(1)}" stroke="#eef3fb" stroke-width="1"/>
+    <line x1="${padL}" y1="${capY.toFixed(1)}" x2="${W - padR}" y2="${capY.toFixed(1)}" stroke="#dc2626" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <text x="${W - padR}" y="${Math.max(10, capY - 4).toFixed(1)}" text-anchor="end" fill="#b91c1c" font-size="9.5" font-weight="600">Ngưỡng ${cap} ca</text>
+    <text x="${padL - 5}" y="${padT + 4}" text-anchor="end" fill="#6b7e9c" font-size="9">${maxVal}</text>
+    <text x="${padL - 5}" y="${H - padB + 3}" text-anchor="end" fill="#6b7e9c" font-size="9">0</text>
+    <polygon points="${area}" fill="url(#loadFill)"/>
+    <polyline points="${poly}" fill="none" stroke="${overloadedNow ? '#dc2626' : '#1d5fd6'}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+    ${pts
+      .map((p, i) => {
+        const cx = xAt(i).toFixed(1)
+        const cy = yAt(p.demand).toFixed(1)
+        const high = p.demand > cap
+        const showLabel = i === 0 || i === pts.length - 1 || i % 2 === 1
+        return (
+          `<circle cx="${cx}" cy="${cy}" r="${i === pts.length - 1 ? 4.2 : 3}" fill="${high ? '#dc2626' : '#1d5fd6'}" stroke="#fff" stroke-width="1.4"><title>${esc(p.label)}: ${p.demand} ca cần hỗ trợ</title></circle>` +
+          (showLabel
+            ? `<text x="${cx}" y="${H - 7}" text-anchor="middle" fill="${i === pts.length - 1 ? '#0f294d' : '#6b7e9c'}" font-size="9" font-weight="${i === pts.length - 1 ? '650' : '500'}">${esc(p.label)}</text>`
+            : '')
+        )
+      })
+      .join('')}
+  </svg>`
+}
+
 function metrics() {
   const latest = data.values.at(-1)
   const ops = data.operations || {
     overdueCases: 0,
     activeCalls: 0,
     outboxPending: 0,
+    currentDemand: 0,
+    shiftCapacity: 5,
+    extraStaffOnDuty: 0,
+    totalStaffOnDuty: 1,
+    aiCallBreakdown: { stable: 0, missed: 0, symptom: 0, urgent: 0, total: 0 },
+    loadSeries: [],
     humanHandoffTotal: 0,
     humanHandoff: [],
   }
   const rt = data.runtime || {}
   const tr = data.triage || { aiHandled: 0, clinicalOpen: 0, urgentOpen: 0, symptomOpen: 0 }
   const ch = rt.channels || {}
-  const tel = rt.telemetry || {}
-  const stt = ch.stt || { active: 0, limit: 6, rejected: 0, errors: 0, completed: 0 }
-  const tts = ch.tts || { active: 0, limit: 4, rejected: 0, errors: 0, completed: 0 }
-  const aiCh = ch.ai || { active: 0, limit: 4, rejected: 0, errors: 0, completed: 0 }
-  const up = ch.upload || { active: 0, limit: 8, rejected: 0, errors: 0, completed: 0 }
-
-  const pct = (c) => Math.min(100, Math.round(((c.active || 0) / Math.max(1, c.limit || 1)) * 100))
-  const channelStatus = (c) => {
-    const p = pct(c)
-    if (p >= 85 || c.rejected > 0) return { cls: 'overload', label: 'Quá tải / Chặn sớm' }
-    if (p >= 60 || c.errors > 0) return { cls: 'warn', label: 'Tải cao' }
-    return { cls: 'ok', label: 'Ổn định' }
-  }
+  const stt = ch.stt || { active: 0, limit: 6, rejected: 0 }
+  const tts = ch.tts || { active: 0, limit: 4, rejected: 0 }
+  const aiCh = ch.ai || { active: 0, limit: 4, rejected: 0 }
+  const up = ch.upload || { active: 0, limit: 8, rejected: 0 }
   const totalRejected =
     (stt.rejected || 0) + (tts.rejected || 0) + (aiCh.rejected || 0) + (up.rejected || 0)
-  const hasOverload =
-    totalRejected > 0 ||
-    pct(stt) >= 85 ||
-    pct(tts) >= 85 ||
-    pct(aiCh) >= 85 ||
-    ops.overdueCases >= 3
-  const hasWarn =
-    !hasOverload && (ops.overdueCases > 0 || ops.outboxPending > 5 || ops.humanHandoffTotal > 0)
-  const overallBadge = hasOverload
+
+  const demand = ops.currentDemand ?? (latest[1] || 0) + (latest[2] || 0)
+  const capacity = ops.shiftCapacity || 5
+  const isOverloaded = demand > capacity || ops.overdueCases >= 3 || totalRejected > 0
+  const hasWarn = !isOverloaded && (ops.overdueCases > 0 || ops.humanHandoffTotal > 0)
+  const overallBadge = isOverloaded
     ? {
         cls: 'overload',
-        text: `Cảnh báo quá tải / SLA (${ops.overdueCases} quá hạn · ${totalRejected} chặn kênh)`,
+        text: `Cảnh báo quá tải (${demand}/${capacity} ca · ${ops.overdueCases} quá hạn SLA)`,
       }
     : hasWarn
       ? {
           cls: 'warn',
-          text: `${ops.overdueCases ? ops.overdueCases + ' ca quá hạn SLA · ' : ''}${ops.humanHandoffTotal} người bệnh chờ gặp trực tiếp`,
+          text: `${ops.overdueCases ? ops.overdueCases + ' ca quá hạn · ' : ''}${ops.humanHandoffTotal} người chờ gặp trực tiếp`,
         }
-      : { cls: 'ok', text: 'Toàn hệ thống ổn định · Không có điểm quá tải' }
+      : {
+          cls: 'ok',
+          text: `Ổn định (${demand}/${capacity} ca · ${ops.totalStaffOnDuty} nhân sự trực)`,
+        }
 
   const fmtUptime = (sec) => {
     const s = Math.max(0, Number(sec) || 0)
@@ -290,45 +338,15 @@ function metrics() {
     ],
   ]
 
-  const rowsSystem = [
-    {
-      name: 'VNPT SmartVoice STT (Nghe)',
-      load: `${stt.active}/${stt.limit} luồng`,
-      pct: pct(stt),
-      detail: data.voice?.stt
-        ? `Sẵn sàng (${data.voice.sttMode}) · Đã xử lý ${stt.completed} lượt`
-        : 'Đang dùng micro trình duyệt / nhập chữ',
-      st: channelStatus(stt),
-    },
-    {
-      name: 'VNPT SmartVoice TTS (Đọc)',
-      load: `${tts.active}/${tts.limit} luồng`,
-      pct: pct(tts),
-      detail: data.voice?.tts
-        ? `Cache ${data.voice.cached || 0} câu · Tiếng đầu P50 ${tel.firstSoundMs?.count ? tel.firstSoundMs.p50 + 'ms' : '<0,8s'}`
-        : 'Chế độ đọc trình duyệt cục bộ',
-      st: channelStatus(tts),
-    },
-    {
-      name: 'Động cơ AI & An toàn (S2/A2/A3)',
-      load: `${aiCh.active}/${aiCh.limit} luồng`,
-      pct: pct(aiCh),
-      detail: `Trễ P50 ${tel.latencyMs?.count ? tel.latencyMs.p50 + 'ms' : '<50ms'} · Chạy nháp ${tel.draftEngine?.silenceThresholdMs || 500}ms · ${tel.draftEngine?.fillerPlayed || 0} câu đệm`,
-      st: channelStatus(aiCh),
-    },
-    {
-      name: 'Hàng đợi SLA & Outbox (N1/S6)',
-      load: ops.overdueCases ? `${ops.overdueCases} ca quá hạn` : '0 quá hạn',
-      pct: Math.min(100, ops.overdueCases * 25),
-      detail: `Hàng đợi ${rt.queue || 'local'} · Outbox chờ đẩy: ${ops.outboxPending} · RAM khẩn S4: ${rt.s4RamActive || 0}`,
-      st:
-        ops.overdueCases >= 3
-          ? { cls: 'overload', label: 'Quá hạn SLA' }
-          : ops.overdueCases > 0
-            ? { cls: 'warn', label: 'Cần nhận ngay' }
-            : { cls: 'ok', label: 'Đúng hạn' },
-    },
+  const br = ops.aiCallBreakdown || { stable: 0, missed: 0, symptom: 0, urgent: 0, total: 0 }
+  const brTotal = Math.max(1, br.total || 0)
+  const barItems = [
+    { label: 'Ổn định · AI tự xử lý xong', count: br.stable, cls: 'b-stable' },
+    { label: 'Không nghe máy / Chưa xác minh', count: br.missed, cls: 'b-missed' },
+    { label: 'Có triệu chứng / Cần hỗ trợ', count: br.symptom, cls: 'b-symptom' },
+    { label: 'Có dấu hiệu khẩn cấp', count: br.urgent, cls: 'b-urgent' },
   ]
+  const stablePct = br.total ? Math.round((br.stable / br.total) * 100) : 0
 
   return `
     <section class="metrics" aria-label="Tình hình ca trực">
@@ -342,63 +360,106 @@ function metrics() {
     <section class="card ops-command-board" aria-label="Bảng điều hành toàn hệ thống">
       <div class="ops-board-head">
         <div class="ops-board-title">
-          <b>${icon('Activity', 18)} Bảng điều hành &amp; Giám sát toàn hệ thống CareLoop × VNPT</b>
-          <small>Hoạt động liên tục ${fmtUptime(rt.uptimeSec)} · ${esc(data.voiceBrandname || 'BV_NGOAITRU')} · Tự động cập nhật theo thời gian thực</small>
+          <b>${icon('Activity', 18)} Bảng điều hành toàn hệ thống CareLoop × VNPT</b>
+          <small>Chạy liên tục ${fmtUptime(rt.uptimeSec)} · ${ops.totalStaffOnDuty} nhân sự trực (ngưỡng ${capacity} ca) · VNPT ${data.voice?.tts ? 'TTS sẵn sàng' : 'cục bộ'}</small>
         </div>
         <div class="ops-head-right">
           <span class="ops-badge ${overallBadge.cls}"><i></i>${esc(overallBadge.text)}</span>
           ${btn('monitor', 'Chi tiết kỹ thuật', 'SlidersHorizontal', 'btn')}
         </div>
       </div>
-      <div class="ops-board-grid">
-        <div class="ops-col ops-health">
+
+      <div class="ops-board-grid-3">
+        <div class="ops-col ops-col-bars">
           <div class="ops-col-head">
-            <span>${icon('ShieldCheck', 15)} <b>Tình trạng các phân hệ &amp; Cảnh báo quá tải</b></span>
-            <small>${totalRejected ? `Đã chặn ${totalRejected} yêu cầu quá tải` : 'Chưa có kênh nào quá tải'}</small>
+            <span>${icon('AudioLines', 15)} <b>1 · Tình trạng AI gọi bệnh nhân</b></span>
+            <small>${br.total} lượt tổng</small>
           </div>
-          <div class="ops-sys-list">
-            ${rowsSystem
-              .map(
-                (r) => `<div class="ops-sys-row">
-                  <div class="ops-sys-top">
-                    <b>${esc(r.name)}</b>
-                    <span class="ops-load-tag">${esc(r.load)}</span>
-                    <span class="ops-pill ${r.st.cls}"><i></i>${esc(r.st.label)}</span>
-                  </div>
-                  <div class="ops-bar"><i class="${r.st.cls}" style="width:${Math.max(4, r.pct)}%"></i></div>
-                  <small>${esc(r.detail)}</small>
-                </div>`,
-              )
+          <div class="bar-chart">
+            ${barItems
+              .map((b) => {
+                const p = Math.round((b.count / brTotal) * 100)
+                return `<div class="bar-row">
+                  <div class="bar-meta"><span>${esc(b.label)}</span><b>${b.count} <small>(${p}%)</small></b></div>
+                  <div class="bar-track"><i class="${b.cls}" style="width:${b.count ? Math.max(4, p) : 0}%"></i></div>
+                </div>`
+              })
               .join('')}
           </div>
-        </div>
-        <div class="ops-col ops-handoff">
-          <div class="ops-col-head">
-            <span>${icon('Headphones', 15)} <b>Bệnh nhân cần gặp trực tiếp nhân viên y tế (sau AI)</b></span>
-            <span class="ops-count-pill ${ops.humanHandoffTotal ? 'has' : ''}">${ops.humanHandoffTotal} người chờ</span>
+          <div class="ops-col-foot">
+            <small>AI tự xử lý ổn định <b>${stablePct}%</b> · Giảm tải gọi tay cho điều dưỡng</small>
+            ${btn('go', 'Lịch gọi S1', 'CalendarClock', 'link', 'schedule')}
           </div>
-          <p class="ops-col-desc">Các trường hợp sau khi trợ lý AI trao đổi, người bệnh vẫn muốn nói chuyện trực tiếp với điều dưỡng/bác sĩ hoặc hỏi tư vấn chuyên môn.</p>
+        </div>
+
+        <div class="ops-col ops-col-line">
+          <div class="ops-col-head">
+            <span>${icon('Activity', 15)} <b>2 · Biểu đồ tải &amp; Cảnh báo quá tải</b></span>
+            <span class="ops-pill ${isOverloaded ? 'overload' : 'ok'}"><i></i>${isOverloaded ? 'Vượt ngưỡng tải' : 'Trong ngưỡng'}</span>
+          </div>
+          ${loadLineChart(ops.loadSeries, capacity)}
+          <div class="load-summary-row">
+            <span>Đang cần xử lý: <b>${demand} ca</b></span>
+            <span>Công suất: <b>${capacity} ca</b> (${ops.totalStaffOnDuty} NVYT)</span>
+          </div>
+          <div class="overload-action-box ${isOverloaded ? 'alert' : 'calm'}">
+            ${
+              isOverloaded
+                ? `<div class="overload-msg">${icon('TriangleAlert', 15)} <span>Lượng bệnh nhân vượt ngưỡng tiếp nhận — cần báo tăng cường nhân sự trực.</span></div>
+                   <div class="overload-btns">
+                     ${btn('boost-staff', 'Báo tăng cường nhân viên y tế', 'Users', 'btn urgent wide', '1')}
+                   </div>`
+                : `<div class="overload-msg">${icon('ShieldCheck', 15)} <span>${ops.extraStaffOnDuty ? `Đã tăng cường +${ops.extraStaffOnDuty} điều dưỡng dự phòng · Tải đã về ngưỡng an toàn.` : 'Công suất nhân sự hiện tại đang đáp ứng tốt lượng bệnh nhân liên hệ.'}</span></div>
+                   <div class="overload-btns">
+                     ${btn('boost-staff', 'Gọi thêm hỗ trợ ca trực', 'Users', 'btn', '1')}
+                     ${ops.extraStaffOnDuty ? btn('reset-staff', 'Về định biên chuẩn', '', 'link', '0') : ''}
+                   </div>`
+            }
+          </div>
+        </div>
+
+        <div class="ops-col ops-col-urgent">
+          <div class="ops-col-head">
+            <span>${icon('Siren', 15)} <b>3 · Khẩn cấp &amp; Chờ gặp trực tiếp</b></span>
+            <span class="ops-count-pill ${data.urgent.total || ops.humanHandoffTotal ? 'has' : ''}">${data.urgent.total} khẩn · ${ops.humanHandoffTotal} chờ gọi</span>
+          </div>
+          <div class="urgent-mini-grid">
+            <div class="u-mini u-red">
+              <small>Ca khẩn cấp</small>
+              <strong>${data.urgent.total}</strong>
+              ${data.urgent.total ? btn('focus', 'Mở ngay', 'ArrowRight', 'link u-act', data.urgent.first) : '<span>Ổn định</span>'}
+            </div>
+            <div class="u-mini u-amber">
+              <small>Triệu chứng</small>
+              <strong>${tr.symptomOpen || 0}</strong>
+              <span>Cần BS/ĐD</span>
+            </div>
+            <div class="u-mini u-slate">
+              <small>Quá hạn SLA</small>
+              <strong>${ops.overdueCases}</strong>
+              <span>${ops.overdueCases ? 'Cần nhận' : 'Đúng hạn'}</span>
+            </div>
+          </div>
+          <div class="handoff-subhead">${icon('Headphones', 14)} Bệnh nhân sau AI muốn gặp nhân viên y tế</div>
           <div class="handoff-list">
             ${
               ops.humanHandoff.length
                 ? ops.humanHandoff
-                    .slice(0, 5)
+                    .slice(0, 3)
                     .map(
                       (h) => `<div class="handoff-row">
                         <div class="handoff-main">
                           <div class="handoff-who">
                             <b>${esc(h.personName)}</b>
                             <span class="mono">${code(h.caseId)}</span>
-                            <small>${when(h.created)}</small>
                           </div>
-                          <div class="handoff-reason">${esc(h.reason)}</div>
                           <small class="handoff-quote">“${esc(h.quote)}”</small>
                         </div>
                         ${btn('focus', 'Mở & Gọi', 'PhoneCall', 'btn primary handoff-btn', h.caseId)}
                       </div>`,
                     )
                     .join('')
-                : `<div class="handoff-empty">${icon('CircleCheckBig', 18)}<span>Hiện không có bệnh nhân nào chờ nối máy trực tiếp thêm sau khi AI hỗ trợ.</span></div>`
+                : `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>Chưa có bệnh nhân nào chờ nối máy thêm sau AI.</span></div>`
             }
           </div>
         </div>
@@ -1456,6 +1517,52 @@ async function turn(text) {
 async function run(action, id) {
   const n = Number(id)
   switch (action) {
+    case 'boost-staff': {
+      const ops = data.operations || {}
+      modal(
+        'Báo quá tải & Tăng cường nhân viên y tế',
+        `<form id="boost-staff-form" class="gov-form">
+          <div class="dispatch-alert">
+            <b>${icon('Users', 18)} Điều phối tăng cường nhân sự cho ca trực</b>
+            <p>Hiện có <b>${ops.currentDemand ?? 0} ca</b> cần xử lý (ngưỡng hiện tại: <b>${ops.shiftCapacity ?? 5} ca</b> · ${ops.totalStaffOnDuty ?? 1} nhân sự trực). Hệ thống sẽ gửi thông báo ngay tới Điều dưỡng dự phòng &amp; Bác sĩ trưởng ca trực, ghi vào Outbox S6 và nâng ngưỡng tiếp nhận.</p>
+          </div>
+          <label>Số lượng nhân viên y tế cần tăng cường
+            <select name="addCount">
+              <option value="1" selected>+1 Điều dưỡng dự phòng (nâng công suất thêm +4 ca)</option>
+              <option value="2">+2 Điều dưỡng / Bác sĩ hỗ trợ (nâng công suất thêm +8 ca)</option>
+            </select>
+          </label>
+          <label>Lý do / Ghi chú gửi trưởng ca trực
+            <textarea name="reason" rows="3" maxlength="240">Lượng bệnh nhân liên hệ tăng cao (${ops.currentDemand ?? 0} ca mở, ${ops.overdueCases ?? 0} ca quá hạn SLA), đề nghị tăng cường điều dưỡng dự phòng hỗ trợ gọi lại ngay.</textarea>
+          </label>
+          <div class="actions">
+            <button type="submit" class="btn urgent wide">${icon('Users', 17)} Gửi yêu cầu tăng cường nhân sự ngay</button>
+          </div>
+        </form>`,
+      )
+      break
+    }
+    case 'confirm-boost-staff': {
+      const form = $('#boost-staff-form')
+      const addCount = Number(form?.addCount?.value || 1)
+      const reason = form?.reason?.value?.trim() || ''
+      const out = await api('operations/boost-staff', { addCount, reason })
+      dialog.close()
+      await refresh()
+      toast(
+        `Đã báo tăng cường +${addCount} nhân sự tới ${out.notified} · Công suất nâng lên ${out.capacity} ca`,
+      )
+      break
+    }
+    case 'reset-staff': {
+      await api('operations/boost-staff', {
+        addCount: 0,
+        reason: 'Đưa ca trực về định biên chuẩn.',
+      })
+      await refresh()
+      toast('Đã đưa ca trực về định biên chuẩn (1 nhân sự · ngưỡng 5 ca).')
+      break
+    }
     case 'pickday':
       selectedDiaryCallId = selectedDiaryCallId === n ? null : n
       renderCallDiaryPanel()
@@ -2149,6 +2256,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')
     return dispatch('confirm-dispatch115', e.target.dataset.id)
+  if (e.target.id === 'boost-staff-form') return dispatch('confirm-boost-staff', '')
   if (e.target.id === 'daily-entry') return dispatch('daily-save', e.target.dataset.id)
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
   if (e.target.id === 'roster-form') return dispatch('saveroster', '')

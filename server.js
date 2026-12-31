@@ -1047,6 +1047,19 @@ const server = http.createServer(async (req, res) => {
           : await mutate('addWellness', [data, actor])
         return send(200, out, url)
       }
+      if (url === '/api/operations/boost-staff') {
+        const actor = authorize(req, 'cases:write')
+        const out = await mutate(
+          'requestStaffSupport',
+          [
+            { addCount: data.addCount ?? 1, reason: data.reason || '' },
+            { sub: actor.sub, role: actor.role },
+          ],
+          true,
+        )
+        return send(200, out, '/api/operations/boost-staff')
+      }
+
       if (url === '/api/devices/readings') {
         const actor = authorize(req, req.headers.authorization ? 'device:ingest' : 'cases:write')
         const out = await mutate('ingestDeviceReading', [data, actor])

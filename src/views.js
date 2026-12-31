@@ -375,12 +375,51 @@ export function createViews(db) {
        ORDER BY c.priority ASC, c.created DESC
        LIMIT 8`,
     )
+    const extraStaff =
+      Number(one("SELECT value FROM clinical_config WHERE key='extraStaffOnDuty'")?.value) || 0
+    const lastStaffBoostAt =
+      Number(one("SELECT value FROM clinical_config WHERE key='lastStaffBoostAt'")?.value) || null
+    const lastStaffBoostBy =
+      one("SELECT value FROM clinical_config WHERE key='lastStaffBoostBy'")?.value || null
+    const shiftCapacity = 5 + extraStaff * 4
+    const values = metrics()
+    const currentOpenDemand =
+      count("cases WHERE status='new'") + count("cases WHERE status='taken'")
+    const aiCallBreakdown = {
+      stable: count("calls WHERE phase IN ('done','confirmed')"),
+      missed: count("calls WHERE phase IN ('missed','failed')"),
+      symptom: count('cases WHERE priority IN (1,2) AND callId IS NOT NULL'),
+      urgent: count('cases WHERE priority=0 AND callId IS NOT NULL'),
+    }
+    aiCallBreakdown.total =
+      aiCallBreakdown.stable +
+      aiCallBreakdown.missed +
+      aiCallBreakdown.symptom +
+      aiCallBreakdown.urgent
+    // Chuỗi tải 8 điểm gần nhất (bệnh nhân cần nhân viên y tế hỗ trợ theo từng khung giờ)
+    const loadSeries = values.slice(-8).map((row, idx, arr) => {
+      const hoursBack = (arr.length - 1 - idx) * 3
+      const ts = new Date(now - hoursBack * 3600000)
+      const label =
+        idx === arr.length - 1 ? 'Hiện tại' : `${String(ts.getHours()).padStart(2, '0')}h`
+      const demand =
+        idx === arr.length - 1 ? currentOpenDemand : Math.max(1, (row[1] || 0) + (row[2] || 0))
+      return { label, demand, calls: row[0] || 0, threshold: shiftCapacity }
+    })
     const operations = {
       overdueCases: count("cases WHERE status='new' AND deadline<?", now),
       activeCalls: count(
         "calls WHERE phase IN ('verify','ask','clarify','follow','count','callback')",
       ),
       outboxPending: count("outbox WHERE status='pending'"),
+      currentDemand: currentOpenDemand,
+      shiftCapacity,
+      extraStaffOnDuty: extraStaff,
+      totalStaffOnDuty: 1 + extraStaff,
+      lastStaffBoostAt,
+      lastStaffBoostBy,
+      aiCallBreakdown,
+      loadSeries,
       humanHandoffTotal: count(
         `cases c WHERE c.status!='closed' AND (
           c.issue IN ('Đề nghị gọi lại','Cần tư vấn chuyên môn','Hỗ trợ tái khám')
@@ -407,7 +446,6 @@ export function createViews(db) {
                 : 'Cần nhân viên y tế trao đổi trực tiếp hỗ trợ lịch/hồ sơ',
       })),
     }
-    const values = metrics()
     const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
     return {
       now,
