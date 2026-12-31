@@ -37,6 +37,23 @@ components:
 security:
   - bearerAuth: []
 paths:
+  /api/knowledge:
+    post:
+      summary: Tra cứu thông tin tham khảo, không tạo ca
+      security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [text]
+              properties:
+                text: { type: string, minLength: 1, maxLength: 500 }
+                useGenAI: { type: boolean, default: false }
+      responses:
+        '200': { description: Trạng thái, câu trả lời và nguồn nếu có }
+        '400': { description: Câu hỏi không hợp lệ }
   /api/session:
     get:
       security: []

@@ -1106,3 +1106,36 @@ body {
   accent-color: #087767;
   flex-shrink: 0;
 }
+
+.knowledge {
+  margin: 16px 0;
+  border: 1px solid #b7dedb;
+  background: #f1faf8;
+  border-radius: 14px;
+  padding: 16px;
+}
+.knowledge summary {
+  font-weight: 700;
+  cursor: pointer;
+  color: #075e59;
+}
+#lookup {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+#lab #lookup button {
+  background: #086d66;
+  color: white;
+}
+.source-line {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #35536d;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+.source-line a {
+  color: #1252ab;
+  font-weight: 650;
+}

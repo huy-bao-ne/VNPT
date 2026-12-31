@@ -1,3 +1,4 @@
+import { educationalTurn } from './knowledge.js'
 import { followConversation, contextDetail } from './conversation.js'
 import { normalize, screen } from './dialogue.js'
 import { redact } from './safety.js'
@@ -252,6 +253,15 @@ export function dialogueBranch(c, p, text, base, decision) {
       detail: 'SmartBot gắn nhãn ' + decision.intent + '. Người trực cần đối chiếu lời kể gốc.',
       reply: 'Đã mở ca khẩn mô phỏng cho người trực. Không có cuộc gọi thật nào được thực hiện.',
     }
+  if (
+    c.phase === 'ask' &&
+    base.issue === 'Cần kiểm tra lời kể' &&
+    !worse &&
+    !['worsening', 'human', 'medicine', 'appointment'].includes(decision?.intent)
+  ) {
+    const answer = educationalTurn(c, text)
+    if (answer) return answer
+  }
   const advice = /\b(tu van suc khoe|can theo doi gi|muon hoi ve suc khoe)\b/.test(line)
   const follow = followConversation(
     c,

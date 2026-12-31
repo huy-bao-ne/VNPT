@@ -262,6 +262,16 @@ function elderlyChoices(p, call) {
         { label: 'Tôi không nhớ rõ lắm', text: 'Bác không nhớ rõ.', tone: 'choice-blue' },
       ]
     case 'ask': {
+      if (call.turns.at(-1)?.source)
+        return [
+          {
+            text: 'Bệnh này có triệu chứng gì?',
+            label: 'Bệnh này có triệu chứng gì?',
+            tone: 'choice-blue',
+          },
+          { text: 'Tôi muốn gặp điều dưỡng', label: 'Gặp điều dưỡng', tone: 'soft' },
+          { text: 'Không cần gì', label: 'Kết thúc', tone: 'choice-ok' },
+        ]
       // Chỉ đổi gợi ý trong màn hình đóng vai. Máy chủ vẫn xử lý câu trả lời.
       const prompt = normalize(call.turns.at(-1)?.text)
       const sample = (text, tone = 'choice-warn') => ({ label: text, text, tone })
@@ -520,6 +530,7 @@ function render() {
         </div>
         ${state.session.localDemo && call.phase === 'follow' ? '<small>Mô phỏng · Sau 45 giây chưa trả lời, người trực sẽ thấy yêu cầu kiểm tra liên lạc.</small>' : ''}
         <p class="prompt-text">${esc(lastBot?.text || '')}</p>
+        ${sourceHtml(lastBot?.source)}
         <div class="replay-row">
           <button class="big-btn soft" style="min-height:46px;font-size:15px" data-act="replay">
             ${icon('Volume2', 18)} Nghe lại câu hỏi
@@ -1171,3 +1182,37 @@ $('#listenback').onclick = async () => {
   }
 }
 window.addEventListener('pagehide', cancelTestAudio)
+
+function sourceHtml(source) {
+  if (!source || !/^https:\/\/www\.(who\.int|nhs\.uk|cdc\.gov)\//.test(source.url)) return ''
+  return `<div class="source-line">${esc(source.topic)} ${source.code ? '· ' + esc(source.code) + ' · ' + esc(source.id) : ''}<br><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">Đọc nguồn ${esc(source.provider)} ↗</a></div>`
+}
+$('#lookup').onsubmit = async (event) => {
+  event.preventDefault()
+  const form = event.currentTarget,
+    button = form.querySelector('button'),
+    box = $('#evidence')
+  if (button.disabled) return
+  const text = $('#question').value.trim()
+  if (!text) {
+    box.textContent = 'Bác nhập câu hỏi trước nhé.'
+    return
+  }
+  button.disabled = true
+  box.textContent = 'Đang tra cứu…'
+  try {
+    const out = await api('knowledge', { text, useGenAI: $('#use-gen').checked })
+    if ($('#question').value.trim() !== text) {
+      box.textContent = ''
+      return
+    }
+    box.innerHTML = `<p>${esc(out.answer)}</p>${sourceHtml(out.source)}${out.mode ? '<small>' + (out.mode === 'vnpt_extract' ? 'VNPT GenAI · Trích đoạn' : 'Tra cứu cục bộ') + '</small>' : ''}`
+  } catch (e) {
+    box.textContent = e.message
+  } finally {
+    button.disabled = false
+  }
+}
+$('#question').oninput = () => {
+  $('#evidence').textContent = ''
+}

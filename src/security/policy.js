@@ -2,6 +2,7 @@
 // Mỗi dòng ghi phương thức, đường dẫn và các quyền được chấp nhận, chỉ cần có một trong số đó.
 const CALL = ['cases:write', 'patient:call']
 const RULES = [
+  ['POST', /^\/api\/knowledge$/, CALL],
   ['GET', /^\/metrics$/, ['system:read']],
   ['GET', /^\/api\/(status|datasets|benchmark|vault)$/, ['system:read']],
   ['GET', /^\/api\/(vnpt|governance)$/, ['system:read', 'records:clinical']],

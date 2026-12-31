@@ -165,6 +165,10 @@ flowchart TD
 | Dịch vụ | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js) |
 | Vận hành | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Kiểm thử tự động](tests/) |
 
+## Tra cứu y tế
+
+Trong `/patient`, mở **Tra cứu y tế · Xem nguồn** hoặc vào **Hỏi về sức khỏe** sau khi xác minh. Xem [cách thử, nguồn và giới hạn của kho tri thức](datasets/KNOWLEDGE.md).
+
 ## Kiểm thử
 
 Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm phổ biến trên Linux và macOS. Trên Windows có thể dùng `npm.cmd`.

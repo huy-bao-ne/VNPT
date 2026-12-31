@@ -23,6 +23,7 @@ test('Ba luồng bác sĩ, quản trị viên và người bệnh có quyền t�
     ['GET', '/api/vault', 0, 1, 0],
     ['GET', '/api/benchmark', 0, 1, 0],
     ['GET', '/metrics', 0, 1, 0],
+    ['POST', '/api/knowledge', 1, 0, 1],
     ['POST', '/api/calls', 1, 0, 1],
     ['POST', '/api/calls/1/turn', 1, 0, 1],
     ['POST', '/api/cases/1/take', 1, 0, 0],

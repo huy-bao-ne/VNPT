@@ -43,6 +43,24 @@
           <div>SmartBot<b id="bot"></b></div>
           <div>Đọc phản hồi<b id="tts"></b></div>
         </div>
+        <details class="knowledge">
+          <summary>Tra cứu y tế · Xem nguồn</summary>
+          <form id="lookup">
+            <label for="question">Tên bệnh, mã ICD-10 hoặc câu hỏi</label>
+            <textarea
+              id="question"
+              rows="2"
+              required
+              maxlength="500"
+              placeholder="Tăng huyết áp là gì?"
+            ></textarea>
+            <label><input type="checkbox" id="use-gen" /> Dùng VNPT GenAI nếu có</label>
+            <small>Chỉ gửi chủ đề và đoạn nguồn công khai. Có thể dùng hạn mức API.</small>
+            <button type="submit">Tra cứu</button>
+          </form>
+          <div id="evidence" role="status"></div>
+          <small>Thông tin tham khảo. Không chẩn đoán, kê đơn hoặc tạo cảnh báo từ ô này.</small>
+        </details>
         <form id="trial">
           <label for="phrase">Lời người bệnh</label>
           <textarea

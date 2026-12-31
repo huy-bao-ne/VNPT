@@ -1,3 +1,4 @@
+import { generateAnswer } from './src/knowledge.js'
 import { recognizePrescription } from './src/ocr.js'
 import { parseSmartReaderPrescription } from './src/vnpt/ecosystem.js'
 import { access } from './src/security/access.js'
@@ -642,6 +643,15 @@ const server = http.createServer(async (req, res) => {
       if (!data || typeof data !== 'object' || Array.isArray(data))
         return send(400, { error: 'Dữ liệu không hợp lệ.' })
 
+      if (url === '/api/knowledge') {
+        if (typeof data.text !== 'string' || !data.text.trim() || data.text.length > 500)
+          throw fault(400, 'Nhập từ 1 đến 500 ký tự.')
+        const generate =
+          data.useGenAI === true && vnpt.config.genAi
+            ? (args) => vnptWork.run(() => vnpt.invokeGenAi(args))
+            : null
+        return send(200, await generateAnswer(data.text.trim(), generate), url)
+      }
       if (url === '/api/auth/token') {
         const credentials = login(data, req.socket.remoteAddress)
         checkPortal(req, credentials.role)

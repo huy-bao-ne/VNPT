@@ -906,6 +906,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...msg('bot', next.reply),
           decision,
           ...(next.memory ? { memory: next.memory, suggestions: next.suggestions } : {}),
+          ...(next.source ? { source: next.source } : {}),
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
         },
