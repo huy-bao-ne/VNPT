@@ -370,7 +370,8 @@ export function renderRosterPage(ctx, helpers) {
             <label>Tên hiển thị Voice Brandname (G1)<input name="voiceBrandname" value="${esc(r.voiceBrandname || '')}" required maxlength="40"></label>
             <label>Số cố định người bệnh lưu sẵn<input name="callerNumber" value="${esc(r.callerNumber || '')}" required maxlength="40"></label>
             <label>Bác sĩ trực chính (nhận ca S4/S5)<input name="primaryDoctor" value="${esc(r.primaryDoctor || '')}" required maxlength="80"></label>
-            <label>Bác sĩ dự phòng (sau 45 giây)<input name="backupDoctor" value="${esc(r.backupDoctor || '')}" required maxlength="80"></label>
+            <label>Bác sĩ dự phòng<input name="backupDoctor" value="${esc(r.backupDoctor || '')}" required maxlength="80"></label>
+            <label>Chuyển ca khẩn cho dự phòng sau (giây)<input name="backupEscalateSec" type="number" min="15" max="300" step="1" value="${esc(r.backupEscalateSec || 45)}" required></label>
             <label>Trạm y tế phối hợp địa bàn<input name="healthStation" value="${esc(r.healthStation || '')}" required maxlength="80"></label>
             <label>Đường dây nóng bệnh viện<input name="hospitalHotline" value="${esc(r.hospitalHotline || '')}" required maxlength="40"></label>
             <button class="btn primary wide" type="submit">${icon('Check', 17)} Lưu cấu hình ca trực</button>

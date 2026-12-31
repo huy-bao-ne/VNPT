@@ -95,8 +95,8 @@ test('Nhận nhiều cách kể đau ngực, giữ đúng câu phủ định, qu
   // Trong cuộc gọi, câu này phải thành ca khẩn 90 giây, không phải ca ưu tiên 2 giờ.
   const s = createStore(':memory:', true)
   t.after(() => s.db.close())
-  const c = s.start(1)
-  s.respond(c.id, '1954', 1)
+  const c = s.start(9)
+  s.respond(c.id, String(s.profile(9).year), 1)
   const out = s.respond(c.id, 'Bác đau nhói bên ngực trái.', 3)
   const opened = s.db.prepare('SELECT * FROM cases WHERE id=?').get(out.caseId)
   assert.equal(opened.priority, 0)

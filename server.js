@@ -107,10 +107,14 @@ async function view(params) {
 async function mutate(method, args, urgent = false) {
   const result = await write(method, args, urgent)
   cache.clear()
+  // Có bác sĩ đang mở màn hình thì báo ngay, không chờ lượt quét mỗi giây.
+  if (streams.size) checkRevision()
   return result
 }
+// Kênh báo thay đổi cho màn hình bác sĩ. Chỉ gửi số phiên bản, trình duyệt tự tải dữ liệu theo quyền.
+const streams = new Set()
 let checking = false
-setInterval(async () => {
+async function checkRevision() {
   if (checking) return
   checking = true
   try {
@@ -118,12 +122,30 @@ setInterval(async () => {
     if (revision !== v) {
       revision = v
       cache.clear()
+      for (const res of streams) res.write('data: ' + v + '\n\n')
     }
   } catch {
   } finally {
     checking = false
   }
-}, 1000).unref()
+}
+setInterval(checkRevision, 1000).unref()
+setInterval(() => {
+  for (const res of streams) res.write(': giữ kết nối\n\n')
+}, 20000).unref()
+function openStream(req, res) {
+  if (streams.size >= 200) throw fault(503, 'Quá nhiều màn hình đang mở.')
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' })
+  res.write('retry: 2000\ndata: ' + revision + '\n\n')
+  streams.add(res)
+  // Đóng định kỳ để trình duyệt nối lại và kiểm tra phiên đăng nhập.
+  const timer = setTimeout(() => res.end(), 600000)
+  timer.unref()
+  res.on('close', () => {
+    clearTimeout(timer)
+    streams.delete(res)
+  })
+}
 
 // Khởi tạo phiên gọi mới: ghi vào SQLite, nạp liên hệ khẩn tạm vào RAM S4 và cấp gói che danh tính tối thiểu cho G3.
 async function startCallSession(personId, parentId, missedId, advice) {
@@ -436,6 +458,8 @@ const server = http.createServer(async (req, res) => {
           '/api/status',
         )
       }
+      if (url === '/api/stream') return openStream(req, res)
+      if (url === '/api/alerts') return send(200, await read('alerts', []), url)
       if (url === '/api/revision') return send(200, { revision }, '/api/revision')
       if (url === '/api/state') {
         const voiceInfo = voice.info()
@@ -1236,6 +1260,13 @@ const server = http.createServer(async (req, res) => {
         return send(200, out, '/api/operations/boost-staff')
       }
 
+      const taskMatch = url.match(/^\/api\/risk-tasks\/(\d+)$/)
+      if (taskMatch) {
+        const doctor = { sub: actor.sub, role: actor.role }
+        const out = await mutate('decideRiskTask', [Number(taskMatch[1]), data.decision, doctor])
+        return send(200, out, '/api/risk-tasks/:id')
+      }
+
       if (url === '/api/devices/readings') {
         const out = await mutate('ingestDeviceReading', [data, actor])
         metrics.incDevice()
@@ -1260,7 +1291,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       const m = url.match(
-        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|note|close|dispatch-115|ai-review)$/,
+        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|ack|note|close|dispatch-115|ai-review)$/,
       )
       if (m) {
         const id = Number(m[2])
@@ -1290,6 +1321,12 @@ const server = http.createServer(async (req, res) => {
             emergencyVault.acknowledgeCase(id)
             return send(200, out, '/api/cases/take')
           }
+          case 'cases/ack':
+            return send(
+              200,
+              await mutate('acknowledge', [id, { sub: actor.sub, role: actor.role }], true),
+              '/api/cases/ack',
+            )
           case 'cases/note': {
             return send(
               200,
@@ -1383,6 +1420,7 @@ server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '12
   worker.on('exit', () => {
     if (server.listening) {
       console.error('Tiến trình cảnh báo đã dừng.')
+      for (const res of streams) res.end()
       server.close()
       process.exitCode = 1
     }

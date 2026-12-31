@@ -189,6 +189,49 @@ paths:
       responses:
         '200': { description: Đã nhận ca }
 
+  /api/cases/{id}/ack:
+    post:
+      summary: Bác sĩ báo đã xem cảnh báo khẩn, không dừng đồng hồ chuyển dự phòng
+      security: [{ bearerAuth: ['cases:write'] }]
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: integer}}
+      responses:
+        '200': { description: Đã ghi nhận }
+        '409': { description: Ca đã được tiếp nhận hoặc đã đóng }
+
+  /api/alerts:
+    get:
+      summary: Ca khẩn chưa ai tiếp nhận, kèm mốc sẽ chuyển người trực dự phòng
+      security: [{ bearerAuth: ['cases:read'] }]
+      responses:
+        '200': { description: Tối đa 5 ca gần hạn nhất và tổng số ca đang chờ }
+
+  /api/stream:
+    get:
+      summary: Kênh sự kiện (SSE) báo cho màn hình bác sĩ khi dữ liệu thay đổi, chỉ gửi số phiên bản
+      security: [{ bearerAuth: ['cases:read'] }]
+      responses:
+        '200': { description: Luồng text/event-stream, máy chủ đóng sau 10 phút để kiểm tra lại phiên }
+
+  /api/risk-tasks/{id}:
+    post:
+      summary: Bác sĩ duyệt hoặc bỏ qua đề xuất gọi hỏi thăm bổ sung
+      security: [{ bearerAuth: ['cases:write'] }]
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision]
+              properties:
+                decision: { type: string, enum: [accept, dismiss] }
+      responses:
+        '200': { description: Đã lưu quyết định }
+        '409': { description: Đề xuất đã được xử lý }
+
   /api/cases/{id}/note:
     post:
       summary: Ghi việc đã hỗ trợ vào nhật ký và giữ nguyên trạng thái ca

@@ -314,7 +314,7 @@ header,
 }
 header {
   position: sticky;
-  top: 0;
+  top: var(--alarm, 0px);
   z-index: 4;
   height: 68px;
   padding: 0 3%;
@@ -3059,7 +3059,7 @@ main {
   }
   .queue {
     position: sticky;
-    top: 78px;
+    top: calc(78px + var(--alarm, 0px));
   }
 }
 @media (max-width: 1190px) {
@@ -5469,5 +5469,155 @@ body[data-portal='admin'] .vnpt-live-pill {
   .risk-factors li {
     grid-template-columns: 1fr;
     gap: 2px;
+  }
+}
+
+/* Cảnh báo khẩn và xử lý tự động */
+#alarm {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 24px;
+  background: #b41d1d;
+  color: white;
+}
+#alarm[hidden] {
+  display: none;
+}
+#alarm > div:first-of-type {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+#alarm span,
+#alarm small {
+  color: white;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+#alarm > svg {
+  flex: 0 0 auto;
+}
+.alarm-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+.alarm-actions .btn {
+  border-color: white;
+  background: white;
+  color: #a31616;
+}
+.alarm-actions .btn.ghost {
+  background: transparent;
+  color: white;
+}
+.work-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+.work-grid > * {
+  align-content: start;
+  min-width: 0;
+}
+.work-title {
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.work-buttons {
+  display: flex;
+  gap: 6px;
+}
+.work-log,
+.risk-history ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.work-log b {
+  color: var(--ink);
+}
+.work-log li {
+  border-bottom: 1px solid #edf1f6;
+}
+.work-log button {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 9px 0;
+  text-align: left;
+}
+.work-log span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.work-log time,
+.work-log small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.work-log time {
+  margin-left: auto;
+}
+.risk-task {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-size: 13.5px;
+}
+.risk-history summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.risk-history li {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #edf1f6;
+  font-size: 13px;
+}
+.risk-history time,
+.risk-history small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.risk-history p {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .work-grid {
+    grid-template-columns: 1fr;
+  }
+  #alarm {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 10px 14px;
+  }
+  #alarm > div:first-of-type {
+    flex: 1 0 calc(100% - 40px);
+  }
+  .alarm-actions {
+    width: 100%;
+  }
+  .alarm-actions .btn,
+  .work-buttons .btn {
+    flex: 1;
+    width: auto;
+  }
+  .work-buttons {
+    width: 100%;
   }
 }

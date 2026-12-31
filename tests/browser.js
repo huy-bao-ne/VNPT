@@ -5,6 +5,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createInterface } from 'node:readline'
+import { PROFILES_60 } from '../datasets/profiles-60.js'
 const dir = await mkdtemp(join(tmpdir(), 'careloop-'))
 const secure = process.argv.includes('--secure')
 const password = crypto.randomUUID()
@@ -106,7 +107,7 @@ try {
   if (process.env.SHOTS)
     await page.locator('.risk-card').screenshot({ path: 'test-results/risk-card.png' })
   await click('Tổng quan')
-  await page.locator('.risk-board').waitFor()
+  await page.locator('.risk-board').first().waitFor()
   await page.evaluate(() => document.fonts.ready)
   async function snapshot(w, h) {
     await page.setViewportSize({ width: w, height: h })
@@ -141,6 +142,11 @@ try {
   await click('Chiều mang dép thấy hơi chật.')
   await click('Chân bác sưng lên.')
   await page.locator('dialog [data-do=focus]').click()
+  // Mạng chậm: bấm nút kế tiếp khi lượt tiếp nhận chưa xong thì vẫn phải được thực hiện.
+  await page.route('**/api/cases/*/take', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    await route.continue()
+  })
   await click('Tiếp nhận ca')
   // Bác sĩ điều chỉnh nhận định của AI, ca vẫn mở và cả hai nhận định đều được giữ.
   await click('Điều chỉnh')
@@ -310,8 +316,8 @@ try {
   assert(!/Amlodipin|Tăng huyết áp/.test(await phone.locator('#app').innerText()))
   if (process.env.SHOTS) await phone.screenshot({ path: 'test-results/phone.png' })
   // Hai cửa sổ cùng trình duyệt giữ hai phiên riêng, người bệnh không đọc được hồ sơ và ca.
-  const patientCall = (path, body) =>
-    phone.evaluate(
+  const patientCall = (path, body, from = phone) =>
+    from.evaluate(
       async ([url, data]) => {
         const r = await fetch('/api/' + url, {
           method: data ? 'POST' : 'GET',
@@ -369,6 +375,89 @@ try {
   await check('PHÍM 5 · BÁO KHẨN CẤP NGAY')
   await click('PHÍM 5 · BÁO KHẨN CẤP NGAY')
   await check('Đã chuyển thông tin sang phòng khám')
+  // Kịch bản demo: người bệnh đang ổn định báo nặng, màn hình bác sĩ tự hiện cảnh báo.
+  const desk = await newPage()
+  await desk.goto(baseUrl + '/doctor')
+  await desk.locator('.risk-board').first().waitFor()
+  const alarm = desk.locator('#alarm')
+  // Cửa sổ người bệnh gọi, còn cửa sổ bác sĩ không tải lại trang.
+  const send = async (path, body) => {
+    const out = await patientCall(path, body, page)
+    assert(out.status < 300, path + ' ' + JSON.stringify(out.body))
+    return out.body
+  }
+  for (const path of ['alerts', 'stream'])
+    assert.equal((await patientCall(path, undefined, page)).status, 403)
+  const emergency = async (person) => {
+    const c = await send('calls', { person })
+    const year = PROFILES_60.find((p) => p.id === person).year
+    await send('calls/' + c.id + '/turn', { text: String(year), version: 1 })
+    const out = await send('calls/' + c.id + '/turn', {
+      text: 'Bác đau tức ngực, khó thở',
+      version: 3,
+    })
+    return out.caseId
+  }
+  // Nhận hết ca khẩn còn lại của các bước trước để thanh cảnh báo chỉ còn ca mới.
+  await desk.bringToFront()
+  while (await alarm.isVisible()) {
+    const old = await alarm.locator('[data-do=take]').getAttribute('data-id')
+    await alarm.locator('[data-do=take]').click()
+    await desk.waitForFunction(
+      (id) => document.querySelector('#alarm [data-do=take]')?.dataset.id !== id,
+      old,
+    )
+  }
+  const started = Date.now()
+  const caseId = await emergency(9)
+  await alarm.getByText(/Ca khẩn chưa có người nhận/).waitFor()
+  assert(Date.now() - started < 3000, 'cảnh báo phải hiện trong 3 giây')
+  await alarm.getByText(/Tự chuyển .* giây nếu chưa tiếp nhận/).waitFor()
+  if (process.env.SHOTS) await desk.screenshot({ path: 'test-results/alarm.png' })
+  await alarm.getByRole('button', { name: 'Đã xem' }).click()
+  await alarm.getByText('Đã xem', { exact: true }).waitFor()
+  await alarm.getByRole('button', { name: 'Tiếp nhận ngay' }).click()
+  await alarm.waitFor({ state: 'hidden' })
+  await desk.locator('#detail .risk-card.risk-urgent').waitFor()
+  await desk.locator('#detail [data-do=manual]').click()
+  await desk.fill('#manual textarea', 'Đã hỗ trợ và chuyển khám trong buổi thử.')
+  await desk.getByRole('button', { name: 'Lưu và đóng ca' }).click()
+  await desk.locator('#detail .risk-history summary').click()
+  await desk
+    .getByText(new RegExp('Mở ca khẩn CA-0*' + caseId))
+    .first()
+    .waitFor()
+  await desk
+    .getByText(/đóng ca •/)
+    .first()
+    .waitFor()
+  if (process.env.SHOTS) {
+    await desk.locator('#detail .risk-history').scrollIntoViewIfNeeded()
+    await desk.screenshot({ path: 'test-results/history.png' })
+  }
+  // Đề xuất gọi bổ sung: bác sĩ duyệt ngay trên trang tổng quan.
+  await desk.getByRole('button', { name: 'Tổng quan' }).first().click()
+  await desk.locator('[data-do=task-accept]').first().waitFor()
+  if (process.env.SHOTS) await desk.screenshot({ path: 'test-results/work.png', fullPage: true })
+  await desk.locator('[data-do=task-accept]').first().click()
+  await desk.getByText('Đã thêm lịch gọi hỏi thăm bổ sung').waitFor()
+  await desk.getByText(/· 1 lịch bổ sung đã duyệt/).waitFor()
+  // Không ai nhận: tiến trình cảnh báo thật chuyển người dự phòng theo thời hạn đã đặt.
+  if (!secure) {
+    const ops = await newPage()
+    await ops.goto(baseUrl + '/admin')
+    await ops.getByRole('button', { name: 'Ca trực & Đầu số' }).first().click()
+    await ops.fill('#roster-form [name=backupEscalateSec]', '15')
+    await ops.getByRole('button', { name: 'Lưu cấu hình ca trực' }).click()
+    await ops.getByText('Đã cập nhật lịch trực và Voice Brandname').waitFor()
+    assert.equal(await ops.locator('#alarm').isVisible(), false)
+    await desk.bringToFront()
+    await emergency(10)
+    await alarm.getByText(/đã chuyển BS\. .*mô phỏng/).waitFor({ timeout: 22000 })
+    await desk.setViewportSize({ width: 390, height: 844 })
+    assert(await desk.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    if (process.env.SHOTS) await desk.screenshot({ path: 'test-results/alarm-mobile.png' })
+  }
   assert.deepEqual(errors, [])
   console.log('Browser smoke test passed')
 } finally {

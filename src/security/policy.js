@@ -7,6 +7,7 @@ const RULES = [
   ['GET', /^\/api\/(status|datasets|benchmark|vault)$/, ['system:read']],
   ['GET', /^\/api\/(vnpt|governance)$/, ['system:read', 'records:clinical']],
   ['GET', /^\/api\/(state|revision)$/, ['cases:read', 'system:read', 'patient:call']],
+  ['GET', /^\/api\/(alerts|stream)$/, ['cases:read']],
   ['GET', /^\/api\/schedule$/, ['schedule:manage']],
   ['GET', /^\/api\/people\/\d+$/, ['records:clinical']],
   ['GET', /^\/api\/calls\/\d+$/, ['records:clinical', 'patient:call']],

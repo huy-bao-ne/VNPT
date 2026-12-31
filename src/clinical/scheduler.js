@@ -3,7 +3,9 @@ import { estimateMedication } from '../cusum.js'
 // S1 Lịch gọi & điều phối chiến dịch: Tính nhịp gọi theo nhóm nguy cơ (2 cuộc/tuần hoặc 1 cuộc/tuần),
 // xếp hàng đợi gọi nhắc S1 (15 phút, 30 phút, 60 phút + SMS) và ước tính bài toán đơn vị (Mục 2.3 & 3.3).
 
-export function buildScheduleView(people, calls, cases, now = Date.now()) {
+export function buildScheduleView(people, calls, cases, now = Date.now(), tasks = []) {
+  // Lịch hỏi thăm bổ sung bác sĩ đã duyệt, và người cần gọi để có đủ dữ liệu.
+  const extraByPerson = new Map(tasks.map((t) => [t.person, t]))
   const latestCallByPerson = new Map()
   const missedCountByPerson = new Map()
 
@@ -85,6 +87,14 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
       dueAt = Math.min(dueAt, now + 2 * 3600000)
       nextAction = `Ưu tiên hỏi đếm thuốc ${p.med} (còn ~${med.estimatedLeft} viên)`
       state = 'due_soon'
+    }
+    const extra = extraByPerson.get(p.id)
+    if (extra && state === 'scheduled') {
+      if (extra.kind === 'collect') nextAction = 'Gọi để thu thập thêm thông tin'
+      else if (extra.due < dueAt) {
+        dueAt = extra.due
+        nextAction = 'Gọi hỏi thăm bổ sung · Bác sĩ đã duyệt'
+      }
     }
 
     return {

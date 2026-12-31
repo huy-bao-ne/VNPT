@@ -1,7 +1,7 @@
 // Worker thực thi giao dịch SQLite (chế độ writer gọi store.js, chế độ reader gọi views.js).
 import { workerData, parentPort } from 'node:worker_threads'
 import { postgres } from './postgres.js'
-import { connect, createStore, escalate } from './store.js'
+import { connect, createStore, tick } from './store.js'
 import { createViews } from './views.js'
 import { analyzeReadings, estimateMedication } from './cusum.js'
 import { buildSummary, verifySummary } from './summary.js'
@@ -18,7 +18,7 @@ const methods = writer
         return { call, person: store.profile(call.person) }
       },
       escalate() {
-        escalate(db)
+        tick(db)
       },
       turnContext(id) {
         const call = store.getCall(id)
@@ -26,7 +26,7 @@ const methods = writer
       },
       context(id) {
         const c = store.getCall(id)
-        const caseRow = db.prepare('SELECT * FROM cases WHERE callId=?').get(id)
+        const caseRow = store.caseOfCall(id)
         const person = store.profile(c.person)
         const series = store.readings(c.person)
         const summary = buildSummary(c, caseRow)

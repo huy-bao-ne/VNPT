@@ -13,7 +13,27 @@ CREATE TABLE IF NOT EXISTS calls(
     status TEXT DEFAULT 'new', taken BIGINT, closed BIGINT);
     CREATE TABLE IF NOT EXISTS events(
     id BIGSERIAL PRIMARY KEY,caseId BIGINT REFERENCES cases(id),at BIGINT,action TEXT,note TEXT);
-    CREATE UNIQUE INDEX IF NOT EXISTS once_backup ON events(caseId) WHERE action='backup';
+    -- Ca được báo khẩn lại có thể cần báo dự phòng thêm lần nữa.
+    DROP INDEX IF EXISTS once_backup;
+    -- Các cuộc gọi trước của một ca được báo lại, và vấn đề mà ca đang xử lý.
+    CREATE TABLE IF NOT EXISTS case_calls(callId BIGINT PRIMARY KEY,caseId BIGINT NOT NULL);
+    CREATE TABLE IF NOT EXISTS case_problems(caseId BIGINT NOT NULL,problem TEXT NOT NULL,PRIMARY KEY(caseId,problem));
+
+    -- Mức nguy cơ đang áp dụng, lịch sử thay đổi kèm hành động, và việc hệ thống đề xuất
+    CREATE TABLE IF NOT EXISTS risk_state(
+      person BIGINT PRIMARY KEY,level TEXT NOT NULL,rank BIGINT,since BIGINT NOT NULL,checked BIGINT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS risk_checked ON risk_state(checked);
+    CREATE TABLE IF NOT EXISTS risk_log(
+      id BIGSERIAL PRIMARY KEY,person BIGINT NOT NULL,at BIGINT NOT NULL,before_level TEXT,
+      after_level TEXT NOT NULL,action TEXT NOT NULL,caseId BIGINT,note TEXT,reason TEXT,source TEXT,version TEXT
+    );
+    CREATE INDEX IF NOT EXISTS risk_log_person ON risk_log(person,id DESC);
+    CREATE TABLE IF NOT EXISTS risk_tasks(
+      id BIGSERIAL PRIMARY KEY,person BIGINT NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,due BIGINT,
+      reason TEXT,created BIGINT NOT NULL,decided BIGINT,actor TEXT
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS risk_task_once ON risk_tasks(person,kind) WHERE status IN ('open','proposed','accepted');
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
@@ -126,7 +146,7 @@ CREATE OR REPLACE FUNCTION notify_change() RETURNS trigger LANGUAGE plpgsql AS $
  BEGIN UPDATE changes SET v=v+1 WHERE id=1; RETURN NULL; END $$;
 DO $$ DECLARE tab text;
 BEGIN
- FOREACH tab IN ARRAY ARRAY['wellness','calls','cases','events','readings','d3_keys','clinical_protocols','clinical_config','vnpt_logs','people'] LOOP
+ FOREACH tab IN ARRAY ARRAY['wellness','calls','cases','events','readings','d3_keys','clinical_protocols','clinical_config','vnpt_logs','people','risk_log','risk_tasks'] LOOP
  EXECUTE format('CREATE OR REPLACE TRIGGER invalidate AFTER INSERT OR UPDATE OR DELETE ON %I FOR EACH STATEMENT EXECUTE FUNCTION notify_change()',tab);
  END LOOP;
 END $$;

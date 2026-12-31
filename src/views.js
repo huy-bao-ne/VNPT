@@ -12,14 +12,8 @@ import { normalize } from './dialogue.js'
 import { analyzeReadings, estimateMedication } from './cusum.js'
 import { buildSummary, verifySummary } from './summary.js'
 import { scheduleReader } from './clinical/schedule-reader.js'
-import {
-  RISK_LEVELS,
-  RISK_WINDOW_DAYS,
-  classifyRisk,
-  directionOf,
-  riskCriteria,
-  riskTrend,
-} from './clinical/risk.js'
+import { RISK_LEVELS, classifyRisk, directionOf, riskCriteria, riskTrend } from './clinical/risk.js'
+import { readRiskInputs } from './clinical/risk-data.js'
 import { lookup } from './knowledge.js'
 
 // Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
@@ -83,7 +77,7 @@ export function createViews(db) {
     const parsed = { ...rawCall, turns: JSON.parse(rawCall.turns) }
     const summary = buildSummary(parsed, item)
     const clip = one(
-      'SELECT c.clipId,c.origin,c.algorithm,c.encryptedBytes,k.destroyedAt FROM d3_clips c LEFT JOIN d3_keys k ON k.clipId=c.clipId WHERE c.caseId=? LIMIT 1',
+      'SELECT c.clipId,c.origin,c.algorithm,c.encryptedBytes,k.destroyedAt FROM d3_clips c LEFT JOIN d3_keys k ON k.clipId=c.clipId WHERE c.caseId=? ORDER BY c.createdAt DESC LIMIT 1',
       item.id,
     )
     return {
@@ -189,7 +183,10 @@ export function createViews(db) {
     )
     const casesByCallId = new Map(
       all(
-        'SELECT id,callId,issue,priority,status FROM cases WHERE person=? AND callId IS NOT NULL',
+        `SELECT id,callId,issue,priority,status FROM cases WHERE person=? AND callId IS NOT NULL
+         UNION ALL SELECT c.id,l.callId,c.issue,c.priority,c.status FROM case_calls l
+         JOIN cases c ON c.id=l.caseId WHERE c.person=?`,
+        id,
         id,
       ).map((row) => [row.callId, row]),
     )
@@ -235,70 +232,6 @@ export function createViews(db) {
     }
   }
 
-  // Gom dữ liệu trong vài truy vấn, tránh hỏi riêng từng hồ sơ. Bỏ trống ids để lấy tất cả.
-  function riskInputs(ids = null) {
-    const now = Date.now()
-    const since = now - (RISK_WINDOW_DAYS + 7) * 86400000
-    const mine = (column) => (ids ? ` AND ${column} IN (${ids.map(Number).join(',')})` : '')
-    const limits = new Map(
-      all('SELECT * FROM clinical_protocols').map((p) => [
-        p.code,
-        {
-          cusumH: p.cusumH,
-          safeSys: [p.safeSysMin, p.safeSysMax],
-          alertSys: [p.alertSysMin, p.alertSysMax],
-          urgentSys: [p.urgentSysMin, p.urgentSysMax],
-        },
-      ]),
-    )
-    const inputs = new Map(
-      all('SELECT id,name,condition,protocol,followTier FROM people WHERE 1=1' + mine('id')).map(
-        (person) => [
-          person.id,
-          {
-            person,
-            calls: [],
-            cases: [],
-            readings: [],
-            limits: limits.get(person.protocol || 'THA-v2.1'),
-            now,
-          },
-        ],
-      ),
-    )
-    const share = (key, rows) => {
-      for (const row of rows) inputs.get(row.person)?.[key].push(row)
-    }
-    share(
-      'calls',
-      all(
-        `SELECT id,person,created,phase,parent,turns FROM (
-          SELECT id,person,created,phase,parent,turns,
-            row_number() OVER (PARTITION BY person ORDER BY id DESC) AS nth
-          FROM calls WHERE created>?${mine('person')}) recent WHERE nth<=40`,
-        since,
-      ).map((c) => ({ ...c, turns: JSON.parse(c.turns) })),
-    )
-    share(
-      'cases',
-      all(
-        `SELECT id,person,callId,issue,priority,quote,status,created,closed FROM cases
-         WHERE (status!='closed' OR created>? OR closed>?)${mine('person')} ORDER BY id`,
-        since,
-        since,
-      ),
-    )
-    share(
-      'readings',
-      all(
-        `SELECT r.id,r.person,r.at,r.sys,r.dia FROM readings r
-         LEFT JOIN baseline_resets b ON b.person=r.person
-         WHERE r.id>COALESCE(b.after_id,0)${mine('r.person')} ORDER BY r.person,r.at,r.id`,
-      ),
-    )
-    return inputs
-  }
-
   // Người có cuộc gọi, ca hoặc số đo mới kể từ lần tính trước. Mốc lùi lại một đoạn vì
   // PostgreSQL có thể ghi xong mã nhỏ sau mã lớn.
   function riskMarks() {
@@ -335,7 +268,7 @@ export function createViews(db) {
     const marks = riskMarks()
     const touched = fresh && board.marks.setup === marks.setup ? riskTouched(board.marks) : null
     const people = touched ? board.people : new Map()
-    for (const [id, input] of touched?.length === 0 ? [] : riskInputs(touched)) {
+    for (const [id, input] of touched?.length === 0 ? [] : readRiskInputs(all, touched)) {
       const today = classifyRisk(input)
       const before = classifyRisk({ ...input, now: input.now - 86400000 })
       people.set(id, {
@@ -375,9 +308,85 @@ export function createViews(db) {
     return board
   }
   function personRisk(person) {
-    const input = riskInputs([person.id]).get(person.id)
+    const input = readRiskInputs(all, [person.id]).get(person.id)
     const reference = person.icd10 ? lookup(person.icd10).source : null
-    return { ...classifyRisk(input), trend: riskTrend(input), reference: reference || null }
+    return {
+      ...classifyRisk(input),
+      trend: riskTrend(input),
+      reference: reference || null,
+      history: riskHistory(person.id),
+      tasks: all(
+        "SELECT id,kind,status,due,reason FROM risk_tasks WHERE person=? AND status IN ('open','proposed','accepted')",
+        person.id,
+      ),
+    }
+  }
+  // Mức đã đổi, hệ thống đã làm gì, rồi bác sĩ xử lý ca ra sao, xếp chung theo thời gian.
+  function riskHistory(id) {
+    return all(
+      `SELECT at,action,note,caseId,before_level,after_level,reason,source FROM risk_log WHERE person=?
+       UNION ALL
+       SELECT e.at,e.action,e.note,e.caseId,NULL,NULL,NULL,NULL FROM events e JOIN cases c ON c.id=e.caseId
+       WHERE c.person=? AND e.action IN ('raise','repeat','ack','take','backup','dispatch_115','manual','confirm')
+       ORDER BY at DESC LIMIT 30`,
+      id,
+      id,
+    ).map((r) => ({
+      ...r,
+      before_level: undefined,
+      after_level: undefined,
+      from: r.before_level,
+      to: r.after_level,
+    }))
+  }
+  // Ca khẩn chưa ai tiếp nhận, kèm mốc sẽ chuyển người trực dự phòng.
+  function alerts() {
+    const cfg = Object.fromEntries(
+      all(
+        "SELECT key,value FROM clinical_config WHERE key IN ('backupEscalateSec','backupDoctor')",
+      ).map((r) => [r.key, r.value]),
+    )
+    const wait = (Number(cfg.backupEscalateSec) || 45) * 1000
+    const last = (action) =>
+      `(SELECT max(at) FROM events e WHERE e.caseId=c.id AND e.action='${action}')`
+    return {
+      now: Date.now(),
+      backupDoctor: cfg.backupDoctor || 'người trực dự phòng',
+      total: count("cases WHERE priority=0 AND status='new'"),
+      items: all(
+        `SELECT c.id,c.person,c.issue,c.created,p.name,${last('raise')} AS raised,
+         ${last('backup')} AS backup,${last('ack')} AS ack
+         FROM cases c JOIN people p ON p.id=c.person WHERE c.priority=0 AND c.status='new'
+         ORDER BY c.deadline,c.id LIMIT 5`,
+      ).map(({ raised, ...c }) => {
+        const since = raised || c.created
+        return {
+          ...c,
+          since,
+          backupAt: since + wait,
+          backup: c.backup >= since,
+          ack: c.ack >= since,
+        }
+      }),
+    }
+  }
+  // Việc hệ thống đã làm và đề xuất đang chờ bác sĩ trên trang tổng quan.
+  function riskWork() {
+    const tasks = (kind, status) => count('risk_tasks WHERE kind=? AND status=?', kind, status)
+    return {
+      proposed: tasks('checkin', 'proposed'),
+      planned: tasks('checkin', 'accepted'),
+      collect: tasks('collect', 'open'),
+      proposals: all(
+        `SELECT t.id,t.person,t.due,t.reason,p.name FROM risk_tasks t JOIN people p ON p.id=t.person
+         WHERE t.kind='checkin' AND t.status='proposed' ORDER BY t.due,t.id LIMIT 3`,
+      ),
+      log: all(
+        `SELECT l.id,l.person,l.at,l.after_level AS level,l.note,l.caseId,p.name FROM risk_log l
+         JOIN people p ON p.id=l.person WHERE l.source!='ghi nhận lần đầu' OR l.after_level NOT IN ('unknown','stable')
+         ORDER BY l.id DESC LIMIT 5`,
+      ),
+    }
   }
 
   function governance() {
@@ -716,6 +725,7 @@ export function createViews(db) {
         rising: risk.rising,
         queue: risk.queue.slice(0, 4),
         queueTotal: risk.queue.length,
+        work: riskWork(),
       },
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
       people: [...peopleMap.values()].map((p) => {
@@ -754,6 +764,7 @@ export function createViews(db) {
   return {
     ...scheduleReader(db, all, revision),
     state,
+    alerts,
     revision,
     timeline,
     profile,

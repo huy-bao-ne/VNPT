@@ -176,12 +176,134 @@ function riskCard(r) {
       ${r.trend.days.map((d, i) => `<span title="${esc(short(d.at) + ' · ' + d.label)}"><i class="risk-${esc(d.level)}"></i>${i === 6 ? 'Nay' : short(d.at)}</span>`).join('')}
     </div>
     <p class="risk-action"><b>Gợi ý:</b> ${esc(r.action)}</p>
+    ${(r.tasks || [])
+      .map((t) =>
+        t.kind === 'collect'
+          ? '<p class="risk-task">Trong danh sách cần thu thập thêm thông tin.</p>'
+          : `<div class="risk-task"><span>${t.status === 'accepted' ? 'Đã duyệt gọi hỏi thăm bổ sung' : 'Đề xuất gọi hỏi thăm bổ sung'}: <b>${when(t.due)}</b></span>${t.status === 'proposed' ? taskButtons(t.id) : ''}</div>`,
+      )
+      .join('')}
+    ${riskHistory(r)}
     <small class="risk-note">Tiêu chí ${esc(r.version)} là bản nháp, chưa được chuyên gia y tế thẩm định. Bác sĩ quyết định mức cuối cùng.${
       r.reference
         ? ` Tài liệu về bệnh nền, không dùng để tính mức: <a href="${esc(r.reference.url)}" target="_blank" rel="noopener">${esc(r.reference.provider)} · ${esc(r.reference.topic)}</a>.`
         : ''
     }</small>
   </section>`
+}
+const HISTORY = {
+  keep: 'Hệ thống',
+  propose: 'Hệ thống',
+  collect: 'Hệ thống',
+  open_case: 'Hệ thống',
+  raise_case: 'Hệ thống',
+  keep_case: 'Hệ thống',
+  accept: 'Bác sĩ',
+  dismiss: 'Bác sĩ',
+  raise: 'Ca xử lý',
+  repeat: 'Ca xử lý',
+  ack: 'Bác sĩ',
+  take: 'Bác sĩ',
+  manual: 'Bác sĩ',
+  confirm: 'Người bệnh',
+  backup: 'Dự phòng',
+  dispatch_115: '115 mô phỏng',
+}
+const levelName = (key) =>
+  [...RISKS, ['unknown', 'Chưa đủ dữ liệu']].find(([k]) => k === key)?.[1] || ''
+let historyOpen = false
+// Lịch sử đổi mức, hành động tự động và việc bác sĩ đã làm.
+function riskHistory(r) {
+  if (!r.history?.length) return ''
+  return `<details class="risk-history" ${historyOpen ? 'open' : ''}><summary>Lịch sử mức nguy cơ và xử lý (${r.history.length})</summary>
+    <ol>${r.history
+      .map(
+        (
+          h,
+        ) => `<li><time>${when(h.at)}</time><div><small>${HISTORY[h.action] || ''}${h.caseId ? ' · ' + code(h.caseId) : ''}</small>
+        ${h.to && h.from !== h.to ? `<span>${h.from ? esc(levelName(h.from)) + ' → ' : ''}${riskTag({ level: h.to, label: levelName(h.to) })}</span>` : ''}
+        <p>${esc(h.note)}</p></div></li>`,
+      )
+      .join('')}</ol></details>`
+}
+const taskButtons = (id) =>
+  btn('task-accept', 'Duyệt lịch gọi', 'CalendarClock', 'btn primary handoff-btn', id) +
+  btn('task-dismiss', 'Bỏ qua', '', 'btn handoff-btn', id)
+// Đề xuất chờ bác sĩ duyệt và những gì hệ thống vừa tự làm.
+function workBoard(work) {
+  if (!work) return ''
+  return `<section class="card risk-board" aria-label="Xử lý tự động">
+    <div class="risk-board-head"><b>${icon('ListChecks', 16)} Xử lý tự động theo mức nguy cơ</b>
+      <small>${work.proposed} đề xuất chờ duyệt · ${work.planned} lịch bổ sung đã duyệt · ${work.collect} người cần thu thập thêm thông tin</small></div>
+    <div class="work-grid">
+      <div class="risk-queue"><small class="work-title">Đề xuất gọi hỏi thăm bổ sung</small>
+        ${
+          work.proposals
+            .map(
+              (t) => `<div class="handoff-row"><div class="handoff-main">
+              <div class="handoff-who"><b>${esc(t.name)}</b><small>${when(t.due)}</small></div>
+              <small class="handoff-quote">${esc(t.reason)}</small></div>
+              <span class="work-buttons">${taskButtons(t.id)}</span></div>`,
+            )
+            .join('') ||
+          `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>Không có đề xuất nào chờ duyệt.</span></div>`
+        }
+      </div>
+      <div class="risk-queue"><small class="work-title">Hệ thống vừa thực hiện</small>
+        <ol class="work-log">${work.log
+          .map(
+            (
+              l,
+            ) => `<li><button data-do="${l.caseId ? 'focus' : 'person'}" data-id="${l.caseId || l.person}">
+              <span>${riskTag({ level: l.level, label: levelName(l.level) })}<b>${esc(l.name)}</b><time>${when(l.at)}</time></span>
+              <small>${esc(l.note)}</small></button></li>`,
+          )
+          .join('')}</ol>
+      </div>
+    </div>
+  </section>`
+}
+// Thanh cảnh báo ca khẩn chưa ai nhận, hiện ở mọi trang của bác sĩ.
+let alarms = { items: [], total: 0 }
+let alarmed = null
+async function loadAlarms() {
+  if (session?.role !== 'doctor') return
+  alarms = await api('alerts')
+  alarms.offset = alarms.now - Date.now()
+  const known = alarmed
+  alarmed = new Set(alarms.items.map((c) => c.id + ':' + c.since))
+  const fresh = known && alarms.items.find((c) => !known.has(c.id + ':' + c.since))
+  renderAlarm()
+  if (fresh) toast(`Ca khẩn mới ${code(fresh.id)}: ${fresh.name} · ${fresh.issue}`)
+}
+// Thanh cảnh báo xuống dòng tùy bề ngang, nên tiêu đề phải bám theo chiều cao thật của nó.
+new ResizeObserver(() =>
+  document.body.style.setProperty('--alarm', $('#alarm').offsetHeight + 'px'),
+).observe($('#alarm'))
+function renderAlarm() {
+  const host = $('#alarm')
+  const c = alarms.items[0]
+  host.hidden = !c
+  document.title =
+    (alarms.total ? `(${alarms.total}) Ca khẩn · ` : '') + 'CareLoop · ' + ROLES[PORTAL].portal
+  if (!c) {
+    host.innerHTML = ''
+    return
+  }
+  const key = c.id + ':' + c.since + c.ack + c.backup + alarms.total
+  if (host.dataset.key !== key) {
+    host.dataset.key = key
+    host.innerHTML = `${icon('Siren', 22)}<div><b>Ca khẩn chưa có người nhận · ${esc(c.name)}</b>
+      <span>${code(c.id)} · ${esc(c.issue)}${alarms.total > 1 ? ` · còn ${alarms.total - 1} ca khẩn khác` : ''}</span>
+      <small id="alarm-left" aria-live="off"></small></div>
+      <div class="alarm-actions">${btn('take', 'Tiếp nhận ngay', 'UserRoundCheck', 'btn', c.id)}${c.ack ? '<small>Đã xem</small>' : btn('ack', 'Đã xem', 'Eye', 'btn ghost', c.id)}</div>`
+  }
+  const left = Math.ceil((c.backupAt - Date.now() - alarms.offset) / 1000)
+  $('#alarm-left').textContent = c.backup
+    ? `Quá hạn tiếp nhận, đã chuyển ${alarms.backupDoctor} (mô phỏng)`
+    : left > 0
+      ? `Tự chuyển ${alarms.backupDoctor} sau ${left} giây nếu chưa tiếp nhận`
+      : `Đang chuyển ${alarms.backupDoctor}…`
 }
 // Bảng phân loại trên trang chủ bác sĩ: số người từng mức và ai cần chú ý trước.
 function riskBoard(risk) {
@@ -504,6 +626,7 @@ function doctorHome() {
         : ''
     }
     ${riskBoard(data.risk)}
+    ${workBoard(data.risk?.work)}
     <section class="card ops-command-board" aria-label="Việc của bác sĩ">
       <div class="ops-board-grid">
         <div class="ops-col ops-health">
@@ -2702,6 +2825,20 @@ async function run(action, id) {
       else showDetail()
       toast('Đã tiếp nhận ' + code(n))
       break
+    case 'ack':
+      await api('cases/' + n + '/ack', {})
+      await loadAlarms()
+      toast('Đã ghi nhận bạn đã xem. Ca vẫn chờ tiếp nhận.')
+      break
+    case 'task-accept':
+    case 'task-dismiss': {
+      const accept = action === 'task-accept'
+      await api('risk-tasks/' + n, { decision: accept ? 'accept' : 'dismiss' })
+      await refresh(true)
+      if (page === 'patient-profile') await refresh()
+      toast(accept ? 'Đã thêm lịch gọi hỏi thăm bổ sung' : 'Đã bỏ qua đề xuất')
+      break
+    }
     case 'timeline':
       await timeline(n)
       break
@@ -2886,9 +3023,18 @@ async function run(action, id) {
       break
   }
 }
+// Bấm nút khác khi thao tác trước chưa xong thì chờ rồi chạy tiếp, không bỏ qua cú bấm.
+// Bấm lặp đúng nút đang chạy thì vẫn bỏ qua. Chờ quá 3 giây thì báo để người dùng bấm lại.
+let running = ''
+let next = null
 async function dispatch(action, id) {
-  if (busy) return
+  const key = action + ':' + id
+  if (busy) {
+    if (key !== running) next = { action, id, at: Date.now() }
+    return
+  }
   busy = true
+  running = key
   try {
     await run(action, id)
   } catch (error) {
@@ -2897,6 +3043,11 @@ async function dispatch(action, id) {
   } finally {
     busy = false
   }
+  const waiting = next
+  next = null
+  if (!waiting) return
+  if (Date.now() - waiting.at < 3000) return dispatch(waiting.action, waiting.id)
+  toast('Thao tác trước mất nhiều thời gian. Bấm lại nếu vẫn cần.')
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-do]')
@@ -2905,6 +3056,14 @@ document.addEventListener('click', (e) => {
     dispatch(b.dataset.do, b.dataset.id)
   }
 })
+// Màn hình tự cập nhật nên phải nhớ bác sĩ đang mở phần lịch sử.
+document.addEventListener(
+  'toggle',
+  (e) => {
+    if (e.target.matches('.risk-history')) historyOpen = e.target.open
+  },
+  true,
+)
 document.addEventListener('submit', (e) => {
   e.preventDefault()
   if (['login', 'dataset-search'].includes(e.target.id)) return
@@ -3009,11 +3168,28 @@ async function signIn() {
 try {
   session = await signIn()
   await refresh()
+  await loadAlarms()
   setInterval(deadline, 1000)
+  if (session.role === 'doctor') {
+    setInterval(renderAlarm, 1000)
+    // Máy chủ báo ngay khi có thay đổi. Lượt hỏi 4 giây bên dưới là dự phòng khi mất kênh này.
+    const live = new EventSource('/api/stream?portal=doctor')
+    let queued = 0
+    live.onmessage = () => {
+      clearTimeout(queued)
+      queued = setTimeout(async () => {
+        try {
+          await loadAlarms()
+          if (!busy && !dialog.open && !reader && !document.hidden) await refresh(true)
+        } catch {}
+      }, 150)
+    }
+  }
   setInterval(async () => {
     if (busy || dialog.open || document.hidden) return
     try {
       const next = await api('revision')
+      if (next.revision !== data.revision) await loadAlarms()
       if (
         !busy &&
         !dialog.open &&

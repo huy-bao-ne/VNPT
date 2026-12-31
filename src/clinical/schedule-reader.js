@@ -59,7 +59,12 @@ export function scheduleReader(db, all, revision) {
     )
     const open = new Map()
     for (const c of cases) if (!open.has(c.person)) open.set(c.person, c)
-    const result = buildScheduleView(people, latest, cases, now)
+    const tasks = all(
+      `SELECT person,kind,due FROM risk_tasks WHERE (kind='collect' AND status='open'
+      OR kind='checkin' AND status='accepted') ${ids ? 'AND person IN (' + slots(ids) + ')' : ''}`,
+      ...args,
+    )
+    const result = buildScheduleView(people, latest, cases, now, tasks)
     const peopleById = new Map(people.map((p) => [p.id, p]))
     for (const it of result.items) {
       it.activeCallId = peopleById.get(it.personId).ongoing || null
@@ -113,7 +118,10 @@ export function scheduleReader(db, all, revision) {
         const callIds = calls.map((c) => c.id)
         const links = callIds.length
           ? all(
-              `SELECT id,callId,issue,priority,status FROM cases WHERE callId IN (${slots(callIds)})`,
+              `SELECT id,callId,issue,priority,status FROM cases WHERE callId IN (${slots(callIds)})
+               UNION ALL SELECT c.id,l.callId,c.issue,c.priority,c.status FROM case_calls l
+               JOIN cases c ON c.id=l.caseId WHERE l.callId IN (${slots(callIds)})`,
+              ...callIds,
               ...callIds,
             )
           : []

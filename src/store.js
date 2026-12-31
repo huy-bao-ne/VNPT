@@ -8,9 +8,12 @@ import { greeting, question, step, normalize } from './dialogue.js'
 import { analyzeReadings, parseBloodPressure, estimateMedication } from './cusum.js'
 import { createAudioVault, synthesizeDemoWav } from './security/audio-vault.js'
 import { DEFAULT_PROTOCOLS, DEFAULT_ROSTER } from './clinical/governance.js'
+import { active } from './clinical/phases.js'
+import { caseCode, caseWriter } from './clinical/cases.js'
+import { riskActions } from './clinical/risk-actions.js'
 
 export const people = PROFILES_60
-export const active = ['verify', 'ask', 'clarify', 'count', 'callback', 'follow']
+export { active }
 const minute = 60000
 const dayMs = 86400000
 const expect = (ok, message = 'Dữ liệu không hợp lệ.', status = 400) => {
@@ -34,34 +37,67 @@ export function connect(path) {
   return db
 }
 
-// S4 leo thang sau 45 giây + N1 quét bảng outbox mỗi giây thay cho NATS (Mục 5.3).
+// Thời hạn chờ tiếp nhận ca khẩn trước khi báo người trực dự phòng, quản trị viên đặt được.
+export const BACKUP_LIMITS = [15, 300]
+function backupSeconds(db) {
+  const row = db.prepare("SELECT value FROM clinical_config WHERE key='backupEscalateSec'").get()
+  const sec = Number(row?.value)
+  return sec >= BACKUP_LIMITS[0] && sec <= BACKUP_LIMITS[1] ? sec : DEFAULT_ROSTER.backupEscalateSec
+}
+
+// S4 leo thang khi quá hạn tiếp nhận + N1 quét bảng outbox mỗi giây thay cho NATS (Mục 5.3).
+// Ca được báo khẩn lại thì tính giờ từ lần báo cuối (sự kiện raise).
 export function escalate(db, now = Date.now()) {
   db.exec('BEGIN IMMEDIATE')
   try {
+    const wait = backupSeconds(db)
+    const since =
+      "COALESCE((SELECT max(at) FROM events r WHERE r.caseId=c.id AND r.action='raise'),c.created)"
     const overdue = db
       .prepare(
-        `SELECT id,person FROM cases
-      WHERE priority=0 AND status='new' AND created<=?
-      AND NOT EXISTS (SELECT 1 FROM events e WHERE e.caseId=cases.id AND e.action='backup')
-      ORDER BY created LIMIT 100`,
+        `SELECT c.id,c.person FROM cases c
+      WHERE c.priority=0 AND c.status='new' AND c.created<=? AND ${since}<=?
+      AND NOT EXISTS (SELECT 1 FROM events e WHERE e.caseId=c.id AND e.action='backup' AND e.at>=${since})
+      ORDER BY c.created LIMIT 100`,
       )
-      .all(now - 45000)
+      .all(now - wait * 1000, now - wait * 1000)
+    const { event, enqueue } = caseWriter(db)
     for (const row of overdue) {
-      const ins = db
-        .prepare(
-          "INSERT OR IGNORE INTO events(caseId,at,action,note) SELECT id,?,'backup','Báo người trực dự phòng và trạm y tế (mô phỏng)' FROM cases WHERE id=? AND status='new'",
-        )
-        .run(now, row.id)
-      if (ins.changes)
-        db.prepare(
-          "INSERT INTO outbox(at,topic,refId,payload,status) VALUES(?,'urgent.backup',?,?,'pending')",
-        ).run(now, row.id, JSON.stringify({ caseId: row.id, person: row.person }))
+      event(row.id, now, 'backup', 'Báo người trực dự phòng và trạm y tế (mô phỏng)')
+      enqueue(now, 'urgent.backup', row.id, { caseId: row.id, person: row.person, wait })
     }
     flushOutbox(db, now)
     db.exec('COMMIT')
   } catch (e) {
     db.exec('ROLLBACK')
     throw e
+  }
+}
+
+// Rà lại mức nguy cơ của một nhóm nhỏ mỗi giây, vì mức còn đổi theo thời gian.
+export function sweepRisk(db, now = Date.now()) {
+  const engine = riskActions(db)
+  const ids = engine.due(now)
+  if (!ids.length) return 0
+  db.exec('BEGIN IMMEDIATE')
+  try {
+    const changed = engine.assess(ids, now, 'rà soát định kỳ')
+    flushOutbox(db, now)
+    db.exec('COMMIT')
+    return changed
+  } catch (e) {
+    db.exec('ROLLBACK')
+    throw e
+  }
+}
+
+// Việc chạy mỗi giây. Cảnh báo khẩn luôn chạy trước và không bị lỗi của phần rà soát chặn lại.
+export function tick(db) {
+  escalate(db)
+  try {
+    sweepRisk(db)
+  } catch (e) {
+    console.error('Rà soát nguy cơ chưa chạy được:', e.message)
   }
 }
 
@@ -114,12 +150,22 @@ export function flushOutbox(db, now = Date.now()) {
     } else if (job.topic === 'urgent.backup') {
       notify.run(
         now,
-        'Dự phòng 45s & Trạm Y tế',
+        `Dự phòng ${data.wait || 45}s & Trạm Y tế`,
         `${roster.backupDoctor} · ${roster.healthStation}`,
         job.refId,
         null,
         1,
-        `Quá 45 giây chưa nhận CA-${String(job.refId).padStart(4, '0')}: chuyển tiếp người trực dự phòng và trạm y tế.`,
+        `Quá ${data.wait || 45} giây chưa nhận CA-${String(job.refId).padStart(4, '0')}: chuyển tiếp người trực dự phòng và trạm y tế.`,
+      )
+    } else if (job.topic === 'risk.act') {
+      notify.run(
+        now,
+        'Phân loại nguy cơ',
+        roster.primaryDoctor,
+        job.refId,
+        null,
+        1,
+        `${caseCode(job.refId)} cần bác sĩ can thiệp: ${data.reason}.`,
       )
     } else if (job.topic === 's1.sms_reminder') {
       notify.run(
@@ -244,7 +290,27 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     status TEXT DEFAULT 'new', taken INTEGER, closed INTEGER);
     CREATE TABLE IF NOT EXISTS events(
     id INTEGER PRIMARY KEY,caseId INTEGER REFERENCES cases(id),at INTEGER,action TEXT,note TEXT);
-    CREATE UNIQUE INDEX IF NOT EXISTS once_backup ON events(caseId) WHERE action='backup';
+    -- Ca được báo khẩn lại có thể cần báo dự phòng thêm lần nữa.
+    DROP INDEX IF EXISTS once_backup;
+    -- Các cuộc gọi trước của một ca được báo lại, và vấn đề mà ca đang xử lý.
+    CREATE TABLE IF NOT EXISTS case_calls(callId INTEGER PRIMARY KEY,caseId INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS case_problems(caseId INTEGER NOT NULL,problem TEXT NOT NULL,PRIMARY KEY(caseId,problem));
+
+    -- Mức nguy cơ đang áp dụng, lịch sử thay đổi kèm hành động, và việc hệ thống đề xuất
+    CREATE TABLE IF NOT EXISTS risk_state(
+      person INTEGER PRIMARY KEY,level TEXT NOT NULL,rank INTEGER,since INTEGER NOT NULL,checked INTEGER NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS risk_checked ON risk_state(checked);
+    CREATE TABLE IF NOT EXISTS risk_log(
+      id INTEGER PRIMARY KEY,person INTEGER NOT NULL,at INTEGER NOT NULL,before_level TEXT,
+      after_level TEXT NOT NULL,action TEXT NOT NULL,caseId INTEGER,note TEXT,reason TEXT,source TEXT,version TEXT
+    );
+    CREATE INDEX IF NOT EXISTS risk_log_person ON risk_log(person,id DESC);
+    CREATE TABLE IF NOT EXISTS risk_tasks(
+      id INTEGER PRIMARY KEY,person INTEGER NOT NULL,kind TEXT NOT NULL,status TEXT NOT NULL,due INTEGER,
+      reason TEXT,created INTEGER NOT NULL,decided INTEGER,actor TEXT
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS risk_task_once ON risk_tasks(person,kind) WHERE status IN ('open','proposed','accepted');
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
@@ -356,6 +422,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE TRIGGER IF NOT EXISTS change_key AFTER UPDATE ON d3_keys BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_proto AFTER UPDATE ON clinical_protocols BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_cfg AFTER INSERT ON clinical_config BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS new_risk_log AFTER INSERT ON risk_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS risk_task_edit AFTER UPDATE ON risk_tasks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_vnpt_log AFTER INSERT ON vnpt_logs BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     `)
   if (!connection) {
@@ -499,15 +567,23 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       detail,
     )
 
-  // refId là mã số của ca hoặc cuộc gọi, để trống khi việc không gắn với ca nào.
-  const enqueueOutbox = (at, topic, refId, payload) =>
-    run(
-      "INSERT INTO outbox(at,topic,refId,payload,status) VALUES(?,?,?,?, 'pending')",
-      at,
-      topic,
-      refId,
-      JSON.stringify(payload),
-    )
+  const cases = caseWriter(db)
+  const enqueueOutbox = cases.enqueue
+  const risks = riskActions(db)
+  // Tính lại mức nguy cơ ngay trong giao dịch vừa ghi. Lỗi ở đây chỉ hủy phần tính lại,
+  // không được làm mất cuộc gọi hay ca khẩn vừa mở, và lượt rà soát sau sẽ làm bù.
+  function settle(person, now, source) {
+    db.exec('SAVEPOINT risk')
+    try {
+      risks.assess([].concat(person), now, source)
+      flushOutbox(db, now)
+      db.exec('RELEASE SAVEPOINT risk')
+    } catch (e) {
+      db.exec('ROLLBACK TO SAVEPOINT risk')
+      db.exec('RELEASE SAVEPOINT risk')
+      console.error('Chưa tính lại được mức nguy cơ:', e.message)
+    }
+  }
 
   function sealTurnClip(personRow, callId, caseId, turnIndex, quoteText, now, wavBuf = null) {
     const clipId = `clip-${callId}-${turnIndex}`
@@ -550,8 +626,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     expect(c, 'Không tìm thấy cuộc gọi.', 404)
     return { ...c, turns: JSON.parse(c.turns) }
   }
-  const event = (id, at, action, note) =>
-    run('INSERT INTO events(caseId,at,action,note) VALUES(?,?,?,?)', id, at, action, note)
+  const event = cases.event
+  // Ca của một cuộc gọi, kể cả cuộc gọi cũ của ca đã được báo lại.
+  const caseOfCall = (callId) =>
+    one('SELECT * FROM cases WHERE callId=?', callId) ||
+    one('SELECT c.* FROM case_calls l JOIN cases c ON c.id=l.caseId WHERE l.callId=?', callId)
   const insertCall = (person, at, phase, turns, parent = null) =>
     run(
       'INSERT INTO calls(person,created,phase,turns,parent) VALUES(?,?,?,?,?)',
@@ -563,34 +642,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     )
 
   function open(person, callId, now, issue, quote, priority, detail = '', recordClip = false) {
-    const p = profile(person)
-    const id = run(
-      `INSERT INTO cases(person,callId,created,deadline,issue,quote,priority,detail) VALUES(?,?,?,?,?,?,?,?)`,
-      person,
-      callId,
-      now,
-      now + [90000, 120 * minute, 24 * 60 * minute][priority],
-      issue,
-      quote,
-      priority,
-      detail,
-    )
-    event(id, now, 'open', callId ? 'Mở ca từ cuộc gọi #' + callId : 'Mở ca từ nhật ký theo dõi')
-    if (recordClip && p) {
-      sealTurnClip(p, callId, id, 2, quote, now)
-    }
-    if (priority === 0) {
-      event(id, now, 'alert', 'Báo người trực (mô phỏng)')
-      if (p?.relative) event(id, now, 'relative', 'Báo người thân đã đăng ký (mô phỏng)')
-      enqueueOutbox(now, 'case.urgent', id, {
-        callId,
-        issue,
-        consentRelative: Boolean(p?.relative),
-        relativeName: p?.relativeName || '',
-      })
-    } else {
-      enqueueOutbox(now, 'case.opened', id, { callId, issue, priority })
-    }
+    const id = cases.open({ person, callId, now, issue, quote, priority, detail })
+    if (recordClip) sealTurnClip(profile(person), callId, id, 2, quote, now)
     return id
   }
 
@@ -708,6 +761,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         if ([3, 4, 7].includes(i)) take(id, at + minute)
       }
       flushOutbox(db, now)
+      settle(
+        PROFILES_60.map((p) => p.id),
+        now,
+        'ghi nhận lần đầu',
+      )
     })
 
   function resetIfChanged(previous, updated) {
@@ -920,7 +978,16 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       )
       let caseId = c.parent
       if (next.phase === 'case') {
-        caseId = open(c.person, id, now, next.issue, text, next.priority, next.detail, false)
+        caseId = cases.report({
+          person: c.person,
+          callId: id,
+          now,
+          issue: next.issue,
+          quote: text,
+          priority: next.priority,
+          detail: next.detail,
+          urgentAgain: true,
+        }).id
         if (wav && c.phase !== 'verify') sealTurnClip(p, id, caseId, userTurnIndex, text, now, wav)
       }
       if (next.phase === 'confirmed')
@@ -936,6 +1003,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       if (c.parent && ['failed', 'pending', 'case'].includes(next.phase))
         event(c.parent, now, 'pending', 'Chưa xác nhận được kết quả. Giữ ca mở.')
       flushOutbox(db, now)
+      if (!active.includes(next.phase)) settle(c.person, now, 'cuộc gọi #' + id)
       return { ...getCall(id), caseId, priority: next.priority }
     })
   }
@@ -1052,6 +1120,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       c.turns.push(msg('bot', note))
       run("UPDATE calls SET phase='missed',turns=? WHERE id=?", JSON.stringify(c.turns), id)
       flushOutbox(db, now)
+      settle(c.person, now, 'cuộc gọi nhỡ #' + id)
       return { ...getCall(id), caseId, streak }
     })
   }
@@ -1261,18 +1330,17 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           msg('user', quote),
           msg('bot', 'Đã chuyển cảnh báo sang hàng đợi bác sĩ trực.'),
         ])
-        caseId = open(
-          personId,
+        caseId = cases.report({
+          person: personId,
           callId,
           now,
           issue,
           quote,
-          prio,
-          analysis.baseline
+          priority: prio,
+          detail: analysis.baseline
             ? `Mốc riêng 21 lần đầu: ${analysis.baseline.sys}/${analysis.baseline.dia} mmHg · CUSUM ${analysis.cusum}/h=${analysis.threshold}`
             : 'Vượt ngưỡng tuyệt đối của phác đồ bác sĩ duyệt.',
-          false,
-        )
+        }).id
         enqueueOutbox(now, 'device.alert', caseId, {
           source: sourceLabel,
           issue,
@@ -1280,6 +1348,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         })
         flushOutbox(db, now)
       }
+      settle(personId, now, 'số đo từ ' + sourceLabel.toLowerCase())
       return { vitals: analysis, caseId, written }
     })
   }
@@ -1396,6 +1465,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           questions,
           protocol.code,
         )
+        run('UPDATE risk_state SET checked=0')
         audit(
           now,
           actor.sub,
@@ -1422,6 +1492,14 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             setCfg.run(k, roster[k].trim().slice(0, 100))
           }
         }
+        if (roster.backupEscalateSec !== undefined) {
+          const sec = Number(roster.backupEscalateSec)
+          expect(
+            Number.isInteger(sec) && sec >= BACKUP_LIMITS[0] && sec <= BACKUP_LIMITS[1],
+            `Thời hạn chuyển dự phòng từ ${BACKUP_LIMITS[0]} đến ${BACKUP_LIMITS[1]} giây.`,
+          )
+          setCfg.run('backupEscalateSec', String(sec))
+        }
         audit(
           now,
           actor.sub,
@@ -1440,7 +1518,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   function handleEmergencyContext(callId, scenario) {
     return tx(() => {
       const c = getCall(callId)
-      const cs = one('SELECT * FROM cases WHERE callId=?', callId)
+      const cs = caseOfCall(callId)
       expect(
         cs && cs.priority === 0 && cs.status !== 'closed',
         'Chỉ áp dụng cho cuộc gọi đang có ca khẩn cấp.',
@@ -1485,11 +1563,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       event(cs.id, now, 's4_' + scenario, logNote)
       enqueueOutbox(now, topic, cs.id, { callId, scenario })
       if (scenario === 'no_answer_45s') {
-        run(
-          "INSERT OR IGNORE INTO events(caseId,at,action,note) VALUES(?,?,'backup','Báo người trực dự phòng và trạm y tế (mô phỏng)')",
-          cs.id,
-          now,
-        )
+        if (!one("SELECT id FROM events WHERE caseId=? AND action='backup'", cs.id))
+          event(cs.id, now, 'backup', 'Báo người trực dự phòng và trạm y tế (mô phỏng)')
       }
       flushOutbox(db, now)
       return { ...getCall(callId), caseId: cs.id, scenario, logNote }
@@ -1509,6 +1584,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           409,
         )
       resetIfChanged(p, parsed)
+      // Bệnh nền có thể đổi theo đơn nên cần rà lại mức nguy cơ.
+      run('UPDATE risk_state SET checked=0 WHERE person=?', personId)
       const now = clock()
       run(
         'UPDATE people SET med=?,daily=?,dispensed=?,days=?,elapsedDays=0,condition=COALESCE(?,condition) WHERE id=?',
@@ -1659,9 +1736,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         if (call.turns.length !== version) return null
         const now = clock()
         if (call.phase === 'case') {
-          const cs = one("SELECT * FROM cases WHERE callId=? AND priority=0 AND status='new'", id)
+          const cs = caseOfCall(id)
           if (
             !cs ||
+            cs.priority !== 0 ||
+            cs.status !== 'new' ||
             one("SELECT id FROM events WHERE caseId=? AND action='response_timeout'", cs.id)
           )
             return null
@@ -1700,9 +1779,31 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         )
         run("UPDATE calls SET phase='case',turns=? WHERE id=?", JSON.stringify(call.turns), id)
         flushOutbox(db, now)
+        settle(call.person, now, 'cuộc gọi #' + id)
         return { caseId, priority: 1 }
       }),
+    caseOfCall,
     take: (id, actor) => tx(() => take(id, clock(), actor)),
+    // Bác sĩ báo đã thấy cảnh báo. Đồng hồ chuyển dự phòng vẫn chạy tới khi có người tiếp nhận.
+    acknowledge: (id, actor = demoDoctor) =>
+      tx(() => {
+        const c = getCase(id)
+        expect(c, 'Không tìm thấy ca.', 404)
+        expect(c.status === 'new', 'Ca đã được tiếp nhận hoặc đã đóng.', 409)
+        const now = clock()
+        event(id, now, 'ack', actor.sub + ' đã xem cảnh báo, chưa tiếp nhận')
+        audit(now, actor.sub, actor.role, 'cases:write', 'ack_case', `CA-${id}`, 'Đã xem cảnh báo')
+        return { id, at: now }
+      }),
+    decideRiskTask: (id, decision, actor = demoDoctor) =>
+      tx(() => {
+        expect(['accept', 'dismiss'].includes(decision), 'Chọn duyệt hoặc bỏ qua đề xuất.')
+        const now = clock()
+        const task = risks.decide(id, decision, now, actor)
+        expect(task, 'Đề xuất đã được xử lý hoặc không còn cần nữa.', 409)
+        audit(now, actor.sub, actor.role, 'cases:write', 'risk_task', `RT-${id}`, task.status)
+        return { id, status: task.status, due: task.due }
+      }),
     addCaseNote: (id, note, actor) =>
       tx(() => {
         expect(getCase(id)?.status === 'taken', 'Chỉ ghi hỗ trợ cho ca đang xử lý.', 409)
@@ -1884,12 +1985,15 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           typeof note === 'string' && note.trim().length >= 8 && note.length <= 500,
           'Vui lòng ghi lý do cụ thể (8–500 ký tự).',
         )
-        close(id, clock(), 'manual', actor.sub + ' đóng ca • ' + note.trim(), actor)
+        const now = clock()
+        close(id, now, 'manual', actor.sub + ' đóng ca • ' + note.trim(), actor)
+        settle(getCase(id).person, now, 'bác sĩ đóng ' + caseCode(id))
       }),
     end: (id) =>
       tx(() => {
         expect(active.includes(getCall(id).phase), 'Cuộc gọi đã kết thúc.', 409)
         run("UPDATE calls SET phase='ended' WHERE id=?", id)
+        settle(getCall(id).person, clock(), 'cuộc gọi #' + id)
         return getCall(id)
       }),
   }

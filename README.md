@@ -69,7 +69,27 @@ Cổng bác sĩ xếp người bệnh vào bốn mức: 🟢 ổn định, 🟡 
 2. Mở hồ sơ hoặc ca để xem lý do, câu nói gốc và diễn biến 7 ngày.
 3. Mô phỏng một cuộc gọi, kể “Bác hơi chóng mặt” với hồ sơ tăng huyết áp rồi xem mức thay đổi.
 
-Tiêu chí là bản nháp và [cần chuyên gia y tế thẩm định](datasets/RISK.md) trước khi dùng với bệnh nhân thật.
+### Demo tự động xử lý khi mức nguy cơ thay đổi
+
+Mở cổng bác sĩ và điện thoại người bệnh ở hai cửa sổ cạnh nhau. Dùng hồ sơ **Đỗ Thị Thu** (NB-0009), đang ở mức 🟢.
+
+1. **Bác sĩ** · Ở **Tổng quan**, tiếp nhận ca khẩn mẫu đang chờ nếu có, rồi mở hồ sơ NB-0009 để thấy mức 🟢.
+2. **Người bệnh** · Mở `/patient?person=9`, nhận cuộc gọi, xác minh năm sinh mẫu **1957** rồi nói “Bác đau tức ngực, khó thở”.
+3. **Bác sĩ** · Không cần tải lại trang. Thanh đỏ hiện tên người bệnh, mã ca và đồng hồ đếm ngược. Hồ sơ chuyển sang 🔴.
+4. Bấm **Tiếp nhận ngay**, xử lý, rồi đóng ca kèm ghi chú.
+5. Mở **Lịch sử mức nguy cơ và xử lý** trong ca hoặc hồ sơ để xem toàn bộ các bước.
+
+Để thử **chuyển dự phòng**, lặp lại bước 2 và không tiếp nhận. Sau 45 giây, thanh đỏ báo đã chuyển người trực dự phòng. Quản trị viên đổi thời hạn ở **Ca trực & Đầu số**.
+
+| Mức | Hệ thống tự làm |
+| --- | --- |
+| 🟢 Ổn định | Giữ nguyên lịch gọi định kỳ |
+| 🟡 Cần theo dõi | Đề xuất gọi hỏi thăm bổ sung, bác sĩ duyệt hoặc bỏ qua |
+| 🟠 Cần can thiệp | Mở ca và báo bác sĩ |
+| 🔴 Khẩn cấp | Mở ca khẩn, báo người trực, quá hạn thì chuyển dự phòng |
+| ⚪ Chưa đủ dữ liệu | Đưa vào danh sách cần gọi để thu thập thêm |
+
+Thông báo và liên hệ 115 đều là mô phỏng. Tiêu chí là bản nháp và [cần chuyên gia y tế thẩm định](datasets/RISK.md) trước khi dùng với bệnh nhân thật.
 
 ### Theo dõi quá tải với vai quản trị viên
 

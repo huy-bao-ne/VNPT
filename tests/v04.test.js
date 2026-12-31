@@ -145,10 +145,14 @@ test('D3 round-trips submitted PCM. Patient opt-out prevents sealing.', (t) => {
   const s = createStore(':memory:', false)
   t.after(() => s.db.close())
   const audio = Buffer.from(wav(new Float32Array(4100).fill(0.125)))
-  for (const consent of [1, 0]) {
-    s.db.prepare('UPDATE d1_identity SET consentAudio=? WHERE id=1').run(consent)
-    const c = s.start(1)
-    s.respond(c.id, '1954', 1)
+  // Hai người khác nhau, vì cùng người báo lại cùng vấn đề thì dùng chung một ca.
+  for (const [consent, id] of [
+    [1, 1],
+    [0, 2],
+  ]) {
+    s.db.prepare('UPDATE d1_identity SET consentAudio=? WHERE id=?').run(consent, id)
+    const c = s.start(id)
+    s.respond(c.id, String(s.profile(id).year), 1)
     const a = s.respond(c.id, '5', 3, null, null, audio)
     const clip = createViews(s.db).timeline(a.caseId).item.audioClip
     if (consent) {

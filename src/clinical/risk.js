@@ -161,6 +161,29 @@ function symptomsIn(text) {
   return [...found]
 }
 
+// Tên vấn đề trong tiêu đề ca, để biết hai ca có nói về cùng một chuyện hay không.
+export function problemsOf(issue = '') {
+  const text = normalize(issue || '')
+  const keys = symptomsIn(issue || '')
+  if (/huyet ap/.test(text)) keys.push('vitals')
+  if (/khong lien lac duoc|khong nghe may/.test(text)) keys.push('contact')
+  return [...keys, ...dangersOf(issue || '')]
+}
+// Gộp các cách gọi của cùng một dấu hiệu khẩn, ví dụ “đau ngực” và “đau tức ngực”.
+const DANGERS = [
+  ['chest', /nguc|con dau tim|nhoi mau/],
+  ['breath', /\btho\b/],
+  ['faint', /ngat|lim|bat tinh|hon me|co giat|xiu/],
+  ['stroke', /meo|yeu liet|\bliet\b|noi kho|noi ngong|dot quy/],
+  ['blood', /chay mau|ra mau|ho ra|non ra/],
+  ['vitals', /huyet ap/],
+]
+const dangersOf = (text) =>
+  urgentSigns(text).map((sign) => {
+    const known = DANGERS.find(([, match]) => match.test(sign))
+    return known?.[0] === 'vitals' ? 'vitals' : 'danger:' + (known?.[0] || sign)
+  })
+
 const spoken = (call) =>
   call.turns
     .filter(
@@ -195,12 +218,20 @@ export function classifyRisk({
     .filter((c) => c.created <= now)
     .map((c) => ({ ...c, isOpen: !(c.status === 'closed' && c.closed <= now) }))
   const byCall = new Map(known.filter((c) => c.callId).map((c) => [c.callId, c]))
+  // Cuộc gọi cũ của một ca được báo lại nhiều lần.
+  for (const call of past)
+    if (call.caseId && !byCall.has(call.id))
+      byCall.set(
+        call.id,
+        known.find((c) => c.id === call.caseId),
+      )
   const talks = past.filter((c) => !['missed', 'failed', 'verify'].includes(c.phase))
 
   // 1. Dấu hiệu khẩn: ca khẩn chưa đóng, lời kể khẩn chưa có ai xử lý.
   for (const c of known.filter((x) => x.priority === 0)) {
     if (c.isOpen)
       add('symptom', 3, `Ca khẩn đang mở: ${c.issue}`, {
+        key: 'danger',
         caseId: c.id,
         quote: c.quote,
         at: c.created,
@@ -226,7 +257,11 @@ export function classifyRisk({
       // Ca khẩn đã tính ở trên. Ca thường mà lời kể có dấu hiệu khẩn thì vẫn là khẩn.
       const missedUrgent = signs.length && (!item || (item.isOpen && item.priority !== 0))
       if (missedUrgent && (recent || item))
-        add('symptom', 3, 'Lời kể có dấu hiệu khẩn nhưng chưa có ca khẩn', ref)
+        add('symptom', 3, 'Lời kể có dấu hiệu khẩn nhưng chưa có ca khẩn', {
+          ...ref,
+          key: dangersOf(quote)[0],
+          issue: 'Dấu hiệu khẩn trong lời kể: ' + signs.join(', '),
+        })
       // Chuyện đã qua hoặc giả định thì chỉ cần hỏi lại, trừ khi còn ca đang chờ làm rõ.
       else if (
         !signs.length &&
@@ -235,7 +270,10 @@ export function classifyRisk({
         inspect(quote).risk === 'unclear' &&
         !aboutOthers(quote.toLowerCase())
       )
-        add('symptom', item ? 2 : 1, 'Có nhắc dấu hiệu khẩn nhưng chưa rõ thời điểm', ref)
+        add('symptom', item ? 2 : 1, 'Có nhắc dấu hiệu khẩn nhưng chưa rõ thời điểm', {
+          ...ref,
+          key: 'unclear',
+        })
       for (const id of symptomsIn(quote)) if (!seen.has(id)) seen.set(id, ref)
     }
     if (item)
@@ -270,12 +308,17 @@ export function classifyRisk({
     const newest = open.reduce((a, h) => (h.at > a.at ? h : a))
     const { quote, callId, caseId, at } = newest
     const matters = s.related?.test(condition)
-    const ref = { quote, callId, caseId, at }
+    const ref = { key: s.id, quote, callId, caseId, at }
     if (matters)
       add('condition', Math.max(2, s.level), `${s.label} trên nền ${lower(person.condition)}`, ref)
     else add(s.group || 'symptom', s.level, s.label, ref)
     if (times >= 2)
-      add('history', 2, `${s.label} lặp lại trong ${times} cuộc gọi trong 7 ngày`, { callId, at })
+      add('history', 2, `${s.label} lặp lại trong ${times} cuộc gọi trong 7 ngày`, {
+        key: s.id,
+        callId,
+        caseId,
+        at,
+      })
   }
   if (aftercare)
     add('history', 1, `Vừa xử lý: ${lower(aftercare.label)}. Cần hỏi lại`, {
@@ -286,6 +329,7 @@ export function classifyRisk({
   if (unresolved && !talks.some((c) => c.id > unresolved.id && c.phase === 'confirmed'))
     if (known.find((c) => c.id === unresolved.parent)?.isOpen)
       add('history', 2, 'Gọi lại nhưng người bệnh báo vẫn chưa được hỗ trợ', {
+        key: 'pending',
         callId: unresolved.id,
         caseId: unresolved.parent,
         at: unresolved.created,
@@ -300,6 +344,7 @@ export function classifyRisk({
   if (missed >= 2) {
     const fragile = person.followTier === 'close' && missed >= 4
     add('contact', fragile ? 2 : 1, `Không nghe máy ${missed} lần liên tiếp`, {
+      key: 'contact',
       at: past[0].created,
     })
   }
@@ -319,7 +364,7 @@ export function classifyRisk({
         `Huyết áp lệch dần khỏi mốc riêng ${vitals.baseline?.sys}/${vitals.baseline?.dia}, nay ${value}`,
       ],
     }[vitals.status]
-    add('vitals', level, text, { at: latest.at })
+    add('vitals', level, text, { key: 'vitals', at: latest.at })
   }
 
   // 5. Nhiều nhóm dấu hiệu cùng lúc cần người xem, dù từng nhóm còn nhẹ.
@@ -330,7 +375,11 @@ export function classifyRisk({
   )
   const mild = factors.every((f) => f.level < 2)
   if (mild && (groups.size >= 2 || present.length >= 2))
-    add('history', 2, 'Nhiều dấu hiệu xuất hiện cùng lúc')
+    add('history', 2, 'Nhiều dấu hiệu xuất hiện cùng lúc', {
+      key: 'many',
+      caseId: factors.find((f) => known.some((c) => c.id === f.caseId && c.isOpen))?.caseId,
+      at: Math.max(...factors.map((f) => f.at || 0)),
+    })
   const waiting = known.filter((c) => c.isOpen).sort((a, b) => a.priority - b.priority)[0]
   // Ca mức thường là việc lịch hẹn, hành chính nên không làm tăng nguy cơ.
   if (!factors.length && waiting?.priority === 1)

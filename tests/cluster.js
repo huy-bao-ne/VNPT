@@ -98,6 +98,8 @@ try {
   assert.deepEqual(Object.keys(ops.risk), ['counts', 'rising'])
   assert.equal(typeof ops.operations.shiftCapacity, 'number')
   await api('governance', { roster: { primaryDoctor: 'Doctor A', backupDoctor: 'Doctor B' } })
+  await api('governance', { roster: { backupEscalateSec: 5 } }, 400)
+  await api('alerts', null, 403)
   token = doctor
   await api('governance', { roster: { primaryDoctor: 'X' } }, 403)
   await api('status', null, 403)
@@ -143,6 +145,22 @@ try {
   await sleep(2100)
   const detail = await api('cases/' + a.caseId)
   assert(detail.events.some((e) => e.action === 'backup'))
+  // Mức nguy cơ, hành động và cảnh báo trên PostgreSQL. Báo lại cùng vấn đề không mở ca trùng.
+  const riskOf = async (id) => (await api('people/' + id)).risk
+  assert((await riskOf(2)).history.some((h) => h.to === 'urgent' && h.caseId === a.caseId))
+  assert((await api('alerts')).items.some((x) => x.id === a.caseId && x.backup))
+  const repeat = await api('calls', { person: 2 }, 201)
+  const same = await api('calls/' + repeat.id + '/turn', { text: '5', version: 1 })
+  assert.equal(same.caseId, a.caseId)
+  await api('cases/' + a.caseId + '/ack', {})
+  const [proposal] = (await api('state?page=home')).risk.work.proposals
+  await api('risk-tasks/' + proposal.id, { decision: 'accept' })
+  await api('risk-tasks/' + proposal.id, { decision: 'accept' }, 409)
+  assert.equal((await riskOf(proposal.person)).tasks[0].status, 'accepted')
+  const live = await fetch(base + 'stream', { headers: { Authorization: 'Bearer ' + token } })
+  const pushed = live.body.getReader()
+  assert.match(Buffer.from((await pushed.read()).value).toString(), /data: \d+/)
+  await pushed.cancel()
   assert(detail.notifications.some((e) => e.recipient.includes('Doctor B')))
   // PostgreSQL từ chối chữ trong cột refId BIGINT, SQLite thì không.
   const dispatched = await api('cases/' + a.caseId + '/dispatch-115', { note: 'Thử nghiệm' })
