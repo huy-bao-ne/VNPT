@@ -4236,3 +4236,35 @@ a.phone-preview {
     border-bottom: 1px solid #e6edf8;
   }
 }
+
+/* Sub-tabs for unified Cuộc gọi AI page (S1 Schedule + Call History) */
+.call-subtabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: #eaf1fb;
+  border: 1px solid #d7e4f7;
+}
+.call-subtabs .subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #3a5073;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.call-subtabs .subtab:hover {
+  color: #0f2d5e;
+}
+.call-subtabs .subtab.active {
+  background: #ffffff;
+  color: #0d47a1;
+  box-shadow: 0 1px 4px rgba(13, 43, 87, 0.12);
+}

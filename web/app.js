@@ -55,10 +55,8 @@ const phases = {
 }
 const clinicalNav = [
   ['home', 'LayoutDashboard', 'Tổng quan'],
-  ['cases', 'Inbox', 'Quản lý ca'],
   ['people', 'Users', 'Người bệnh'],
-  ['schedule', 'CalendarClock', 'Lịch gọi S1'],
-  ['history', 'History', 'Lịch sử gọi'],
+  ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
 ]
 const systemNav = [
   ['governance', 'Stethoscope', 'Phác đồ C4'],
@@ -140,11 +138,12 @@ async function api(url, body, attempt = 0) {
   return out
 }
 async function go(next, tab = 'open', id, range = 'all') {
+  const targetPage = next === 'cases' ? 'home' : next
   period = range
   clearTimeout(searchTimer)
   stopAudio()
   schedulePage = 1
-  page = next
+  page = targetPage
   filter = tab
   level = 'all'
   query = ''
@@ -153,18 +152,29 @@ async function go(next, tab = 'open', id, range = 'all') {
   document.body.classList.remove('show-menu')
   index = 1
   await refresh()
-  window.scrollTo(0, 0)
+  if (next === 'cases' && $('.panels')) {
+    $('.panels').scrollIntoView({ behavior: 'smooth', block: 'start' })
+  } else {
+    window.scrollTo(0, 0)
+  }
 }
 function chrome() {
   const total = data.values.at(-1)[1] + data.values.at(-1)[2]
+  const isCurrent = (id) =>
+    id === 'home'
+      ? ['home', 'cases'].includes(page)
+      : id === 'schedule'
+        ? ['schedule', 'history'].includes(page)
+        : page === id
   const navBtn =
     (cls) =>
     ([id, i, label]) =>
       btn(
         'go',
-        label + (id === 'cases' ? '<span class="count">' + total + '</span>' : ''),
+        label +
+          (id === 'home' ? '<span class="count" aria-hidden="true">' + total + '</span>' : ''),
         i,
-        cls + (page === id ? ' current' : ''),
+        cls + (isCurrent(id) ? ' current' : ''),
         id,
       )
   $('aside').innerHTML =
@@ -512,7 +522,12 @@ function renderQueue() {
 }
 function render() {
   chrome()
-  const title = page === 'home' ? 'Tổng quan ca trực' : nav.find((n) => n[0] === page)[2]
+  const title =
+    page === 'home' || page === 'cases'
+      ? 'Tổng quan ca trực'
+      : ['schedule', 'history'].includes(page)
+        ? 'Cuộc gọi AI'
+        : nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
   const today = date(Date.now(), {
     weekday: 'long',
     day: '2-digit',
@@ -521,6 +536,12 @@ function render() {
   })
   const headerHtml = `<div class="heading"><div><h1>${title}</h1><div class="date">${icon('CalendarDays', 16)}${today[0].toUpperCase() + today.slice(1)}</div></div>
     ${btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary')}</div>`
+  const callSubTabs = ['schedule', 'history'].includes(page)
+    ? `<div class="call-subtabs" role="tablist" aria-label="Chế độ xem cuộc gọi AI">
+        ${btn('go', 'Lịch gọi sắp tới (S1)', 'CalendarClock', 'subtab' + (page === 'schedule' ? ' active' : ''), 'schedule')}
+        ${btn('go', 'Lịch sử đã gọi', 'History', 'subtab' + (page === 'history' ? ' active' : ''), 'history')}
+      </div>`
+    : ''
 
   if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
     const bodyHtml = !subViewData
@@ -536,12 +557,13 @@ function render() {
               : page === 'vnpt'
                 ? renderVnptPage(subViewData, viewHelpers)
                 : renderBenchmarkPage(subViewData, viewHelpers)
-    $('main').innerHTML = headerHtml + bodyHtml
+    $('main').innerHTML = headerHtml + callSubTabs + bodyHtml
     if (page === 'vnpt' && subViewData) mountPrescription(subViewData.samples, api)
     return
   }
 
   $('main').innerHTML = `${headerHtml}
+    ${callSubTabs}
     ${period === '24h' ? btn('allTime', '24 giờ qua · Xem tất cả', 'History', 'link range') : ''}
     ${page === 'home' ? metrics() : ''}
     ${
