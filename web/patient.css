@@ -821,3 +821,240 @@ summary:focus-visible {
   margin-top: 1px;
   color: #1453b8;
 }
+body {
+  background: #f1f5fa;
+}
+.desk {
+  width: min(1120px, 95%);
+  margin: 34px auto;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: 24px;
+  align-items: start;
+}
+.stage {
+  padding: 0;
+  display: block;
+  min-width: 0;
+}
+.phone-shell,
+#lab {
+  width: 100%;
+  padding: 0;
+  border-radius: 24px;
+  background: white;
+  border: 1px solid #d9e3ee;
+  box-shadow: 0 8px 26px #13376309;
+  overflow: hidden;
+}
+.phone-screen {
+  border-radius: 0;
+  min-height: 0;
+}
+.caller-header {
+  position: relative;
+  background: radial-gradient(circle at 80% 15%, #127f97, transparent 70%), #103460;
+  color: white;
+  padding: 26px 12px;
+}
+.caller-header p,
+.verified-tag {
+  color: #dcf6ff;
+}
+.callmark {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin: 18px auto;
+  width: 70px;
+  height: 70px;
+  color: white;
+  background: #ffffff24;
+  box-shadow:
+    0 0 0 9px #ffffff0c,
+    0 0 0 18px #ffffff08;
+}
+.caller-header h1 {
+  margin: 26px 0 6px;
+  font-size: 24px;
+}
+.phone-screen:has(.prompt-text) .callmark {
+  display: none;
+}
+.phone-screen:has(.prompt-text) .caller-header {
+  padding: 12px;
+}
+.phone-screen:has(.prompt-text) h1 {
+  font-size: 18px;
+  margin: 0;
+}
+.ring-banner {
+  background: white;
+  border: none;
+  padding: 20px 0 12px;
+  animation: none;
+  text-align: center;
+  box-shadow: none;
+}
+.ring-banner strong {
+  color: #14304c;
+  justify-content: center;
+}
+.ring-banner p {
+  color: #536783;
+  margin: 10px 0 24px;
+}
+.ring-banner .choice-stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.ring-banner .soft {
+  color: #ab2743;
+  background: #fff2f4;
+  border: none;
+}
+#lab {
+  padding: 28px;
+  color: #142e4d;
+}
+.labtitle,
+.controls,
+.examples {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.wave {
+  background: #e2f6f5;
+  color: #00847e;
+  padding: 15px 10px;
+  border-radius: 14px;
+  letter-spacing: 1px;
+  font-size: 14px;
+}
+#lab h2 {
+  margin: 4px 0;
+  font-size: 23px;
+}
+#lab p,
+#lab small {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #516883;
+  overflow-wrap: anywhere;
+}
+#lab .labtitle small {
+  font-size: 11px;
+  letter-spacing: 1.3px;
+  font-weight: 750;
+  color: #08746a;
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0 25px;
+  gap: 8px;
+}
+.steps div {
+  padding: 12px;
+  background: #f3f6fa;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 650;
+}
+.steps b {
+  display: block;
+  font-size: 12px;
+  color: #805011;
+  margin-top: 7px;
+  font-weight: 550;
+}
+.steps b[data-ok='true'] {
+  color: #007568;
+}
+#lab label {
+  font-size: 15px;
+  font-weight: 650;
+}
+#lab textarea {
+  display: block;
+  width: 100%;
+  margin: 9px 0;
+  border: 1px solid #bfcfe2;
+  border-radius: 12px;
+  font: inherit;
+  padding: 14px;
+  resize: vertical;
+  line-height: 1.5;
+}
+#lab button {
+  border: 0;
+  border-radius: 11px;
+  padding: 13px;
+  background: #e5efff;
+  color: #154da0;
+  cursor: pointer;
+  font-size: 14px;
+  font-family: inherit;
+  font-weight: 650;
+}
+#lab .examples {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 16px;
+}
+#lab .examples button {
+  font-size: 12px;
+  padding: 8px;
+  background: #f0f5fb;
+  text-align: left;
+}
+.controls button {
+  flex: 1;
+  min-height: 48px;
+}
+#lab #askbot {
+  background: #1556cc;
+  color: white;
+}
+#lab button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+#notice,
+#intent {
+  display: block;
+  margin-top: 10px;
+}
+.answer {
+  border-top: 1px solid #dae5ef;
+  margin: 20px 0 14px;
+  padding-top: 20px;
+}
+#lab audio {
+  width: 100%;
+}
+@media (max-width: 850px) {
+  .desk {
+    grid-template-columns: 100%;
+    max-width: 590px;
+    margin: 14px auto;
+  }
+  .steps div {
+    padding: 8px;
+    font-size: 12px;
+  }
+  #lab {
+    padding: 16px;
+  }
+  #lab h2 {
+    font-size: 19px;
+  }
+  .screen-body {
+    padding: 14px;
+  }
+  .topbar {
+    height: auto;
+    flex-wrap: wrap;
+  }
+}

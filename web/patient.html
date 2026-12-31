@@ -23,11 +23,57 @@
 
     <section id="demo-drawer" class="demo-drawer" hidden></section>
 
-    <main id="app" class="stage">
-      <div class="phone-shell">
-        <div class="loading">Đang mở điện thoại…</div>
-      </div>
-    </main>
+    <div class="desk">
+      <main id="app" class="stage">
+        <div class="phone-shell">
+          <div class="loading">Đang mở điện thoại…</div>
+        </div>
+      </main>
+      <aside id="lab" hidden>
+        <div class="labtitle">
+          <span class="wave" aria-hidden="true">▂▅▇▃▆▂</span>
+          <div>
+            <small>VNPT SMARTVOICE + SMARTBOT</small>
+            <h2>Thử hội thoại trực tiếp</h2>
+          </div>
+        </div>
+        <p>Thử từng câu với VNPT bằng dữ liệu mẫu. Không gọi ra số điện thoại hay tạo ca bệnh.</p>
+        <div class="steps">
+          <div>Nhận giọng nói<b id="stt"></b></div>
+          <div>SmartBot<b id="bot"></b></div>
+          <div>Đọc phản hồi<b id="tts"></b></div>
+        </div>
+        <form id="trial">
+          <label for="phrase">Lời người bệnh</label>
+          <textarea
+            id="phrase"
+            rows="3"
+            maxlength="500"
+            required
+            placeholder="Nói hoặc nhập câu hỏi ở đây…"
+          ></textarea>
+          <div class="examples">
+            <button type="button">Tôi gọi lại vì nhỡ máy</button
+            ><button type="button">Mấy hôm nay đau đầu có phải do trời lạnh?</button>
+          </div>
+          <div class="controls">
+            <button id="listen" type="button">Bấm để nói</button
+            ><button id="askbot">Gửi SmartBot →</button>
+          </div>
+          <small id="notice" role="status"></small>
+        </form>
+        <section class="answer">
+          <strong>Phản hồi của SmartBot</strong><small id="intent"></small>
+          <p id="response">Chưa có phản hồi.</p>
+          <button id="listenback" hidden>Nghe bằng SmartVoice</button
+          ><audio controls hidden id="sound"></audio>
+        </section>
+        <small
+          >Micro gửi âm thanh đến VNPT khi dừng ghi. Kiểm tra lời nhận dạng trước khi gửi. Chỉ dùng
+          tình huống giả định.</small
+        >
+      </aside>
+    </div>
 
     <div id="toast" role="status" aria-live="polite"></div>
   </body>
