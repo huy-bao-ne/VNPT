@@ -1,52 +1,49 @@
 // Tích hợp VNPT SmartBot (https://assistant-stream.vnpt.vn/v1/conversation):
 // Luôn che danh tính G3 trước khi gửi câu thoại ra ngoài và giữ nguyên lớp rào an toàn S2/A2.
-import { fault } from '../voice.js'
+import { fault, bytes } from '../voice.js'
 import { redact } from '../safety.js'
 
 const DEFAULT_URL = 'https://assistant-stream.vnpt.vn/v1/conversation'
 
 function parseSmartBotBody(text) {
-  const trimmed = String(text || '').trim()
-  if (!trimmed) return { reply: '', raw: null }
-  // Hỗ trợ cả JSON chuẩn và luồng SSE ("data: {...}") của assistant-stream.vnpt.vn
-  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
-    try {
-      const json = JSON.parse(trimmed)
-      const obj = json.object || json
-      const reply =
-        obj?.sb?.card_data
-          ?.map((c) => c.text)
-          .filter(Boolean)
-          .join('\n') ||
-        obj?.text ||
-        obj?.reply ||
-        obj?.message ||
-        ''
-      return { reply, intent: obj?.sb?.intent_name || obj?.intent || null, raw: json }
-    } catch {}
+  let frames
+  try {
+    frames = [JSON.parse(text)].flat()
+  } catch {
+    frames = text.split(/\r?\n/).flatMap((line) => {
+      const raw = line.replace(/^data:\s*/, '').trim()
+      if (!raw.startsWith('{')) return []
+      try {
+        return [JSON.parse(raw)]
+      } catch {
+        return []
+      }
+    })
   }
-  const lines = trimmed
-    .split(/\r?\n/)
-    .filter((l) => l.startsWith('data:'))
-    .map((l) => l.slice(5).trim())
-    .filter((l) => l && l !== '[DONE]')
-  const parts = []
-  let intent = null
-  for (const line of lines) {
-    try {
-      const chunk = JSON.parse(line)
-      const obj = chunk.object || chunk
-      if (obj?.sb?.intent_name) intent = obj.sb.intent_name
-      const cards = obj?.sb?.card_data?.map((c) => c.text).filter(Boolean)
-      if (cards?.length) parts.push(...cards)
-      else if (typeof obj?.text === 'string' && obj.text) parts.push(obj.text)
-    } catch {}
+  let reply = '',
+    intent = null
+  for (const frame of frames) {
+    if (
+      !frame ||
+      (/^IDG-/.test(frame.message) && !['IDG-00000200', 'IDG-00000000'].includes(frame.message))
+    )
+      continue
+    const obj = frame.object ?? frame
+    const sb = obj.sb
+    if (Number(sb?.card_data_info?.status) === 1) continue
+    const name = sb?.intent_name ?? obj.intent
+    if (typeof name === 'string' && name.trim()) intent = name.trim().slice(0, 100)
+    const part = Array.isArray(sb?.card_data)
+      ? sb.card_data
+          .map((c) => c?.text)
+          .filter((t) => typeof t === 'string')
+          .join('\n')
+      : (obj.text ?? obj.reply)
+    if (typeof part === 'string' && part.trim()) reply = part.trim().slice(0, 5000)
   }
-  return {
-    reply: parts.join('\n').trim(),
-    intent,
-    raw: lines.length ? { chunks: lines.length } : null,
-  }
+  if (!reply && !intent)
+    throw fault(502, 'SmartBot chưa trả về câu trả lời hoặc ý định hoàn chỉnh.')
+  return { reply, intent }
 }
 
 export function createVnptSmartBot(env = {}, request = fetch) {
@@ -57,7 +54,13 @@ export function createVnptSmartBot(env = {}, request = fetch) {
   const defaultBotId = env.VNPT_SMARTBOT_BOT_ID?.trim() || ''
   const endpoint = env.VNPT_SMARTBOT_URL?.trim() || DEFAULT_URL
 
-  async function converse({ text, senderId = 'careloop-tester', botId, person }) {
+  async function converse({
+    text,
+    senderId = crypto.randomUUID(),
+    botId,
+    person,
+    timeoutMs = 10000,
+  }) {
     if (!configured) throw fault(503, 'Chưa cấu hình đầy đủ 3 khóa VNPT SmartBot trong .env.')
     const activeBotId = (typeof botId === 'string' ? botId.trim() : '') || defaultBotId
     if (!activeBotId)
@@ -73,9 +76,10 @@ export function createVnptSmartBot(env = {}, request = fetch) {
     const response = await request(endpoint, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(timeoutMs),
       headers: {
         'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
         'Token-id': id,
         'Token-key': key,
         Authorization: 'Bearer ' + token,
@@ -83,26 +87,29 @@ export function createVnptSmartBot(env = {}, request = fetch) {
       body: JSON.stringify({
         bot_id: activeBotId,
         sender_id: String(senderId).slice(0, 64),
+        session_id: crypto.randomUUID(),
         text: scrubbed,
         input_channel: 'livechat',
         metadata: { source: 'CareLoop-VNPT', redacted: true },
       }),
     })
-    const bodyText = await response.text()
-    const ms = Date.now() - t0
+
     if (!response.ok) {
+      await response.body?.cancel()
       if ([401, 403].includes(response.status))
         throw fault(502, 'VNPT SmartBot từ chối xác thực. Kiểm tra bộ khóa hoặc quyền Bot ID.')
       throw fault(502, `VNPT SmartBot trả lỗi HTTP ${response.status}. Kiểm tra lại Bot ID.`)
     }
-    const parsed = parseSmartBotBody(bodyText)
+    const body = await bytes(response, 512 * 1024).catch(() => {
+      throw fault(502, 'Phản hồi SmartBot bị gián đoạn hoặc vượt giới hạn.')
+    })
+    const parsed = parseSmartBotBody(body.toString())
     return {
       ok: true,
       mode: 'vnpt_smartbot_live',
-      ms,
-      botId: activeBotId,
+      ms: Date.now() - t0,
       redactedText: scrubbed,
-      reply: parsed.reply || 'VNPT SmartBot đã tiếp nhận tin nhắn.',
+      reply: parsed.reply || 'Chỉ nhận được nhãn ý định.',
       intent: parsed.intent,
     }
   }

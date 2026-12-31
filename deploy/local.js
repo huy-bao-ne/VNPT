@@ -98,8 +98,8 @@ for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK']) process.on(sig, () => stop(
 function serviceEnvironment(block) {
   const group = {
     voice: /^VNPT_(STT|TTS)_/,
-    ai: /^VNPT_(GENAI|VNCALLBOT)_/,
-    gateway: /^VNPT_(SMARTREADER|HIS|CLOUD|S3|VOICE)_/,
+    ai: /^VNPT_(GENAI|SMARTBOT|VNCALLBOT)_/,
+    gateway: /^VNPT_(SMARTREADER|SMARTBOT|EKYC|HIS|CLOUD|S3|VOICE)_/,
   }[block]
   const env = { ...base, PORT: block === 'voice' ? '3211' : String(port), CARELOOP_BLOCK: block }
   for (const name of Object.keys(env)) {

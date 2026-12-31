@@ -10,7 +10,15 @@ Trang **Hệ sinh thái VNPT** cho biết đã có tệp khóa vnFace trên máy
 2. Trong thư mục dự án, chạy `npm.cmd run vnface:import`. Mở đường dẫn 127.0.0.1 dùng một lần trong 5 phút. Chỉ điền **Token-Channel** và **Access Token**. Tệp mã hóa dùng Windows DPAPI theo người dùng hiện tại. Trình nhập từ chối ghi đè. Không gửi mật khẩu hoặc khóa qua chat.
 3. Mở lại **Hệ sinh thái VNPT**. Chưa có luồng đồng bộ điểm danh hoặc dữ liệu khuôn mặt. Cần tài liệu API của gói được cấp trước khi triển khai luồng đó. Docker có kho dữ liệu riêng và không đọc tệp DPAPI của Windows.
 
-Đối với SmartVoice, xem sáu biến ở đầu `.env.example`. Mỗi chiều STT và TTS cần Token ID, Token Key và Access Token tương ứng. Cấu hình trong `.env` của máy chủ rồi khởi động lại. Không thay bằng khóa vnFace. Chỉ bật dịch vụ thật khi đã sẵn sàng gửi dữ liệu. Bản SQLite yêu cầu cấu hình thêm mật khẩu đăng nhập khi dùng token dịch vụ bên ngoài.
+### Cấu hình Track 1
+
+- Điền riêng Token ID, Token Key và Access Token cho STT và TTS trong `.env`. Dùng `VNPT_STT_MODE=track1` để gửi WAV qua multipart. Cấu hình cũ không đặt biến này hoặc đặt `v3` dùng WAV nhị phân khi chạy Node. Docker mặc định chọn Track 1. Quyền tóm tắt cần được VNPT cấp cho khóa STT.
+- Lấy ba khóa SmartBot trên [Portal Hackathon](https://hackathon.vnptai.io/round-2) và Bot ID trong **Cài đặt chung → Thông tin bot** ở [SmartBot](https://console-smartbot.vnpt.vn/). Điền `VNPT_SMARTBOT_BOT_ID` và ba trường khóa riêng. Không dùng mật khẩu Portal làm khóa. GenAI riêng chỉ dùng khi có URL và bộ khóa dành cho dịch vụ đó.
+- Có thể dùng `node deploy/import-portal.js` cho ba trường STT hoặc thêm `--bot-id` để nhập Bot ID. Mở địa chỉ cục bộ được in ra trong vòng 5 phút. Chỉ dùng khi đã có tệp `.env` và các trường đích đều trống. Khởi động lại các tiến trình để nhận cấu hình.
+- Khi chuẩn bị kịch bản cho bot riêng tư, giữ tên 7 ý định trong [bộ câu mẫu](../datasets/smartbot-intents.json). Các nhãn gồm `repeat`, `identity`, `appointment`, `medicine`, `human`, `dose` và `symptom`. Tệp này là dữ liệu nguồn của CareLoop, chưa tải lên VNPT. Bot trống có thể không trả về nhãn.
+- SmartReader dùng dịch vụ tệp và OCR của IDG cho ảnh mẫu. `VNPT_SMARTREADER_URL` chỉ dành cho bộ chuyển đổi văn bản tùy chỉnh. Ảnh tự chọn đi qua Tesseract tại máy chủ CareLoop.
+- Các tính năng đã bật có thể phát sinh yêu cầu thật khi sử dụng giao diện. Chỉ dùng dữ liệu giả lập. Chế độ chọn vai không mật khẩu chỉ dành cho SQLite trên máy cá nhân. Bật đăng nhập trước khi dùng chung.
+- Tài liệu BTC cung cấp cho [STT](https://docs.google.com/document/d/1gUSF0RtTaJj_sJ8Gnoj1eVIeFQRWeUgO/edit), [tóm tắt](https://docs.google.com/document/d/1tPeuOFiDvCfS18GVEs5kX3M7qBaP3zPC/edit), [SmartBot](https://docs.google.com/document/d/1HV0otxYNTRmHgn0jBH5UKSKN7c0LbvwD/edit) và [SmartReader](https://docs.google.com/document/d/1IJtYgaMFJTHODsOJdUeUD4STI8vHFvA5/edit).
 
 ## Cụm Windows x64
 
@@ -59,7 +67,7 @@ Mở **CareLoop.cmd** hoặc chạy `npm.cmd start`. Trình duyệt tự mở ph
 ## Dịch vụ và giới hạn
 
 - Gateway quản lý phiên, phân quyền và hồ sơ. Luồng dữ liệu có một luồng ghi ưu tiên ca khẩn và hai luồng đọc mỗi tiến trình. Hàng chờ có giới hạn và trả 503 khi đầy. PostgreSQL dùng khóa giao dịch để tuần tự hóa các lượt ghi nghiệp vụ. Chưa kiểm chứng khả năng mở rộng nhiều gateway. Các phiên ghi âm tạm thời nằm trong RAM của gateway hiện tại.
-- Voice chuyển WAV mono 16 kHz 16 bit sang SmartVoice STT và gửi câu do hệ thống chọn sang TTS. Điền riêng ba thông số của từng bộ STT và TTS trong `.env.example` vào `.env` rồi khởi động lại. Chưa có token thật. Khi dùng trình duyệt để nhận giọng nói, trình duyệt có thể sử dụng dịch vụ riêng. Chỉ thử bằng dữ liệu giả.
+- Voice chuyển WAV mono 16 kHz 16 bit sang SmartVoice STT và gửi câu do hệ thống chọn sang TTS. Điền riêng ba thông số của từng bộ STT và TTS trong `.env.example` vào `.env` rồi khởi động lại. Khi dùng trình duyệt để nhận giọng nói, trình duyệt có thể sử dụng dịch vụ riêng. Chỉ thử bằng dữ liệu giả.
 - AI nhận văn bản đã qua bước che định danh qua BullMQ. Khi hàng đợi bận hoặc AI dừng, ứng dụng dùng phân loại cục bộ. Phím 5 bỏ qua hàng đợi AI. Tiến trình cảnh báo kiểm tra các ca cần báo tiếp mỗi giây. Thông báo vẫn mô phỏng.
 - Khi bấm gửi lịch, BullMQ xếp việc theo từng hồ sơ và thời điểm, kiểm tra lại lần gọi gần nhất trước khi gửi, giới hạn 10 việc mỗi giây và tối đa 4 lần thử. Khi chuyển cấu hình giữa giả lập và thật, các việc cũ khác chế độ bị bỏ qua. Đây là lịch theo đợt, chưa có tổng đài nhận cuộc gọi hay đồng bộ kết quả từ nhà mạng.
 - Adapter HIS dự kiến GET `/outpatient/appointments?cursor=...` trả về `{items, nextCursor}`. Mỗi bản ghi cần `pseudoId, med, days, daily, elapsedDays, dispensed`. Chỉ cập nhật hồ sơ đã ghép mã, lỗi sẽ hoàn tác cả đợt. POST `/outpatient/summaries` cần trả `receiptId`. Adapter vnCallbot dự kiến POST `/campaigns` với `Idempotency-Key` và số `queuedCalls` được xác nhận. Cần đối chiếu hợp đồng HIS, vnCallbot và GenAI của đơn vị triển khai trước khi dùng thật.

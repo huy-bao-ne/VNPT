@@ -30,6 +30,13 @@ export function voiceClient(env) {
         config = {
           stt: value.stt === true,
           tts: value.tts === true,
+          sttMode: value.sttMode === 'track1' ? 'track1' : 'v3',
+          remainingDays: Object.fromEntries(
+            ['stt', 'tts'].map((k) => [
+              k,
+              Number.isSafeInteger(value.remainingDays?.[k]) ? value.remainingDays[k] : null,
+            ]),
+          ),
           defaultRegion: resolveVoiceRegion(value.defaultRegion, env.VNPT_TTS_REGION),
           voices: TTS_VOICES,
           missing: Object.fromEntries(
@@ -53,6 +60,7 @@ export function voiceClient(env) {
   update()
   setInterval(update, 10000).unref()
   return {
+    summarize: (text) => request('/summary', text, 'text/plain'),
     transcribe: (b) => stt.run(() => request('/stt', b)),
     synthesize: (t, options = {}) =>
       tts.run(() =>
@@ -74,7 +82,8 @@ export function serveVoice(env) {
     }
     try {
       if (req.url === '/ready') return res.end(JSON.stringify(voice.info()))
-      if (req.method !== 'POST' || !['/stt', '/tts'].includes(req.url)) throw fault(404, 'route')
+      if (req.method !== 'POST' || !['/stt', '/tts', '/summary'].includes(req.url))
+        throw fault(404, 'route')
       let size = 0
       const chunks = []
       for await (const b of req) {
@@ -84,6 +93,8 @@ export function serveVoice(env) {
       }
       const body = Buffer.concat(chunks)
       if (req.url === '/stt') res.end(JSON.stringify(await voice.transcribe(body)))
+      else if (req.url === '/summary')
+        res.end(JSON.stringify(await voice.summarize(body.toString())))
       else if (req.headers['content-type'] === 'application/json') {
         const parsed = JSON.parse(body.toString())
         res.end(await voice.synthesize(parsed.text, { region: parsed.region, speed: parsed.speed }))

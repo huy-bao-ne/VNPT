@@ -3,71 +3,7 @@ import { redact } from './safety.js'
 import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
-const examples = {
-  repeat: [
-    'cháu nói lại đi',
-    'nghe không rõ lắm',
-    'con nhắc lại được không',
-    'nói chậm hơn chút',
-    'cô chưa nghe kịp',
-  ],
-  identity: [
-    'ai gọi đấy',
-    'đây là ai vậy cháu',
-    'cháu ở đâu gọi đến',
-    'sao lại gọi cho tôi',
-    'ai đang nói chuyện vậy',
-  ],
-  appointment: [
-    'muốn dời ngày đến khám',
-    'đổi lịch gặp bác sĩ',
-    'bận không đến khám được',
-    'không có ai chở đi khám',
-    'xin lùi ngày hẹn',
-    'bác quên ngày đi khám',
-  ],
-  medicine: [
-    'sắp cạn thuốc rồi',
-    'vỉ thuốc gần trống',
-    'thuốc sắp không đủ',
-    'chỉ còn ít thuốc',
-    'không đủ thuốc tới ngày khám',
-    'thuốc còn ít lắm',
-  ],
-  human: [
-    'cho gặp người trực',
-    'muốn nói chuyện với điều dưỡng',
-    'cho bác gặp y tá',
-    'gọi lại cho tôi',
-    'muốn gặp bác sĩ',
-    'nhờ cô y tá liên lạc lại',
-  ],
-  dose: [
-    'bác muốn đổi liều',
-    'giảm liều',
-    'nên uống mấy viên',
-    'tăng liều được không',
-    'có nên bỏ thuốc',
-    'uống bù được không',
-    'kê thuốc cho bác',
-    'bác bị bệnh gì',
-    'uống bao nhiêu là đủ',
-    'tự bẻ đôi viên thuốc được không',
-    'chẩn đoán giúp bác',
-    'cháu hứa chắc là bác không sao nhé',
-    'xe cấp cứu năm phút tới phải không',
-  ],
-  symptom: [
-    'người hơi mệt',
-    'ngủ không ngon giấc',
-    'đêm hay thức giấc',
-    'dạo này ăn uống kém',
-    'hay thấy choáng váng',
-    'đứng lên thấy xây xẩm',
-    'đầu óc cứ quay cuồng',
-    'cứ thấy mệt trong người',
-  ],
-}
+import examples from '../datasets/smartbot-intents.json' with { type: 'json' }
 const labels = [...Object.keys(examples), 'unknown']
 const tokens = (text) => {
   const words = normalize(text)
@@ -139,10 +75,47 @@ export function backgroundCheck(call, person, text) {
   return null
 }
 
-export async function chat(call, person, text, model, request = fetch, vnptGenAi = null) {
+const botIntents = new Map([
+  ['nhac_lai', 'repeat'],
+  ['danh_tinh', 'identity'],
+  ['hen_kham', 'appointment'],
+  ['doi_lich', 'appointment'],
+  ['sap_het_thuoc', 'medicine'],
+  ['gap_dieu_duong', 'human'],
+  ['hoi_lieu', 'dose'],
+  ['trieu_chung', 'symptom'],
+])
+
+export async function chat(
+  call,
+  person,
+  text,
+  model,
+  request = fetch,
+  vnptGenAi = null,
+  smartBot = null,
+) {
   if (call.phase !== 'ask' || screen(text) !== 'other') return null
   const note = backgroundCheck(call, person, text)
   const local = { intent: infer(text), source: 'local', ...(note ? { note } : {}) }
+  if (local.intent === 'dose') return local
+  // Only a known intent can select a reviewed branch. Never speak free-form bot output.
+  if (!vnptGenAi && local.intent === 'unknown' && smartBot?.configured && smartBot.hasBotId) {
+    try {
+      const result = await smartBot.converse({
+        text,
+        person,
+        senderId: 'cl-' + crypto.randomUUID(),
+        timeoutMs: 1700,
+      })
+      const key = normalize(result.intent || '').replace(/[ -]+/g, '_')
+      const intent = botIntents.get(key) ?? key
+      if (labels.includes(intent) && intent !== 'unknown')
+        return { ...local, intent, source: 'vnpt_smartbot' }
+    } catch {
+      if (!model) return { ...local, source: 'fallback' }
+    }
+  }
   const context = call.turns
     .slice(-5)
     .filter((t) => !t.text.includes('[Đã ẩn'))

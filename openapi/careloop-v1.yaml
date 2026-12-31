@@ -14,7 +14,13 @@ components:
     VoiceSetup:
       type: object
       properties:
-        state: {type: string, enum: [configured, partial, missing, unavailable]}
+        state: {type: string, enum: [configured, configured_tokens, live_url, partial, missing, unavailable]}
+        remainingDays: {type: [integer, 'null'], minimum: 0}
+        mode: {type: string, enum: [track1, v3]}
+        imageOcr: {type: boolean}
+        hasBotId: {type: boolean}
+        hasUrl: {type: boolean}
+        routed: {type: boolean}
         missing:
           type: array
           items: {type: string, enum: [TOKEN_ID, TOKEN_KEY, ACCESS_TOKEN]}
@@ -330,6 +336,67 @@ paths:
                       ekyc: {$ref: '#/components/schemas/VoiceSetup'}
                       smartBot: {$ref: '#/components/schemas/VoiceSetup'}
 
+                      genAi: {$ref: '#/components/schemas/VoiceSetup'}
+
+  /api/vnpt/smartvoice/summary:
+    post:
+      summary: Tạo bản nháp từ lời thoại sau xác minh của ca đã kết thúc
+      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [caseId, confirmed]
+              properties:
+                caseId: {type: integer, minimum: 1}
+                confirmed: {type: boolean, const: true}
+      responses:
+        '200':
+          description: Bản nháp chưa ghi vào hồ sơ
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  caseId: {type: integer}
+                  callId: {type: integer}
+                  summary: {type: string, maxLength: 5000}
+        '422': {description: Chưa xác nhận hoặc lời thoại chưa đủ điều kiện}
+        '429': {description: Kênh đang bận}
+        '502': {description: Không nhận được bản nháp hợp lệ}
+        '503': {description: Chưa cấu hình dịch vụ}
+
+  /api/vnpt/smartreader/ocr:
+    post:
+      summary: Gửi ảnh đơn mẫu có sẵn trên máy chủ tới SmartReader
+      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [sampleId, confirmed]
+              properties:
+                sampleId: {type: string}
+                confirmed: {type: boolean, const: true}
+      responses:
+        '200':
+          description: Văn bản để đối chiếu trước khi cập nhật
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  text: {type: string, maxLength: 3000}
+        '422': {description: Thiếu xác nhận hoặc sai mã mẫu}
+        '429': {description: Kênh đang bận}
+        '502': {description: Không có kết quả OCR hợp lệ}
+        '503': {description: Thiếu khóa SmartReader}
+
   /api/vnpt/smartvoice/test:
     post:
       summary: Gọi thử VNPT SmartVoice TTS v2 (6 giọng Bắc/Trung/Nam, tốc độ 0.8x–1.2x) và trả về WAV thật
@@ -395,10 +462,10 @@ paths:
 
   /api/vnpt/health:
     post:
-      summary: Kiểm tra kết nối trực tiếp tới các dịch vụ VNPT AI đã cấu hình (TTS, eKYC, SmartReader IDG, SmartBot, vnFace)
+      summary: Kiểm tra TTS, eKYC và dịch vụ tệp SmartReader. STT, SmartBot và vnFace chỉ báo cấu hình
       security: [{ bearerAuth: ['records:clinical'] }]
       responses:
-        '200': {description: Kết quả đo độ trễ và trạng thái thật từng dịch vụ VNPT}
+        '200': {description: Trạng thái cấu hình và độ trễ nếu có thực hiện yêu cầu}
 
   /api/prescriptions/image/{personId}:
     get:

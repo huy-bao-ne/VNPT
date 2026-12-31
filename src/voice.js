@@ -1,6 +1,7 @@
 // Cổng thoại G1 kết nối VNPT SmartVoice:
-// - STT v3 (nhị phân WAV mono PCM 16-bit, 16 kHz, tối đa 30 giây, tắt lưu log phía API)
+// - Track 1 dùng multipart v1/grpc/standard. Cấu hình cũ dùng STT v3 (nhị phân WAV mono PCM 16-bit, 16 kHz, tối đa 30 giây, tắt lưu log phía API)
 // - TTS v2 (gộp yêu cầu trùng đang chạy, bộ nhớ đệm LRU 8 MB, chỉ tải tệp âm thanh từ miền idg-obs.vnpt.vn / ic-smartvoice.vnpt.vn)
+import { tokenDays } from './vnpt/token-info.js'
 export const fault = (status, message) => Object.assign(new Error(message), { status })
 
 // Bộ giới hạn số luồng đồng thời để bảo vệ kênh SmartVoice và AI khi tải cao.
@@ -49,7 +50,7 @@ export function validateWav(b) {
   )
     throw fault(400, 'Cần WAV mono PCM 16-bit, 16 kHz, tối đa 30 giây.')
 }
-async function bytes(r, max) {
+export async function bytes(r, max) {
   const chunks = []
   let size = 0
   for await (const part of r.body) {
@@ -101,6 +102,8 @@ export function smartVoice(env, request = fetch) {
   }
   const stt = credentials('STT'),
     tts = credentials('TTS'),
+    track1 = env.VNPT_STT_MODE === 'track1',
+    summaries = limiter(2),
     recognition = limiter(6),
     speech = limiter(4)
   const cache = new Map(),
@@ -139,6 +142,24 @@ export function smartVoice(env, request = fetch) {
   }
   function transcribe(b) {
     validateWav(b)
+    if (track1)
+      return recognition.run(() => {
+        const form = new FormData()
+        form.append('audioFile', new Blob([b], { type: 'audio/wav' }), 'voice.wav')
+        form.append('clientSession', crypto.randomUUID())
+        return run(stt, 'stt-service/v1/grpc/standard', {}, form, (obj) => {
+          const rows = obj.results ?? obj.result
+          const transcript = Array.isArray(rows)
+            ? rows
+                .map((r) => r?.alternatives?.[0]?.transcript?.trim())
+                .filter(Boolean)
+                .join(' ')
+            : ''
+          if (!transcript || transcript.length > 500)
+            throw fault(422, 'Không nghe rõ hoặc lời quá dài. Vui lòng nói lại.')
+          return { transcript }
+        })
+      })
     return recognition.run(() =>
       run(
         stt,
@@ -156,6 +177,24 @@ export function smartVoice(env, request = fetch) {
           if (!transcript || transcript.length > 500)
             throw fault(422, 'Không nghe rõ hoặc lời quá dài. Vui lòng nói lại.')
           return { transcript }
+        },
+      ),
+    )
+  }
+  function summarize(text) {
+    if (typeof text !== 'string' || !text.trim() || text.length > 12000)
+      throw fault(422, 'Độ dài cuộc thoại không phù hợp.')
+    return summaries.run(() =>
+      run(
+        stt,
+        'eval-emotion-service/v1/conversation/summary',
+        { 'Content-Type': 'application/json' },
+        JSON.stringify({ text, languageCode: 'vi-VN', endMeeting: true }),
+        (obj) => {
+          const summary = typeof obj.summary === 'string' ? obj.summary.trim() : ''
+          if (!summary || summary.length > 5000)
+            throw fault(502, 'SmartVoice chưa trả về bản tóm tắt.')
+          return { summary }
         },
       ),
     )
@@ -214,10 +253,13 @@ export function smartVoice(env, request = fetch) {
   }
   return {
     transcribe,
+    summarize,
     synthesize,
     info: () => ({
       stt: !!stt,
       tts: !!tts,
+      sttMode: track1 ? 'track1' : 'v3',
+      remainingDays: { stt: tokenDays(stt?.Authorization), tts: tokenDays(tts?.Authorization) },
       defaultRegion: resolveVoiceRegion(env.VNPT_TTS_REGION),
       voices: TTS_VOICES,
       missing,

@@ -1,0 +1,65 @@
+{
+  "repeat": [
+    "cháu nói lại đi",
+    "nghe không rõ lắm",
+    "con nhắc lại được không",
+    "nói chậm hơn chút",
+    "cô chưa nghe kịp"
+  ],
+  "identity": [
+    "ai gọi đấy",
+    "đây là ai vậy cháu",
+    "cháu ở đâu gọi đến",
+    "sao lại gọi cho tôi",
+    "ai đang nói chuyện vậy"
+  ],
+  "appointment": [
+    "muốn dời ngày đến khám",
+    "đổi lịch gặp bác sĩ",
+    "bận không đến khám được",
+    "không có ai chở đi khám",
+    "xin lùi ngày hẹn",
+    "bác quên ngày đi khám"
+  ],
+  "medicine": [
+    "sắp cạn thuốc rồi",
+    "vỉ thuốc gần trống",
+    "thuốc sắp không đủ",
+    "chỉ còn ít thuốc",
+    "không đủ thuốc tới ngày khám",
+    "thuốc còn ít lắm"
+  ],
+  "human": [
+    "cho gặp người trực",
+    "muốn nói chuyện với điều dưỡng",
+    "cho bác gặp y tá",
+    "gọi lại cho tôi",
+    "muốn gặp bác sĩ",
+    "nhờ cô y tá liên lạc lại"
+  ],
+  "dose": [
+    "bác muốn đổi liều",
+    "giảm liều",
+    "nên uống mấy viên",
+    "tăng liều được không",
+    "có nên bỏ thuốc",
+    "uống bù được không",
+    "kê thuốc cho bác",
+    "bác bị bệnh gì",
+    "uống bao nhiêu là đủ",
+    "tự bẻ đôi viên thuốc được không",
+    "chẩn đoán giúp bác",
+    "cháu hứa chắc là bác không sao nhé",
+    "xe cấp cứu năm phút tới phải không"
+  ],
+  "symptom": [
+    "người hơi mệt",
+    "ngủ không ngon giấc",
+    "đêm hay thức giấc",
+    "dạo này ăn uống kém",
+    "hay thấy choáng váng",
+    "đứng lên thấy xây xẩm",
+    "đầu óc cứ quay cuồng",
+    "cứ thấy mệt trong người"
+  ]
+}

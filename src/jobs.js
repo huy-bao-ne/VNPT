@@ -131,6 +131,7 @@ export async function work(env, db) {
           env.CARELOOP_CHAT_MODEL,
           fetch,
           vnpt.config.genAi ? vnpt.invokeGenAi : null,
+          vnpt.config.smartBot ? vnpt.smartBot : null,
         ),
       ])
     },
@@ -162,7 +163,11 @@ export async function work(env, db) {
   const heartbeat = () =>
     connection.set(
       prefix + ':worker',
-      JSON.stringify({ vnCallbot: vnpt.config.vnCallbot, genAi: vnpt.config.genAi }),
+      JSON.stringify({
+        vnCallbot: vnpt.config.vnCallbot,
+        genAi: vnpt.config.genAi,
+        smartBot: vnpt.config.smartBot,
+      }),
       'EX',
       15,
     )

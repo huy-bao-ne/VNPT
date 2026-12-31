@@ -178,7 +178,7 @@ function chrome() {
       ${btn('monitor', 'Vận hành', 'Activity', 'nav nav-sub')}
     </nav>
     <div class="side-bottom">
-    <div class="vnpt-live-pill ${data.voice?.tts ? 'ok' : ''}"><i></i><span>${data.voice?.tts ? 'VNPT SmartVoice · Hoạt động' : 'Chế độ thử cục bộ'}</span></div>
+    <div class="vnpt-live-pill ${data.voice?.tts ? 'ok' : ''}"><i></i><span>${data.voice?.tts ? 'VNPT TTS · Đã cấu hình' : 'Chế độ thử cục bộ'}</span></div>
     <div class="side-footer-links">${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav nav-sub')}${btn('settings', 'Cài đặt', 'Settings', 'nav nav-sub')}</div></div>`
   $('header').innerHTML =
     `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">Mô phỏng</span></div>
@@ -282,7 +282,7 @@ function render() {
                 ? renderVnptPage(subViewData, viewHelpers)
                 : renderBenchmarkPage(subViewData, viewHelpers)
     $('main').innerHTML = headerHtml + bodyHtml
-    if (page === 'vnpt' && subViewData) mountPrescription(subViewData.samples)
+    if (page === 'vnpt' && subViewData) mountPrescription(subViewData.samples, api)
     return
   }
 
@@ -428,6 +428,7 @@ function detail() {
       </details>
       <div id="live-case-timeline"></div>
       <div class="secondary-actions">
+        ${c.callId && data.voice?.stt ? btn('summaryDraft', 'Tóm tắt bằng VNPT', 'FileText', 'btn', c.id) : ''}
         ${btn('person', 'Hồ sơ chi tiết', 'UserRound', 'btn', p.id)}
         ${btn('timeline', 'Xem nhật ký ca', 'History', 'btn', c.id)}
         ${c.callId ? btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'btn', c.id) : btn('daily', 'Nhật ký số đo', 'Activity', 'btn', c.person)}
@@ -731,7 +732,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
-          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' : esc(p.name)}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
       )
       .join('')}</div>
     ${
@@ -742,7 +743,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
       .map((s, i) => btn('choice', esc(s), '', 'chip', i))
       .join('')}</div>
     <form id="reply"><input autocomplete="off" maxlength="500" id="text" required placeholder="Nhập lời Bác ${esc(p.name)} trả lời…" aria-label="Lời người nghe">
-    ${ib('mic', 'Mic', 'Dùng micro cho dữ liệu giả lập')}<button aria-label="Gửi" class="btn primary">${icon('Send')}</button></form>
+    ${c.phase === 'verify' ? '' : ib('mic', 'Mic', 'Dùng micro cho dữ liệu giả lập')}<button aria-label="Gửi" class="btn primary">${icon('Send')}</button></form>
     <div id="mic-note" role="status"></div>
     ${c.phase !== 'verify' && !isCallback ? '<label class="toggle"><input id="retain" type="checkbox"> Đồng ý lưu bản ghi lượt này nếu mở ca</label>' : ''}
     <div class="between bottom">
@@ -862,6 +863,7 @@ function read(text, playerCaseId = 0) {
   synth.speak(u)
 }
 function listen() {
+  if (!call || call.phase === 'verify') return
   if (recognition) {
     recognition.stop()
     return
@@ -873,8 +875,8 @@ function listen() {
     }
     const r = recordVoice(
       (text, clip) => {
-        recording = clip
         if (recognition !== r) return
+        recording = clip
         recognition = null
         $('#text').value = text
         status(
@@ -884,6 +886,7 @@ function listen() {
         )
       },
       (e) => {
+        if (recognition !== r) return
         recognition = null
         status(e)
       },
@@ -932,7 +935,7 @@ async function refresh(partial = false) {
     partial &&
     page === 'vnpt' &&
     ($('#smartreader-form')?.matches('[data-edited="yes"],[data-pending="yes"]') ||
-      $('.connection-panel details[open]'))
+      $('.connection-panel details[open], .vnpt-lab-block[open]'))
   )
     return
   const ticket = ++seq
@@ -989,7 +992,13 @@ async function monitor() {
    ['VNPT giọng đọc (G1)', r.voice.tts ? 'Đã cấu hình' : 'Chưa có token'],
    [
      'Hội thoại (A2 + A5)',
-     r.chatModel ? 'Đã bật LLM + đối chiếu nền' : 'TF-IDF cục bộ + đối chiếu nền',
+     r.genAi
+       ? 'VNPT GenAI'
+       : r.smartBot
+         ? 'Cục bộ + SmartBot khi chưa rõ'
+         : r.chatModel
+           ? 'Đã bật LLM + đối chiếu nền'
+           : 'TF-IDF cục bộ + đối chiếu nền',
    ],
    ['Kiểm tra khẩn (S2 + A3)', r.modelEnabled ? 'Luật S2 + mô hình A3' : 'Luật S2 song song S4'],
    [
@@ -1004,7 +1013,7 @@ async function monitor() {
    .map(([s, v]) => `<div>${s}<b>${v}</b></div>`)
    .join('')}</div>
  <h3>Tải tại thời điểm đo</h3>
- ${load('Đọc dữ liệu', r.storage.read)}${load('Ghi dữ liệu', r.storage.write)}${load('AI', r.ai)}${load('SmartVoice STT', r.voice.recognition)}${load('SmartVoice TTS', r.voice.speech)}
+ ${load('Đọc dữ liệu', r.storage.read)}${load('Ghi dữ liệu', r.storage.write)}${load('AI', r.ai)}${load('SmartVoice STT', r.voice.recognition)}${load('SmartVoice TTS', r.voice.speech)}${load('Tải âm thanh và ảnh', r.uploads)}${load('Tác vụ VNPT thủ công', r.vnptWork)}
  <p class="hint">Số liệu tính từ khi khởi động. Xuất chuẩn Prometheus tại <b>/metrics</b>.</p>${btn('monitor', 'Đo lại', 'RefreshCw', 'btn wide')}`,
   )
 }
@@ -1090,7 +1099,31 @@ async function run(action, id) {
       toast(out.logNote)
       break
     }
+    case 'summaryDraft': {
+      if (
+        !confirm(
+          'Gửi lời thoại sau xác minh của ca ' +
+            code(n) +
+            ' đến VNPT SmartVoice để tạo bản nháp? CareLoop lọc thông tin nhận dạng nhưng có thể bỏ sót. Chỉ dùng dữ liệu giả lập.',
+        )
+      )
+        break
+      const out = await api('vnpt/smartvoice/summary', { caseId: n, confirmed: true })
+      modal(
+        'Bản nháp VNPT · ' + code(out.caseId),
+        '<p class="hint">Kiểm tra lại với lời thoại gốc. Bản nháp không thay đổi hồ sơ hay phiếu đã đối chiếu.</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">' +
+          esc(out.summary) +
+          '</p>',
+      )
+      break
+    }
     case 'vnpthealth': {
+      if (
+        !confirm(
+          'Kiểm tra TTS, eKYC và tải ảnh đơn giả lập lên dịch vụ tệp của VNPT? Có thể tính vào hạn mức. STT, SmartBot và vnFace chỉ kiểm tra cấu hình.',
+        )
+      )
+        break
       const box = $('#vnpt-health-out')
       if (box) {
         box.hidden = false
@@ -1098,6 +1131,7 @@ async function run(action, id) {
       }
       const out = await api('vnpt/health', {})
       const items = [
+        ['VNPT SmartVoice STT', out.results.smartVoiceStt],
         ['VNPT SmartVoice TTS', out.results.smartVoiceTts],
         ['VNPT eKYC (IDG)', out.results.ekyc],
         ['VNPT SmartReader (IDG)', out.results.smartReader],
@@ -1107,15 +1141,15 @@ async function run(action, id) {
       if (box) {
         box.hidden = false
         box.innerHTML =
-          `<b>Kết quả kiểm tra trực tiếp (${time(out.checkedAt)})</b>` +
+          `<b>Kết quả kiểm tra (${time(out.checkedAt)})</b>` +
           items
             .map(
               ([name, r]) =>
-                `<div class="health-line"><span class="pill ${r.ok ? 'p2' : 'p1'}"><i></i>${r.ok ? 'Sẵn sàng' : esc(r.state)}</span><b>${esc(name)}</b><small>${esc(r.detail)}${r.ms ? ' · ' + r.ms + ' ms' : ''}</small></div>`,
+                `<div class="health-line"><span class="pill ${r.ok ? 'p2' : 'p1'}"><i></i>${r.ok ? (r.state === 'live' ? 'Có phản hồi' : r.state === 'auth_live' ? 'Đã xác thực' : 'Đã cấu hình') : esc(r.state)}</span><b>${esc(name)}</b><small>${esc(r.detail)}${r.ms ? ' · ' + r.ms + ' ms' : ''}</small></div>`,
             )
             .join('')
       }
-      toast('Đã hoàn tất kiểm tra kết nối thật VNPT AI.')
+      toast('Đã cập nhật kết quả kiểm tra VNPT.')
       break
     }
     case 'testtts': {
@@ -1202,7 +1236,7 @@ async function run(action, id) {
         box.hidden = false
         box.innerHTML = `<b>VNPT SmartBot (${out.ms} ms)</b>
           <div>Câu sau khi che G3: <code>${esc(out.redactedText)}</code></div>
-          <div>Phản hồi: <b>${esc(out.reply)}</b></div>`
+          <div>Ý định: ${esc(out.intent || 'Chưa xác định')}</div><div>Phản hồi: <b>${esc(out.reply)}</b></div>`
       }
       toast(`VNPT SmartBot đã phản hồi (${out.ms} ms)`)
       break

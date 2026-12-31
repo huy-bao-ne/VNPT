@@ -4,7 +4,7 @@
 // - Tự động đọc to bằng VNPT SmartVoice TTS (tốc độ chậm 0,9x), có nút "Nghe lại câu hỏi".
 // - Nút "Bấm để nói" bằng micro và nút đỏ lớn "PHÍM 5 · BÁO KHẨN CẤP NGAY" luôn ở vị trí dễ bấm nhất.
 // - Mọi tùy chọn kỹ thuật (chọn hồ sơ mẫu, chọn giọng 3 miền) giấu gọn trong nút "⚙ Chọn người bệnh mẫu".
-import { playVoice } from './voice-client.js'
+import { playVoice, recordVoice } from './voice-client.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -59,6 +59,7 @@ const state = {
 
 let reader = null
 let recognition = null
+let micStatus = ''
 let toastTimer = null
 
 function toast(msg) {
@@ -87,16 +88,18 @@ async function api(path, body) {
 
 function stopAudio() {
   if (recognition) {
-    recognition.abort()
+    const old = recognition
     recognition = null
+    old.abort()
+    micStatus = ''
     state.listening = false
   }
   if (reader) {
     reader.abort?.()
     reader.pause?.()
     reader = null
-    window.speechSynthesis?.cancel()
   }
+  if (state.speaking) window.speechSynthesis?.cancel()
   state.speaking = false
 }
 
@@ -143,7 +146,10 @@ function speakBotTurn(call, force = false) {
   const u = new SpeechSynthesisUtterance(lastBot.text)
   u.lang = 'vi-VN'
   u.rate = state.ttsSpeed
+  reader = u
   u.onend = u.onerror = () => {
+    if (reader !== u) return
+    reader = null
     state.speaking = false
     render()
   }
@@ -265,6 +271,7 @@ async function syncState() {
     const latest = await api('calls/' + initial.id)
     if (ticket !== syncId || initial !== state.call) return
     if (latest.call.phase !== initial.phase || latest.call.turns.length !== initial.turns.length) {
+      stopAudio()
       state.call = latest.call
       if (state.call.phase === 'count') state.call.med = latest.person.med
       speakBotTurn(state.call)
@@ -422,9 +429,14 @@ function render() {
               `<button class="big-btn ${c.tone}" data-act="choice" data-id="${idx}" ${state.busy ? 'disabled' : ''}>${esc(c.label)}</button>`,
           )
           .join('')}
-        <button class="big-btn mic-btn ${state.listening ? 'recording' : ''}" data-act="mic" ${state.busy ? 'disabled' : ''}>
-          ${icon('Mic', 22)} ${state.listening ? 'Đang nghe bác nói… (bấm để dừng)' : 'Bấm để nói'}
+        ${
+          call.phase === 'verify'
+            ? ''
+            : `<button class="big-btn mic-btn ${state.listening ? 'recording' : ''}" data-act="mic" ${state.busy ? 'disabled' : ''}>
+          ${icon('Mic', 22)} ${state.listening ? 'Dừng ghi âm' : 'Bấm để nói'}
         </button>
+        <small role="status">${esc(micStatus || (state.voice.stt ? 'Ghi tối đa 30 giây và gửi giọng nói đến VNPT. CareLoop không lưu bản ghi này.' : 'Dùng nhận dạng giọng nói của trình duyệt.'))} Kiểm tra lời vừa nói trước khi bấm Gửi.</small>`
+        }
       </div>
 
       <button class="big-btn red" data-act="emergency" ${state.busy ? 'disabled' : ''}>
@@ -528,36 +540,60 @@ async function sendTurn(text) {
   }
 }
 
+window.addEventListener('pagehide', stopAudio)
+
 function toggleMic() {
+  const initial = state.call
+  if (!initial || initial.phase === 'verify' || state.busy) return
   if (recognition) {
-    stopAudio()
-    render()
+    recognition.stop()
     return
   }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-  if (!SR) return toast('Trình duyệt chưa hỗ trợ micro — bác cứ bấm các nút lớn ở trên nhé.')
-  const r = new SR()
-  r.lang = 'vi-VN'
-  r.interimResults = false
+  stopAudio()
+  let r
+  const current = () => recognition === r && state.call === initial
+  function finish(text, err) {
+    if (!current()) return
+    recognition = null
+    state.listening = false
+    micStatus = ''
+    render()
+    if (!text) return toast(err || 'Chưa nghe rõ. Bác thử nói lại hoặc gõ chữ nhé.')
+    const input = $('#reply-input')
+    if (!input) return
+    $('.extra-tools').open = true
+    input.value = text
+    input.focus()
+    toast('Bác kiểm tra lại rồi bấm Gửi nhé.')
+  }
+  if (state.voice.stt) {
+    r = recordVoice(
+      (text) => finish(text),
+      (err) => finish('', err),
+      (msg) => {
+        if (!current()) return
+        micStatus = msg
+        render()
+      },
+      { retain: 'no', local: 'no' },
+    )
+  } else {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+    if (!SR) return toast('Trình duyệt chưa hỗ trợ micro. Bác có thể bấm nút hoặc gõ chữ.')
+    r = new SR()
+    r.lang = 'vi-VN'
+    r.interimResults = false
+    r.onresult = (e) => finish(e.results[0]?.[0]?.transcript?.trim())
+    r.onerror = r.onend = () => finish('')
+  }
   recognition = r
   state.listening = true
   render()
-  r.onresult = (e) => {
-    const transcript = e.results[0]?.[0]?.transcript?.trim()
-    stopAudio()
-    if (transcript) sendTurn(transcript).catch((err) => toast(err.message))
+  try {
+    r.start()
+  } catch {
+    finish('', 'Không mở được micro.')
   }
-  r.onerror = () => {
-    stopAudio()
-    toast('Chưa nghe rõ. Bác bấm nút nói lại hoặc bấm các nút trả lời lớn nhé.')
-    render()
-  }
-  r.onend = () => {
-    recognition = null
-    state.listening = false
-    render()
-  }
-  r.start()
 }
 
 $('#quick-dialect')?.addEventListener('click', () => {
@@ -711,7 +747,6 @@ document.addEventListener('submit', async (e) => {
       const input = $('#reply-input')
       const val = input.value.trim()
       if (!val) return
-      input.value = ''
       await sendTurn(val)
     }
   } catch (err) {

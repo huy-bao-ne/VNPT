@@ -22,7 +22,10 @@ async function checked(response) {
   return response
 }
 export function recordVoice(onText, onError, status, recordOptions = {}) {
-  let recorder, stream, timer
+  let recorder,
+    stream,
+    timer,
+    stopRequested = false
   const controller = new AbortController()
   const signal = controller.signal
   function release() {
@@ -30,6 +33,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
     stream?.getTracks().forEach((t) => t.stop())
   }
   function stop() {
+    stopRequested = true
     if (recorder?.state === 'recording') recorder.stop()
     release()
   }
@@ -75,6 +79,11 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         audio: { channelCount: 1, echoCancellation: true },
       })
       if (signal.aborted) return release()
+      if (stopRequested) {
+        release()
+        onError('Chưa ghi âm. Bấm lại để nói.')
+        return
+      }
       recorder = new MediaRecorder(stream)
       const chunks = []
       recorder.ondataavailable = (e) => chunks.push(e.data)
@@ -106,8 +115,12 @@ export function playVoice(target, done, failed, options = {}) {
     player.pause()
     if (url) URL.revokeObjectURL(url)
   }
-  player.onended = done
+  player.onended = () => {
+    if (url) URL.revokeObjectURL(url)
+    if (!controller.signal.aborted) done()
+  }
   player.onerror = () => {
+    if (url) URL.revokeObjectURL(url)
     if (!controller.signal.aborted) failed('Trình duyệt không phát được âm thanh.')
   }
   const payload = {
@@ -133,6 +146,7 @@ export function playVoice(target, done, failed, options = {}) {
       player.src = url
       await player.play()
     } catch (e) {
+      if (url) URL.revokeObjectURL(url)
       if (!controller.signal.aborted) failed(e.message)
     }
   }

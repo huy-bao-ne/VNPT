@@ -12,10 +12,17 @@ CareLoop thay bệnh viện gọi điện hỏi thăm định kỳ bằng tiến
 - **Luồng 1 — Cổng Bệnh viện (`/` · [web/index.html](web/index.html), [web/app.js](web/app.js)):** Dành cho **Bác sĩ trực** (quản trị lâm sàng: duyệt phác đồ C4, hủy khóa ghi âm C3, vận hành VNPT AI) và **Điều dưỡng trực** (tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày).
 - **Luồng 2 — Điện thoại Người bệnh (`/patient` · [web/patient.html](web/patient.html), [web/patient.js](web/patient.js), [web/patient.css](web/patient.css)):** Giao diện điện thoại cỡ chữ lớn cho người cao tuổi, hiển thị **VNPT Voice Brandname**, phát giọng thật **VNPT SmartVoice 3 miền** (`0,9x` chậm rõ), có nút đỏ **Phím 5 · Báo khẩn cấp** và **tự đổ chuông theo thời gian thực** khi Điều dưỡng ở Luồng 1 bấm **Gọi lại xác nhận**.
 
-**Hệ sinh thái VNPT → Cấu hình tích hợp & Trung tâm chạy thử API VNPT thật** hiển thị riêng trạng thái cấu hình và số ngày còn lại của khóa cho **vnFace**, **SmartVoice STT/TTS**, **SmartReader**, **VNPT eKYC** và **VNPT SmartBot**, kèm nút **Kiểm tra kết nối thật VNPT** (`POST /api/vnpt/health`) để gọi trực tiếp máy chủ VNPT AI và đo độ trễ thực tế:
+### Kết nối VNPT Track 1
+
+Màn hình **Hệ sinh thái VNPT** hiển thị cấu hình trên máy chủ. Số ngày còn lại chỉ xuất hiện khi xác định được mốc thời gian. Nút kiểm tra có thể dùng hạn mức TTS, eKYC và dịch vụ tệp SmartReader. Với STT, SmartBot và vnFace, nút này chỉ đọc cấu hình.
+
+- **SmartVoice STT** trên `/patient` nhận giọng nói sau xác minh. Khi có khóa, micro gửi tối đa 30 giây đến VNPT, sau đó cho sửa lời vừa nhận trước khi bấm **Gửi**. Khi thiếu khóa, trình duyệt có thể dùng nhà cung cấp riêng. Luôn có thể gõ chữ.
+- **Tóm tắt bằng VNPT** trong chi tiết ca chỉ gửi lời thoại sau xác minh khi đã kết thúc cuộc gọi và người trực xác nhận. Màn hình hiển thị bản nháp riêng. Phiếu đối chiếu, hồ sơ và HIS không thay đổi.
+- **SmartReader** mặc định dùng OCR trên máy. Nút **Đọc mẫu bằng VNPT** chỉ gửi ảnh gốc do máy chủ chọn từ danh mục đơn giả lập. Kết quả cần đối chiếu trước khi lưu.
 - **VNPT SmartVoice TTS v2** hỗ trợ đầy đủ **6 giọng đọc 3 miền** (`female_north`, `male_north`, `female_central`, `male_central`, `female_south`, `male_south`) và tốc độ `0,9x`–`1,1x` cho người cao tuổi, dùng trực tiếp trong cuộc gọi mô phỏng, đọc lại ca và phòng thử giọng (`POST /api/vnpt/smartvoice/test`).
 - **VNPT eKYC** (`src/vnpt/ekyc.js`, `POST /api/vnpt/ekyc/verify`) gọi trực tiếp `file-service/v1/addFile`, `ai/v1/card/liveness`, `ai/v1/ocr/id`, `ai/v1/face/liveness` và `ai/v1/face/compare` có chữ ký số IDG; luôn che số CCCD và không lưu ảnh giấy tờ thô trong CareLoop.
-- **VNPT SmartBot** (`src/vnpt/smartbot.js`, `POST /api/vnpt/smartbot/test`) luôn chạy cổng che danh tính G3 trước khi gửi câu thoại tới `assistant-stream.vnpt.vn/v1/conversation` (hỗ trợ cả JSON và SSE).
+- **SmartBot** nhận câu đã qua bộ lọc nhận dạng nếu kịch bản cục bộ chưa phân loại được ở bước hỏi thăm và chưa cấu hình GenAI riêng. Mỗi yêu cầu có mã phiên ngẫu nhiên. CareLoop chỉ dùng nhãn cho phép để chọn câu soạn sẵn. Sau 1,7 giây hoặc khi không nhận được nhãn phù hợp, hệ thống tiếp tục theo cấu hình dự phòng. Phím 5 và câu xác minh không qua SmartBot. Phần gửi thử độc lập hiển thị phản hồi cho người trực.
+- [49 câu giả lập thuộc 7 ý định](datasets/smartbot-intents.json) dùng chung cho phân loại cục bộ và chuẩn bị kịch bản. Tạo Bot ID không tự huấn luyện bot. Chỉ dùng dữ liệu giả vì bộ lọc thông tin nhận dạng có thể bỏ sót.
 - [Cách nhập khóa trên Windows](deploy/README.md#khóa-vnface-và-smartvoice).
 
 **Người bệnh → Nhật ký 60 ngày** cho phép nhập cân nặng và giờ ngủ, đối chiếu số đo từ lời kể, xem trung bình hai tuần và lập phiếu theo dõi. Số liệu minh họa nằm trong chế độ riêng. Mỗi tuần cần ít nhất 4 ngày có số đo để so sánh. Mốc cá nhân lấy 21 ngày có số đo kể từ lần đổi thuốc hoặc liều gần nhất. Đây là tính năng minh họa, chưa được thẩm định lâm sàng.
@@ -236,7 +243,7 @@ npm.cmd run test:ui -- --secure
 | `src/dialogue.js`, `src/assistant.js`                              | Xác minh năm sinh, luật khẩn `S2` tách vế, đếm thuốc `A6`, ứ dịch suy tim, khóa vai trò `A2` và kiểm tra nền `A5`                       |
 | `src/safety.js`                                                    | Che danh tính `G3` (khớp lệch âm, giữ 50 tên thuốc/bệnh) và bộ chuyển đổi `A3` theo JSON Schema                                         |
 | `src/cusum.js`, `src/summary.js`                                   | Khóa mốc huyết áp 21 lần đầu, thống kê `S3` CUSUM (`h = 10`), lập và kiểm chứng Phiếu tóm tắt `A4`                                      |
-| `src/voice.js`, `src/vnpt/ecosystem.js`                            | Lớp tích hợp 7 sản phẩm VNPT: SmartVoice STT v3/TTS v2, GenAI, SmartReader OCR, HIS, vnCallbot, Brandname, Cloud S3                     |
+| `src/voice.js`, `src/vnpt/ecosystem.js`                            | Lớp tích hợp 7 sản phẩm VNPT: SmartVoice STT Track 1 hoặc v3, TTS v2, SmartBot, GenAI, SmartReader OCR, HIS, vnCallbot, Brandname, Cloud S3                     |
 | `src/security/`                                                    | `tokens.js` (JWT G2 & gói phiên RAM R1), `emergency-vault.js` (S4 RAM 30p), `audio-vault.js` (D3 AES-256-GCM)                           |
 | `src/clinical/`                                                    | `governance.js` (4 phác đồ C4 & lịch trực), `scheduler.js` (lịch gọi S1 & bài toán đơn vị)                                              |
 | `src/observability/`                                               | `metrics.js` (độ trễ P50/P95, chạy nháp, `/metrics` Prometheus), `benchmark.js` (đo kiểm cục bộ khi được yêu cầu)                        |
@@ -251,7 +258,7 @@ npm.cmd run test:ui -- --secure
 - **Ca trực & Cuộc gọi:** `GET /api/state`, `GET /api/cases/:id`, `POST /api/calls`, `POST /api/calls/:id/turn`, `POST /api/calls/:id/no-answer`, `POST /api/calls/:id/emergency-context`, `POST /api/cases/:id/take`, `POST /api/cases/:id/close`.
 - **Hồ sơ, Lịch gọi & Thiết bị đo:** `GET /api/people/:id`, `GET /api/schedule`, `POST /api/devices/readings`, `GET/POST /api/governance`.
 - **Bảo mật & Kho ghi âm D3:** `POST /api/auth/token`, `GET /api/vault`, `GET /api/audio/:clipId`, `POST /api/audio/:clipId/shred`.
-- **Hệ sinh thái VNPT:** `GET /api/vnpt`, `POST /api/voice/stt`, `POST /api/voice/tts`, `POST /api/vnpt/smartreader/scan`, `POST /api/vnpt/his/pull`, `POST /api/vnpt/his/push-summary`, `POST /api/vnpt/vncallbot/dispatch`.
+- **Hệ sinh thái VNPT:** `GET /api/vnpt`, `POST /api/voice/stt`, `POST /api/voice/tts`, `POST /api/vnpt/smartvoice/summary`, `POST /api/vnpt/smartreader/ocr`, `POST /api/vnpt/smartreader/scan`, `POST /api/vnpt/his/pull`, `POST /api/vnpt/his/push-summary`, `POST /api/vnpt/vncallbot/dispatch`.
 - **Giám sát & Đo kiểm:** `GET /api/status`, `GET /api/benchmark`, `GET /api/datasets`, `GET /metrics` (Prometheus).
 
 Giao diện sử dụng phông chữ Inter (OFL 1.1) và biểu tượng Lucide (ISC/MIT).

@@ -7,6 +7,7 @@
 // 6. VNPT vnCallbot (Tùy chọn giao quay số và chiến dịch gọi nhắc S1)
 // 7. VNPT Cloud Tier III & Object Storage S3 (Hạ tầng GPU + kho ghi âm D3 chủ quyền tại Việt Nam)
 
+import { bytes } from '../voice.js'
 import { normalize } from '../dialogue.js'
 import { createVnptEkyc } from './ekyc.js'
 import { createVnptSmartBot } from './smartbot.js'
@@ -14,16 +15,7 @@ import { createVnptSmartBot } from './smartbot.js'
 import { PRESCRIPTIONS } from '../../datasets/index.js'
 export const PAPER_PRESCRIPTION_SAMPLES = PRESCRIPTIONS
 
-function jwtRemainingDays(rawToken) {
-  const clean = rawToken?.trim().replace(/^Bearer(?:\s+|$)/i, '')
-  if (!clean || clean.split('.').length !== 3) return null
-  try {
-    const payload = JSON.parse(Buffer.from(clean.split('.')[1], 'base64url').toString('utf8'))
-    return typeof payload.remaining_days === 'number' ? payload.remaining_days : null
-  } catch {
-    return null
-  }
-}
+import { tokenDays } from './token-info.js'
 
 const KNOWN_DRUGS = [
   'Amlodipin',
@@ -117,19 +109,14 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       'VNPT_SMARTREADER_ACCESS_TOKEN',
     ),
     ekycTokens: has('VNPT_EKYC_TOKEN_ID', 'VNPT_EKYC_TOKEN_KEY', 'VNPT_EKYC_ACCESS_TOKEN'),
-    ekyc: has(
-      'VNPT_EKYC_URL',
-      'VNPT_EKYC_TOKEN_ID',
-      'VNPT_EKYC_TOKEN_KEY',
-      'VNPT_EKYC_ACCESS_TOKEN',
-    ),
+    ekyc: has('VNPT_EKYC_TOKEN_ID', 'VNPT_EKYC_TOKEN_KEY', 'VNPT_EKYC_ACCESS_TOKEN'),
     smartBotTokens: has(
       'VNPT_SMARTBOT_TOKEN_ID',
       'VNPT_SMARTBOT_TOKEN_KEY',
       'VNPT_SMARTBOT_ACCESS_TOKEN',
     ),
     smartBot: has(
-      'VNPT_SMARTBOT_URL',
+      'VNPT_SMARTBOT_BOT_ID',
       'VNPT_SMARTBOT_TOKEN_ID',
       'VNPT_SMARTBOT_TOKEN_KEY',
       'VNPT_SMARTBOT_ACCESS_TOKEN',
@@ -144,8 +131,8 @@ export function createVnptEcosystem(env = {}, request = fetch) {
 
   function tokenStatus(prefix, urlKey, extraReady = false) {
     const missing = missingOf(prefix)
-    const hasUrl = Boolean(env[urlKey]?.trim()) || extraReady
-    const remainingDays = jwtRemainingDays(env[prefix + 'ACCESS_TOKEN'])
+    const hasUrl = (urlKey && Boolean(env[urlKey]?.trim())) || extraReady
+    const remainingDays = tokenDays(env[prefix + 'ACCESS_TOKEN'])
     const state =
       missing.length === 0
         ? hasUrl
@@ -162,18 +149,21 @@ export function createVnptEcosystem(env = {}, request = fetch) {
 
   function tokenReadiness() {
     return {
-      smartReader: tokenStatus('VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL'),
+      smartReader: {
+        ...tokenStatus('VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL'),
+        imageOcr: config.smartReaderTokens,
+      },
       ekyc: tokenStatus('VNPT_EKYC_', 'VNPT_EKYC_URL', ekycClient.configured),
       smartBot: {
-        ...tokenStatus('VNPT_SMARTBOT_', 'VNPT_SMARTBOT_URL', smartBotClient.hasBotId),
+        ...tokenStatus('VNPT_SMARTBOT_', null, smartBotClient.hasBotId),
         hasBotId: smartBotClient.hasBotId,
       },
-      ttsRemainingDays: jwtRemainingDays(env.VNPT_TTS_ACCESS_TOKEN),
+      genAi: tokenStatus('VNPT_GENAI_', 'VNPT_GENAI_URL'),
     }
   }
 
   // Kiểm tra xác thực thật tới VNPT IDG file-service bằng bộ khóa SmartReader
-  async function pingSmartReader(samplePngBuffer) {
+  async function uploadSample(samplePngBuffer) {
     if (!config.smartReaderTokens)
       throw Object.assign(new Error('Chưa cấu hình đầy đủ 3 khóa VNPT SmartReader.'), {
         status: 503,
@@ -200,9 +190,53 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       ok: true,
       mode: 'vnpt_idg_live',
       ms,
+      hash: json.object.hash,
       storageType: json.object.storageType || 'IDG01',
       logID: json.logID || null,
       ocrUrlConfigured: config.smartReader,
+    }
+  }
+
+  async function pingSmartReader(buffer) {
+    const { hash, ...status } = await uploadSample(buffer)
+    return status
+  }
+
+  async function readSample(buffer) {
+    try {
+      const { hash } = await uploadSample(buffer)
+      const session = crypto.randomUUID().replaceAll('-', '').slice(0, 12).match(/../g).join('-')
+      const res = await request('https://api.idg.vnpt.vn/rpa-service/aidigdoc/v1/ocr/scan', {
+        method: 'POST',
+        redirect: 'error',
+        signal: AbortSignal.timeout(15000),
+        headers: vnptHeaders('VNPT_SMARTREADER_'),
+        body: JSON.stringify({
+          file_hash: hash,
+          file_type: 'image',
+          token: crypto.randomUUID(),
+          client_session: session + '-' + Date.now(),
+          details: false,
+        }),
+      })
+      if (!res.ok) {
+        await res.body?.cancel()
+        throw unavailable('SmartReader OCR')
+      }
+      const json = JSON.parse((await bytes(res, 512 * 1024)).toString())
+      const pages = json.object?.phrases
+      if (json.message !== 'IDG-00000000' || !Array.isArray(pages))
+        throw unavailable('SmartReader OCR')
+      const text = pages
+        .flat()
+        .filter((t) => typeof t === 'string' && t.trim())
+        .join('\n')
+        .trim()
+      if (!text || text.length > 3000) throw unavailable('SmartReader OCR')
+      return { text }
+    } catch (e) {
+      if (e.status) throw e
+      throw unavailable('SmartReader OCR')
     }
   }
 
@@ -417,9 +451,9 @@ export function createVnptEcosystem(env = {}, request = fetch) {
       {
         code: 'VNPT SmartReader',
         layer: 'OCR đơn thuốc & sổ khám giấy',
-        role: 'Trích xuất tên thuốc, liều/ngày, số lượng cấp và ngày tái khám trực tiếp vào A6 & kho D2',
-        connected: config.smartReader,
-        endpoint: endpointLabel(env.VNPT_SMARTREADER_URL, 'VNPT SmartReader OCR API'),
+        role: 'Đọc ảnh đơn mẫu. Nhân viên đối chiếu trước khi cập nhật hồ sơ.',
+        connected: config.smartReaderTokens,
+        endpoint: 'api.idg.vnpt.vn · OCR ảnh mẫu',
         sovereign: 'Chuẩn hóa đơn giấy ngoại trú tiếng Việt',
       },
       {
@@ -464,6 +498,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     invokeGenAi,
     scanPrescription,
     pingSmartReader,
+    readSample,
     pushSummaryToHis,
     pullFromHis,
     dispatchVnCallbotCampaign,

@@ -269,10 +269,10 @@ function connectionPanel(setup, { icon, esc, btn }) {
   const status = {
     configured: 'Đủ cấu hình',
     configured_tokens: 'Đủ 3/3 khóa',
-    live_url: 'Sẵn sàng gọi thật',
+    live_url: 'Đủ cấu hình',
     partial: 'Thiếu một phần',
     missing: 'Chưa có khóa',
-    unavailable: 'Chờ dịch vụ thoại',
+    unavailable: 'Chờ dịch vụ',
   }
   const daysTag = (d) => (typeof d === 'number' ? ` · Còn ${d} ngày` : '')
   function voiceCard(kind, name, symbol, description) {
@@ -281,17 +281,19 @@ function connectionPanel(setup, { icon, esc, btn }) {
     <div class="link-status">${icon(symbol, 21)}<span class="key-state ${state === 'configured' ? 'saved' : ''}">${status[state]}</span></div>
     <h3>SmartVoice · ${kind.toUpperCase()}</h3>
     <p>${name}</p>
-    <small>${state === 'configured' ? (kind === 'tts' ? 'Đủ 3/3 khóa TTS v2 · 6 giọng Bắc/Trung/Nam' + daysTag(remainingDays) + '.' : 'Đủ ba trường cấu hình. Chưa xác minh với VNPT.') : state === 'unavailable' ? 'Chưa nhận được cấu hình từ tiến trình thoại.' : description}</small>
+    <small>${state === 'configured' ? (kind === 'tts' ? 'Đủ 3/3 khóa TTS v2 · 6 giọng Bắc/Trung/Nam' + daysTag(remainingDays) + '.' : (setup.stt.mode === 'track1' ? 'Track 1 · WAV 16 kHz' : 'STT v3') + daysTag(remainingDays) + ' · Chưa xác minh với VNPT.') : state === 'unavailable' ? 'Chưa nhận được cấu hình từ tiến trình thoại.' : description}</small>
     ${kind === 'tts' && state === 'configured' ? `<div style="margin-top:10px">${btn('testtts', 'Nghe thử giọng VNPT thật', 'Volume2', 'btn wide')}</div>` : ''}
     ${missing.length ? `<details><summary>Thiếu ${missing.length}/3 trường</summary>${missing.map((k) => `<code>VNPT_${kind.toUpperCase()}_${esc(k)}</code>`).join('')}<small>Điền vào .env trên máy chủ rồi khởi động lại dịch vụ thoại.</small></details>` : ''}
    </article>`
   }
   function tokenCard(key, title, subtitle, symbol, prefix, urlKey, missingHint, readyNote) {
-    const item = setup[key] || {
-      state: 'missing',
-      missing: ['TOKEN_ID', 'TOKEN_KEY', 'ACCESS_TOKEN'],
-      hasUrl: false,
-    }
+    const item = setup[key]?.imageOcr
+      ? { ...setup[key], state: 'live_url' }
+      : setup[key] || {
+          state: 'missing',
+          missing: ['TOKEN_ID', 'TOKEN_KEY', 'ACCESS_TOKEN'],
+          hasUrl: false,
+        }
     const saved = item.state === 'configured_tokens' || item.state === 'live_url'
     return `<article>
     <div class="link-status">${icon(symbol, 21)}<span class="key-state ${saved ? 'saved' : ''}">${status[item.state]}</span></div>
@@ -306,6 +308,7 @@ function connectionPanel(setup, { icon, esc, btn }) {
      <h2>Cấu hình tích hợp</h2>
      <div class="actions" style="flex-wrap:wrap">
        ${btn('vnpthealth', 'Kiểm tra kết nối thật VNPT', 'Activity', 'btn primary')}
+       <a class="btn" href="https://hackathon.vnptai.io/round-2" target="_blank" rel="noopener noreferrer">Portal Hackathon</a>
        <a class="btn" href="https://console-vnface.vnpt.vn/vi/dashboard" target="_blank" rel="noopener noreferrer">Mở cổng vnFace ${icon('SquareArrowOutUpRight', 15)}</a>
      </div>
    </div>
@@ -321,9 +324,10 @@ function connectionPanel(setup, { icon, esc, btn }) {
    </article>
    ${voiceCard('stt', 'Chuyển giọng nói thành chữ', 'Mic', 'Có thể nhập lời kể bằng bàn phím hoặc micro trình duyệt.')}
    ${voiceCard('tts', 'Đọc lời trợ lý thành tiếng', 'Volume2', 'Có thể dùng giọng đọc của trình duyệt nếu được hỗ trợ.')}
-   ${tokenCard('smartReader', 'VNPT SmartReader', 'OCR đơn thuốc & sổ khám', 'FileText', 'VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL', 'Hiện dùng OCR tiếng Việt cục bộ trên máy chủ.')}
+   ${tokenCard('smartReader', 'VNPT SmartReader', 'OCR đơn thuốc & sổ khám', 'FileText', 'VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL', 'Hiện dùng OCR tiếng Việt cục bộ trên máy chủ.', 'Có thể gửi ảnh mẫu sau khi xác nhận. Ảnh tự chọn chỉ được đọc cục bộ')}
    ${tokenCard('ekyc', 'VNPT eKYC', 'Xác thực danh tính & Liveness', 'UserRoundCheck', 'VNPT_EKYC_', 'VNPT_EKYC_URL', 'Sẵn sàng gắn bước xác thực CCCD nhân sự / người bệnh.', 'Đủ 3/3 khóa · Kết nối trực tiếp api.idg.vnpt.vn (addFile, card/liveness, ocr/id, face/compare)')}
-   ${tokenCard('smartBot', 'VNPT SmartBot', 'Định tuyến kịch bản hội thoại', 'MessageSquareText', 'VNPT_SMARTBOT_', 'VNPT_SMARTBOT_BOT_ID', 'Sẵn sàng kết nối luồng kịch bản hội thoại ngoại trú.', 'Đủ 3/3 khóa và Bot ID · Kết nối assistant-stream.vnpt.vn')}
+   ${tokenCard('smartBot', 'VNPT SmartBot', 'Định tuyến kịch bản hội thoại', 'MessageSquareText', 'VNPT_SMARTBOT_', 'VNPT_SMARTBOT_BOT_ID', 'Cần bộ khóa SmartBot và Bot ID.', setup.smartBot?.routed ? 'Đã cấu hình phân loại câu chưa rõ. Bot cần có ý định phù hợp' : 'Đã cấu hình cổng SmartBot, chưa dùng trong cuộc gọi')}
+   ${tokenCard('genAi', 'VNPT GenAI', 'Phân loại bằng mô hình riêng', 'MessageSquareText', 'VNPT_GENAI_', 'VNPT_GENAI_URL', 'Tùy chọn. SmartBot dùng bộ khóa riêng.', 'Đã cấu hình mô hình phân loại riêng')}
    </div>
    <div class="connection-note">${icon('CircleHelp', 16)}<span>Trạng thái dựa trên cấu hình cục bộ. Bấm “Kiểm tra kết nối thật VNPT” để gọi trực tiếp API và đo độ trễ thực tế.</span></div>
  </section>`
@@ -368,11 +372,11 @@ export function renderVnptPage(ctx, helpers) {
             </label>
             <div class="rx-tools">
               <canvas id="rx-preview" hidden aria-label="Ảnh đơn đang xử lý"></canvas>
-              <div class="rx-controls"><button id="rx-read" type="button" class="btn">Đọc chữ trên ảnh</button><button id="rx-turn" type="button" class="btn">Xoay 90°</button><a class="btn" id="rx-link" download>Tải ảnh mẫu</a></div>
+              <div class="rx-controls"><button id="rx-read" type="button" class="btn">Đọc chữ trên ảnh</button>${ctx.setup.smartReader?.imageOcr ? '<button id="rx-cloud" class="btn" type="button">Đọc mẫu bằng VNPT</button>' : ''}<button id="rx-turn" type="button" class="btn">Xoay 90°</button><a class="btn" id="rx-link" download>Tải ảnh mẫu</a></div>
               <label>Chọn ảnh đơn giả lập khác<input id="rx-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
               <button id="rx-reset" type="button" class="link">Dùng lại đơn mẫu</button>
               <p id="rx-message" role="status"></p>
-              <small>Ảnh được xử lý trên máy. Chưa gửi VNPT. Chỉ dùng dữ liệu giả lập.</small>
+              <small>Ảnh tự chọn chỉ xử lý cục bộ. Chỉ gửi ảnh mẫu có sẵn đến VNPT khi bạn xác nhận.</small>
             </div>
             <label>Văn bản để đối chiếu · Sửa lỗi đọc nếu cần
               <textarea id="sr-text" name="rawText" required maxlength="3000">${esc(ctx.samples[0].rawText)}</textarea>
@@ -442,7 +446,7 @@ export function renderVnptPage(ctx, helpers) {
           <details class="vnpt-lab-block">
             <summary style="cursor:pointer;font-weight:650">VNPT SmartBot · Hội thoại đã che danh tính G3</summary>
             <form id="smartbot-form" class="gov-form" style="margin-top:10px">
-              <label>Bot ID (để trống nếu đã đặt VNPT_SMARTBOT_BOT_ID trong .env)
+              <label>Bot ID ${ctx.setup.smartBot?.hasBotId ? '· Để trống để dùng bot đã cấu hình' : '· Nhập mã từ cài đặt SmartBot'}
                 <input name="botId" maxlength="100" placeholder="Nhập Bot ID tạo trên cổng VNPT SmartBot">
               </label>
               <label>Câu thử nghiệm (tự động che họ tên, SĐT trước khi gửi)
