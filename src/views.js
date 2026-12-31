@@ -13,6 +13,18 @@ import { analyzeReadings, estimateMedication } from './cusum.js'
 import { buildSummary, verifySummary } from './summary.js'
 import { scheduleReader } from './clinical/schedule-reader.js'
 
+// Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
+const CLINICAL_AUDITS = new Set([
+  'close_case',
+  'ingest_vitals',
+  'wellness_create',
+  'wellness_correct',
+  'wellness_request',
+  'offline_prescription_confirm',
+  'vnpt_smartreader_sync',
+])
+const HIDDEN_DETAIL = 'Nội dung lâm sàng chỉ hiển thị cho bác sĩ.'
+
 export function createViews(db) {
   const one = (sql, ...args) => db.prepare(sql).get(...args)
   const all = (sql, ...args) => db.prepare(sql).all(...args)
@@ -226,14 +238,16 @@ export function createViews(db) {
 
   function vault() {
     const clips = all(
-      `SELECT c.*, k.destroyedAt,
-        (SELECT issue FROM cases WHERE cases.id=c.caseId) AS issue
+      `SELECT c.*, k.destroyedAt
        FROM d3_clips c
        LEFT JOIN d3_keys k ON k.clipId=c.clipId
        ORDER BY c.createdAt DESC, c.clipId DESC
        LIMIT 30`,
     )
-    const audits = all('SELECT * FROM audit_log ORDER BY id DESC LIMIT 35')
+    // Trang này dành cho quản trị viên nên giữ dấu vết ai làm gì, ẩn nội dung lâm sàng.
+    const audits = all('SELECT * FROM audit_log ORDER BY id DESC LIMIT 35').map((a) =>
+      CLINICAL_AUDITS.has(a.action) ? { ...a, detail: HIDDEN_DETAIL } : a,
+    )
     const outboxStats = {
       pending: count("outbox WHERE status='pending'"),
       dispatched: count("outbox WHERE status='dispatched'"),
@@ -253,7 +267,9 @@ export function createViews(db) {
   function vnptOverview() {
     const brandRow = one("SELECT value FROM clinical_config WHERE key='voiceBrandname'")
     const facilityRow = one("SELECT value FROM clinical_config WHERE key='facilityName'")
-    const logs = all('SELECT * FROM vnpt_logs ORDER BY id DESC LIMIT 30')
+    const logs = all('SELECT * FROM vnpt_logs ORDER BY id DESC LIMIT 30').map((l) =>
+      l.action === 'ocr_prescription' ? { ...l, detail: HIDDEN_DETAIL } : l,
+    )
     const counts = {
       hisSyncs: count("vnpt_logs WHERE service='VNPT HIS'"),
       smartReaderScans: count("vnpt_logs WHERE action='ocr_prescription'"),
@@ -270,6 +286,29 @@ export function createViews(db) {
       logs,
       counts,
       recentCases,
+    }
+  }
+
+  // Gói giám sát cho quản trị viên: chỉ số tổng hợp, không có tên, lời kể hay mã ca của người bệnh.
+  function systemState() {
+    const full = snapshot({ page: 'home' })
+    const { humanHandoff, ...operations } = full.operations
+    const { aiReview, ...triage } = full.triage
+    return {
+      now: full.now,
+      revision: full.revision,
+      values: full.values,
+      urgent: { total: full.urgent.total, waiting: full.urgent.waiting },
+      triage: { ...triage, aiReview: { pending: aiReview.pending } },
+      operations,
+      voiceBrandname: full.voiceBrandname,
+      systemEvents: all(
+        `SELECT id,at,actor,action,detail FROM audit_log WHERE action IN
+         ('staff_boost','update_oncall_roster','approve_protocol_c4','crypto_shred_c3',
+          'auto_shred_expired_c3','live_health_check','pull_appointments','dispatch_campaign')
+         ORDER BY id DESC LIMIT 6`,
+      ),
+      current: 1,
     }
   }
 
@@ -402,6 +441,9 @@ export function createViews(db) {
       since,
       now - 90000,
     )
+    // Ca mở từ cuộc gọi AI mà bác sĩ chưa kiểm định nhận định.
+    const awaitingReview = `c.status!='closed' AND c.callId IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM events e WHERE e.caseId=c.id AND e.action='ai_review')`
     const triage = {
       outcomes,
       response,
@@ -410,6 +452,14 @@ export function createViews(db) {
       urgentOpen: count("cases WHERE status!='closed' AND priority=0"),
       symptomOpen: count("cases WHERE status!='closed' AND priority=1"),
       routineOpen: count("cases WHERE status!='closed' AND priority=2"),
+      aiReview: {
+        pending: count('cases c WHERE ' + awaitingReview),
+        queue: all(
+          `SELECT c.id,c.issue,c.quote,c.priority,
+          (SELECT name FROM people WHERE people.id=c.person) AS name
+          FROM cases c WHERE ${awaitingReview} ORDER BY c.priority,c.deadline,c.id LIMIT 4`,
+        ),
+      },
     }
     const callbackPhase =
       '(SELECT cl.phase FROM calls cl WHERE cl.parent=c.id ORDER BY cl.id DESC LIMIT 1)'
@@ -483,7 +533,7 @@ export function createViews(db) {
             : ['missed', 'failed', 'case', 'ended'].includes(row.callPhase)
               ? 'Gọi lại chưa xác nhận được kết quả'
               : row.issue === 'Cần tư vấn chuyên môn'
-                ? 'Hỏi vượt quyền AI (đổi liều / chẩn đoán) — cần BS/ĐD tư vấn'
+                ? 'Hỏi vượt quyền AI (đổi liều / chẩn đoán) — cần bác sĩ tư vấn'
                 : row.issue === 'Đề nghị gọi lại'
                   ? 'Bệnh nhân chủ động yêu cầu nói chuyện trực tiếp với phòng khám'
                   : row.detail?.includes('chưa được hỗ trợ')
@@ -515,7 +565,7 @@ export function createViews(db) {
   function state(params) {
     db.exec('BEGIN')
     try {
-      return snapshot(params)
+      return params?.page === 'ops' ? systemState() : snapshot(params)
     } finally {
       db.exec('COMMIT')
     }

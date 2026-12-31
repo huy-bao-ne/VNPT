@@ -19,11 +19,13 @@ VNPT AI Hackathon · Vòng 2 · Track 1 — The Dreamer · Y tế và bệnh vi�
 
 Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, gọi lại và xác nhận bác đã được hỗ trợ?
 
-CareLoop kết nối cuộc hỏi thăm sau khám với công việc của điều dưỡng. Trợ lý hỏi lại khi thông tin chưa rõ, đối chiếu lời kể với hồ sơ mẫu và mở ca khi cần người xử lý. Trên cổng bệnh viện, người trực có thể xem câu nói gốc, nhận ca, ghi cách xử lý và gọi lại. Nếu người bệnh vẫn cần giúp đỡ, ca tiếp tục mở.
+CareLoop kết nối cuộc hỏi thăm sau khám với công việc của bác sĩ. Trợ lý hỏi lại khi thông tin chưa rõ, đối chiếu lời kể với hồ sơ mẫu và mở ca khi cần người xử lý. Trên cổng bác sĩ, người trực có thể xem câu nói gốc, nhận ca, ghi cách xử lý và gọi lại. Nếu người bệnh vẫn cần giúp đỡ, ca tiếp tục mở.
 
-| Người bệnh | Điều dưỡng | Bác sĩ |
+| Người bệnh | Bác sĩ | Quản trị viên |
 | --- | --- | --- |
-| Nhận cuộc gọi, trả lời bằng giọng nói hoặc chữ, gọi lại khi lỡ máy. | Xem ca theo mức ưu tiên và hạn xử lý, đối chiếu thuốc, gọi lại xác nhận. | Xem diễn biến theo thời gian, quản lý phác đồ và quyền xử lý bản ghi. |
+| Nhận cuộc gọi, trả lời bằng giọng nói hoặc chữ, gọi lại khi lỡ máy. | Kiểm định tổng hợp của AI, tiếp nhận ca, đối chiếu thuốc, gọi lại xác nhận và duyệt phác đồ. | Theo dõi quá tải và tài nguyên máy chủ, gọi thêm bác sĩ, quản lý ca trực, kết nối VNPT và khóa ghi âm. |
+
+Mỗi vai có một cổng riêng: `/doctor`, `/admin` và `/patient`. Trang gốc `/` để chọn cổng. Mỗi cổng giữ phiên đăng nhập riêng nên có thể mở cả ba trên một trình duyệt. Quản trị viên chỉ thấy số liệu tổng hợp, không mở được hồ sơ, lời kể hay ca của người bệnh. Quyền từng API nằm trong [bảng phân quyền](src/security/policy.js).
 
 > [!IMPORTANT]
 > Đây là bản thử nghiệm với dữ liệu giả lập, chưa được thẩm định lâm sàng. Phím 5 mở ca khẩn trong ứng dụng. **CareLoop không tự gọi 115.** Kết nối tổng đài hai chiều và việc giao cảnh báo tới người trực ngoài thực tế vẫn cần xác minh.
@@ -39,15 +41,15 @@ npm ci
 npm start
 ```
 
-Mở hai cửa sổ cạnh nhau để quan sát cùng một ca. Bản SQLite trên máy cá nhân cho phép thử với hồ sơ mẫu và câu trả lời có sẵn ngay cả khi chưa có khóa VNPT.
+Mở các cổng cạnh nhau để quan sát cùng một ca. Bản SQLite trên máy cá nhân cho phép thử với hồ sơ mẫu và câu trả lời có sẵn ngay cả khi chưa có khóa VNPT.
 
 | Muốn thử | Cách mở | Địa chỉ |
 | --- | --- | --- |
-| Theo dõi cả hai phía | `npm start` hoặc `CareLoop.cmd` trên Windows | [Cổng bệnh viện](http://127.0.0.1:3210/) · [Điện thoại người bệnh](http://127.0.0.1:3210/patient) |
-| Thử giọng nói trên Windows với dữ liệu riêng | `CareLoop-Web.cmd` | [Cổng bệnh viện](http://127.0.0.1:3215/) · [Điện thoại người bệnh](http://127.0.0.1:3215/patient) |
-| Thử phân quyền, PostgreSQL và hàng đợi Redis | [Cụm Windows hoặc Docker Compose](deploy/README.md) | [Cổng bệnh viện](http://127.0.0.1:3210/) |
+| Theo dõi cả ba cổng | `npm start` hoặc `CareLoop.cmd` trên Windows | [Chọn cổng](http://127.0.0.1:3210/) · [Bác sĩ](http://127.0.0.1:3210/doctor) · [Quản trị viên](http://127.0.0.1:3210/admin) · [Bệnh nhân](http://127.0.0.1:3210/patient) |
+| Thử giọng nói trên Windows với dữ liệu riêng | `CareLoop-Web.cmd` | [Chọn cổng](http://127.0.0.1:3215/) · [Bác sĩ](http://127.0.0.1:3215/doctor) · [Quản trị viên](http://127.0.0.1:3215/admin) · [Bệnh nhân](http://127.0.0.1:3215/patient) |
+| Thử phân quyền, PostgreSQL và hàng đợi Redis | [Cụm Windows hoặc Docker Compose](deploy/README.md) | [Chọn cổng](http://127.0.0.1:3210/) · [Bác sĩ](http://127.0.0.1:3210/doctor) · [Quản trị viên](http://127.0.0.1:3210/admin) · [Bệnh nhân](http://127.0.0.1:3210/patient) |
 
-**Hai cửa sổ phải dùng cùng cổng.** Bản web ở cổng `3215` dùng SQLite riêng và tắt kết nối HIS, vnCallbot. Dừng máy chủ bằng `Ctrl+C` trước khi chạy chế độ khác trên cùng cổng. Trong PowerShell, có thể dùng `npm.cmd` thay cho `npm`.
+**Các cửa sổ phải dùng cùng số cổng trong địa chỉ.** Bản web ở `3215` dùng SQLite riêng và tắt kết nối HIS, vnCallbot. Dừng máy chủ bằng `Ctrl+C` trước khi chạy chế độ khác trên cùng cổng. Trong PowerShell, có thể dùng `npm.cmd` thay cho `npm`.
 
 ## Kịch bản demo
 
@@ -55,9 +57,15 @@ Mở hai cửa sổ cạnh nhau để quan sát cùng một ca. Bản SQLite tr�
 
 1. **Điện thoại người bệnh** · Chọn một hồ sơ mẫu, nhận cuộc gọi hỏi thăm và xác minh bằng năm sinh hiển thị.
 2. **Người bệnh** · Chọn câu về thuốc sắp hết hoặc nhập “Thuốc của bác chỉ còn hai viên”. Trả lời câu hỏi đối chiếu nếu có. Khi hệ thống mở ca, ghi lại mã ca.
-3. **Cổng bệnh viện** · Vào **Tổng quan**, tìm đúng mã ca, xem lời kể và chọn **Tiếp nhận ca**. Ghi lại cách xử lý với dữ liệu mẫu.
-4. **Điều dưỡng** · Chọn **Gọi lại xác nhận**. Quay về điện thoại, nghe máy và xác minh lại.
-5. **Đối chiếu kết quả** · Trả lời “Chưa” để thấy ca vẫn mở. Sau khi xử lý, gọi lại và chọn câu xác nhận đã được hỗ trợ. Kiểm tra lịch sử ở cổng bệnh viện.
+3. **Cổng bác sĩ** · Vào **Tổng quan**, tìm đúng mã ca, xem lời kể và chọn **Tiếp nhận ca**. Ghi lại cách xử lý với dữ liệu mẫu.
+4. **Bác sĩ** · Xem nhận định của AI, chọn **Đồng ý với AI** hoặc **Điều chỉnh**, rồi chọn **Gọi lại xác nhận**. Quay về điện thoại, nghe máy và xác minh lại.
+5. **Đối chiếu kết quả** · Trả lời “Chưa” để thấy ca vẫn mở. Sau khi xử lý, gọi lại và chọn câu xác nhận đã được hỗ trợ. Kiểm tra lịch sử ở cổng bác sĩ.
+
+### Theo dõi quá tải với vai quản trị viên
+
+1. Mở **Cổng quản trị viên** ở `/admin`, có thể đặt cạnh cửa sổ của bác sĩ.
+2. Ở **Giám sát**, so số ca đang mở với ngưỡng tiếp nhận và xem **Việc cần chú ý**.
+3. Chọn **Gọi thêm bác sĩ** để nâng ngưỡng. Thông báo là mô phỏng. Chọn **Về định biên chuẩn** khi hết quá tải.
 
 ### Sáu tình huống nên thử
 
@@ -126,7 +134,7 @@ flowchart TD
   G --> H{"Cần người trực xử lý?"}
   H -->|Không| I["Hỏi thêm hoặc kết thúc"]
   H -->|Có| J["Mở ca theo mức ưu tiên"]
-  D --> K["Hàng đợi điều dưỡng"]
+  D --> K["Hàng đợi bác sĩ"]
   J --> K
   K --> L["Nhận ca và gọi lại xác nhận"]
   L --> M{"Đã được hỗ trợ?"}
@@ -150,7 +158,7 @@ flowchart TD
 
 | Thành phần | Điểm bắt đầu |
 | --- | --- |
-| Giao diện | [Cổng bệnh viện](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) |
+| Giao diện | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) |
 | Máy chủ | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml) |
 | Hội thoại | [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js) |
 | Nghiệp vụ | [Lịch gọi](src/clinical/scheduler.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |

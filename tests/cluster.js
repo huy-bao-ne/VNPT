@@ -22,6 +22,7 @@ url.pathname = '/' + id
 const dir = mkdtempSync(join(tmpdir(), 'cluster-'))
 const children = []
 const password = randomUUID()
+const adminPassword = randomUUID()
 const env = {
   ...process.env,
   PORT: '0',
@@ -30,8 +31,9 @@ const env = {
   CARELOOP_DB: join(dir, 'test.sqlite'),
   CARELOOP_SKIP_ENV: '1',
   CARELOOP_QUEUE_PREFIX: id,
-  CARELOOP_NURSE_PASSWORD: password,
-  CARELOOP_DOCTOR_PASSWORD: randomUUID(),
+  CARELOOP_DOCTOR_PASSWORD: password,
+  CARELOOP_ADMIN_PASSWORD: adminPassword,
+  CARELOOP_PATIENT_PASSWORD: randomUUID(),
   EXTERNAL_ALERTS: '1',
   INTERNAL_KEY: randomUUID(),
 }
@@ -81,13 +83,24 @@ try {
   }
   await api('state', null, 401)
   await api('auth/token', { role: 'doctor' }, 401)
-  token = (await api('auth/token', { role: 'nurse', password })).token
+  await api('auth/token', { role: 'admin', password }, 401)
+  await api('auth/token', { role: 'nurse', password }, 403)
+  const doctor = (await api('auth/token', { role: 'doctor', password })).token
+  const admin = (await api('auth/token', { role: 'admin', password: adminPassword })).token
+  token = admin
   await api('governance', { protocol: { code: 'invalid' } }, 403)
+  await api('schedule', null, 403)
   const st = await api('status')
   assert.equal(st.storage.backend, 'postgres')
   assert.equal(st.queue, 'redis')
+  const ops = await api('state')
+  assert.equal(ops.cases, undefined)
+  assert.equal(typeof ops.operations.shiftCapacity, 'number')
+  await api('governance', { roster: { primaryDoctor: 'Doctor A', backupDoctor: 'Doctor B' } })
+  token = doctor
+  await api('governance', { roster: { primaryDoctor: 'X' } }, 403)
+  await api('status', null, 403)
   await api('state?page=home&q=tran')
-  await api('governance', { roster: { primaryNurse: 'Nurse A', backupNurse: 'Nurse B' } })
   const c = await api('calls', { person: 1 }, 201)
   const say = (text, version) => api('calls/' + c.id + '/turn', { text, version })
   await say('1954', 1)
@@ -97,6 +110,10 @@ try {
   assert.equal((await say('Từ hôm qua', 5)).phase, 'follow')
   const result = await say('Vẫn vậy', 7)
   await api('cases/' + result.caseId + '/take', {})
+  const { person } = (await api('cases/' + result.caseId)).item
+  const { suspectedSign: sign } = (await api('people/' + person)).aiAssessment
+  await api('cases/' + result.caseId + '/ai-review', { verdict: 'agree', sign: 'cũ' }, 409)
+  await api('cases/' + result.caseId + '/ai-review', { verdict: 'agree', sign })
   await api('cases/' + result.caseId + '/close', { note: 'Kết thúc thử nghiệm' })
   const urgent = await api('calls', { person: 2 }, 201)
   const rec = await api('calls', { person: 1 }, 201)
@@ -121,7 +138,28 @@ try {
   await sleep(2100)
   const detail = await api('cases/' + a.caseId)
   assert(detail.events.some((e) => e.action === 'backup'))
-  assert(detail.notifications.some((e) => e.recipient.includes('Nurse B')))
+  assert(detail.notifications.some((e) => e.recipient.includes('Doctor B')))
+  // PostgreSQL từ chối chữ trong cột refId BIGINT, SQLite thì không.
+  const dispatched = await api('cases/' + a.caseId + '/dispatch-115', { note: 'Thử nghiệm' })
+  assert.equal(dispatched.caseId, a.caseId)
+  await api('operations/boost-staff', { addCount: 1 }, 403)
+  token = admin
+  const boosted = await api('operations/boost-staff', { addCount: 1, reason: 'Thử nghiệm' })
+  token = doctor
+  assert.equal(boosted.extraStaffOnDuty, 1)
+  await sleep(2100)
+  const jobs = (
+    await db.query(
+      "SELECT topic,refid,status FROM careloop.outbox WHERE topic IN ('emergency.dispatch_115','ops.staff_boost') ORDER BY id",
+    )
+  ).rows
+  assert.deepEqual(
+    jobs.map((j) => [j.topic, j.refid === null ? null : Number(j.refid), j.status]),
+    [
+      ['emergency.dispatch_115', a.caseId, 'dispatched'],
+      ['ops.staff_boost', null, 'dispatched'],
+    ],
+  )
   const campaign = await api('vnpt/vncallbot/dispatch', {})
   assert.equal(campaign.mode, 'scheduled')
   await sleep(1600)

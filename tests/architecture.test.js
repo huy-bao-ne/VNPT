@@ -1,3 +1,4 @@
+import { buildAiAssessment, summarizeDailyCalls } from '../src/medications.js'
 import { wav as encodeWav } from '../web/voice-client.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -126,7 +127,7 @@ test('Tách kho D1/D2 bằng pseudoId, mã hóa ghi âm D3 AES-256-GCM và hủy
   assert(clip, 'Ca mới phải có đoạn ghi âm mã hóa trong kho D3')
   assert.equal(clip.algorithm, 'AES-256-GCM')
 
-  const wav = s.openAudioClip(clip.clipId, 'ĐD. Minh Anh', 'nurse')
+  const wav = s.openAudioClip(clip.clipId, 'Bác sĩ trực', 'doctor')
   assert.deepEqual(wav, source)
   assert.equal(wav.toString('ascii', 0, 4), 'RIFF')
   assert.equal(wav.toString('ascii', 8, 12), 'WAVE')
@@ -143,7 +144,7 @@ test('Tách kho D1/D2 bằng pseudoId, mã hóa ghi âm D3 AES-256-GCM và hủy
   assert(clip2 && !clip2.destroyedAt)
   const beforeExpiry = s.purgeExpiredAudio(clip2.expiresAt - 1000)
   assert.equal(beforeExpiry.clipIds.includes(clip2.clipId), false)
-  assert.deepEqual(s.openAudioClip(clip2.clipId, 'ĐD. Minh Anh', 'nurse'), source)
+  assert.deepEqual(s.openAudioClip(clip2.clipId, 'Bác sĩ trực', 'doctor'), source)
   const purged = s.purgeExpiredAudio(clip2.expiresAt + 1000)
   assert.equal(purged.purged, 1)
   assert.deepEqual(purged.clipIds, [clip2.clipId])
@@ -152,12 +153,14 @@ test('Tách kho D1/D2 bằng pseudoId, mã hóa ghi âm D3 AES-256-GCM và hủy
 
 test('JWT phân quyền cổng G2, gói phiên RAM R1 và kho liên hệ khẩn S4 tự xóa', () => {
   const tm = createTokenManager('test-secret-key')
-  const nurseJwt = tm.issueRoleToken('Minh Anh', 'nurse')
   const docJwt = tm.issueRoleToken('BS. Bảo', 'doctor')
+  const adminJwt = tm.issueRoleToken('Quản trị', 'admin')
 
-  assert.equal(tm.verifyJwt(nurseJwt, 'cases:write').ok, true)
-  assert.equal(tm.verifyJwt(nurseJwt, 'governance:write').ok, false)
   assert.equal(tm.verifyJwt(docJwt, 'governance:write').ok, true)
+  assert.equal(tm.verifyJwt(docJwt, 'system:manage').ok, false)
+  assert.equal(tm.verifyJwt(adminJwt, 'cases:write').ok, false)
+  assert.equal(tm.verifyJwt(adminJwt, ['cases:write', 'system:manage']).ok, true)
+  assert.throws(() => tm.issueRoleToken('Minh Anh', 'nurse'), /Vai trò/)
 
   let now = 1700000000000
   const s4 = createEmergencyVault(() => now)
@@ -172,7 +175,7 @@ test('JWT phân quyền cổng G2, gói phiên RAM R1 và kho liên hệ khẩn 
   assert.equal(s4.readByToken(tok1), null)
   assert.equal(tm.getCallSession(101), null)
 
-  // Cuộc gọi khẩn -> giữ trong RAM tối đa 30 phút hoặc tới khi điều dưỡng tiếp nhận
+  // Cuộc gọi khẩn -> giữ trong RAM tối đa 30 phút hoặc tới khi bác sĩ tiếp nhận
   const tok2 = s4.stage(102, PROFILES_60[1])
   s4.promoteUrgent(102, 55)
   assert.equal(s4.releaseCall(102), false)
@@ -311,7 +314,7 @@ test('Hồ sơ 4 khung: dược lý thuốc, lịch sử trò chuyện AI theo n
   const dispatched = s.dispatch115(
     out.caseId,
     { note: 'Bệnh nhân 72 tuổi đau ngực khó thở', notifyRelative: true },
-    { sub: 'ĐD. Minh Anh', role: 'nurse' },
+    { sub: 'Bác sĩ trực', role: 'doctor' },
   )
   assert.equal(dispatched.ok, true)
   assert.match(dispatched.dispatchCode, /^CC115-/)
@@ -328,9 +331,60 @@ test('Hồ sơ 4 khung: dược lý thuốc, lịch sử trò chuyện AI theo n
   assert.equal(before.operations.loadSeries.length, 8)
   const boosted = s.requestStaffSupport(
     { addCount: 2, reason: 'Đông bệnh nhân liên hệ cùng lúc' },
-    { sub: 'ĐD. Minh Anh', role: 'nurse' },
+    { sub: 'Bác sĩ trực', role: 'doctor' },
   )
   assert.equal(boosted.extraStaffOnDuty, 2)
   assert.equal(boosted.capacity, 13)
   assert.equal(v.state().operations.shiftCapacity, 13)
+
+  // refId là cột số. PostgreSQL từ chối chữ như “CA-12”, SQLite lại lặng lẽ nhận.
+  const jobs = s.db
+    .prepare(
+      "SELECT topic,refId FROM outbox WHERE topic IN ('emergency.dispatch_115','ops.staff_boost') ORDER BY id",
+    )
+    .all()
+  assert.deepEqual(
+    jobs.map((j) => [j.topic, j.refId]),
+    [
+      ['emergency.dispatch_115', out.caseId],
+      ['ops.staff_boost', null],
+    ],
+  )
+})
+
+test('Tóm tắt cuộc gọi không báo khẩn nhầm câu phủ định hoặc con số thường', () => {
+  const summarize = (text, phase = 'ended', linked = null) =>
+    summarizeDailyCalls(
+      [{ id: 1, phase, created: 0, turns: [{ by: 'user', text }] }],
+      new Map(linked ? [[1, linked]] : []),
+    )[0]
+  const assess = (text) => buildAiAssessment({ callHistory: [summarize(text)] }).level
+
+  const denied = summarize('Bác không đau ngực, cũng không khó thở.', 'done')
+  assert.equal(denied.mood, 'stable')
+  assert.doesNotMatch(denied.aiSummary, /nguy kịch|hàng đợi Khẩn cấp/)
+  for (const text of [
+    'Bác không đau ngực, cũng không khó thở.',
+    'Đêm qua bác ngủ được 5 giờ.',
+    'Bác uống 200 mg mỗi ngày.',
+    'Bác không đau gì ở ngực.',
+  ]) {
+    assert.notEqual(summarize(text).mood, 'urgent', text)
+    assert.notEqual(assess(text), 'urgent', text)
+  }
+
+  for (const text of [
+    'Bác đau ngực và khó thở quá.',
+    'Bác không đau ngực nhưng khó thở.',
+    'Bác đau nhói bên ngực trái.',
+  ]) {
+    assert.equal(summarize(text).mood, 'urgent', text)
+    assert.equal(assess(text), 'urgent', text)
+  }
+  for (const text of ['5', 'Huyết áp 195/100']) assert.equal(summarize(text).mood, 'urgent', text)
+
+  // Chỉ nói đã chuyển hàng đợi khẩn khi thật sự có ca khẩn gắn với cuộc gọi.
+  const urgentCase = { id: 7, priority: 0, issue: 'Khó thở', status: 'new' }
+  assert.match(summarize('Bác khó thở.', 'case', urgentCase).aiSummary, /hàng đợi Khẩn cấp/)
+  assert.doesNotMatch(summarize('Bác khó thở.').aiSummary, /hàng đợi Khẩn cấp/)
 })

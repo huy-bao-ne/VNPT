@@ -9,11 +9,13 @@ let session,
   scheduleBucket = '',
   scheduleQuery = '',
   schedulePersonId = null
-import { recordVoice, playVoice } from './voice-client.js'
+import { clientHeaders, recordVoice, playVoice } from './voice-client.js'
 import {
   renderSchedulePage,
   renderVaultPage,
   renderGovernancePage,
+  renderRosterPage,
+  renderPrescriptionPage,
   renderBenchmarkPage,
   renderVnptPage,
 } from './portal-views.js'
@@ -58,18 +60,58 @@ const phases = {
   pending: 'Chưa được hỗ trợ',
   confirmed: 'Đã xác nhận',
 }
-const clinicalNav = [
-  ['home', 'LayoutDashboard', 'Tổng quan'],
-  ['people', 'Users', 'Người bệnh'],
-  ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
+// Mỗi vai có trang chủ và thực đơn riêng. Máy chủ kiểm lại quyền theo src/security/policy.js.
+const ROLES = {
+  doctor: {
+    name: 'Bác sĩ trực',
+    portal: 'Cổng bác sĩ',
+    label: 'Bác sĩ',
+    initials: 'BS',
+    symbol: 'Stethoscope',
+    work: 'Kiểm định tổng hợp của AI, tiếp nhận ca, gọi lại và hỗ trợ người bệnh.',
+    homeTitle: 'Tổng quan ca trực',
+    group: 'Chăm sóc người bệnh',
+    nav: [
+      ['home', 'LayoutDashboard', 'Tổng quan'],
+      ['people', 'Users', 'Người bệnh'],
+      ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
+      ['rx', 'Pill', 'Đối chiếu đơn thuốc'],
+      ['governance', 'Stethoscope', 'Phác đồ & Câu hỏi AI'],
+    ],
+  },
+  admin: {
+    name: 'Quản trị viên',
+    portal: 'Cổng quản trị viên',
+    label: 'Vận hành hệ thống',
+    initials: 'QT',
+    symbol: 'SlidersHorizontal',
+    work: 'Theo dõi quá tải, gọi thêm bác sĩ, quản lý kết nối VNPT, ghi âm và cấu hình.',
+    homeTitle: 'Giám sát hệ thống',
+    group: 'Vận hành hệ thống',
+    nav: [
+      ['home', 'Activity', 'Giám sát'],
+      ['roster', 'Users', 'Ca trực & Đầu số'],
+      ['vnpt', 'Radio', 'Dịch vụ VNPT AI'],
+      ['vault', 'ShieldCheck', 'Bảo mật & Ghi âm'],
+      ['benchmark', 'ListChecks', 'Dữ liệu & Đo kiểm'],
+    ],
+  },
+}
+// Địa chỉ /doctor hoặc /admin quyết định cổng, mỗi cổng có phiên đăng nhập riêng.
+const PORTAL = location.pathname.startsWith('/admin') ? 'admin' : 'doctor'
+clientHeaders['X-CareLoop-Client'] = PORTAL
+document.body.dataset.portal = PORTAL
+document.title = 'CareLoop · ' + ROLES[PORTAL].portal
+const SUBPAGES = [
+  'schedule',
+  'rx',
+  'governance',
+  'roster',
+  'vnpt',
+  'vault',
+  'datasets',
+  'benchmark',
 ]
-const systemNav = [
-  ['governance', 'Stethoscope', 'Phác đồ & Câu hỏi AI'],
-  ['vnpt', 'Radio', 'Dịch vụ VNPT AI'],
-  ['vault', 'ShieldCheck', 'Bảo mật & Ghi âm'],
-  ['benchmark', 'ListChecks', 'Dữ liệu & Đo kiểm'],
-]
-const nav = [...clinicalNav, ...systemNav]
 let data,
   selected,
   page = 'home',
@@ -88,9 +130,7 @@ let sound = localStorage.sound === 'true',
   ttsSpeed = Number(localStorage.ttsSpeed) || 1,
   seen = Number(localStorage.seen || 0)
 const btn = (a, t, i, cl = 'btn', id = '') =>
-  ['shredclip', 'editproto'].includes(a) && session?.role !== 'doctor'
-    ? '<small>Chỉ bác sĩ được thao tác</small>'
-    : `<button class="${cl}" data-do="${a}" data-id="${id}">${i ? icon(i) : ''}${t}</button>`
+  `<button class="${cl}" data-do="${a}" data-id="${id}">${i ? icon(i) : ''}${t}</button>`
 const ib = (a, i, title, id = '') =>
   `<button class="ib" data-do="${a}" data-id="${id}" aria-label="${title}" title="${title}">${icon(i, 19)}</button>`
 const badge = (c) => `<span class="pill p${c.priority}"><i></i>${priority[c.priority]}</span>`
@@ -124,10 +164,10 @@ async function api(url, body, attempt = 0) {
     body
       ? {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...clientHeaders },
           body: JSON.stringify(body),
         }
-      : {},
+      : { headers: clientHeaders },
   )
   if (r.status === 401 && session && url !== 'auth/token') {
     location.reload()
@@ -172,6 +212,8 @@ async function go(next, tab = 'open', id, range = 'all') {
   }
 }
 function chrome() {
+  const role = ROLES[session.role]
+  const doctor = session.role === 'doctor'
   const total = data.values.at(-1)[1] + data.values.at(-1)[2]
   const isCurrent = (id) =>
     id === 'home'
@@ -189,27 +231,32 @@ function chrome() {
       btn(
         'go',
         label +
-          (id === 'home' ? '<span class="count" aria-hidden="true">' + total + '</span>' : ''),
+          (id === 'home' && doctor
+            ? '<span class="count" aria-hidden="true">' + total + '</span>'
+            : ''),
         i,
         cls + (isCurrent(id) ? ' current' : ''),
         id,
       )
   $('aside').innerHTML =
-    `<div class="brand"><img src="/logo.svg" alt=""><span>CareLoop<small class="vnpt-sub">VNPT AI Healthcare</small></span></div>
+    `<div class="brand"><img src="/logo.svg" alt=""><span>CareLoop<small class="vnpt-sub">${role.portal}</small></span></div>
     <nav>
-      <div class="nav-group">Chăm sóc ngoại trú</div>
-      ${clinicalNav.map(navBtn('nav')).join('')}
-      <a class="nav nav-patient" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall')}Điện thoại người bệnh</a>
-      <div class="nav-group">Quản trị & VNPT AI</div>
-      ${systemNav.map(navBtn('nav nav-sub')).join('')}
+      <div class="nav-group">${role.group}</div>
+      ${role.nav.map(navBtn('nav')).join('')}
+      ${
+        doctor
+          ? `<div class="nav-group">Hỗ trợ người bệnh</div>
+      <a class="nav nav-patient" href="/patient" target="_blank" rel="noopener">${icon('PhoneCall')}Điện thoại người bệnh</a>`
+          : ''
+      }
     </nav>
     <div class="side-bottom">
     <div class="vnpt-live-pill ${data.voice?.tts ? 'ok' : ''}"><i></i><span>${data.voice?.tts ? 'VNPT TTS · Đã cấu hình' : 'Chế độ thử cục bộ'}</span></div>
     <div class="side-footer-links">${btn('help', 'Hướng dẫn', 'CircleHelp', 'nav nav-sub')}${btn('settings', 'Cài đặt', 'Settings', 'nav nav-sub')}</div></div>`
   $('header').innerHTML =
     `<div class="toolbar">${ib('menu', 'PanelLeft', 'Thu gọn hoặc mở menu')}<span class="divider"></span>${icon('Hospital', 19)} Phòng khám Ngoại trú <span class="brandname-pill">Mô phỏng</span></div>
-    <div class="toolbar right">${data.urgent.total ? btn('focus', data.urgent.waiting ? data.urgent.waiting + ' ca khẩn chờ nhận' : data.urgent.total + ' ca khẩn đang xử lý', 'Siren', 'urgent-link' + (data.urgent.waiting ? '' : ' taken'), data.urgent.first) : '<span class="online"><i></i>Đang trực</span>'}<span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>
-    <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">${session.role === 'doctor' ? 'BS' : 'MA'}</span><span>${session.role === 'doctor' ? 'Bác sĩ trực' : 'Minh Anh'}<small>${session.role === 'doctor' ? 'Bác sĩ' : 'Điều dưỡng'}</small></span>${icon('ChevronDown', 16)}</button></div>`
+    <div class="toolbar right">${!doctor ? '<span class="online"><i></i>Đang giám sát</span>' : data.urgent.total ? btn('focus', data.urgent.waiting ? data.urgent.waiting + ' ca khẩn chờ nhận' : data.urgent.total + ' ca khẩn đang xử lý', 'Siren', 'urgent-link' + (data.urgent.waiting ? '' : ' taken'), data.urgent.first) : '<span class="online"><i></i>Đang trực</span>'}${doctor ? `<span class="notify">${ib('bell', 'Bell', 'Thông báo')}${data.events[0]?.id > seen ? '<i></i>' : ''}</span>` : ''}
+    <span class="divider"></span><button class="profile" data-do="profile"><span class="avatar">${role.initials}</span><span>${role.name}<small>${role.label}</small></span>${icon('ChevronDown', 16)}</button></div>`
 }
 function spark(values, k) {
   const low = Math.min(...values),
@@ -270,7 +317,7 @@ function loadLineChart(series, capacity) {
         return (
           `<circle cx="${cx}" cy="${cy}" r="${i === pts.length - 1 ? 4.2 : 3}" fill="${high ? '#dc2626' : '#1d5fd6'}" stroke="#fff" stroke-width="1.4"><title>${esc(p.label)}: ${p.demand} ca cần hỗ trợ</title></circle>` +
           (showLabel
-            ? `<text x="${cx}" y="${H - 7}" text-anchor="middle" fill="${i === pts.length - 1 ? '#0f294d' : '#6b7e9c'}" font-size="9" font-weight="${i === pts.length - 1 ? '650' : '500'}">${esc(p.label)}</text>`
+            ? `<text x="${cx}" y="${H - 7}" text-anchor="${i === pts.length - 1 ? 'end' : 'middle'}" fill="${i === pts.length - 1 ? '#0f294d' : '#6b7e9c'}" font-size="9" font-weight="${i === pts.length - 1 ? '650' : '500'}">${esc(p.label)}</text>`
             : '')
         )
       })
@@ -278,57 +325,26 @@ function loadLineChart(series, capacity) {
   </svg>`
 }
 
-function metrics() {
+// Dòng tình hình chung của ca trực, dùng cho cả hai vai.
+function qualityStrip({ outcomes, response } = {}) {
+  if (!outcomes || !response) return ''
+  const rate = (n, total) =>
+    total ? Math.round((100 * n) / total) + '% (' + n + '/' + total + ')' : 'Chưa có ca'
+  const unclear = outcomes.total - outcomes.confirmed - outcomes.manual
+  return `<section class="card quality-strip" aria-label="Kết quả chăm sóc trong 24 giờ">
+    <div><b>Đóng ca có xác nhận · 24 giờ</b><strong>${rate(outcomes.confirmed, outcomes.total)}</strong>
+    <small>Bác sĩ đóng theo lý do đã ghi · ${outcomes.manual} ca${unclear ? ' · Chưa rõ cách đóng ' + unclear + ' ca' : ''}</small></div>
+    <div><b>Ca khẩn được nhận trong 90 giây · 24 giờ</b><strong>${rate(response.timely, response.total)}</strong>
+    <small>Tính từ lúc mở ca, chỉ gồm ca đã qua 90 giây. Dữ liệu mô phỏng.</small></div>
+    </section>`
+}
+const staffOverloaded = (ops) => ops.currentDemand > ops.shiftCapacity || ops.overdueCases >= 3
+
+// Trang chủ bác sĩ: ca khẩn, nhận định AI chờ kiểm định và người bệnh chờ được gọi lại.
+function doctorHome() {
   const latest = data.values.at(-1)
-  const ops = data.operations || {
-    overdueCases: 0,
-    activeCalls: 0,
-    outboxPending: 0,
-    currentDemand: 0,
-    shiftCapacity: 5,
-    extraStaffOnDuty: 0,
-    totalStaffOnDuty: 1,
-    aiCallBreakdown: { stable: 0, missed: 0, symptom: 0, urgent: 0, total: 0 },
-    loadSeries: [],
-    humanHandoffTotal: 0,
-    humanHandoff: [],
-  }
-  const rt = data.runtime || {}
-  const tr = data.triage || { aiHandled: 0, clinicalOpen: 0, urgentOpen: 0, symptomOpen: 0 }
-  const ch = rt.channels || {}
-  const stt = ch.stt || { active: 0, limit: 6, rejected: 0 }
-  const tts = ch.tts || { active: 0, limit: 4, rejected: 0 }
-  const aiCh = ch.ai || { active: 0, limit: 4, rejected: 0 }
-  const up = ch.upload || { active: 0, limit: 8, rejected: 0 }
-  const totalRejected =
-    (stt.rejected || 0) + (tts.rejected || 0) + (aiCh.rejected || 0) + (up.rejected || 0)
-
-  const demand = ops.currentDemand ?? (latest[1] || 0) + (latest[2] || 0)
-  const capacity = ops.shiftCapacity || 5
-  const isOverloaded = demand > capacity || ops.overdueCases >= 3 || totalRejected > 0
-  const hasWarn = !isOverloaded && (ops.overdueCases > 0 || ops.humanHandoffTotal > 0)
-  const overallBadge = isOverloaded
-    ? {
-        cls: 'overload',
-        text: `Cảnh báo quá tải (${demand}/${capacity} ca · ${ops.overdueCases} quá hạn SLA)`,
-      }
-    : hasWarn
-      ? {
-          cls: 'warn',
-          text: `${ops.overdueCases ? ops.overdueCases + ' ca quá hạn · ' : ''}${ops.humanHandoffTotal} người chờ gặp trực tiếp`,
-        }
-      : {
-          cls: 'ok',
-          text: `Ổn định (${demand}/${capacity} ca · ${ops.totalStaffOnDuty} nhân sự trực)`,
-        }
-
-  const fmtUptime = (sec) => {
-    const s = Math.max(0, Number(sec) || 0)
-    const h = Math.floor(s / 3600)
-    const m = Math.floor((s % 3600) / 60)
-    return h ? `${h}g ${m}p` : `${m}p ${s % 60}s`
-  }
-
+  const ops = data.operations
+  const tr = data.triage
   const cards = [
     [
       'Clock3',
@@ -363,19 +379,15 @@ function metrics() {
       ops.activeCalls ? `${ops.activeCalls} cuộc đang kết nối` : 'Sẵn sàng gọi S1',
     ],
   ]
-
-  const { outcomes, response } = tr
-  const rate = (n, total) =>
-    total ? Math.round((100 * n) / total) + '% (' + n + '/' + total + ')' : 'Chưa có ca'
-  const br = ops.aiCallBreakdown || { stable: 0, missed: 0, symptom: 0, urgent: 0, total: 0 }
-  const brTotal = Math.max(1, br.total || 0)
-  const barItems = [
-    { label: 'Ổn định · AI tự xử lý xong', count: br.stable, cls: 'b-stable' },
-    { label: 'Không nghe máy / Chưa xác minh', count: br.missed, cls: 'b-missed' },
-    { label: 'Có triệu chứng / Cần hỗ trợ', count: br.symptom, cls: 'b-symptom' },
-    { label: 'Có dấu hiệu khẩn cấp', count: br.urgent, cls: 'b-urgent' },
-  ]
-  const stablePct = br.total ? Math.round((br.stable / br.total) * 100) : 0
+  const row = (id, name, note, quote, action, i) => `<div class="handoff-row">
+      <div class="handoff-main">
+        <div class="handoff-who"><b>${esc(name)}</b><span class="mono">${code(id)}</span></div>
+        <small class="handoff-quote">${esc(note)}</small><small class="handoff-quote">“${esc(quote)}”</small>
+      </div>
+      ${btn('focus', action, i, 'btn primary handoff-btn', id)}
+    </div>`
+  const nothing = (text) =>
+    `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>${text}</span></div>`
 
   return `<div id="home-metrics">
     <section class="metrics" aria-label="Tình hình ca trực">
@@ -387,13 +399,8 @@ function metrics() {
         .join('')}
     </section>
     ${
-      outcomes && response
-        ? `<section class="card quality-strip" aria-label="Kết quả chăm sóc trong 24 giờ">
-    <div><b>Đóng ca có xác nhận · 24 giờ</b><strong>${rate(outcomes.confirmed, outcomes.total)}</strong>
-    <small>Nhân viên đóng theo lý do đã ghi · ${outcomes.manual} ca${outcomes.total - outcomes.confirmed - outcomes.manual ? ' · Chưa rõ cách đóng ' + (outcomes.total - outcomes.confirmed - outcomes.manual) + ' ca' : ''}</small></div>
-    <div><b>Ca khẩn được nhận trong 90 giây · 24 giờ</b><strong>${rate(response.timely, response.total)}</strong>
-    <small>Tính từ lúc mở ca, chỉ gồm ca đã qua 90 giây. Dữ liệu mô phỏng.</small></div>
-    </section>`
+      staffOverloaded(ops)
+        ? `<div class="load-notice" role="status">${icon('TriangleAlert', 16)}<span>Ca trực đang vượt ngưỡng: <b>${ops.currentDemand}/${ops.shiftCapacity} ca</b>, ${ops.overdueCases} ca quá hạn. Quản trị viên thấy cảnh báo này và là người gọi thêm bác sĩ.</span></div>`
         : ''
     }
     ${
@@ -412,24 +419,226 @@ function metrics() {
     </section>`
         : ''
     }
-    <section class="card ops-command-board" aria-label="Bảng điều hành toàn hệ thống">
+    <section class="card ops-command-board" aria-label="Việc của bác sĩ">
+      <div class="ops-board-grid">
+        <div class="ops-col ops-health">
+          <div class="ops-col-head">
+            <span>${icon('Stethoscope', 15)} <b>Kiểm định tổng hợp của AI</b></span>
+            <span class="ops-count-pill ${tr.aiReview.pending ? 'has' : ''}">${tr.aiReview.pending} ca chờ kiểm định</span>
+          </div>
+          <p class="ops-col-desc">Đối chiếu nhận định của AI với lời kể gốc, rồi đồng ý hoặc điều chỉnh.</p>
+          <div class="handoff-list">
+            ${
+              tr.aiReview.queue
+                .slice(0, 3)
+                .map((c) =>
+                  row(
+                    c.id,
+                    c.name,
+                    priority[c.priority] + ' · ' + c.issue,
+                    c.quote,
+                    'Kiểm định',
+                    'ClipboardCheck',
+                  ),
+                )
+                .join('') || nothing('Mọi ca đang mở đều đã được bác sĩ kiểm định.')
+            }
+          </div>
+        </div>
+        <div class="ops-col">
+          <div class="ops-col-head">
+            <span>${icon('Headphones', 15)} <b>Người bệnh chờ được hỗ trợ</b></span>
+            <span class="ops-count-pill ${ops.humanHandoffTotal ? 'has' : ''}">${ops.humanHandoffTotal} chờ gọi</span>
+          </div>
+          <p class="ops-col-desc">Người bệnh muốn gặp bác sĩ, hoặc báo sau khi gọi lại là vẫn chưa được giúp.</p>
+          <div class="handoff-list">
+            ${
+              ops.humanHandoff
+                .slice(0, 3)
+                .map((h) =>
+                  row(h.caseId, h.personName, h.reason, h.quote, 'Mở &amp; Gọi', 'PhoneCall'),
+                )
+                .join('') || nothing('Chưa có người bệnh nào chờ nối máy thêm sau AI.')
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+    ${qualityStrip(tr)}
+  </div>`
+}
+
+// Trang chủ quản trị viên: tải tiếp nhận, tài nguyên máy chủ và việc hệ thống cần chú ý.
+function adminHome() {
+  const ops = data.operations
+  const rt = data.runtime
+  const tr = data.triage
+  const demand = ops.currentDemand
+  const capacity = ops.shiftCapacity
+  const overloaded = staffOverloaded(ops)
+  const channels = [
+    ['Đọc dữ liệu', rt.storage.read],
+    ['Ghi dữ liệu', rt.storage.write],
+    ['Xử lý hội thoại AI', rt.channels.ai],
+    ['Nhận dạng giọng nói', rt.channels.stt],
+    ['Giọng đọc', rt.channels.tts],
+    ['Tải âm thanh và ảnh', rt.channels.upload],
+    ['Tác vụ VNPT', rt.channels.vnpt],
+  ].map(([name, v]) => {
+    const active = v.busy ?? v.active ?? 0
+    const limit = v.workers ?? v.limit ?? 1
+    const tone = v.rejected || v.errors ? 'overload' : v.waiting || active >= limit ? 'warn' : 'ok'
+    return { name, active, limit, waiting: v.waiting || 0, rejected: v.rejected || 0, tone }
+  })
+  const rejected = channels.reduce((n, c) => n + c.rejected, 0)
+  const alerts = [
+    demand > capacity && [
+      'overload',
+      `Vượt ngưỡng tiếp nhận: ${demand} ca trên ngưỡng ${capacity} ca.`,
+    ],
+    ops.overdueCases && ['overload', `${ops.overdueCases} ca chưa ai nhận đã quá hạn.`],
+    rt.queue === 'offline' && ['overload', 'Mất kết nối hàng đợi Redis.'],
+    rejected && ['overload', `Máy chủ đã từ chối ${rejected} yêu cầu vì quá tải.`],
+    channels.some((c) => c.tone === 'warn') && [
+      'warn',
+      'Đang chạm giới hạn hoặc có hàng chờ: ' +
+        channels
+          .filter((c) => c.tone === 'warn')
+          .map((c) => c.name)
+          .join(', ') +
+        '.',
+    ],
+    ops.outboxPending > 20 && ['warn', `${ops.outboxPending} thông báo đang chờ gửi.`],
+    (!data.voice.stt || !data.voice.tts) && [
+      'warn',
+      'Chưa cấu hình đủ giọng nói VNPT, đang dùng giọng của trình duyệt.',
+    ],
+  ].filter(Boolean)
+  const worst = alerts.some(([t]) => t === 'overload') ? 'overload' : alerts.length ? 'warn' : 'ok'
+  const latency = rt.telemetry.latencyMs
+  const uptime = Math.max(0, Number(rt.uptimeSec) || 0)
+  const uptimeText =
+    uptime >= 3600
+      ? `${Math.floor(uptime / 3600)} giờ ${Math.floor((uptime % 3600) / 60)} phút`
+      : `${Math.floor(uptime / 60)} phút ${uptime % 60} giây`
+  const cards = [
+    [
+      'Users',
+      'Ca đang mở',
+      `${demand}/${capacity}`,
+      'Số ca / ngưỡng tiếp nhận',
+      demand > capacity ? 'amber' : 'blue',
+    ],
+    [
+      'Clock3',
+      'Quá hạn SLA',
+      ops.overdueCases,
+      'Chưa có bác sĩ nhận',
+      ops.overdueCases ? 'amber' : 'green',
+    ],
+    [
+      'PhoneCall',
+      'Cuộc gọi đang diễn ra',
+      ops.activeCalls,
+      `${data.values.at(-1)[0]} cuộc trong 24 giờ`,
+      'violet',
+    ],
+    [
+      'Timer',
+      'Phản hồi máy chủ',
+      latency.p95 ? `${latency.p95} ms` : '—',
+      latency.p95 ? `P95 · P50 ${latency.p50} ms` : 'Chưa có lượt gọi để đo',
+      'blue',
+    ],
+  ]
+  const br = ops.aiCallBreakdown
+  const brTotal = Math.max(1, br.total || 0)
+  const barItems = [
+    { label: 'Ổn định · AI tự xử lý xong', count: br.stable, cls: 'b-stable' },
+    { label: 'Không nghe máy / Chưa xác minh', count: br.missed, cls: 'b-missed' },
+    { label: 'Có triệu chứng / Cần hỗ trợ', count: br.symptom, cls: 'b-symptom' },
+    { label: 'Có dấu hiệu khẩn cấp', count: br.urgent, cls: 'b-urgent' },
+  ]
+
+  return `<div id="home-metrics">
+    <section class="metrics" aria-label="Chỉ số vận hành">
+      ${cards
+        .map(
+          ([i, label, value, sub, tone]) =>
+            `<div class="card stat static ${tone}"><span>${icon(i, 22)}</span><div>${label}<strong>${esc(value)}</strong><small class="stat-sub">${esc(sub)}</small></div></div>`,
+        )
+        .join('')}
+    </section>
+    <section class="card ops-command-board" aria-label="Bảng giám sát hệ thống">
       <div class="ops-board-head">
         <div class="ops-board-title">
-          <b>${icon('Activity', 18)} Bảng điều hành toàn hệ thống CareLoop × VNPT</b>
-          <small>Chạy liên tục ${fmtUptime(rt.uptimeSec)} · ${ops.totalStaffOnDuty} nhân sự trực (ngưỡng ${capacity} ca) · VNPT ${data.voice?.tts ? 'TTS sẵn sàng' : 'cục bộ'}</small>
+          <b>${icon('Activity', 18)} Bảng giám sát hệ thống CareLoop × VNPT</b>
+          <small>Chạy liên tục ${uptimeText} · ${rt.storage.backend === 'postgres' ? 'PostgreSQL' : 'SQLite'} · Tự cập nhật lúc ${date(data.now, { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</small>
         </div>
         <div class="ops-head-right">
-          <span class="ops-badge ${overallBadge.cls}"><i></i>${esc(overallBadge.text)}</span>
+          <span class="ops-badge ${worst}"><i></i>${worst === 'ok' ? 'Hệ thống ổn định' : worst === 'warn' ? 'Cần theo dõi' : 'Cảnh báo quá tải'}</span>
           ${btn('monitor', 'Chi tiết kỹ thuật', 'SlidersHorizontal', 'btn')}
         </div>
       </div>
-
       <div class="ops-board-grid-3">
         <div class="ops-col ops-col-bars">
           <div class="ops-col-head">
-            <span>${icon('AudioLines', 15)} <b>1 · Tình trạng AI gọi bệnh nhân</b></span>
-            <small>${br.total} lượt tổng</small>
+            <span>${icon('Users', 15)} <b>1 · Tải tiếp nhận &amp; Nhân sự</b></span>
+            <span class="ops-pill ${overloaded ? 'overload' : 'ok'}"><i></i>${overloaded ? 'Quá tải' : 'Trong ngưỡng'}</span>
           </div>
+          ${loadLineChart(ops.loadSeries, capacity)}
+          <div class="load-summary-row">
+            <span>Đang cần xử lý: <b>${demand} ca</b></span>
+            <span>Công suất: <b>${capacity} ca</b> (${ops.totalStaffOnDuty} bác sĩ)</span>
+          </div>
+          <div class="overload-action-box ${overloaded ? 'alert' : 'calm'}">
+            <div class="overload-msg">${icon(overloaded ? 'TriangleAlert' : 'ShieldCheck', 15)} <span>${
+              overloaded
+                ? 'Số ca vượt sức tiếp nhận của ca trực. Cần gọi thêm bác sĩ.'
+                : ops.extraStaffOnDuty
+                  ? `Đang có thêm ${ops.extraStaffOnDuty} bác sĩ tăng cường.`
+                  : 'Số bác sĩ đang trực đáp ứng được lượng ca hiện tại.'
+            }</span></div>
+            <div class="overload-btns">
+              ${btn('boost-staff', 'Gọi thêm bác sĩ', 'Users', overloaded ? 'btn urgent wide' : 'btn', '1')}
+              ${ops.extraStaffOnDuty ? btn('reset-staff', 'Về định biên chuẩn', '', 'link', '0') : ''}
+            </div>
+          </div>
+        </div>
+        <div class="ops-col ops-col-line">
+          <div class="ops-col-head">
+            <span>${icon('SlidersHorizontal', 15)} <b>2 · Tài nguyên máy chủ</b></span>
+            <small>Đang dùng / Tối đa</small>
+          </div>
+          <div class="ops-sys-list">
+            ${channels
+              .map(
+                (c) => `<div class="ops-sys-row">
+                  <div class="ops-sys-top"><b>${c.name}</b><span class="ops-load-tag">${c.active}/${c.limit}</span><span class="ops-pill ${c.tone}"><i></i>${c.tone === 'ok' ? 'Ổn định' : c.tone === 'warn' ? 'Gần đầy' : 'Có lỗi'}</span></div>
+                  <div class="ops-bar"><i class="${c.tone}" style="width:${Math.min(100, Math.round((c.active / c.limit) * 100))}%"></i></div>
+                  ${c.waiting || c.rejected ? `<small>Đang chờ ${c.waiting} · Từ chối ${c.rejected}</small>` : ''}
+                </div>`,
+              )
+              .join('')}
+          </div>
+        </div>
+        <div class="ops-col ops-col-urgent">
+          <div class="ops-col-head">
+            <span>${icon('TriangleAlert', 15)} <b>3 · Việc cần chú ý</b></span>
+            <span class="ops-count-pill ${alerts.length ? 'has' : ''}">${alerts.length}</span>
+          </div>
+          <div class="alert-list">
+            ${
+              alerts
+                .map(
+                  ([tone, text]) =>
+                    `<div class="alert-row ${tone}">${icon('TriangleAlert', 15)}<span>${esc(text)}</span></div>`,
+                )
+                .join('') ||
+              `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>Chưa có cảnh báo nào.</span></div>`
+            }
+          </div>
+          <div class="handoff-subhead">${icon('AudioLines', 14)} Kết quả AI gọi người bệnh · ${br.total} lượt</div>
           <div class="bar-chart">
             ${barItems
               .map((b) => {
@@ -441,87 +650,28 @@ function metrics() {
               })
               .join('')}
           </div>
-          <div class="ops-col-foot">
-            <small>AI tự xử lý ổn định <b>${stablePct}%</b> · Giảm tải gọi tay cho điều dưỡng</small>
-            ${btn('go', 'Lịch gọi S1', 'CalendarClock', 'link', 'schedule')}
-          </div>
+          <div class="ops-col-foot"><small>${tr.aiReview.pending} nhận định AI đang chờ bác sĩ kiểm định</small></div>
         </div>
-
-        <div class="ops-col ops-col-line">
-          <div class="ops-col-head">
-            <span>${icon('Activity', 15)} <b>2 · Biểu đồ tải &amp; Cảnh báo quá tải</b></span>
-            <span class="ops-pill ${isOverloaded ? 'overload' : 'ok'}"><i></i>${isOverloaded ? 'Vượt ngưỡng tải' : 'Trong ngưỡng'}</span>
-          </div>
-          ${loadLineChart(ops.loadSeries, capacity)}
-          <div class="load-summary-row">
-            <span>Đang cần xử lý: <b>${demand} ca</b></span>
-            <span>Công suất: <b>${capacity} ca</b> (${ops.totalStaffOnDuty} NVYT)</span>
-          </div>
-          <div class="overload-action-box ${isOverloaded ? 'alert' : 'calm'}">
-            ${
-              isOverloaded
-                ? `<div class="overload-msg">${icon('TriangleAlert', 15)} <span>Lượng bệnh nhân vượt ngưỡng tiếp nhận — cần báo tăng cường nhân sự trực.</span></div>
-                   <div class="overload-btns">
-                     ${btn('boost-staff', 'Báo tăng cường nhân viên y tế', 'Users', 'btn urgent wide', '1')}
-                   </div>`
-                : `<div class="overload-msg">${icon('ShieldCheck', 15)} <span>${ops.extraStaffOnDuty ? `Đã tăng cường +${ops.extraStaffOnDuty} điều dưỡng dự phòng · Tải đã về ngưỡng an toàn.` : 'Công suất nhân sự hiện tại đang đáp ứng tốt lượng bệnh nhân liên hệ.'}</span></div>
-                   <div class="overload-btns">
-                     ${btn('boost-staff', 'Gọi thêm hỗ trợ ca trực', 'Users', 'btn', '1')}
-                     ${ops.extraStaffOnDuty ? btn('reset-staff', 'Về định biên chuẩn', '', 'link', '0') : ''}
-                   </div>`
-            }
-          </div>
-        </div>
-
-        <div class="ops-col ops-col-urgent">
-          <div class="ops-col-head">
-            <span>${icon('Siren', 15)} <b>3 · Khẩn cấp &amp; Chờ gặp trực tiếp</b></span>
-            <span class="ops-count-pill ${data.urgent.total || ops.humanHandoffTotal ? 'has' : ''}">${data.urgent.total} khẩn · ${ops.humanHandoffTotal} chờ gọi</span>
-          </div>
-          <div class="urgent-mini-grid">
-            <div class="u-mini u-red">
-              <small>Ca khẩn cấp</small>
-              <strong>${data.urgent.total}</strong>
-              ${data.urgent.total ? btn('focus', 'Mở ngay', 'ArrowRight', 'link u-act', data.urgent.first) : '<span>Ổn định</span>'}
-            </div>
-            <div class="u-mini u-amber">
-              <small>Triệu chứng</small>
-              <strong>${tr.symptomOpen || 0}</strong>
-              <span>Cần BS/ĐD</span>
-            </div>
-            <div class="u-mini u-slate">
-              <small>Quá hạn SLA</small>
-              <strong>${ops.overdueCases}</strong>
-              <span>${ops.overdueCases ? 'Cần nhận' : 'Đúng hạn'}</span>
-            </div>
-          </div>
-          <div class="handoff-subhead">${icon('Headphones', 14)} Cần nhân viên tiếp tục hỗ trợ</div>
-          <div class="handoff-list">
-            ${
-              ops.humanHandoff.length
-                ? ops.humanHandoff
-                    .slice(0, 3)
-                    .map(
-                      (h) => `<div class="handoff-row">
-                        <div class="handoff-main">
-                          <div class="handoff-who">
-                            <b>${esc(h.personName)}</b>
-                            <span class="mono">${code(h.caseId)}</span>
-                          </div>
-                          <small class="handoff-quote">${esc(h.reason)}</small><small class="handoff-quote">“${esc(h.quote)}”</small>
-                        </div>
-                        ${btn('focus', 'Mở & Gọi', 'PhoneCall', 'btn primary handoff-btn', h.caseId)}
-                      </div>`,
-                    )
-                    .join('')
-                : `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>Chưa có bệnh nhân nào chờ nối máy thêm sau AI.</span></div>`
-            }
-          </div>
-        </div>
+      </div>
+    </section>
+    ${qualityStrip(tr)}
+    <section class="card system-log" aria-label="Hoạt động hệ thống gần đây">
+      <div class="panel-title"><h2>Hoạt động hệ thống gần đây</h2>${btn('go', 'Nhật ký đầy đủ', 'History', 'link', 'vault')}</div>
+      <div class="detail-body audit-list">
+        ${
+          data.systemEvents
+            .map(
+              (e) =>
+                `<div class="audit-item"><div class="between"><b>${esc(e.actor)}</b><small>${when(e.at)}</small></div><p>${esc(e.detail)}</p></div>`,
+            )
+            .join('') ||
+          '<div class="empty">Chưa có thay đổi nào về ca trực, cấu hình hay kết nối.</div>'
+        }
       </div>
     </section>
   </div>`
 }
+const metrics = () => (session.role === 'admin' ? adminHome() : doctorHome())
 
 function showDetail() {
   if (!selected || !$('#detail')) return
@@ -546,7 +696,7 @@ function renderQueue() {
   const chipLabels = ['Mọi mức', 'Khẩn cấp', 'Triệu chứng · Ưu tiên', 'Lịch hẹn · Thường']
   const tr = data.triage || { aiHandled: 0, clinicalOpen: 0, routineOpen: 0 }
   return `<div class="panels"><section class="card queue">
-    <div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi cần BS &amp; ĐD' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
+    <div class="panel-title"><h2>${page === 'home' ? 'Hàng đợi cần bác sĩ' : 'Danh sách ca'} <span class="count" id="total"></span></h2>
     <button data-do="reset" class="link" hidden>Xóa bộ lọc</button></div>
     <div class="queue-triage-strip">
       <div class="triage-ai-note">
@@ -575,12 +725,12 @@ function render() {
 
   const title =
     page === 'home' || page === 'cases'
-      ? 'Tổng quan ca trực'
+      ? ROLES[session.role].homeTitle
       : ['schedule', 'history'].includes(page)
         ? 'Cuộc gọi AI'
         : ['benchmark', 'datasets'].includes(page)
           ? 'Dữ liệu & Đo kiểm'
-          : nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
+          : ROLES[session.role].nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
   const today = date(Date.now(), {
     weekday: 'long',
     day: '2-digit',
@@ -588,7 +738,7 @@ function render() {
     year: 'numeric',
   })
   const headerHtml = `<div class="heading"><div><h1>${title}</h1><div class="date">${icon('CalendarDays', 16)}${today[0].toUpperCase() + today.slice(1)}</div></div>
-    ${btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary')}</div>`
+    ${session.role === 'doctor' ? btn('simulate', 'Mô phỏng cuộc gọi', 'PhoneOutgoing', 'btn primary') : ''}</div>`
   const callSubTabs = ['schedule', 'history'].includes(page)
     ? `<div class="call-subtabs" role="tablist" aria-label="Chế độ xem cuộc gọi AI">
         ${btn('go', 'Theo từng bệnh nhân', 'Users', 'subtab' + (page === 'schedule' ? ' active' : ''), 'schedule')}
@@ -602,7 +752,11 @@ function render() {
         </div>`
       : ''
 
-  if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
+  if (session.role === 'admin' && page === 'home') {
+    $('main').innerHTML = headerHtml + metrics()
+    return
+  }
+  if (SUBPAGES.includes(page)) {
     const bodyHtml = !subViewData
       ? empty('Đang tải phân hệ…')
       : page === 'datasets'
@@ -618,11 +772,15 @@ function render() {
             ? renderVaultPage(subViewData, viewHelpers)
             : page === 'governance'
               ? renderGovernancePage(subViewData, viewHelpers)
-              : page === 'vnpt'
-                ? renderVnptPage(subViewData, viewHelpers)
-                : renderBenchmarkPage(subViewData, viewHelpers)
+              : page === 'roster'
+                ? renderRosterPage(subViewData, viewHelpers)
+                : page === 'rx'
+                  ? renderPrescriptionPage(subViewData, viewHelpers)
+                  : page === 'vnpt'
+                    ? renderVnptPage(subViewData, viewHelpers)
+                    : renderBenchmarkPage(subViewData, viewHelpers)
     $('main').innerHTML = headerHtml + callSubTabs + bodyHtml
-    if (page === 'vnpt' && subViewData) mountPrescription(subViewData.samples, api)
+    if (page === 'rx' && subViewData) mountPrescription(subViewData.samples, api)
     return
   }
 
@@ -642,7 +800,7 @@ function searchField() {
   return `<label class="search">${icon('Search', 16)}<input type="search" id="query" maxlength="80" placeholder="${['home', 'cases'].includes(page) ? 'Tìm tên, mã ca hoặc vấn đề…' : 'Tìm người bệnh hoặc mã hồ sơ…'}" aria-label="Tìm kiếm"></label>`
 }
 function rows() {
-  if (!['home', 'cases', 'people', 'history'].includes(page)) return
+  if (!['home', 'cases', 'people', 'history'].includes(page) || !$('#rows')) return
   const pages = Math.ceil(data.total / data.limit)
   $('#pager').innerHTML =
     pages > 1
@@ -697,7 +855,7 @@ function rows() {
           urgentList.map(rowHtml).join('')
         : '') +
       (symptomList.length
-        ? `<div class="queue-group-head g-symptom">${icon('Stethoscope', 14)}<span>Báo triệu chứng &amp; thuốc · Cần BS/ĐD</span><b>${symptomList.length}</b></div>` +
+        ? `<div class="queue-group-head g-symptom">${icon('Stethoscope', 14)}<span>Báo triệu chứng &amp; thuốc · Cần bác sĩ</span><b>${symptomList.length}</b></div>` +
           symptomList.map(rowHtml).join('')
         : '') +
       (routineList.length
@@ -745,6 +903,7 @@ function actions(c) {
   )
 }
 let lastCallHistory = []
+let shownAssessment = null
 let selectedDiaryCallId = null
 
 function renderCallDiaryPanel() {
@@ -793,7 +952,7 @@ function renderCallDiaryPanel() {
           : ''
       }
       <div class="between" style="margin-top:8px;gap:8px;flex-wrap:wrap">
-        <small class="hint-inline">Tóm tắt bám sát nguyên văn lời bác nói để điều dưỡng theo dõi diễn biến từng ngày.</small>
+        <small class="hint-inline">Tóm tắt bám sát nguyên văn lời bác nói để bác sĩ theo dõi diễn biến từng ngày.</small>
         ${btn('call', 'Mở toàn bộ hội thoại #' + active.id, 'MessageSquareText', 'link', active.id)}
       </div>
     </div>`
@@ -814,7 +973,7 @@ function detail() {
     ? c.resolution === 'confirm'
       ? 'Người bệnh đã xác nhận'
       : c.resolution === 'manual'
-        ? 'Nhân viên đóng có lý do'
+        ? 'Bác sĩ đóng có lý do'
         : 'Đã đóng'
     : states[c.status]
   const stamp = closed ? when(c.closed) : c.taken ? 'Nhận lúc ' + when(c.taken) : '<b id="due"></b>'
@@ -964,14 +1123,22 @@ async function enrichDetail(c) {
     const assessSlot = $('#live-ai-assessment')
     if (assessSlot && prof?.aiAssessment) {
       const ai = prof.aiAssessment
-      const confirmedEv = tl?.events?.find(
-        (e) =>
-          e.caseId === caseId && e.action === 'support' && e.note?.includes('Xác nhận đánh giá AI'),
-      )
+      shownAssessment = { caseId, sign: ai.suspectedSign }
+      const review = tl?.events?.find((e) => e.caseId === caseId && e.action === 'ai_review')
+      // Cuộc gọi mới có thể làm AI đổi nhận định sau khi bác sĩ đã kiểm định.
+      const current = review?.note.includes(ai.suspectedSign)
+      const reviewState = current
+        ? ['confirmed', '✓ Bác sĩ đã kiểm định']
+        : [
+            esc(ai.level),
+            (review ? 'AI đã đổi nhận định · Cần kiểm định lại' : 'Chờ bác sĩ kiểm định') +
+              ' · ' +
+              esc(ai.levelLabel),
+          ]
       assessSlot.innerHTML = `<section class="ai-assess-card lvl-${esc(ai.level)}">
         <div class="ai-assess-head">
           <span>${icon('Stethoscope', 16)} <b>Đánh giá sơ bộ của AI</b></span>
-          <span class="ai-assess-badge ${confirmedEv ? 'confirmed' : esc(ai.level)}">${confirmedEv ? '✓ Bác sĩ đã xác nhận' : 'Chờ bác sĩ xác nhận · ' + esc(ai.levelLabel)}</span>
+          <span class="ai-assess-badge ${reviewState[0]}">${reviewState[1]}</span>
         </div>
         <div class="ai-assess-sign">${esc(ai.suspectedSign)}</div>
         <p class="ai-assess-trend">${esc(ai.trendNote)}</p>
@@ -979,17 +1146,12 @@ async function enrichDetail(c) {
           ${ai.reasoning.map((r) => `<li>${esc(r)}</li>`).join('')}
         </ul>
         <div class="ai-assess-check"><b>Gợi ý bác sĩ kiểm tra:</b> ${esc(ai.doctorCheck)}</div>
+        ${review ? `<div class="ai-review-note"><b>Kết quả kiểm định · ${when(review.at)}</b><p>${esc(review.note)}</p></div>` : ''}
         <div class="ai-assess-foot">
           <small>${esc(ai.disclaimer)}</small>
           ${
-            c.status !== 'closed' && !confirmedEv
-              ? btn(
-                  'confirm-ai',
-                  'Bác sĩ xác nhận nhận định',
-                  'BadgeCheck',
-                  'btn ai-confirm-btn',
-                  caseId,
-                )
+            c.status !== 'closed'
+              ? `<div class="actions">${current ? '' : btn('ai-agree', 'Đồng ý với AI', 'BadgeCheck', 'btn ai-confirm-btn', caseId)}${btn('ai-adjust', 'Điều chỉnh', 'NotebookText', 'btn', caseId)}</div>`
               : ''
           }
         </div>
@@ -1061,7 +1223,7 @@ async function enrichDetail(c) {
   }
 }
 function deadline() {
-  const c = data.cases.find((c) => c.id === selected)
+  const c = data.cases?.find((c) => c.id === selected)
   if (!$('#due') || !c) return
   const sec = Math.ceil((c.deadline - Date.now()) / 1000)
   $('#due').textContent =
@@ -1093,7 +1255,7 @@ async function timeline(id) {
       .map((e) => `<div><b>${esc(e.note)}</b><small>${when(e.at)}</small></div>`)
       .join('')}</div>
     ${c.callId ? btn('call', 'Xem hội thoại gốc', 'MessageSquareText', 'btn wide', c.callId) : btn('daily', 'Mở nhật ký số đo', 'Activity', 'btn wide', c.person)}
-    ${btn('focus', 'Mở ca trên bảng điều dưỡng', 'ArrowRight', 'link wide', id)}`,
+    ${btn('focus', 'Mở ca trên bảng bác sĩ', 'ArrowRight', 'link wide', id)}`,
   )
 }
 async function profile(id, offset = 0) {
@@ -1565,7 +1727,7 @@ function stopAudio() {
 }
 async function playEncryptedClip(clipId) {
   stopAudio()
-  const r = await fetch('/api/audio/' + encodeURIComponent(clipId))
+  const r = await fetch('/api/audio/' + encodeURIComponent(clipId), { headers: clientHeaders })
   if (!r.ok) throw Error((await r.json()).error)
   const url = URL.createObjectURL(await r.blob())
   const audio = new Audio(url)
@@ -1708,9 +1870,9 @@ async function refresh(partial = false) {
   if (partial && editingSchedule()) return
   if (
     partial &&
-    page === 'vnpt' &&
     ($('#smartreader-form')?.matches('[data-edited="yes"],[data-pending="yes"]') ||
-      $('.connection-panel details[open], .vnpt-lab-block[open]'))
+      $('.connection-panel details[open], .vnpt-lab-block[open]') ||
+      $('#roster-form')?.contains(document.activeElement))
   )
     return
   const ticket = ++seq
@@ -1720,7 +1882,7 @@ async function refresh(partial = false) {
       'state?' + new URLSearchParams({ page: statePage, filter, level, q: query, index, period }),
     ),
   ]
-  if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
+  if (SUBPAGES.includes(page)) {
     jobs.push(
       api(
         page === 'schedule'
@@ -1732,7 +1894,7 @@ async function refresh(partial = false) {
                 personId: schedulePersonId || '',
                 q: scheduleQuery,
               })
-          : page,
+          : { rx: 'vnpt', roster: 'governance' }[page] || page,
       ),
     )
   } else if (page === 'patient-profile' && profileView.id) {
@@ -1749,18 +1911,7 @@ async function refresh(partial = false) {
   }
   if (sub) subViewData = page === 'benchmark' ? { ...sub, report: lastReport } : sub
   index = data.current
-  if (
-    !partial ||
-    [
-      'schedule',
-      'vault',
-      'governance',
-      'vnpt',
-      'datasets',
-      'benchmark',
-      'patient-profile',
-    ].includes(page)
-  ) {
+  if (!partial || [...SUBPAGES, 'patient-profile'].includes(page)) {
     const listTop = page === 'schedule' && partial ? $('.queue .table-wrap')?.scrollTop : 0
     render()
     if (listTop && $('.queue .table-wrap')) $('.queue .table-wrap').scrollTop = listTop
@@ -1860,23 +2011,23 @@ async function run(action, id) {
     case 'boost-staff': {
       const ops = data.operations || {}
       modal(
-        'Báo quá tải & Tăng cường nhân viên y tế',
+        'Gọi thêm bác sĩ cho ca trực',
         `<form id="boost-staff-form" class="gov-form">
           <div class="dispatch-alert">
-            <b>${icon('Users', 18)} Điều phối tăng cường nhân sự cho ca trực</b>
-            <p>Hiện có <b>${ops.currentDemand ?? 0} ca</b> cần xử lý (ngưỡng hiện tại: <b>${ops.shiftCapacity ?? 5} ca</b> · ${ops.totalStaffOnDuty ?? 1} nhân sự trực). Hệ thống sẽ gửi thông báo ngay tới Điều dưỡng dự phòng &amp; Bác sĩ trưởng ca trực, ghi vào Outbox S6 và nâng ngưỡng tiếp nhận.</p>
+            <b>${icon('Users', 18)} Tăng cường bác sĩ</b>
+            <p>Hiện có <b>${ops.currentDemand ?? 0} ca</b> cần xử lý (ngưỡng hiện tại: <b>${ops.shiftCapacity ?? 5} ca</b> · ${ops.totalStaffOnDuty ?? 1} bác sĩ trực). Hệ thống ghi thông báo mô phỏng tới bác sĩ dự phòng và bác sĩ trực chính, rồi nâng ngưỡng tiếp nhận.</p>
           </div>
-          <label>Số lượng nhân viên y tế cần tăng cường
+          <label>Số bác sĩ cần thêm
             <select name="addCount">
-              <option value="1" selected>+1 Điều dưỡng dự phòng (nâng công suất thêm +4 ca)</option>
-              <option value="2">+2 Điều dưỡng / Bác sĩ hỗ trợ (nâng công suất thêm +8 ca)</option>
+              <option value="1" selected>+1 bác sĩ (nâng công suất thêm 4 ca)</option>
+              <option value="2">+2 bác sĩ (nâng công suất thêm 8 ca)</option>
             </select>
           </label>
-          <label>Lý do / Ghi chú gửi trưởng ca trực
-            <textarea name="reason" rows="3" maxlength="240">Lượng bệnh nhân liên hệ tăng cao (${ops.currentDemand ?? 0} ca mở, ${ops.overdueCases ?? 0} ca quá hạn SLA), đề nghị tăng cường điều dưỡng dự phòng hỗ trợ gọi lại ngay.</textarea>
+          <label>Lý do gửi kèm
+            <textarea name="reason" rows="3" maxlength="240">Lượng bệnh nhân liên hệ tăng cao (${ops.currentDemand ?? 0} ca mở, ${ops.overdueCases ?? 0} ca quá hạn SLA), đề nghị bác sĩ dự phòng vào hỗ trợ.</textarea>
           </label>
           <div class="actions">
-            <button type="submit" class="btn urgent wide">${icon('Users', 17)} Gửi yêu cầu tăng cường nhân sự ngay</button>
+            <button type="submit" class="btn urgent wide">${icon('Users', 17)} Gửi yêu cầu</button>
           </div>
         </form>`,
       )
@@ -1890,7 +2041,7 @@ async function run(action, id) {
       dialog.close()
       await refresh()
       toast(
-        `Đã báo tăng cường +${addCount} nhân sự tới ${out.notified} · Công suất nâng lên ${out.capacity} ca`,
+        `Đã báo thêm ${addCount} bác sĩ tới ${out.notified} · Công suất nâng lên ${out.capacity} ca`,
       )
       break
     }
@@ -1900,25 +2051,40 @@ async function run(action, id) {
         reason: 'Đưa ca trực về định biên chuẩn.',
       })
       await refresh()
-      toast('Đã đưa ca trực về định biên chuẩn (1 nhân sự · ngưỡng 5 ca).')
+      toast('Đã đưa ca trực về định biên chuẩn (1 bác sĩ · ngưỡng 5 ca).')
       break
     }
     case 'pickday':
       selectedDiaryCallId = selectedDiaryCallId === n ? null : n
       renderCallDiaryPanel()
       break
-    case 'confirm-ai': {
-      const c = data.cases.find((x) => x.id === n)
-      if (!c || c.status === 'closed') break
-      if (c.status === 'new') await api('cases/' + n + '/take', {})
-      const signText = $('.ai-assess-sign')?.textContent?.trim() || 'nhận định sơ bộ'
-      await api('cases/' + n + '/note', {
-        note: 'Xác nhận đánh giá AI: ' + signText.slice(0, 380),
-      })
+    case 'ai-agree':
+      if (shownAssessment?.caseId !== n) break
+      await api('cases/' + n + '/ai-review', { verdict: 'agree', sign: shownAssessment.sign })
       await refresh()
-      toast('Đã lưu xác nhận đánh giá AI vào hồ sơ ca ' + code(n))
+      toast('Đã lưu kết quả kiểm định ' + code(n))
       break
-    }
+    case 'ai-adjust':
+      if (shownAssessment?.caseId !== n) break
+      modal(
+        'Điều chỉnh nhận định của AI · ' + code(n),
+        `<form id="ai-review-form" data-id="${n}"><p class="hint">AI ghi: <b>${esc(shownAssessment.sign)}</b></p>
+        <label>Nhận định của bác sĩ
+        <textarea required minlength="8" maxlength="500" placeholder="Ví dụ: Nghĩ nhiều tới phù do thuốc, chưa thấy dấu hiệu suy tim."></textarea></label>
+        <p class="hint">Hồ sơ giữ cả hai nhận định. Mức ưu tiên của ca không đổi.</p>
+        <button class="btn primary wide">Lưu kết quả kiểm định</button></form>`,
+      )
+      break
+    case 'save-ai-review':
+      await api('cases/' + n + '/ai-review', {
+        verdict: 'adjust',
+        sign: shownAssessment.sign,
+        note: $('#ai-review-form textarea').value,
+      })
+      dialog.close()
+      await refresh()
+      toast('Đã lưu kết quả kiểm định ' + code(n))
+      break
     case 'dispatch115': {
       const c = data.cases.find((x) => x.id === n)
       if (!c) break
@@ -1944,7 +2110,7 @@ async function run(action, id) {
           ${
             p.relative && p.relativeName
               ? `<label class="toggle"><input type="checkbox" name="notifyRelative" checked> Báo đồng thời cho người thân (${esc(p.relativeName)}) theo cờ đồng ý S6</label>`
-              : '<p class="hint">Người bệnh chưa đăng ký đồng ý báo người thân — chỉ điều phối đội cấp cứu 115 & điều dưỡng trực.</p>'
+              : '<p class="hint">Người bệnh chưa đăng ký đồng ý báo người thân — chỉ điều phối đội cấp cứu 115 và bác sĩ trực.</p>'
           }
           <div class="actions" style="margin-top:10px">
             <button type="submit" class="btn urgent wide">${icon('Siren', 17)} Xác nhận điều phối xe 115 (mô phỏng)</button>
@@ -1991,7 +2157,7 @@ async function run(action, id) {
     }
     case 'logout':
       await api('logout', {})
-      location.reload()
+      location.href = '/'
       break
     case 'menu':
       document.body.classList.toggle(innerWidth <= 980 ? 'show-menu' : 'collapsed')
@@ -2097,7 +2263,7 @@ async function run(action, id) {
       toast('Đang gọi VNPT SmartVoice TTS…')
       const r = await fetch('/api/vnpt/smartvoice/test', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...clientHeaders },
         body: JSON.stringify({ region, speed, text }),
       })
       if (!r.ok) {
@@ -2561,34 +2727,18 @@ async function run(action, id) {
           .join(''),
       )
       break
-    case 'switchrole':
-      await api('auth/token', { role: id })
-      location.reload()
-      break
-    case 'profile':
+    case 'profile': {
+      const other = PORTAL === 'doctor' ? 'admin' : 'doctor'
       modal(
-        'Chuyển vai trò & luồng sử dụng',
-        `<h3>${session.role === 'doctor' ? 'Bác sĩ trực (Quản trị)' : 'Điều dưỡng Minh Anh'}</h3><p>Phòng khám Ngoại trú · Đang trực</p>` +
-          btn('mine', 'Xem các ca đang xử lý', 'Inbox', 'btn wide') +
-          (session.localDemo
-            ? btn(
-                'switchrole',
-                session.role === 'doctor'
-                  ? 'Chuyển sang Điều dưỡng trực'
-                  : 'Chuyển sang Bác sĩ trực (Quản trị)',
-                'UserRoundCheck',
-                'btn primary wide',
-                session.role === 'doctor' ? 'nurse' : 'doctor',
-              )
-            : '') +
-          `<a class="btn wide" href="/patient" target="_blank" rel="noopener" style="margin-top:8px">${icon('PhoneCall')} Mở Luồng 2 · Điện thoại Người bệnh</a>` +
-          (session.secure
-            ? btn('logout', 'Đăng xuất', '', 'link wide')
-            : session.localDemo
-              ? btn('logout', 'Quay lại chọn luồng', '', 'link wide')
-              : ''),
+        ROLES[PORTAL].portal,
+        `<h3>${ROLES[PORTAL].name}</h3><p>${ROLES[PORTAL].work}</p>` +
+          (PORTAL === 'doctor' ? btn('mine', 'Xem các ca đang xử lý', 'Inbox', 'btn wide') : '') +
+          `<a class="btn wide" href="/${other}" target="_blank" rel="noopener" style="margin-top:8px">${icon(ROLES[other].symbol)} Mở ${ROLES[other].portal.toLowerCase()}</a>
+          <a class="btn wide" href="/patient" target="_blank" rel="noopener" style="margin-top:8px">${icon('PhoneCall')} Mở cổng bệnh nhân</a>` +
+          btn('logout', session.secure ? 'Đăng xuất' : 'Về trang chọn cổng', '', 'link wide'),
       )
       break
+    }
     case 'mine':
       dialog.close()
       await go('cases', 'taken')
@@ -2604,13 +2754,27 @@ async function run(action, id) {
     case 'help':
       modal(
         'Dùng thử CareLoop',
-        `<ol><li><b>Tổng quan & Quản lý ca:</b> Mô phỏng cuộc gọi, xem <b>Phiếu tóm tắt A4</b> dẫn từng câu gốc, tiếp nhận và gọi lại xác nhận trước khi đóng ca.</li>
-      <li><b>Người bệnh (60 hồ sơ):</b> Xem tách kho <b>D1 / D2 (pseudoId)</b>, biểu đồ huyết áp + <b>CUSUM (h=10)</b>, ước tính thuốc <b>A6</b> và gửi thử số đo từ đồng hồ thông minh qua cổng <b>G2</b>.</li>
-      <li><b>Nhật ký 60 ngày</b> nằm trong từng hồ sơ. Lưu số đo cân nặng hoặc giờ ngủ, đối chiếu theo tuần và tạo ca khi cần.</li>
-      <li><b>Đọc đơn cục bộ</b> trong Hệ sinh thái VNPT. Chọn ảnh mẫu, đọc chữ và xác nhận sau khi đã đối chiếu.</li>
-      <li><b>Lịch gọi S1:</b> Xem hàng đợi gọi định kỳ (2 cuộc/tuần vs 1 cuộc/tuần), 4 bậc gọi nhỡ S1 và hộp thư thông báo <b>Outbox / S6</b>.</li>
-      <li><b>Kho D1–D3 & Khóa:</b> Giải mã nghe tệp ghi âm <b>AES-256-GCM</b>, thử <b>Hủy khóa C3</b> và kiểm tra nhật ký kiểm toán <b>G2/R1</b>.</li>
-      <li><b>Phác đồ C4 & Đo kiểm:</b> Duyệt phiên bản ngưỡng lâm sàng, cập nhật lịch trực/Voice Brandname và chạy bộ kiểm định <b>450 câu thử 3 miền</b>.</li></ol>
+        `<ol>${(session.role === 'doctor'
+          ? [
+              '<b>Tổng quan:</b> Mô phỏng cuộc gọi, tiếp nhận ca, gọi lại xác nhận trước khi đóng.',
+              '<b>Kiểm định tổng hợp của AI:</b> Mở ca, so nhận định của AI với <b>Phiếu tóm tắt A4</b> và lời kể gốc, rồi đồng ý hoặc điều chỉnh.',
+              '<b>Người bệnh:</b> Xem hồ sơ, biểu đồ huyết áp, ước tính thuốc và nhật ký 60 ngày.',
+              '<b>Cuộc gọi AI:</b> Xem lịch gọi định kỳ, 4 bậc gọi nhỡ S1 và xếp lịch gọi.',
+              '<b>Đối chiếu đơn thuốc:</b> Chọn ảnh mẫu, đọc chữ và xác nhận sau khi đã đối chiếu.',
+              '<b>Phác đồ:</b> Duyệt ngưỡng cảnh báo và bộ câu hỏi AI dùng khi gọi.',
+            ]
+          : [
+              '<b>Giám sát:</b> Xem tải tiếp nhận, tài nguyên máy chủ và các cảnh báo. Trang tự cập nhật khoảng 10 giây một lần.',
+              '<b>Quá tải:</b> Bấm <b>Gọi thêm bác sĩ</b> để nâng ngưỡng tiếp nhận, hoặc đưa ca trực về định biên chuẩn.',
+              '<b>Ca trực & Đầu số:</b> Đặt bác sĩ trực chính, bác sĩ dự phòng và tên hiển thị cuộc gọi.',
+              '<b>Dịch vụ VNPT AI:</b> Kiểm tra khóa, thử từng dịch vụ và xem nhật ký kết nối.',
+              '<b>Bảo mật & Ghi âm:</b> Hủy khóa ghi âm và xem nhật ký ai đã làm gì.',
+              '<b>Dữ liệu & Đo kiểm:</b> Chạy bộ 450 câu thử 3 miền và xem kho dữ liệu.',
+              'Quản trị viên không xem được hồ sơ, lời kể hay ca của người bệnh.',
+            ]
+        )
+          .map((line) => '<li>' + line + '</li>')
+          .join('')}</ol>
       <p class="hint">Chỉ dùng dữ liệu giả. Hệ thống không cung cấp dịch vụ cấp cứu thật.</p>`,
       )
       break
@@ -2640,6 +2804,7 @@ document.addEventListener('submit', (e) => {
   if (['login', 'dataset-search'].includes(e.target.id)) return
   if (e.target.id === 'schedule-search') return dispatch('sched-find', '')
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
+  if (e.target.id === 'ai-review-form') return dispatch('save-ai-review', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')
     return dispatch('confirm-dispatch115', e.target.dataset.id)
   if (e.target.id === 'boost-staff-form') return dispatch('confirm-boost-staff', '')
@@ -2706,63 +2871,29 @@ dialog.addEventListener('close', () => {
 window.speechSynthesis?.getVoices()
 async function signIn() {
   const current = await api('session')
-  if (current.role) return current
-  if (!current.secure && !current.localDemo) {
-    await api('auth/token', { role: 'nurse' })
-    return { ...current, role: 'nurse' }
-  }
-  if (current.localDemo) {
-    return new Promise((resolve) => {
-      modal(
-        'Bạn muốn vào vai nào?',
-        `<p class="sub">CareLoop × VNPT · Chỉ dùng hồ sơ mẫu. Bản mô phỏng không gọi cấp cứu thật.</p>
-        <div class="flow-picker">
-          <button type="button" class="flow-card" data-pick-role="doctor">
-            <span>${icon('Stethoscope', 22)}</span>
-            <div><b>Bác sĩ trực</b><small>Toàn quyền: duyệt phác đồ C4, hủy khóa ghi âm C3, kiểm thử API VNPT thật.</small></div>
-          </button>
-          <button type="button" class="flow-card" data-pick-role="nurse">
-            <span>${icon('UserRoundCheck', 22)}</span>
-            <div><b>Điều dưỡng trực</b><small>Tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày.</small></div>
-          </button>
-          <a class="flow-card" href="/patient">
-            <span>${icon('PhoneCall', 22)}</span>
-            <div><b>Điện thoại người bệnh</b><small>Màn hình điện thoại chữ lớn: VNPT SmartVoice 3 miền, Phím 5 báo khẩn, tự đổ chuông khi điều dưỡng gọi lại.</small></div>
-          </a>
-        </div>`,
-      )
-      dialog.querySelector('[data-do=dismiss]')?.remove()
-      dialog.oncancel = (e) => e.preventDefault()
-      dialog.querySelectorAll('[data-pick-role]').forEach((b) => {
-        b.onclick = async () => {
-          try {
-            const result = await api('auth/token', { role: b.dataset.pickRole })
-            dialog.oncancel = null
-            dialog.close()
-            resolve({ ...current, role: result.role })
-          } catch (err) {
-            toast(err.message)
-          }
-        }
-      })
-    })
+  if (current.role === PORTAL) return current
+  // Bản thử trên máy cá nhân không cần mật khẩu, mở địa chỉ nào là vào cổng đó.
+  if (!current.secure) {
+    await api('auth/token', { role: PORTAL })
+    return { ...current, role: PORTAL }
   }
   return new Promise((resolve) => {
     modal(
-      'Đăng nhập CareLoop · Luồng 1 (Bệnh viện)',
-      `<form id="login"><label>Vai trò<select name="role"><option value="nurse">Điều dưỡng</option><option value="doctor">Bác sĩ</option></select></label>
-  <label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" class="wide"></label><button class="btn primary wide">Đăng nhập</button></form>
-  <p class="hint" style="margin-top:14px">Muốn thử vai trò khách hàng / người cao tuổi? <a href="/patient" target="_blank" rel="noopener">Mở Luồng 2 · Điện thoại Người bệnh (/patient) ↗</a></p>`,
+      'Đăng nhập · ' + ROLES[PORTAL].portal,
+      `<p class="sub">${ROLES[PORTAL].work}</p>
+  <form id="login"><label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" class="wide"></label><button class="btn primary wide">Đăng nhập</button></form>
+  <p class="hint" style="margin-top:14px"><a href="/">Về trang chọn cổng</a></p>`,
     )
     dialog.querySelector('[data-do=dismiss]').remove()
     dialog.oncancel = (e) => e.preventDefault()
     $('#login').onsubmit = async (e) => {
       e.preventDefault()
       try {
-        const result = await api('auth/token', Object.fromEntries(new FormData(e.currentTarget)))
+        const { password } = Object.fromEntries(new FormData(e.currentTarget))
+        await api('auth/token', { role: PORTAL, password })
         dialog.oncancel = null
         dialog.close()
-        resolve({ ...current, role: result.role })
+        resolve({ ...current, role: PORTAL })
       } catch (err) {
         toast(err.message)
       }
@@ -2781,7 +2912,8 @@ try {
         !busy &&
         !dialog.open &&
         !reader &&
-        (next.revision !== data.revision || Date.now() - data.now > 60000)
+        (next.revision !== data.revision ||
+          Date.now() - data.now > (session.role === 'admin' ? 10000 : 60000))
       )
         await refresh(true)
     } catch {

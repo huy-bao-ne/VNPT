@@ -4,7 +4,7 @@ import { createHmac, createHash, randomBytes, timingSafeEqual } from 'node:crypt
 // kèm gói phiên tối thiểu trong RAM cho ứng dụng gọi (không cho phép G3/A2 truy vấn kho D1).
 
 export const ROLE_SCOPES = {
-  nurse: ['cases:read', 'cases:write', 'records:clinical', 'audio:decrypt', 'schedule:manage'],
+  // Bác sĩ: hồ sơ, ca và kiểm định tổng hợp của AI.
   doctor: [
     'cases:read',
     'cases:write',
@@ -12,8 +12,13 @@ export const ROLE_SCOPES = {
     'identity:read',
     'audio:decrypt',
     'schedule:manage',
+    'clinical:review',
     'governance:write',
   ],
+  // Quản trị viên: giám sát và vận hành, không đọc hồ sơ hay xử lý ca.
+  admin: ['system:read', 'system:manage'],
+  // Người bệnh: chỉ các thao tác trên màn hình điện thoại.
+  patient: ['patient:call'],
   call_agent: ['call:session'],
   device_gateway: ['device:ingest'],
 }
@@ -44,6 +49,7 @@ export function createTokenManager(secret = randomBytes(32)) {
     return `${header}.${body}.${sig}`
   }
 
+  // requiredScope là một quyền, hoặc danh sách quyền mà phiên chỉ cần có một.
   function verifyJwt(token, requiredScope = null) {
     try {
       if (typeof token !== 'string') throw Error('missing')
@@ -60,7 +66,8 @@ export function createTokenManager(secret = randomBytes(32)) {
         claims.exp <= Math.floor(Date.now() / 1000)
       )
         throw Error('expired')
-      if (requiredScope && !claims.scopes?.includes(requiredScope)) throw Error('forbidden')
+      if (requiredScope && ![requiredScope].flat().some((s) => claims.scopes?.includes(s)))
+        throw Error('forbidden')
       verified++
       return { ok: true, claims }
     } catch (e) {
@@ -69,8 +76,9 @@ export function createTokenManager(secret = randomBytes(32)) {
     }
   }
 
-  function issueRoleToken(actor, role = 'nurse', ttlSec = 3600) {
-    const scopes = ROLE_SCOPES[role] || ROLE_SCOPES.nurse
+  function issueRoleToken(actor, role, ttlSec = 3600) {
+    if (!Object.hasOwn(ROLE_SCOPES, role)) throw Error('Vai trò không hợp lệ: ' + role)
+    const scopes = ROLE_SCOPES[role]
     return signJwt({ sub: actor, role, scopes, jti: randomBytes(16).toString('hex') }, ttlSec)
   }
 

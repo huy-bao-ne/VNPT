@@ -75,7 +75,7 @@ export function infer(text) {
   return label
 }
 
-// A5 chạy nền: ghi nhận điểm mâu thuẫn giữa các lượt hoặc với lịch cấp đơn để điều dưỡng/lượt sau lưu ý.
+// A5 chạy nền: ghi nhận điểm mâu thuẫn giữa các lượt hoặc với lịch cấp đơn để bác sĩ/lượt sau lưu ý.
 export function backgroundCheck(call, person, text) {
   if (!call?.turns || call.phase === 'verify') return null
   const line = normalize(text)
@@ -104,8 +104,8 @@ export function backgroundCheck(call, person, text) {
 export const smartBotRoutes = Object.freeze({
   emergency: 'Mở ca khẩn mô phỏng để người trực xác minh',
   unresponsive: 'Chuyển khẩn cho người trực xác minh tình trạng không đáp ứng',
-  worsening: 'Chuyển điều dưỡng kiểm tra diễn biến xấu',
-  headache: 'Ghi nhận đau đầu để điều dưỡng kiểm tra',
+  worsening: 'Chuyển bác sĩ kiểm tra diễn biến xấu',
+  headache: 'Ghi nhận đau đầu để bác sĩ kiểm tra',
   health_advice: 'Chuyển yêu cầu tư vấn cho nhân viên y tế',
   missed_call: 'Ghi yêu cầu gọi lại, không tăng số lần nhỡ',
   stable: 'Hỏi còn cần hỗ trợ, không tự đóng ca',
@@ -283,7 +283,7 @@ export function dialogueBranch(c, p, text, base, decision) {
           priority: 1,
           issue: 'Cần kiểm tra triệu chứng',
           detail: contextDetail(c),
-          reply: 'Cháu đã ghi nhận để điều dưỡng kiểm tra lại ạ.',
+          reply: 'Cháu đã ghi nhận để bác sĩ kiểm tra lại ạ.',
         }
       : base
   if (c.phase !== 'ask') return base
@@ -321,7 +321,7 @@ export function dialogueBranch(c, p, text, base, decision) {
       return ask('Cháu chào bác. Hôm nay bác cần phòng khám hỗ trợ gì ạ?')
     case 'fallback':
       if (c.turns.at(-1)?.decision?.intent === 'fallback') return base
-      return ask('Cháu chưa nghe rõ ý bác. Bác nói lại giúp cháu hoặc yêu cầu gặp điều dưỡng nhé.')
+      return ask('Cháu chưa nghe rõ ý bác. Bác nói lại giúp cháu hoặc yêu cầu gặp bác sĩ nhé.')
     case 'identity':
       return ask(
         'Cháu là trợ lý AI CareLoop của phòng khám, gọi để hỏi thăm bác sau khám. Bác cần hỗ trợ gì ạ?',
@@ -342,7 +342,7 @@ export function dialogueBranch(c, p, text, base, decision) {
       return {
         ...base,
         issue: 'Đề nghị gọi lại',
-        reply: 'Cháu đã chuyển yêu cầu để điều dưỡng gọi lại cho bác ạ.',
+        reply: 'Cháu đã chuyển yêu cầu để bác sĩ gọi lại cho bác ạ.',
       }
     case 'appointment':
       return {

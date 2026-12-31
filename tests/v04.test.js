@@ -14,8 +14,8 @@ test('S4 uses current roster for primary, escalation and hotline exactly once', 
   t.after(() => s.db.close())
   s.updateGovernance({
     roster: {
-      primaryNurse: 'A',
-      backupNurse: 'B',
+      primaryDoctor: 'A',
+      backupDoctor: 'B',
       healthStation: 'C',
       hospitalHotline: 'hotline-test',
     },
@@ -114,14 +114,21 @@ test('Callbot batches all scheduled people, never masks a live service error', a
   const bad = createVnptEcosystem(credentials, async () => new Response('', { status: 503 }))
   await assert.rejects(bad.dispatchVnCallbotCampaign(list), { status: 502 })
 })
-test('No anonymous API access or self-issued doctor token', () => {
-  assert.throws(() => access({ BIND_HOST: '0.0.0.0' }).login({ role: 'nurse' }, 'remote'), {
-    status: 401,
-  })
+test('No anonymous API access, passwordless roles stay on loopback sample data', () => {
+  const roles = ['doctor', 'admin', 'patient']
+  for (const env of [{ BIND_HOST: '0.0.0.0' }, { CARELOOP_SECURE: '1' }, { DATABASE_URL: 'x' }])
+    for (const role of roles)
+      assert.throws(() => access(env).login({ role }, 'loopback'), { status: 401 })
   const a = access({})
   assert.throws(() => a.authorize({ headers: {} }, 'cases:read'), { status: 401 })
-  assert.throws(() => a.login({ role: 'doctor' }, 'loopback'), { status: 401 })
-  const { token } = a.login({ role: 'nurse' }, 'loopback')
+  for (const role of roles) {
+    assert.equal(a.login({ role }, 'loopback').role, role)
+    assert.throws(() => a.login({ role }, '10.0.0.5'), { status: 401 })
+  }
+  assert.throws(() => a.login({ role: 'device_gateway' }, 'loopback'), { status: 401 })
+  for (const role of ['nurse', undefined, 'constructor'])
+    assert.throws(() => a.login({ role }, 'loopback'), { status: 403 })
+  const { token } = a.login({ role: 'admin' }, 'loopback')
   assert.throws(
     () => a.authorize({ headers: { authorization: 'Bearer ' + token } }, 'governance:write'),
     { status: 403 },

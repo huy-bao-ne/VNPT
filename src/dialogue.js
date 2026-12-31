@@ -11,8 +11,26 @@ export const callback = 'Bác đã nhận được sự hỗ trợ từ phòng k
 export const normalize = (text) =>
   text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim()
 
-const warning =
-  /dau (?:tuc |that |nhoi |du doi )?nguc|tuc nguc|nguc dau|kho tho|khong tho (?:noi|duoc)|tho (?:gap|doc|khong ra hoi)|ngat xiu|bat tinh|co giat|tim tai|meo mieng|liet (?:nua nguoi|tay|chan)|yeu (?:nua nguoi|tay chan)|noi (?:ngong|lap|do khong ro)|nga dap dau|te nga khong day|khong day (?:duoc|noi)|chay mau khong cam|non ra mau|ho ra mau|cuu (?:toi|bac|voi)|cap cuu/g
+// Đau ngực theo nhiều cách kể: “đau nhói bên ngực trái”, “ngực trái hơi đau”, “đau vai lan sang ngực”.
+// Chỉ cho phép các từ chỉ vị trí và mức độ xen giữa, để “đau bụng, ngực bình thường” không bị bắt nhầm.
+const chestGap =
+  '(?:(?:tuc|that|nhoi|du doi|quan|buot|ran|rat|am i|nhe|nhieu|hoi|qua|gi|o|ngay|ben|ca|mot|hai|phia|trong|giua|sau|vung|khu vuc|cho|long|trai|phai|len) ){0,5}'
+const chestOwner =
+  '(?:(?:ben|trai|phai|cua|bac|toi|chau|chu|co|ong|ba|minh|giua|no|cu|dang|lai|bi|thay|hoi|rat|tu nhien|hom nay|sang nay) ){0,5}'
+const chest = [
+  `\\b(?:dau|nhoi|tuc|nang|bop nghet) ${chestGap}(?:nguc|xuong uc)\\b`,
+  `\\bnguc ${chestOwner}(?:dau|nhoi|tuc|nang triu|that lai|bop nghet)\\b`,
+  '\\blan (?:sang|len|ra|toi|den|qua) (?:ca |vung |ben |long |giua )*nguc\\b',
+].join('|')
+const chestPain = new RegExp(chest)
+
+const warning = new RegExp(
+  chest +
+    '|' +
+    /kho tho|khong tho (?:noi|duoc)|tho (?:gap|doc|khong ra hoi)|ngat xiu|bat tinh|co giat|tim tai|meo mieng|liet (?:nua nguoi|tay|chan)|yeu (?:nua nguoi|tay chan)|noi (?:ngong|lap|do khong ro)|nga dap dau|te nga khong day|khong day (?:duoc|noi)|chay mau khong cam|non ra mau|ho ra mau|cuu (?:toi|bac|voi)|cap cuu/
+      .source,
+  'g',
+)
 
 const uncertain =
   /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|nam kia|truoc day|hoi xua|da het|het roi|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
@@ -42,7 +60,7 @@ export function inspect(text) {
       ) &&
       !/\b(?:nhung|bay gio|hien gio|luc nay)\b/.test(line)
     ) {
-      if (!/\b(?:dau nguc|kho tho|khong tho noi)\b/.test(line))
+      if (!chestPain.test(line) && !/\b(?:kho tho|khong tho noi)\b/.test(line))
         return { risk: 'unclear', symptoms: [] }
     } else
       return {
@@ -131,11 +149,11 @@ function classifyUrgentIssue(symptoms, bp) {
       : `Cơn huyết áp nguy kịch (${bp.sys}/${bp.dia} mmHg)`
   if (symptoms.includes('yeu cau ho tro khan')) return 'Yêu cầu hỗ trợ khẩn'
   if (symptoms.includes('dau dau co dau hieu khan')) return 'Đau đầu kèm dấu hiệu khẩn'
-  const chest = symptoms.some((x) => x.includes('nguc'))
+  const chest = symptoms.some((x) => /nguc|xuong uc/.test(x))
   const breathing = symptoms.some((x) => x.includes('tho'))
   const stroke = symptoms.some((x) => /meo mieng|liet|yeu|noi /.test(x))
   const bleed = symptoms.some((x) => x.includes('mau'))
-  const fall = symptoms.some((x) => /nga|day/.test(x))
+  const fall = symptoms.some((x) => /\b(?:nga|day)\b/.test(x))
   const syncope = symptoms.some((x) => /ngat|bat tinh|co giat|tim tai/.test(x))
   if (chest && breathing) return 'Đau ngực, khó thở'
   if (stroke) return 'Nghi ngờ dấu hiệu đột quỵ'
@@ -186,7 +204,7 @@ export function step(
     reply:
       priority === 0
         ? 'Nếu cần cấp cứu tại Việt Nam, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
-        : 'Cháu đã ghi nhận để điều dưỡng kiểm tra và liên hệ lại với bác ạ.',
+        : 'Cháu đã ghi nhận để bác sĩ kiểm tra và liên hệ lại với bác ạ.',
   })
   if (risk === 'urgent') {
     return open(
@@ -244,7 +262,7 @@ export function step(
   if (call.phase === 'clarify') {
     if (
       /^(dung|co|phai|vang|u|dang bi)\b/.test(line) &&
-      /nguc|kho tho|cap cuu|meo mieng|ngat|115|bat tinh|mat y thuc|dau dau|lim di/.test(
+      /nguc|xuong uc|kho tho|cap cuu|meo mieng|ngat|115|bat tinh|mat y thuc|dau dau|lim di/.test(
         normalize(call.turns.at(-2)?.text || ''),
       )
     )
@@ -275,7 +293,7 @@ export function step(
           : 'Bác xác nhận giúp cháu là đã được hỗ trợ hay chưa ạ?',
       }
     return no
-      ? { phase: 'pending', reply: 'Cháu sẽ chuyển lại cho điều dưỡng tiếp tục hỗ trợ bác.' }
+      ? { phase: 'pending', reply: 'Cháu sẽ chuyển lại cho bác sĩ tiếp tục hỗ trợ bác.' }
       : { phase: 'confirmed', reply: 'Cảm ơn bác đã xác nhận. Cháu xin phép kết thúc cuộc gọi ạ.' }
   }
   if (
@@ -344,7 +362,7 @@ export function step(
     return open(
       'Cảnh báo ứ dịch / tăng cân nhanh',
       1,
-      'Dấu hiệu tăng cân nhanh hoặc khó thở khi nằm đầu thấp — cần điều dưỡng kiểm tra sớm.',
+      'Dấu hiệu tăng cân nhanh hoặc khó thở khi nằm đầu thấp — cần bác sĩ kiểm tra sớm.',
     )
   }
   if (call.phase === 'ask') {

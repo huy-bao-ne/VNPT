@@ -21,7 +21,8 @@ const server = spawn(process.execPath, ['server.js'], {
     REDIS_URL: '',
     VOICE_URL: '',
     CARELOOP_DOCTOR_PASSWORD: password,
-    CARELOOP_NURSE_PASSWORD: password,
+    CARELOOP_ADMIN_PASSWORD: password,
+    CARELOOP_PATIENT_PASSWORD: password,
     PORT: '0',
     CARELOOP_DB: join(dir, 'ui.db'),
   },
@@ -42,31 +43,49 @@ try {
     headless: true,
   })
   const context = await browser.newContext({ viewport: { width: 1440, height: 960 } })
-  const page = await context.newPage()
-  page.setDefaultTimeout(4000)
   const errors = []
-  page.on('pageerror', (e) => {
-    errors.push(e.message)
-    console.log(e)
-  })
-  await page.goto(line.split(' ')[1])
+  const newPage = async () => {
+    const next = await context.newPage()
+    next.setDefaultTimeout(4000)
+    next.on('pageerror', (e) => {
+      errors.push(e.message)
+      console.log(e)
+    })
+    return next
+  }
+  const baseUrl = line.split(' ')[1]
+  let page = await newPage()
   const click = (t) => page.getByRole('button', { name: t, exact: true }).first().click()
   const check = (t) => page.getByText(t, { exact: true }).first().waitFor()
-  if (secure) {
-    const login = async (role) => {
-      await page.selectOption('#login select', role)
+  const homes = { doctor: 'Tổng quan ca trực', admin: 'Giám sát hệ thống' }
+  // Vào cổng từ trang chọn cổng, bản có mật khẩu thì đăng nhập ngay tại cổng đó.
+  const enter = async (role) => {
+    await page.goto(baseUrl)
+    assert.equal(await page.locator('.portal-card').count(), 3)
+    await page.locator(`.portal-card[data-portal=${role}]`).click()
+    if (secure) {
       await page.fill('#login input', password)
       await click('Đăng nhập')
-      await check('Tổng quan ca trực')
     }
-    await login('doctor')
-    await click('Phác đồ & Câu hỏi AI')
-    await page.locator('[data-do=editproto]').first().waitFor()
-    await page.locator('button.profile').click()
-    await click('Đăng xuất')
-    await login('nurse')
+    await check(homes[role])
+    assert.equal(new URL(page.url()).pathname, '/' + role)
   }
-  await check('Tổng quan ca trực')
+  const call = (path, body) =>
+    page.evaluate(
+      async ([url, data]) =>
+        (
+          await fetch('/api/' + url, {
+            method: data ? 'POST' : 'GET',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CareLoop-Client': document.body.dataset.portal,
+            },
+            ...(data ? { body: JSON.stringify(data) } : {}),
+          })
+        ).status,
+      [path, body],
+    )
+  await enter('doctor')
   await page.evaluate(() => document.fonts.ready)
   async function snapshot(w, h) {
     await page.setViewportSize({ width: w, height: h })
@@ -102,6 +121,15 @@ try {
   await click('Chân bác sưng lên.')
   await page.locator('dialog [data-do=focus]').click()
   await click('Tiếp nhận ca')
+  // Bác sĩ điều chỉnh nhận định của AI, ca vẫn mở và cả hai nhận định đều được giữ.
+  await click('Điều chỉnh')
+  await page.fill('#ai-review-form textarea', 'Nghĩ nhiều tới phù do đứng lâu.')
+  await click('Lưu kết quả kiểm định')
+  await check('✓ Bác sĩ đã kiểm định')
+  await page
+    .locator('.ai-review-note')
+    .getByText(/Nghĩ nhiều tới phù do đứng lâu.*AI ghi/)
+    .waitFor()
   await click('Ghi hỗ trợ')
   await page.fill('#support textarea', 'Đã chuyển yêu cầu cho phòng khám.')
   await click('Lưu ghi chú')
@@ -140,11 +168,6 @@ try {
   await click('Lịch sử đã gọi')
   await click('Trang sau')
   await check('2 / 5')
-  await click('Thu gọn hoặc mở menu')
-  await click('Dữ liệu & Đo kiểm')
-  await click('Vận hành máy chủ')
-  await check('Vận hành hệ thống')
-  await click('Đóng')
   await page.setViewportSize({ width: 1280, height: 800 })
   await click('Mô phỏng cuộc gọi')
   await click('Bắt đầu cuộc gọi')
@@ -165,32 +188,128 @@ try {
   await click('Đóng')
   await click('Cuộc gọi AI')
   await check('Lịch gọi định kỳ & Gọi nhắc S1')
-  await click('Bảo mật & Ghi âm')
-  await check('Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · ổ đĩa máy chủ)')
   await click('Phác đồ & Câu hỏi AI')
   await check('Bộ câu hỏi & Ngưỡng cảnh báo lâm sàng có phiên bản (C4)')
+  await page.locator('[data-do=editproto]').first().waitFor()
+  await click('Đối chiếu đơn thuốc')
+  await click('Đọc và đối chiếu đơn')
+  await click('Xác nhận đúng hồ sơ')
+  assert.equal(await page.getByRole('button', { name: 'Bảo mật & Ghi âm' }).count(), 0)
+  for (const [path, body] of [
+    ['status'],
+    ['vault'],
+    ['operations/boost-staff', { addCount: 1 }],
+    ['audio/khong-co/shred', {}],
+    ['governance', { roster: { primaryDoctor: 'X' } }],
+  ])
+    assert.equal(await call(path, body), 403, 'bác sĩ: ' + path)
+
+  // Luồng quản trị viên: giám sát và vận hành, không đọc hồ sơ hay xử lý ca.
+  const doctorPage = page
+  page = await newPage()
+  await enter('admin')
+  await check('Bảng giám sát hệ thống CareLoop × VNPT')
+  assert.equal(await page.locator('.queue, .case-row, [data-do=simulate]').count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Người bệnh', exact: true }).count(), 0)
+  for (const [path, body] of [
+    ['people/1'],
+    ['cases/1'],
+    ['calls/1'],
+    ['schedule'],
+    ['calls', { person: 1 }],
+    ['cases/1/take', {}],
+    ['cases/1/ai-review', { verdict: 'agree', sign: 'x' }],
+    ['governance', { protocol: { code: 'THA-v2.1' } }],
+  ])
+    assert.equal(await call(path, body), 403, 'quản trị viên: ' + path)
+  if (process.env.SHOTS) await page.screenshot({ path: 'test-results/admin.png', fullPage: true })
+  const capacity = () => page.locator('.load-summary-row b').nth(1).textContent()
+  assert.equal(await capacity(), '5 ca')
+  await click('Gọi thêm bác sĩ')
+  await click('Gửi yêu cầu')
+  await page.waitForFunction(
+    () => document.querySelectorAll('.load-summary-row b')[1]?.textContent === '9 ca',
+  )
+  await click('Về định biên chuẩn')
+  await page.waitForFunction(
+    () => document.querySelectorAll('.load-summary-row b')[1]?.textContent === '5 ca',
+  )
+  await click('Chi tiết kỹ thuật')
+  await check('Vận hành hệ thống')
+  await click('Đóng')
+  await snapshot(390, 844)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await click('Ca trực & Đầu số')
+  await page.fill('[name=backupDoctor]', 'BS. Thử Nghiệm')
+  await click('Lưu cấu hình ca trực')
+  await check('Đã cập nhật lịch trực và Voice Brandname')
+  await click('Bảo mật & Ghi âm')
+  await check('Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · ổ đĩa máy chủ)')
+  assert.equal(await page.locator('[data-do=playclip]').count(), 0)
+  page.once('dialog', (d) => d.accept())
+  await page.locator('[data-do=shredclip]').first().click()
+  await page.getByText('Đã hủy khóa C3', { exact: true }).first().waitFor()
   await click('Dịch vụ VNPT AI')
   await check('Cấu hình tích hợp')
   await check('Dịch vụ và dữ liệu sử dụng')
   await click('Đồng bộ lịch hẹn từ VNPT HIS')
   await check('Chưa cấu hình HIS. Không thay đổi hồ sơ.')
-  await click('Đọc và đối chiếu đơn')
-  await click('Xác nhận đúng hồ sơ')
   await click('Dữ liệu & Đo kiểm')
   await check('Ma trận 27 thành phần chức năng (4 khối chạy MVP)')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  // Hai cổng mở cùng lúc, đăng xuất cổng này không ảnh hưởng cổng kia.
+  const download = await page.evaluate(
+    async () => (await fetch('/api/datasets?portal=admin&name=sentences_450')).status,
+  )
+  assert.equal(download, 200)
+  await page.locator('button.profile').click()
+  await click(secure ? 'Đăng xuất' : 'Về trang chọn cổng')
+  await page.locator('.portal-card').first().waitFor()
+  if (process.env.SHOTS) await page.screenshot({ path: 'test-results/home.png' })
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.close()
+  page = doctorPage
+  assert.equal(await call('people/1'), 200)
 
   // Kiểm tra Luồng 2 · Điện thoại Người bệnh (/patient) giao diện chữ lớn cho người cao tuổi
-  const baseUrl = line.split(' ')[1]
   // Kiểm tra đồng bộ giữa cổng và điện thoại ở đúng hồ sơ mẫu.
   const phone = await page.context().newPage()
   phone.on('pageerror', (e) => errors.push(e.message))
   phone.setDefaultTimeout(8000)
   await phone.setViewportSize({ width: 390, height: 844 })
   await phone.goto(baseUrl + '/patient?person=1')
+  if (secure) {
+    await phone.fill('#patient-login [name=password]', password)
+    await phone.locator('#patient-login button').click()
+  }
   await phone.locator('.greeting-box').waitFor()
   assert(!/Amlodipin|Tăng huyết áp/.test(await phone.locator('#app').innerText()))
   if (process.env.SHOTS) await phone.screenshot({ path: 'test-results/phone.png' })
+  // Hai cửa sổ cùng trình duyệt giữ hai phiên riêng, người bệnh không đọc được hồ sơ và ca.
+  const patientCall = (path, body) =>
+    phone.evaluate(
+      async ([url, data]) => {
+        const r = await fetch('/api/' + url, {
+          method: data ? 'POST' : 'GET',
+          headers: { 'X-CareLoop-Client': 'patient', 'Content-Type': 'application/json' },
+          ...(data ? { body: JSON.stringify(data) } : {}),
+        })
+        return { status: r.status, body: await r.json() }
+      },
+      [path, body],
+    )
+  for (const [path, body] of [
+    ['people/1'],
+    ['status'],
+    ['cases/1/take', {}],
+    ['calls', { person: 1, parent: 1 }],
+    ['voice/tts', { caseId: 1 }],
+  ])
+    assert.equal((await patientCall(path, body)).status, 403, 'người bệnh: ' + path)
+  assert.deepEqual(Object.keys((await patientCall('cases/1')).body), ['item'])
+  assert.equal((await patientCall('state?page=home')).body.cases, undefined)
+  assert.equal(await call('people/1'), 200)
   await phone.locator('[data-act=start]').click()
   await phone.locator('[data-act=choice]').first().click()
   await phone.getByText(/Thuốc sắp hết/).waitFor()

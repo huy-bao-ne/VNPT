@@ -32,7 +32,7 @@ try {
       await fetch(base + 'auth/token', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: '{"role":"nurse"}',
+        body: '{"role":"doctor"}',
       })
     ).json()
   ).token

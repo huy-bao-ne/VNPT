@@ -4,7 +4,13 @@
 // - Tự động đọc to bằng VNPT SmartVoice TTS (tốc độ chậm 0,9x), có nút "Nghe lại câu hỏi".
 // - Nút "Bấm để nói" bằng micro và nút đỏ lớn "PHÍM 5 · BÁO KHẨN CẤP NGAY" luôn ở vị trí dễ bấm nhất.
 // - Mọi tùy chọn kỹ thuật (chọn hồ sơ mẫu, chọn giọng 3 miền) giấu gọn trong nút "⚙ Chọn người bệnh mẫu".
-import { pauseForTurn, playVoice, recordVoice, endOfSpeechWaitMs } from './voice-client.js'
+import {
+  clientHeaders,
+  pauseForTurn,
+  playVoice,
+  recordVoice,
+  endOfSpeechWaitMs,
+} from './voice-client.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -31,7 +37,7 @@ const END_LABELS = {
   done: 'Cảm ơn bác đã trả lời.',
   ended: 'Đã kết thúc cuộc gọi.',
   missed: 'Bác chưa nghe máy — phòng khám sẽ gọi lại sau.',
-  pending: 'Đã báo điều dưỡng liên hệ hỗ trợ thêm cho bác.',
+  pending: 'Đã báo bác sĩ liên hệ hỗ trợ thêm cho bác.',
   confirmed: 'Tuyệt vời! Bác đã xác nhận được hỗ trợ xong.',
 }
 
@@ -99,16 +105,17 @@ function toast(msg) {
   toastTimer = setTimeout(() => el.classList.remove('show'), 3600)
 }
 
+clientHeaders['X-CareLoop-Client'] = 'patient'
 async function api(path, body) {
   const r = await fetch(
     '/api/' + path,
     body
       ? {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...clientHeaders },
           body: JSON.stringify(body),
         }
-      : {},
+      : { headers: clientHeaders },
   )
   const out = await r.json().catch(() => ({}))
   if (!r.ok) throw Error(out.error || 'Chưa kết nối được, bác thử bấm lại nhé.')
@@ -223,21 +230,19 @@ function elderlyChoices(p, call) {
       ]
     case 'follow':
       if (call.turns.at(-1)?.suggestions)
-        return call.turns
-          .at(-1)
-          .suggestions.map((text) => ({
-            text,
-            label:
-              text === 'Có'
-                ? 'Có dấu hiệu vừa kể'
-                : text === 'Không'
-                  ? 'Không có dấu hiệu vừa kể'
-                  : text,
-            tone:
-              text === 'Có' || text.includes('hơn.') || text === 'Nặng hơn'
-                ? 'choice-warn'
-                : 'choice-blue',
-          }))
+        return call.turns.at(-1).suggestions.map((text) => ({
+          text,
+          label:
+            text === 'Có'
+              ? 'Có dấu hiệu vừa kể'
+              : text === 'Không'
+                ? 'Không có dấu hiệu vừa kể'
+                : text,
+          tone:
+            text === 'Có' || text.includes('hơn.') || text === 'Nặng hơn'
+              ? 'choice-warn'
+              : 'choice-blue',
+        }))
       if (call.turns.at(-1)?.topic === 'headache')
         return [
           { label: 'Có dấu hiệu vừa kể', text: 'Có', tone: 'choice-warn' },
@@ -434,8 +439,8 @@ function renderLogin() {
         </div>
         <div class="screen-body">
           <form id="patient-login" style="display:grid;gap:12px">
-            <input type="hidden" name="role" value="nurse">
-            <label class="field">Mật khẩu trong .env
+            <input type="hidden" name="role" value="patient">
+            <label class="field">Mật khẩu người bệnh (CARELOOP_PATIENT_PASSWORD)
               <input name="password" type="password" required autocomplete="current-password">
             </label>
             <button class="big-btn green" type="submit">${icon('PhoneCall', 20)} Mở điện thoại</button>
@@ -622,7 +627,7 @@ function render() {
           <div class="verified-tag">CareLoop · Cuộc gọi thử</div>
           <div class="callmark">${icon('PhoneCall', 32)}</div>
           <h1>${esc(state.voiceBrandname)}</h1>
-          <p>${state.incoming ? 'Cuộc gọi đến' : call ? (call.parent ? 'Điều dưỡng gọi lại xác nhận' : 'Trợ lý gọi hỏi thăm sức khỏe') : 'Bác ' + esc(p.name) + ' · Đang chờ cuộc gọi'}</p>
+          <p>${state.incoming ? 'Cuộc gọi đến' : call ? (call.parent ? 'Bác sĩ gọi lại xác nhận' : 'Trợ lý gọi hỏi thăm sức khỏe') : 'Bác ' + esc(p.name) + ' · Đang chờ cuộc gọi'}</p>
         </div>
         <div class="screen-body">${bodyHtml}</div>
         <div class="safety-pledge">${icon('ShieldCheck', 15)}<span>Không gọi 115 thật. Phòng khám không bao giờ hỏi tiền, mã OTP hay số CCCD qua điện thoại.</span></div>
@@ -889,7 +894,7 @@ document.addEventListener('click', async (e) => {
       state.busy = false
       render()
       speakBotTurn(state.call)
-      if (state.call.caseId) toast(`Đã báo khẩn ${code(state.call.caseId)} tới Điều dưỡng trực!`)
+      if (state.call.caseId) toast(`Đã báo khẩn ${code(state.call.caseId)} tới bác sĩ trực!`)
     } else if (act === 'pickup') {
       state.busy = true
       render()
@@ -932,7 +937,7 @@ document.addEventListener('click', async (e) => {
     } else if (act === 's4') {
       const out = await api('calls/' + state.call.id + '/emergency-context', { scenario: id })
       state.call = { ...out, priority: state.call.priority }
-      toast(out.logNote || 'Đã báo tình huống cho điều dưỡng trực')
+      toast(out.logNote || 'Đã báo tình huống cho bác sĩ trực')
       render()
     } else if (act === 'reset') {
       stopAudio()
@@ -1004,9 +1009,9 @@ document.addEventListener('submit', async (e) => {
 async function boot() {
   try {
     const s = await api('session')
-    if (!s.role && (!s.secure || s.localDemo)) {
-      await api('auth/token', { role: 'nurse' })
-      state.session = { ...s, role: 'nurse' }
+    if (!s.role && !s.secure) {
+      await api('auth/token', { role: 'patient' })
+      state.session = { ...s, role: 'patient' }
     } else {
       state.session = s
     }
@@ -1141,7 +1146,7 @@ $('#listenback').onclick = async () => {
   try {
     const r = await fetch('/api/vnpt/smartvoice/test', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...clientHeaders },
       body: JSON.stringify({
         text: $('#response').textContent,
         region: state.ttsRegion || state.voice.defaultRegion,

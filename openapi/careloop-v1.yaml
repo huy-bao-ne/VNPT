@@ -31,7 +31,8 @@ components:
       bearerFormat: JWT
       description: >
         Scopes: cases:read, cases:write, records:clinical, identity:read,
-        audio:decrypt, schedule:manage, governance:write, call:session, device:ingest
+        audio:decrypt, schedule:manage, clinical:review, governance:write,
+        system:read, system:manage, patient:call, call:session, device:ingest
 
 security:
   - bearerAuth: []
@@ -86,8 +87,8 @@ paths:
             schema:
               type: object
               properties:
-                password: { type: string, format: password, description: Bắt buộc trừ điều dưỡng trong bản ngoại tuyến }
-                role: { type: string, enum: [nurse, doctor, device_gateway] }
+                password: { type: string, format: password, description: Bắt buộc trừ khi chọn vai trong bản thử trên máy cá nhân }
+                role: { type: string, enum: [doctor, admin, patient, device_gateway] }
       responses:
         '200': { description: Đã cấp JWT kèm scopes theo vai trò }
 
@@ -98,7 +99,7 @@ paths:
         - {in: query, name: page, schema: {type: string, enum: [home, cases, history, people, phone]}}
         - {in: query, name: person, schema: {type: integer}, description: Hồ sơ mẫu nhận cuộc gọi trên trang phone}
         - {in: query, name: period, schema: {type: string, enum: [all, 24h]}, description: Lọc ca đã đóng hoặc lịch sử gọi}
-      security: [{ bearerAuth: ['cases:read'] }]
+      security: [{ bearerAuth: ['cases:read'] }, { bearerAuth: ['system:read'] }, { bearerAuth: ['patient:call'] }]
       responses:
         '200': { description: Dữ liệu phân trang theo bộ lọc }
 
@@ -117,7 +118,7 @@ paths:
   /api/calls:
     post:
       summary: Khởi tạo phiên gọi hỏi thăm hoặc gọi lại xác nhận (nạp gói RAM tối thiểu cho G3/S2/S4)
-      security: [{ bearerAuth: ['cases:write'] }]
+      security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
       responses:
         '201': { description: Đã mở phiên gọi và phát lời chào xác minh }
 
@@ -135,21 +136,21 @@ paths:
                 version: { type: integer }
                 recording: { type: string, format: uuid, description: Mã WAV của cùng phiên và lượt trong 90 giây }
       summary: Xử lý một lượt lời thoại (S2 tách vế, A2/A3 song song qua G3, A5 chạy nền, A6 đếm thuốc)
-      security: [{ bearerAuth: ['cases:write'] }]
+      security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
       responses:
         '200': { description: Trạng thái phiên gọi mới và mã ca nếu có }
 
   /api/calls/{id}/no-answer:
     post:
       summary: Ghi nhận lượt gọi không bắt máy theo 4 bậc leo thang S1
-      security: [{ bearerAuth: ['cases:write'] }]
+      security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
       responses:
         '200': { description: Đã cập nhật bậc nhắc gọi S1 và đẩy sự kiện vào Outbox }
 
   /api/calls/{id}/emergency-context:
     post:
       summary: Xử lý 5 tình huống khẩn cấp S4 (ở một mình, có người gọi 115 nhường dây, rớt máy gọi lại 45s, quá 45s đọc 115)
-      security: [{ bearerAuth: ['cases:write'] }]
+      security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
       responses:
         '200': { description: Đã cập nhật điều phối S4 và đẩy sự kiện vào Outbox }
 
@@ -196,10 +197,44 @@ paths:
       responses:
         '200': { description: Đã đóng ca }
 
+  /api/cases/{id}/ai-review:
+    post:
+      summary: Bác sĩ kiểm định nhận định của AI, giữ nguyên trạng thái và mức ưu tiên của ca
+      security: [{ bearerAuth: ['clinical:review'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [verdict, sign]
+              properties:
+                verdict: { type: string, enum: [agree, adjust] }
+                sign: { type: string, description: Nhận định của AI mà bác sĩ đang xem }
+                note: { type: string, maxLength: 500, description: Bắt buộc từ 8 ký tự khi điều chỉnh }
+      responses:
+        '200': { description: Đã lưu kết quả kiểm định }
+        '409': { description: Nhận định của AI đã thay đổi hoặc ca đã đóng }
+
+  /api/operations/boost-staff:
+    post:
+      summary: Quản trị viên gọi thêm bác sĩ (mô phỏng), gửi 0 để về định biên chuẩn
+      security: [{ bearerAuth: ['system:manage'] }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                addCount: { type: integer, minimum: 0, maximum: 4 }
+                reason: { type: string, maxLength: 240 }
+      responses:
+        '200': { description: Đã cập nhật ngưỡng tiếp nhận }
+
   /api/wellness:
     post:
       summary: Thêm số đo nhật ký trong 60 ngày gần nhất theo giờ Việt Nam
-      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      security: [{ bearerAuth: ['records:clinical'] }]
       requestBody:
         required: true
         content:
@@ -226,7 +261,7 @@ paths:
   /api/wellness/review:
     post:
       summary: Tạo phiếu đối chiếu thường hoặc trả lại phiếu đang mở cho cùng hồ sơ
-      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      security: [{ bearerAuth: ['records:clinical'] }]
       requestBody:
         required: true
         content:
@@ -241,7 +276,7 @@ paths:
   /api/devices/readings:
     post:
       summary: Nhận số đo sinh hiệu từ đồng hồ thông minh hoặc máy đo tại nhà (Chế độ mở rộng qua G2)
-      security: [{ bearerAuth: ['device:ingest'] }]
+      security: [{ bearerAuth: ['device:ingest'] }, { bearerAuth: ['cases:write'] }]
       requestBody:
         required: true
         content:
@@ -279,7 +314,7 @@ paths:
   /api/audio/{clipId}/shred:
     post:
       summary: Hủy khóa giải mã của một đoạn ghi âm trong C3 (Crypto-shredding OpenBao)
-      security: [{ bearerAuth: ['governance:write'] }]
+      security: [{ bearerAuth: ['system:manage'] }]
       responses:
         '200': { description: Đã hủy khóa vĩnh viễn }
 
@@ -303,12 +338,12 @@ paths:
   /api/governance:
     get:
       summary: Đọc bộ câu hỏi, ngưỡng cảnh báo phiên bản hóa và danh sách phân ca trực (C4)
-      security: [{ bearerAuth: ['records:clinical'] }]
+      security: [{ bearerAuth: ['system:read'] }, { bearerAuth: ['records:clinical'] }]
       responses:
         '200': { description: Danh sách 4 phác đồ và lịch trực }
     post:
       summary: Bác sĩ / trưởng ca duyệt phiên bản ngưỡng lâm sàng hoặc cập nhật lịch trực (C4)
-      security: [{ bearerAuth: ['governance:write'] }]
+      security: [{ bearerAuth: ['governance:write'] }, { bearerAuth: ['system:manage'] }]
       responses:
         '200': { description: Đã lưu phiên bản mới và ghi kiểm toán }
 
@@ -323,7 +358,7 @@ paths:
   /api/vnpt:
     get:
       summary: Trạng thái 7 dịch vụ nền tảng VNPT (SmartVoice, GenAI, SmartReader, HIS, Voice Brandname, vnCallbot, Cloud Tier III)
-      security: [{ bearerAuth: ['records:clinical'] }]
+      security: [{ bearerAuth: ['system:read'] }, { bearerAuth: ['records:clinical'] }]
       responses:
         '200':
           description: Ma trận dịch vụ và trạng thái cấu hình cục bộ. Không trả khóa hay xác nhận kết nối thật.
@@ -359,7 +394,7 @@ paths:
   /api/vnpt/smartvoice/summary:
     post:
       summary: Tạo bản nháp từ lời thoại sau xác minh của ca đã kết thúc
-      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      security: [{ bearerAuth: ['records:clinical'] }]
       requestBody:
         required: true
         content:
@@ -389,7 +424,7 @@ paths:
   /api/vnpt/smartreader/ocr:
     post:
       summary: Gửi ảnh đơn mẫu có sẵn trên máy chủ tới SmartReader
-      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      security: [{ bearerAuth: ['records:clinical'] }]
       requestBody:
         required: true
         content:
@@ -418,7 +453,7 @@ paths:
   /api/vnpt/smartvoice/test:
     post:
       summary: Gọi thử VNPT SmartVoice TTS v2 (6 giọng Bắc/Trung/Nam, tốc độ 0.8x–1.2x) và trả về WAV thật
-      security: [{ bearerAuth: ['records:clinical'] }]
+      security: [{ bearerAuth: ['system:manage'] }, { bearerAuth: ['patient:call'] }]
       requestBody:
         required: true
         content:
@@ -440,7 +475,7 @@ paths:
   /api/vnpt/ekyc/verify:
     post:
       summary: Xác thực giấy tờ và chống giả mạo trực tiếp qua VNPT eKYC (addFile + card/liveness + ocr/id + face/compare)
-      security: [{ bearerAuth: ['records:clinical'] }]
+      security: [{ bearerAuth: ['system:manage'] }]
       requestBody:
         required: true
         content:
@@ -461,7 +496,7 @@ paths:
   /api/vnpt/smartbot/test:
     post:
       summary: Gửi thử một câu hội thoại đã che danh tính G3 sang VNPT SmartBot
-      security: [{ bearerAuth: ['records:clinical'] }]
+      security: [{ bearerAuth: ['system:manage'] }, { bearerAuth: ['patient:call'] }]
       requestBody:
         required: true
         content:
@@ -481,7 +516,7 @@ paths:
   /api/vnpt/health:
     post:
       summary: Kiểm tra TTS, eKYC và dịch vụ tệp SmartReader. STT, SmartBot và vnFace chỉ báo cấu hình
-      security: [{ bearerAuth: ['records:clinical'] }]
+      security: [{ bearerAuth: ['system:manage'] }]
       responses:
         '200': {description: Trạng thái cấu hình và độ trễ nếu có thực hiện yêu cầu}
 
@@ -500,7 +535,7 @@ paths:
   /api/prescriptions/ocr:
     post:
       summary: Nhận dạng văn bản tiếng Việt trên máy chủ bằng Tesseract
-      security: [{ bearerAuth: ['cases:write', 'records:clinical'] }]
+      security: [{ bearerAuth: ['records:clinical'] }]
       requestBody:
         required: true
         description: PNG tối đa 6 MiB, mỗi cạnh 100–2200 px, tối đa 4 triệu điểm ảnh

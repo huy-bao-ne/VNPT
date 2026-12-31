@@ -62,7 +62,7 @@ export async function browse(id, { api, modal, esc, btn }) {
  <div class="between"><span>${ds.matched} mục · Trang ${ds.page}/${ds.pages}</span>
  <div><button class="btn" id="prev-data" ${ds.page === 1 ? 'disabled' : ''}>Trước</button> <button class="btn" id="next-data" ${ds.page === ds.pages ? 'disabled' : ''}>Sau</button></div></div>
  <div class="data-results">${ds.data.map((row) => `<details><summary><b>${esc(row.id)}</b> ${esc(row.text || row.title || row.name || row.label || row.turns?.join(' → ') || row.lines?.[0]?.summary || row.mode || regions[row.region])}</summary><pre>${esc(JSON.stringify(row, null, 2))}</pre></details>`).join('') || '<p>Không có mục phù hợp.</p>'}</div>
- <a class="btn wide" download="${esc(id)}.json" href="/api/datasets?name=${encodeURIComponent(id)}">Tải toàn bộ JSON · ${ds.count} mục</a>`
+ <a class="btn wide" download="${esc(id)}.json" href="/api/datasets?portal=admin&name=${encodeURIComponent(id)}">Tải toàn bộ JSON · ${ds.count} mục</a>`
       $('#prev-data').onclick = () => show(ds.page - 1)
       $('#next-data').onclick = () => show(ds.page + 1)
     } catch (e) {

@@ -730,11 +730,32 @@ dialog .panel-title {
   }
 }
 
-.care-review {display:grid;gap:12px;padding:18px;margin:12px 0;min-width:0;grid-template-columns:minmax(0,1fr)}
-.care-review .between {flex-wrap:wrap;gap:8px}
-.care-review table {width:100%;font-size:14px;text-align:left;white-space:nowrap}
-.care-review td,.care-review th {padding:10px;border-bottom:1px solid #dae6ea}
-.care-review strong {color:#ae2727}
+.care-review {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  margin: 12px 0;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.care-review .between {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.care-review table {
+  width: 100%;
+  font-size: 14px;
+  text-align: left;
+  white-space: nowrap;
+}
+.care-review td,
+.care-review th {
+  padding: 10px;
+  border-bottom: 1px solid #dae6ea;
+}
+.care-review strong {
+  color: #ae2727;
+}
 
 .quality-strip {
   display: grid;
@@ -743,9 +764,19 @@ dialog .panel-title {
   padding: 16px 20px;
   margin: 14px 0;
 }
-.quality-strip > div { display: grid; gap: 5px; font-size: 14px; }
-.quality-strip strong { font-size: 20px; color: #07685e; }
-.quality-strip small { color: #536477; line-height: 1.5; }
+.quality-strip > div {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.quality-strip strong {
+  font-size: 20px;
+  color: #07685e;
+}
+.quality-strip small {
+  color: #536477;
+  line-height: 1.5;
+}
 .facts {
   font-size: 13px;
   color: var(--muted);
@@ -2158,48 +2189,6 @@ body:has(dialog[open]) {
   margin: 0 0 8px;
   color: #5b6d89;
   font-weight: 600;
-}
-.flow-picker {
-  display: grid;
-  gap: 10px;
-  margin-top: 12px;
-}
-.flow-card {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  width: 100%;
-  text-align: left;
-  text-decoration: none;
-  color: var(--ink);
-  background: #f8fbff;
-  border: 1.5px solid #d5e2f8;
-  border-radius: 13px;
-  padding: 14px;
-  cursor: pointer;
-}
-.flow-card:hover {
-  background: #eef4ff;
-  border-color: var(--blue);
-}
-.flow-card > span {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: #e5eeff;
-  color: var(--blue);
-  flex-shrink: 0;
-}
-.flow-card b {
-  display: block;
-  font-size: 14.5px;
-  margin-bottom: 3px;
-}
-.flow-card small {
-  margin: 0;
-  line-height: 1.45;
 }
 a.btn,
 a.nav {
@@ -5033,4 +5022,225 @@ a.phone-preview {
   .dossier-kpis {
     grid-template-columns: 1fr;
   }
+}
+
+/* Trang chủ theo vai: bác sĩ và quản trị viên */
+.stat.static {
+  cursor: default;
+}
+.stat.static:hover {
+  transform: none;
+  box-shadow: none;
+}
+.load-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 14px;
+  padding: 11px 14px;
+  border: 1px solid #f7c4c4;
+  border-radius: 11px;
+  background: #fff4f4;
+  color: #8f1d1d;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.load-notice svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.alert-list {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.alert-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+.alert-row svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+.alert-row.overload {
+  background: #fff4f4;
+  border: 1px solid #f7c4c4;
+  color: #8f1d1d;
+}
+.alert-row.warn {
+  background: #fffaf0;
+  border: 1px solid #f5dfb0;
+  color: #864a04;
+}
+.system-log {
+  margin-top: 14px;
+}
+.system-log .empty {
+  min-height: 0;
+  padding: 18px;
+}
+.ops-command-board .bar-meta small {
+  display: inline;
+}
+.roster-page {
+  max-width: 760px;
+}
+.ai-review-note {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: #eefaf3;
+  border: 1px solid #cdecd9;
+  font-size: 12.5px;
+  color: #145e3c;
+}
+.ai-review-note p {
+  margin: 3px 0 0;
+  overflow-wrap: anywhere;
+}
+
+/* Trang chọn cổng */
+.portal-home {
+  max-width: 1080px;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 48px 24px;
+  display: grid;
+  align-content: center;
+  gap: 30px;
+}
+.portal-home .portal-head {
+  all: unset;
+  display: block;
+  text-align: center;
+}
+.portal-head img {
+  width: 54px;
+  height: 54px;
+}
+.portal-head h1 {
+  margin: 8px 0 6px;
+  font-size: 30px;
+}
+.portal-head p,
+.portal-foot {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+.portal-foot {
+  font-size: 13px;
+}
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.portal-card {
+  --tone: #155ccc;
+  --tint: #e9f1ff;
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  border: 1px solid #dfe7f1;
+  border-top: 5px solid var(--tone);
+  border-radius: 16px;
+  background: white;
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 2px 5px #253b5710;
+}
+.portal-card[data-portal='admin'] {
+  --tone: #14315f;
+  --tint: #e6ebf4;
+}
+.portal-card[data-portal='patient'] {
+  --tone: #076c64;
+  --tint: #e2f5f2;
+}
+.portal-card:hover {
+  border-color: var(--tone);
+  box-shadow: 0 8px 22px #253b5722;
+}
+.portal-card:focus-visible {
+  outline: 3px solid var(--tone);
+  outline-offset: 3px;
+}
+.portal-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--tint);
+  color: var(--tone);
+}
+.portal-card h2 {
+  margin: 16px 0 6px;
+  font-size: 20px;
+}
+.portal-card p {
+  margin: 0;
+  color: #455975;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.portal-card ul {
+  flex: 1;
+  margin: 14px 0 20px;
+  padding-left: 18px;
+  color: #455975;
+  font-size: 13.5px;
+  line-height: 1.75;
+}
+.portal-go {
+  padding: 11px;
+  border-radius: 10px;
+  background: var(--tone);
+  color: white;
+  text-align: center;
+  font-size: 14px;
+}
+@media (max-width: 820px) {
+  .portal-home {
+    padding: 28px 16px;
+  }
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Cổng quản trị viên dùng thanh bên nền đậm để không nhầm với cổng bác sĩ. */
+body[data-portal='admin'] aside {
+  background: #10264b;
+  color: #c6d4ea;
+}
+body[data-portal='admin'] .brand {
+  color: white;
+}
+body[data-portal='admin'] .brand .vnpt-sub,
+body[data-portal='admin'] .nav-group {
+  color: #a3b7d6;
+}
+body[data-portal='admin'] .nav {
+  color: #d5e0f1;
+}
+body[data-portal='admin'] .nav:hover {
+  background: #1c3a6b;
+  color: white;
+}
+body[data-portal='admin'] .nav.current {
+  background: #2a5099;
+  color: white;
+}
+body[data-portal='admin'] .side-bottom {
+  border-color: #2b4672;
+}
+body[data-portal='admin'] .vnpt-live-pill {
+  background: #1a345f;
+  color: #c6d4ea;
 }

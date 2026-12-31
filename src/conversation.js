@@ -88,7 +88,7 @@ export function followConversation(c, text, base, decision, worse) {
     priority: 1,
     issue: reason,
     detail: contextDetail(c),
-    reply: reply || 'Cháu đã ghi lại lời bác để điều dưỡng xem lại. Đây là cuộc gọi thử ạ.',
+    reply: reply || 'Cháu đã ghi lại lời bác để bác sĩ xem lại. Đây là cuộc gọi thử ạ.',
   })
   if (
     old &&
@@ -121,7 +121,7 @@ export function followConversation(c, text, base, decision, worse) {
         'Từ hôm qua, hôm nay bác thấy mệt hơn.',
         'Bác không nhớ rõ.',
       ],
-      trend: ['Đỡ hơn', 'Vẫn vậy', 'Nặng hơn', 'Tôi muốn gặp điều dưỡng'],
+      trend: ['Đỡ hơn', 'Vẫn vậy', 'Nặng hơn', 'Tôi muốn gặp bác sĩ'],
     }
     if (m.round >= 5) return handoff('Cần kiểm tra triệu chứng')
     return {
@@ -189,7 +189,7 @@ export function followConversation(c, text, base, decision, worse) {
   return {
     ...handoff(
       'Cần kiểm tra triệu chứng',
-      recap + ' và giờ ' + m.trend + '. Cháu đã ghi lại để điều dưỡng xem xét ạ.',
+      recap + ' và giờ ' + m.trend + '. Cháu đã ghi lại để bác sĩ xem xét ạ.',
     ),
     detail: [contextDetail(c), 'Diễn biến: ' + m.trend].filter(Boolean).join(' · '),
   }

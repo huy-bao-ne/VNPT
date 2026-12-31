@@ -66,6 +66,54 @@ test('Tách dấu hiệu khẳng định và phủ định trong từng vế', (
   assert.equal(s.state().cases[0].issue, 'Khó thở')
   assert.equal(s.state().cases[0].priority, 0)
 })
+test('Nhận nhiều cách kể đau ngực, giữ đúng câu phủ định, quá khứ và nói về người khác', (t) => {
+  for (const text of [
+    'Bác đau nhói bên ngực trái.',
+    'Bác đau ở ngực.',
+    'Bác đau quặn trong lồng ngực.',
+    'Đau rát sau xương ức cháu ạ.',
+    'Bác thấy nặng ngực.',
+    'Ngực trái bác hơi đau.',
+    'Ngực bác nó cứ đau.',
+    'Bác đau vai lan sang ngực.',
+    'Bác không đau bụng nhưng đau bên ngực.',
+    'Không cần gọi 115, bác đau nhói bên ngực.',
+  ])
+    assert.equal(screen(text), 'urgent', text)
+  for (const [text, risk] of [
+    ['Bác không đau ở ngực.', 'negative'],
+    ['Bác đau tay nhưng không lan sang ngực.', 'negative'],
+    ['Ngực bác không đau.', 'other'],
+    ['Bác đau bụng, ngực bình thường.', 'other'],
+    ['Bác nặng 58 kg.', 'other'],
+    ['Bác không còn đau bên ngực nữa.', 'unclear'],
+    ['Hôm qua bác đau nhói bên ngực.', 'unclear'],
+    ['Vợ tôi đau bên ngực.', 'unclear'],
+  ])
+    assert.equal(screen(text), risk, text)
+
+  // Trong cuộc gọi, câu này phải thành ca khẩn 90 giây, không phải ca ưu tiên 2 giờ.
+  const s = createStore(':memory:', true)
+  t.after(() => s.db.close())
+  const c = s.start(1)
+  s.respond(c.id, '1954', 1)
+  const out = s.respond(c.id, 'Bác đau nhói bên ngực trái.', 3)
+  const opened = s.db.prepare('SELECT * FROM cases WHERE id=?').get(out.caseId)
+  assert.equal(opened.priority, 0)
+  assert.equal(opened.issue, 'Đau tức ngực')
+  assert.equal(opened.deadline - opened.created, 90000)
+
+  // Kể chuyện hôm qua thì hỏi lại, xác nhận đang xảy ra mới mở ca khẩn.
+  const later = s.start(2)
+  s.respond(later.id, '1958', 1)
+  assert.equal(s.respond(later.id, 'Hôm qua bác đau sau xương ức.', 3).phase, 'clarify')
+  const confirmed = s.respond(later.id, 'Đúng rồi.', 5)
+  assert.equal(
+    s.db.prepare('SELECT priority FROM cases WHERE id=?').get(confirmed.caseId).priority,
+    0,
+  )
+})
+
 test('Lời kể mơ hồ cần lượt làm rõ trước khi mở ca', (t) => {
   const s = setup(t)
   const a = say(s, begin(s), 'Chiều mang dép thấy hơi chật.')
@@ -122,7 +170,7 @@ test('Chặn gửi trùng, chặn lượt sau khi đóng bằng tay, ghi nhật 
   assert.equal(s.state().cases.length, 1)
   s.take(id)
   const a = begin(s, id)
-  s.close(id, 'Điều dưỡng xác nhận tại quầy.')
+  s.close(id, 'Bác sĩ xác nhận tại quầy.')
   assert.match(s.state().events[0].note, /tại quầy/)
   assert.throws(() => say(s, a, 'Đã được hỗ trợ.'))
 })

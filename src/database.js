@@ -1,6 +1,6 @@
 // Hàng đợi worker SQLite (1 luồng ghi + 2 luồng đọc):
 // Các tác vụ khẩn (mở ca ưu tiên 0, tiếp nhận ca) luôn nhảy lên trước hàng đợi ghi thường,
-// không bao giờ bị chặn bởi truy vấn tìm kiếm hoặc phân trang trên cổng điều dưỡng.
+// không bao giờ bị chặn bởi truy vấn tìm kiếm hoặc phân trang trên cổng bệnh viện.
 import { Worker } from 'node:worker_threads'
 import { fault } from './voice.js'
 

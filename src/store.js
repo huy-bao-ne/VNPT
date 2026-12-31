@@ -22,10 +22,10 @@ const samples = [
   ['Chóng mặt', 'Mỗi lần đứng lên bác lại thấy hơi chóng mặt, phải ngồi xuống.', 1],
   ['Chân sưng bất thường', 'Chiều mang dép thấy hơi chật, bác nhìn lại thấy chân có sưng.', 1],
   ['Sắp hết thuốc', 'Bác đếm lại rồi, còn hai viên Amlodipin, tuần sau con bác mới về chở đi.', 1],
-  ['Quên uống thuốc', 'Hôm qua bác quên uống thuốc, nhờ cô điều dưỡng gọi lại nhé.', 1],
+  ['Quên uống thuốc', 'Hôm qua bác quên uống thuốc, nhờ bác sĩ gọi lại nhé.', 1],
   ['Hỗ trợ tái khám', 'Bác muốn đổi lịch tái khám sang thứ sáu tuần sau.', 2],
   ['Nhắc lịch hẹn', 'Bác không nhớ ngày nào đến phòng khám nữa cháu ạ.', 2],
-  ['Đề nghị gọi lại', 'Chiều bác mới về, cháu nhờ điều dưỡng gọi lại cho bác nhé.', 2],
+  ['Đề nghị gọi lại', 'Chiều bác mới về, cháu nhờ bác sĩ gọi lại cho bác nhé.', 2],
 ]
 
 export function connect(path) {
@@ -94,7 +94,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'On-Call SIP/Web',
-        roster.primaryNurse,
+        roster.primaryDoctor,
         job.refId,
         data.callId || null,
         1,
@@ -115,7 +115,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Dự phòng 45s & Trạm Y tế',
-        `${roster.backupNurse} · ${roster.healthStation}`,
+        `${roster.backupDoctor} · ${roster.healthStation}`,
         job.refId,
         null,
         1,
@@ -145,7 +145,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Cổng thiết bị G2',
-        roster.primaryNurse,
+        roster.primaryDoctor,
         job.refId,
         null,
         1,
@@ -155,7 +155,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Lịch gọi lại 2 phút (S4)',
-        roster.primaryNurse,
+        roster.primaryDoctor,
         job.refId,
         data.callId || null,
         1,
@@ -165,7 +165,7 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         data.scenario === 'response_timeout' ? 'Chưa có phản hồi (S4)' : 'Rớt máy khẩn 45s (S4)',
-        roster.primaryNurse,
+        roster.primaryDoctor,
         job.refId,
         data.callId || null,
         1,
@@ -177,11 +177,11 @@ export function flushOutbox(db, now = Date.now()) {
       notify.run(
         now,
         'Nối dây trực & 115 (S4)',
-        `${roster.primaryNurse} · ${roster.healthStation}`,
+        `${roster.primaryDoctor} · ${roster.healthStation}`,
         job.refId,
         data.callId || null,
         1,
-        `Người bệnh ở một mình CA-${String(job.refId).padStart(4, '0')}: giữ máy nối điều dưỡng trực gọi 115 và báo trạm y tế gần nhất.`,
+        `Người bệnh ở một mình CA-${String(job.refId).padStart(4, '0')}: giữ máy nối bác sĩ trực gọi 115 và báo trạm y tế gần nhất.`,
       )
     }
     mark.run(now, job.id)
@@ -499,6 +499,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       detail,
     )
 
+  // refId là mã số của ca hoặc cuộc gọi, để trống khi việc không gắn với ca nào.
   const enqueueOutbox = (at, topic, refId, payload) =>
     run(
       "INSERT INTO outbox(at,topic,refId,payload,status) VALUES(?,?,?,?, 'pending')",
@@ -593,15 +594,16 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     return id
   }
 
-  const demoNurse = { sub: 'ĐD. Minh Anh', role: 'nurse' }
-  function take(id, now, actor = demoNurse) {
+  const demoDoctor = { sub: 'Bác sĩ trực', role: 'doctor' }
+  const demoAdmin = { sub: 'Quản trị viên', role: 'admin' }
+  function take(id, now, actor = demoDoctor) {
     expect(getCase(id)?.status === 'new', 'Ca này đã được nhận hoặc không tồn tại.', 409)
     run("UPDATE cases SET status='taken',taken=? WHERE id=?", now, id)
     event(id, now, 'take', actor.sub + ' tiếp nhận')
     audit(now, actor.sub, actor.role, 'cases:write', 'take_case', `CA-${id}`, 'Tiếp nhận xử lý ca')
   }
 
-  function close(id, now, action, note, actor = demoNurse) {
+  function close(id, now, action, note, actor = demoDoctor) {
     expect(getCase(id)?.status === 'taken', 'Ca chưa được nhận hoặc đã đóng.', 409)
     run("UPDATE cases SET status='closed',closed=? WHERE id=?", now, id)
     event(id, now, action, note)
@@ -661,7 +663,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         const callId = insertCall(person, at, 'case', [
           msg('bot', question),
           msg('user', quote),
-          msg('bot', 'Cháu đã ghi nhận để điều dưỡng kiểm tra.'),
+          msg('bot', 'Cháu đã ghi nhận để bác sĩ kiểm tra.'),
         ])
         return open(
           person,
@@ -1028,7 +1030,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           '): ' +
           (existing
             ? 'Tiếp tục theo dõi tại ca #' + existing + '.'
-            : 'Đã mở ca ưu tiên để điều dưỡng kiểm tra.')
+            : 'Đã mở ca ưu tiên để bác sĩ kiểm tra.')
         caseId =
           existing ||
           open(
@@ -1256,7 +1258,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         const callId = insertCall(personId, now, 'case', [
           msg('bot', `Ghi nhận dữ liệu tự động qua cổng G2 (${sourceLabel}).`),
           msg('user', quote),
-          msg('bot', 'Đã chuyển cảnh báo sang hàng đợi điều dưỡng trực.'),
+          msg('bot', 'Đã chuyển cảnh báo sang hàng đợi bác sĩ trực.'),
         ])
         caseId = open(
           personId,
@@ -1281,7 +1283,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     })
   }
 
-  function openAudioClip(clipId, actor = 'ĐD. Minh Anh', role = 'nurse') {
+  function openAudioClip(clipId, actor = demoDoctor.sub, role = demoDoctor.role) {
     const clip = one('SELECT * FROM d3_clips WHERE clipId=?', clipId)
     expect(clip, 'Không tìm thấy siêu dữ liệu đoạn ghi âm.', 404)
     const keyRow = one('SELECT * FROM d3_keys WHERE clipId=?', clipId)
@@ -1304,7 +1306,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     }
   }
 
-  function shredAudioKey(clipId, actor = 'BS. Trần Quốc Bảo') {
+  function shredAudioKey(clipId, actor = demoAdmin.sub, role = demoAdmin.role) {
     return tx(() => {
       const keyRow = one('SELECT * FROM d3_keys WHERE clipId=?', clipId)
       expect(keyRow, 'Không tìm thấy khóa đoạn ghi âm.', 404)
@@ -1315,8 +1317,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       audit(
         now,
         actor,
-        'doctor',
-        'governance:write',
+        role,
+        'system:manage',
         'crypto_shred_c3',
         clipId,
         'Đã hủy khóa AES-256-GCM trong C3 và xóa tệp mã hóa D3',
@@ -1353,7 +1355,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     })
   }
 
-  function updateGovernance({ protocol, roster }) {
+  function updateGovernance({ protocol, roster }, actor = protocol ? demoDoctor : demoAdmin) {
     return tx(() => {
       const now = clock()
       if (protocol) {
@@ -1395,8 +1397,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         )
         audit(
           now,
-          'BS.CKII Trần Quốc Bảo',
-          'doctor',
+          actor.sub,
+          actor.role,
           'governance:write',
           'approve_protocol_c4',
           `${protocol.code} -> v${nextVer}`,
@@ -1408,8 +1410,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           'facilityName',
           'voiceBrandname',
           'callerNumber',
-          'primaryNurse',
-          'backupNurse',
+          'primaryDoctor',
+          'backupDoctor',
           'healthStation',
           'hospitalHotline',
         ]
@@ -1421,9 +1423,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         }
         audit(
           now,
-          'ĐD. Minh Anh',
-          'nurse',
-          'schedule:manage',
+          actor.sub,
+          actor.role,
+          'system:manage',
           'update_oncall_roster',
           'oncall_roster',
           'Cập nhật danh sách phân ca trực và đầu số hiển thị Voice Brandname',
@@ -1450,12 +1452,12 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           reply =
             'Dạ, cháu xin kết thúc cuộc gọi ngay để nhường đường dây cho nhà mình gọi 115. Điều dưỡng trực sẽ gọi lại kiểm tra sau 2 phút ạ.'
           logNote =
-            'Có người bên cạnh đang gọi 115 · Đã nhường đường dây, hẹn điều dưỡng gọi lại sau 2 phút.'
+            'Có người bên cạnh đang gọi 115 · Đã nhường đường dây, hẹn bác sĩ gọi lại sau 2 phút.'
           topic = 'urgent.callback_2m'
           break
         case 'alone':
           reply =
-            'Cháu đang giữ đường dây với bác và nối điều dưỡng trực vào ngay. Người trực sẽ gọi 115 theo địa chỉ của bác và báo người thân gần nhất cùng trạm y tế.'
+            'Cháu đang giữ đường dây với bác và nối bác sĩ trực vào ngay. Người trực sẽ gọi 115 theo địa chỉ của bác và báo người thân gần nhất cùng trạm y tế.'
           logNote =
             'Người bệnh ở một mình · Giữ đường dây nối người trực, gọi 115 địa phương và báo trạm y tế.'
           topic = 'urgent.alone_bridge'
@@ -1541,7 +1543,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       audit(
         now,
         pending?.actor || 'VNPT SmartReader OCR',
-        pending?.role || 'nurse',
+        pending?.role || 'doctor',
         'records:clinical',
         mode === 'offline_review' ? 'offline_prescription_confirm' : 'vnpt_smartreader_sync',
         p.pseudoId || refId,
@@ -1566,7 +1568,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       if (caseId && getCase(caseId)) {
         event(caseId, now, 'vnpt_his', detail)
       }
-      audit(now, service, 'nurse', 'records:clinical', action, refId, detail)
+      audit(now, service, 'system', 'system:integration', action, refId, detail)
       return { refId, at: now }
     })
   }
@@ -1684,7 +1686,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           issue,
           call.turns.at(-2).text,
           1,
-          'Bản thử chưa nhận được câu trả lời sau 45 giây. Cần điều dưỡng kiểm tra lại liên lạc. ' +
+          'Bản thử chưa nhận được câu trả lời sau 45 giây. Cần bác sĩ kiểm tra lại liên lạc. ' +
             contextDetail(call),
           false,
         )
@@ -1720,7 +1722,41 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         )
         return { id, at: now }
       }),
-    dispatch115: (id, { note = '', notifyRelative = true } = {}, actor = demoNurse) =>
+    // Bác sĩ kiểm định nhận định của AI: đồng ý, hoặc điều chỉnh kèm nhận định của mình.
+    reviewAi: (id, { verdict, note = '', sign } = {}, actor = demoDoctor) =>
+      tx(() => {
+        const c = getCase(id)
+        expect(c, 'Không tìm thấy ca.', 404)
+        expect(c.status !== 'closed', 'Ca đã đóng, không thể kiểm định.', 409)
+        expect(['agree', 'adjust'].includes(verdict), 'Chọn đồng ý hoặc điều chỉnh nhận định.')
+        expect(typeof sign === 'string' && sign.trim(), 'Thiếu nhận định cần kiểm định.')
+        expect(typeof note === 'string' && note.length <= 500, 'Ghi chú tối đa 500 ký tự.')
+        const own = note.trim()
+        expect(
+          verdict === 'agree' || own.length >= 8,
+          'Ghi nhận định của bác sĩ (ít nhất 8 ký tự) khi điều chỉnh.',
+        )
+        const now = clock()
+        event(
+          id,
+          now,
+          'ai_review',
+          verdict === 'agree'
+            ? `${actor.sub} đồng ý với nhận định của AI: ${sign}${own ? ' · ' + own : ''}`
+            : `${actor.sub} điều chỉnh: ${own} · AI ghi: ${sign}`,
+        )
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'clinical:review',
+          'ai_review',
+          `CA-${id}`,
+          verdict === 'agree' ? 'Đồng ý với nhận định của AI' : 'Điều chỉnh nhận định của AI',
+        )
+        return { id, verdict, at: now }
+      }),
+    dispatch115: (id, { note = '', notifyRelative = true } = {}, actor = demoDoctor) =>
       tx(() => {
         const c = getCase(id)
         expect(c, 'Không tìm thấy ca.', 404)
@@ -1754,7 +1790,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             `Phòng khám đã kích hoạt điều phối cấp cứu 115 (${dispatchCode}) cho bác ${p.name}. Vui lòng giữ liên lạc.`,
           )
         }
-        enqueueOutbox(now, 'emergency.dispatch_115', `CA-${id}`, {
+        enqueueOutbox(now, 'emergency.dispatch_115', id, {
           caseId: id,
           dispatchCode,
           pseudoId: p?.pseudoId,
@@ -1779,9 +1815,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           relativeNotified,
         }
       }),
-    requestStaffSupport: ({ addCount = 1, reason = '' } = {}, actor = demoNurse) =>
+    requestStaffSupport: ({ addCount = 1, reason = '' } = {}, actor = demoAdmin) =>
       tx(() => {
-        const delta = Math.max(0, Math.min(4, Math.trunc(Number(addCount) || 1)))
+        // Số 0 nghĩa là đưa ca trực về định biên chuẩn.
+        const asked = Math.trunc(Number(addCount))
+        const delta = Number.isFinite(asked) ? Math.max(0, Math.min(4, asked)) : 1
         const now = clock()
         const curRow = one("SELECT value FROM clinical_config WHERE key='extraStaffOnDuty'")
         const currentExtra = Number(curRow?.value) || 0
@@ -1792,12 +1830,12 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         upsertCfg.run('extraStaffOnDuty', String(nextExtra))
         upsertCfg.run('lastStaffBoostAt', String(now))
         upsertCfg.run('lastStaffBoostBy', actor.sub)
-        const backupNurse =
-          one("SELECT value FROM clinical_config WHERE key='backupNurse'")?.value ||
-          'Điều dưỡng dự phòng'
+        const backupDoctor =
+          one("SELECT value FROM clinical_config WHERE key='backupDoctor'")?.value ||
+          'Bác sĩ dự phòng'
         const primaryDoctor =
           one("SELECT value FROM clinical_config WHERE key='primaryDoctor'")?.value ||
-          'Bác sĩ trực trưởng'
+          'Bác sĩ trực chính'
         const capacity = 5 + nextExtra * 4
         const cleanReason =
           typeof reason === 'string' && reason.trim()
@@ -1805,16 +1843,16 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             : 'Lượng bệnh nhân liên hệ và ca chờ tiếp nhận vượt ngưỡng công suất ca trực.'
         const message =
           delta === 0
-            ? `${actor.sub} đã đưa ca trực về định biên chuẩn (1 nhân sự trực · ngưỡng 5 ca).`
-            : `${actor.sub} báo quá tải hệ thống — đề nghị tăng cường +${delta} nhân viên y tế (${backupNurse} & ${primaryDoctor}). Tổng tăng cường: +${nextExtra} ĐD · Công suất nâng lên ${capacity} ca. Lý do: ${cleanReason}`
+            ? `${actor.sub} đã đưa ca trực về định biên chuẩn (1 bác sĩ trực · ngưỡng 5 ca).`
+            : `${actor.sub} báo quá tải hệ thống — đề nghị tăng cường +${delta} bác sĩ, báo tới ${backupDoctor} và ${primaryDoctor}. Tổng tăng cường: +${nextExtra} bác sĩ · Công suất nâng lên ${capacity} ca. Lý do: ${cleanReason}`
         run(
           'INSERT INTO notifications(at,caseId,channel,recipient,message,consentChecked) VALUES(?,NULL,?,?,?,1)',
           now,
           'Điều phối nhân sự (Quá tải)',
-          `${backupNurse} · ${primaryDoctor}`,
+          `${backupDoctor} · ${primaryDoctor}`,
           message,
         )
-        enqueueOutbox(now, 'ops.staff_boost', `STAFF-${now}`, {
+        enqueueOutbox(now, 'ops.staff_boost', null, {
           actor: actor.sub,
           addCount: delta,
           extraStaffOnDuty: nextExtra,
@@ -1825,7 +1863,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           now,
           actor.sub,
           actor.role,
-          'cases:write',
+          'system:manage',
           'staff_boost',
           `extraStaff=${nextExtra}`,
           message,
@@ -1835,11 +1873,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           extraStaffOnDuty: nextExtra,
           totalStaff: 1 + nextExtra,
           capacity,
-          notified: `${backupNurse} & ${primaryDoctor}`,
+          notified: `${backupDoctor} và ${primaryDoctor}`,
           at: now,
         }
       }),
-    close: (id, note, actor = demoNurse) =>
+    close: (id, note, actor = demoDoctor) =>
       tx(() => {
         expect(
           typeof note === 'string' && note.trim().length >= 8 && note.length <= 500,

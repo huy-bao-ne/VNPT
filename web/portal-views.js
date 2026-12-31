@@ -1,4 +1,5 @@
-// Các phân hệ mở rộng trên cổng điều dưỡng CareLoop:
+// Các phân hệ mở rộng trên cổng CareLoop. Bác sĩ dùng lịch gọi, phác đồ và đơn thuốc.
+// Quản trị viên dùng ca trực, kho dữ liệu, dịch vụ VNPT và đo kiểm:
 // 1. Lịch gọi định kỳ & 4 bậc gọi nhỡ (S1) + Thông báo kiểm quyền (S6)
 // 2. Kho dữ liệu tách biệt D1/D2, kho ghi âm mã hóa AES-256-GCM (D3/C3) & Nhật ký kiểm toán (G2/R1)
 // 3. Quản trị phác đồ lâm sàng & lịch trực (C4)
@@ -18,7 +19,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
   const stateBadge = (st, it) => {
     if (it?.activeCallId) return '<span class="pill p2"><i></i>Đang gọi AI</span>'
     if (it?.openCase)
-      return `<span class="pill ${it.openCase.priority === 0 ? 'p0' : 'p1'}"><i></i>Chờ NVYT</span>`
+      return `<span class="pill ${it.openCase.priority === 0 ? 'p0' : 'p1'}"><i></i>Chờ bác sĩ</span>`
     if (it.lastPhase === 'failed') return '<span class="pill p1"><i></i>Chưa xác minh</span>'
     if (st === 'retry' || st === 'escalating')
       return '<span class="pill p1"><i></i>Bỏ lỡ · Gọi nhắc S1</span>'
@@ -41,7 +42,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
   const filterChips = [
     ['', `Tất cả (${ctx.matched ?? s.totalPatients})`],
     ['missed', `Bỏ lỡ S1 (${buckets.missed.count})`],
-    ['waitingHuman', `Chờ gặp NVYT (${buckets.waitingHuman.count})`],
+    ['waitingHuman', `Chờ gặp bác sĩ (${buckets.waitingHuman.count})`],
     ['needToCall', `Cần gọi / Vơi thuốc (${buckets.needToCall.count})`],
     ['activeNow', `Đang gọi AI (${buckets.activeNow.count})`],
     ['completed', `Đã ổn định (${buckets.completed.count})`],
@@ -55,7 +56,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
     [1, 'Bậc 1 · Gọi lại 15–30p'],
     [2, 'Bậc 2 · 60p + SMS'],
     [3, 'Bậc 3 · Nhắn người thân'],
-    [4, 'Bậc 4 · Báo điều dưỡng'],
+    [4, 'Bậc 4 · Báo bác sĩ'],
   ]
 
   const rightHtml = picked
@@ -102,7 +103,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
           picked.openCase
             ? `<div class="sched-case-banner">
                 <div>
-                  <b>${icon('Headphones', 15)} Đang chờ nhân viên y tế hỗ trợ (${code(picked.openCase.id)})</b>
+                  <b>${icon('Headphones', 15)} Đang chờ bác sĩ hỗ trợ (${code(picked.openCase.id)})</b>
                   <p>${esc(picked.openCase.issue)}${picked.openCase.quote ? ` — “${esc(picked.openCase.quote)}”` : ''}</p>
                 </div>
                 ${btn('focus', 'Mở ca xử lý', 'ArrowRight', 'btn primary', picked.openCase.id)}
@@ -173,7 +174,7 @@ export function renderSchedulePage(ctx, helpers, ui = {}) {
     <section class="metrics">
       <div class="card metric"><span class="metric-label"><span>${icon('Users', 18)}</span>Quy mô theo dõi</span><span class="metric-value">${s.totalPatients}<small class="sub-stat">${s.closeFollowCount} sát · ${s.stableCount} ổn định</small></span></div>
       <div class="card metric m1"><span class="metric-label"><span>${icon('ClockAlert', 18)}</span>Đang bỏ lỡ / Gọi nhắc S1</span><span class="metric-value">${buckets.missed.count}<small class="sub-stat">${s.lowMedCount} hồ sơ sắp vơi thuốc A6</small></span></div>
-      <div class="card metric m2"><span class="metric-label"><span>${icon('Headphones', 18)}</span>Chờ gặp nhân viên y tế</span><span class="metric-value">${buckets.waitingHuman.count}<small class="sub-stat">${buckets.activeNow.count} đang trò chuyện với AI</small></span></div>
+      <div class="card metric m2"><span class="metric-label"><span>${icon('Headphones', 18)}</span>Chờ gặp bác sĩ</span><span class="metric-value">${buckets.waitingHuman.count}<small class="sub-stat">${buckets.activeNow.count} đang trò chuyện với AI</small></span></div>
       <div class="card metric m3"><span class="metric-label"><span>${icon('Timer', 18)}</span>Giờ công gọi / tuần</span><span class="metric-value">${s.careloopHoursWeek}h<small class="sub-stat">Thay cho ${s.manualHoursWeek}h gọi tay (-${s.hoursSavedPct}%)</small></span></div>
     </section>
 
@@ -243,7 +244,7 @@ export function renderVaultPage(ctx, helpers) {
       <section class="card queue">
         <div class="panel-title"><h2>Kho ghi âm mã hóa D3 & Kho khóa C3 (AES-256-GCM · ổ đĩa máy chủ)</h2></div>
         <div class="detail-body">
-          <p class="hint">Mỗi đoạn âm thanh mã hóa bằng một khóa 256-bit riêng (hạn lưu 30 ngày theo Luật 91/2025/QH15 Điều 14). Hệ thống tự động quét hủy khóa &amp; xóa tệp quá hạn mỗi giờ; bấm <b>Hủy khóa C3</b> để hủy ngay lập tức.</p>
+          <p class="hint">Mỗi đoạn âm thanh mã hóa bằng một khóa 256-bit riêng (hạn lưu 30 ngày theo Luật 91/2025/QH15 Điều 14). Hệ thống tự động quét hủy khóa &amp; xóa tệp quá hạn mỗi giờ; bấm <b>Hủy khóa C3</b> để hủy ngay lập tức. Chỉ bác sĩ được nghe, từ ca của người bệnh.</p>
           <div class="audit-list">
             ${
               ctx.clips.length
@@ -252,13 +253,13 @@ export function renderVaultPage(ctx, helpers) {
                       (c) => `<div class="clip-row">
                         <div>
                           <b><span class="mono">${esc(c.clipId)}</span> · Hồ sơ ẩn danh <span class="mono">${esc(c.pseudoId)}</span></b>
-                          <small>${c.caseId ? code(c.caseId) + ' (' + esc(c.issue || 'Ca theo dõi') + ') · ' : ''}${esc(c.algorithm)} · ${c.encryptedBytes} bytes · Hết hạn ${when(c.expiresAt)}</small>
+                          <small>${c.caseId ? code(c.caseId) + ' · ' : ''}${esc(c.algorithm)} · ${c.encryptedBytes} bytes · Hết hạn ${when(c.expiresAt)}</small>
                         </div>
                         <div class="actions">
                           ${
                             c.destroyedAt
                               ? '<span class="pill p0"><i></i>Đã hủy khóa C3</span>'
-                              : `${btn('playclip', c.origin === 'microphone' ? 'Nghe micro' : 'Âm mẫu', 'Play', 'btn', c.clipId)}${btn('shredclip', 'Hủy khóa C3', 'X', 'btn urgent', c.clipId)}`
+                              : `<small>${c.origin === 'microphone' ? 'Bản ghi micro' : 'Âm mẫu'}</small>${btn('shredclip', 'Hủy khóa C3', 'X', 'btn urgent', c.clipId)}`
                           }
                         </div>
                       </div>`,
@@ -326,14 +327,34 @@ export function renderGovernancePage(ctx, helpers) {
         </div>
       </section>
       <section class="card detail">
+        <div class="panel-title"><h2>Ca trực hiện tại</h2></div>
+        <div class="detail-body">
+          <div class="facts">
+            <div>Bác sĩ trực chính<b>${esc(r.primaryDoctor || 'Chưa đặt')}</b></div>
+            <div>Bác sĩ dự phòng (sau 45 giây)<b>${esc(r.backupDoctor || 'Chưa đặt')}</b></div>
+            <div>Trạm y tế phối hợp<b>${esc(r.healthStation || 'Chưa đặt')}</b></div>
+            <div>Đường dây nóng<b>${esc(r.hospitalHotline || 'Chưa đặt')}</b></div>
+          </div>
+          <p class="hint">Quản trị viên cập nhật ca trực và đầu số.</p>
+        </div>
+      </section>
+    </div>`
+}
+
+export function renderRosterPage(ctx, helpers) {
+  const { esc, icon } = helpers
+  const r = ctx.roster
+  return `
+    <div class="roster-page">
+      <section class="card">
         <div class="panel-title"><h2>Lịch trực & Hiển thị tên cuộc gọi (Voice Brandname)</h2></div>
         <div class="detail-body">
           <form id="roster-form" class="gov-form">
             <label>Tên đơn vị y tế<input name="facilityName" value="${esc(r.facilityName || '')}" required maxlength="100"></label>
             <label>Tên hiển thị Voice Brandname (G1)<input name="voiceBrandname" value="${esc(r.voiceBrandname || '')}" required maxlength="40"></label>
             <label>Số cố định người bệnh lưu sẵn<input name="callerNumber" value="${esc(r.callerNumber || '')}" required maxlength="40"></label>
-            <label>Điều dưỡng trực chính (nhận ca S4/S5)<input name="primaryNurse" value="${esc(r.primaryNurse || '')}" required maxlength="80"></label>
-            <label>Người trực dự phòng (sau 45 giây)<input name="backupNurse" value="${esc(r.backupNurse || '')}" required maxlength="80"></label>
+            <label>Bác sĩ trực chính (nhận ca S4/S5)<input name="primaryDoctor" value="${esc(r.primaryDoctor || '')}" required maxlength="80"></label>
+            <label>Bác sĩ dự phòng (sau 45 giây)<input name="backupDoctor" value="${esc(r.backupDoctor || '')}" required maxlength="80"></label>
             <label>Trạm y tế phối hợp địa bàn<input name="healthStation" value="${esc(r.healthStation || '')}" required maxlength="80"></label>
             <label>Đường dây nóng bệnh viện<input name="hospitalHotline" value="${esc(r.hospitalHotline || '')}" required maxlength="40"></label>
             <button class="btn primary wide" type="submit">${icon('Check', 17)} Lưu cấu hình ca trực</button>
@@ -488,7 +509,7 @@ function connectionPanel(setup, { icon, esc, btn }) {
 }
 
 export function renderVnptPage(ctx, helpers) {
-  const { esc, icon, btn, when, code } = helpers
+  const { esc, icon, btn, when } = helpers
   const c = ctx.counts
   return `
     <section class="metrics">
@@ -515,28 +536,6 @@ export function renderVnptPage(ctx, helpers) {
               </div>`,
             )
             .join('')}
-        </div>
-        <div class="detail-body" style="border-top:1px solid var(--border)">
-          <h3>Đối chiếu đơn thuốc · OCR tiếng Việt</h3>
-          <form id="smartreader-form" class="gov-form">
-            <label>Chọn hồ sơ và đơn mẫu
-              <select id="sr-sample" name="sampleId">
-                ${ctx.samples.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}
-              </select>
-            </label>
-            <div class="rx-tools">
-              <canvas id="rx-preview" hidden aria-label="Ảnh đơn đang xử lý"></canvas>
-              <div class="rx-controls"><button id="rx-read" type="button" class="btn">Đọc chữ trên ảnh</button>${ctx.setup.smartReader?.imageOcr ? '<button id="rx-cloud" class="btn" type="button">Đọc mẫu bằng VNPT</button>' : ''}<button id="rx-turn" type="button" class="btn">Xoay 90°</button><a class="btn" id="rx-link" download>Tải ảnh mẫu</a></div>
-              <label>Chọn ảnh đơn giả lập khác<input id="rx-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
-              <button id="rx-reset" type="button" class="link">Dùng lại đơn mẫu</button>
-              <p id="rx-message" role="status"></p>
-              <small>Ảnh tự chọn chỉ xử lý cục bộ. Chỉ gửi ảnh mẫu có sẵn đến VNPT khi bạn xác nhận.</small>
-            </div>
-            <label>Văn bản để đối chiếu · Sửa lỗi đọc nếu cần
-              <textarea id="sr-text" name="rawText" required maxlength="3000">${esc(ctx.samples[0].rawText)}</textarea>
-            </label>
-            <button class="btn primary wide" type="submit">${icon('FileText', 17)} Đọc và đối chiếu đơn</button>
-          </form>
         </div>
       </section>
       <section class="card detail">
@@ -631,25 +630,12 @@ export function renderVnptPage(ctx, helpers) {
             <div id="smartbot-result" class="vnpt-live-box" hidden aria-live="polite"></div>
           </details>
 
-          <h3>Đồng bộ VNPT HIS & vnCallbot</h3>
+          <h3>Đồng bộ VNPT HIS</h3>
           <p class="hint">Thử một số riêng bằng <code>npm run phone:check</code> trên máy chủ. Xem deploy/PHONE.md để xin quyền gọi ra. Không dùng chiến dịch hồ sơ mẫu để thử điện thoại. HIS chỉ phục vụ đồng bộ bệnh viện.</p>
           <div class="vnpt-actions">
             ${btn('hispull', 'Đồng bộ lịch hẹn từ VNPT HIS', 'RefreshCw', 'btn primary wide')}
-            ${btn('vncallbot', 'Chọn hồ sơ để xếp lịch gọi', 'PhoneForwarded', 'btn wide')}
           </div>
           <p class="hint" style="margin-top:12px">Kho D3 lưu trên ổ đĩa máy chủ. Thông số S3 hiện chỉ là cấu hình dự kiến.</p>
-          <h3>Đẩy nhanh Phiếu tóm tắt A4 về VNPT HIS</h3>
-          <div class="audit-list" style="max-height:220px;margin-bottom:14px">
-            ${ctx.recentCases
-              .slice(0, 5)
-              .map(
-                (cs) => `<div class="clip-row" style="padding:8px 0">
-                  <div><b>${code(cs.id)} · ${esc(cs.personName)}</b><small>${esc(cs.issue)}</small></div>
-                  ${btn('hispush', 'Đẩy VNPT HIS', 'ArrowUpRight', 'btn', cs.id)}
-                </div>`,
-              )
-              .join('')}
-          </div>
           <h3>Nhật ký kết nối dịch vụ VNPT</h3>
           <div class="audit-list" style="max-height:280px">
             ${
@@ -666,6 +652,37 @@ export function renderVnptPage(ctx, helpers) {
                 : '<div class="empty">Nhật ký sẽ hiển thị sau khi xác nhận đơn, đồng bộ HIS hoặc gửi lịch gọi</div>'
             }
           </div>
+        </div>
+      </section>
+    </div>`
+}
+
+export function renderPrescriptionPage(ctx, helpers) {
+  const { esc, icon } = helpers
+  return `
+    <div class="roster-page">
+      <section class="card">
+        <div class="panel-title"><h2>Đối chiếu đơn thuốc · OCR tiếng Việt</h2><small>Đã xác nhận ${ctx.confirmed} đơn</small></div>
+        <div class="detail-body">
+          <form id="smartreader-form" class="gov-form">
+            <label>Chọn hồ sơ và đơn mẫu
+              <select id="sr-sample" name="sampleId">
+                ${ctx.samples.map((s) => `<option value="${esc(s.id)}">${esc(s.title)}</option>`).join('')}
+              </select>
+            </label>
+            <div class="rx-tools">
+              <canvas id="rx-preview" hidden aria-label="Ảnh đơn đang xử lý"></canvas>
+              <div class="rx-controls"><button id="rx-read" type="button" class="btn">Đọc chữ trên ảnh</button>${ctx.setup.smartReader?.imageOcr ? '<button id="rx-cloud" class="btn" type="button">Đọc mẫu bằng VNPT</button>' : ''}<button id="rx-turn" type="button" class="btn">Xoay 90°</button><a class="btn" id="rx-link" download>Tải ảnh mẫu</a></div>
+              <label>Chọn ảnh đơn giả lập khác<input id="rx-file" type="file" accept="image/png,image/jpeg,image/webp"></label>
+              <button id="rx-reset" type="button" class="link">Dùng lại đơn mẫu</button>
+              <p id="rx-message" role="status"></p>
+              <small>Ảnh tự chọn chỉ xử lý cục bộ. Chỉ gửi ảnh mẫu có sẵn đến VNPT khi bạn xác nhận.</small>
+            </div>
+            <label>Văn bản để đối chiếu · Sửa lỗi đọc nếu cần
+              <textarea id="sr-text" name="rawText" required maxlength="3000">${esc(ctx.samples[0].rawText)}</textarea>
+            </label>
+            <button class="btn primary wide" type="submit">${icon('FileText', 17)} Đọc và đối chiếu đơn</button>
+          </form>
         </div>
       </section>
     </div>`

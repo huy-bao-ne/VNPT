@@ -1,6 +1,7 @@
 import { recognizePrescription } from './src/ocr.js'
 import { parseSmartReaderPrescription } from './src/vnpt/ecosystem.js'
 import { access } from './src/security/access.js'
+import { requiredScopes } from './src/security/policy.js'
 import { faceStorage } from './src/vnpt/vnface-vault.js'
 import { voiceClient } from './src/voice-service.js'
 import { jobsClient, maxPendingTurns } from './src/jobs.js'
@@ -60,7 +61,7 @@ const voice = voiceClient(env),
   vnpt = createVnptEcosystem(env),
   upload = limiter(8),
   ai = limiter(jobs ? maxPendingTurns : 4)
-const { tokens, authorize, secure, localDemo, login } = access(env)
+const { tokens, authorize, secure, localDemo, login, checkPortal, setCookie } = access(env)
 const ocr = limiter(1)
 const vnptWork = limiter(3)
 const campaignPlans = new Map()
@@ -239,8 +240,16 @@ async function receive(req, limit) {
   return Buffer.concat(chunks)
 }
 
+// Ba cổng có địa chỉ riêng, trang gốc để chọn cổng.
+const PAGES = {
+  '/': '/home.html',
+  '/doctor': '/index.html',
+  '/admin': '/index.html',
+  '/patient': '/patient.html',
+}
 const files = new Map()
 for (const name of [
+  'home.html',
   'index.html',
   'app.js',
   'patient.html',
@@ -328,31 +337,19 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url === '/api/session') {
       let actor
       try {
-        actor = authorize(req, 'cases:read')
+        actor = authorize(req)
       } catch {}
       return send(200, { secure, localDemo, role: actor?.role || null })
     }
     if (req.method === 'POST' && url === '/api/logout') {
-      res.setHeader('Set-Cookie', 'careloop=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0')
+      res.setHeader('Set-Cookie', setCookie(req))
       return send(200, { ok: true })
     }
-    if ((url.startsWith('/api/') && url !== '/api/auth/token') || url === '/metrics') {
-      const scope =
-        url === '/api/devices/readings' && req.headers.authorization
-          ? 'device:ingest'
-          : url.startsWith('/api/audio/')
-            ? 'audio:decrypt'
-            : url.startsWith('/api/people/') ||
-                (url.startsWith('/api/calls/') && req.method === 'GET')
-              ? 'records:clinical'
-              : req.method === 'POST'
-                ? 'cases:write'
-                : 'cases:read'
-      authorize(req, scope)
-    }
+    let actor
+    if ((url.startsWith('/api/') && url !== '/api/auth/token') || url === '/metrics')
+      actor = authorize(req, requiredScopes(req.method, url))
 
     if (req.method === 'POST' && url === '/api/prescriptions/ocr') {
-      authorize(req, 'records:clinical')
       if (req.headers['content-type'] !== 'image/png') throw fault(415, 'Cần gửi ảnh PNG.')
       const result = await ocr.run(async () =>
         recognizePrescription(await receive(req, 6 * 1024 * 1024)),
@@ -360,7 +357,6 @@ const server = http.createServer(async (req, res) => {
       return send(200, result, '/api/prescriptions/ocr')
     }
     if (req.method === 'GET' && url.startsWith('/api/prescriptions/image/')) {
-      authorize(req, 'records:clinical')
       const sample = vnpt.samples.find((row) => String(row.personId) === url.split('/').at(-1))
       if (!sample) throw fault(404, 'Không có ảnh mẫu.')
       const filename = 'rx-' + String(sample.personId).padStart(3, '0') + '.png'
@@ -411,13 +407,7 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8' })
         return res.end(body)
       }
-      const file = files.get(
-        url === '/'
-          ? '/index.html'
-          : url === '/patient' || url === '/patient/'
-            ? '/patient.html'
-            : url,
-      )
+      const file = files.get(PAGES[url.replace(/(.)\/$/, '$1')] || url)
       if (file) {
         res.writeHead(200, { 'Content-Type': file[0] })
         return res.end(file[1])
@@ -447,28 +437,40 @@ const server = http.createServer(async (req, res) => {
       }
       if (url === '/api/revision') return send(200, { revision }, '/api/revision')
       if (url === '/api/state') {
-        authorize(req, 'cases:read')
         const voiceInfo = voice.info()
+        // Vai trò quyết định gói dữ liệu, không để trình duyệt tự chọn gói của vai khác.
+        const scoped =
+          actor.role === 'admin'
+            ? { page: 'ops' }
+            : actor.role === 'patient'
+              ? { page: 'phone', person: params.person }
+              : params.page === 'ops'
+                ? { ...params, page: 'home' }
+                : params
         return send(
           200,
           {
-            ...(await view(params)),
+            ...(await view(scoped)),
             voice: voiceInfo,
             testBotReady: Boolean(vnpt.smartBot.configured && vnpt.smartBot.hasBotId),
-            runtime: {
-              uptimeSec: Math.floor(process.uptime()),
-              storage: stats,
-              queue: jobs ? (jobs.ready() ? 'redis' : 'offline') : 'local',
-              channels: {
-                stt: voiceInfo.recognition,
-                tts: voiceInfo.speech,
-                ai: ai.stats,
-                upload: upload.stats,
-                vnpt: vnptWork.stats,
-              },
-              telemetry: metrics.snapshot(),
-              s4RamActive: emergencyVault.stats().activeInRam,
-            },
+            ...(actor.role === 'admin'
+              ? {
+                  runtime: {
+                    uptimeSec: Math.floor(process.uptime()),
+                    storage: stats,
+                    queue: jobs ? (jobs.ready() ? 'redis' : 'offline') : 'local',
+                    channels: {
+                      stt: voiceInfo.recognition,
+                      tts: voiceInfo.speech,
+                      ai: ai.stats,
+                      upload: upload.stats,
+                      vnpt: vnptWork.stats,
+                    },
+                    telemetry: metrics.snapshot(),
+                    s4RamActive: emergencyVault.stats().activeInRam,
+                  },
+                }
+              : {}),
             modelEnabled: !!model,
             chatModel: !!chatModel,
           },
@@ -476,7 +478,6 @@ const server = http.createServer(async (req, res) => {
         )
       }
       if (url === '/api/schedule') {
-        authorize(req, 'schedule:manage')
         return send(
           200,
           await read('schedule', [
@@ -492,11 +493,9 @@ const server = http.createServer(async (req, res) => {
         )
       }
       if (url === '/api/governance') {
-        authorize(req, 'records:clinical')
         return send(200, await read('governance', []), '/api/governance')
       }
       if (url === '/api/vault') {
-        authorize(req, 'records:clinical')
         const v = await read('vault', [])
         return send(
           200,
@@ -505,12 +504,23 @@ const server = http.createServer(async (req, res) => {
         )
       }
       if (url === '/api/vnpt') {
-        authorize(req, 'records:clinical')
         const ov = await read('vnptOverview', [])
+        const readiness = vnpt.tokenReadiness()
+        // Bác sĩ chỉ cần đơn mẫu để đối chiếu. Cấu hình và nhật ký kết nối dành cho quản trị viên.
+        if (actor.role !== 'admin')
+          return send(
+            200,
+            {
+              samples: vnpt.samples,
+              setup: { smartReader: readiness.smartReader },
+              confirmed: ov.counts.smartReaderScans,
+            },
+            '/api/vnpt',
+          )
+        delete ov.recentCases
         const worker = await jobs?.workerInfo()
         const services = vnpt.servicesMatrix(ov.voiceBrandname)
         const voiceState = voice.info()
-        const readiness = vnpt.tokenReadiness()
         const setup = {
           vnFace: {
             storage: process.env.CARELOOP_TEST === '1' ? 'missing' : faceStorage(),
@@ -571,7 +581,6 @@ const server = http.createServer(async (req, res) => {
               s3Endpoint: services.find((s) => s.code === 'VNPT Cloud Tier III & S3')?.endpoint,
               s3Bucket: vnpt.config.s3Bucket,
             },
-            samples: vnpt.samples,
           },
           '/api/vnpt',
         )
@@ -594,8 +603,7 @@ const server = http.createServer(async (req, res) => {
       }
       const clipMatch = url.match(/^\/api\/audio\/([a-zA-Z0-9_-]+)$/)
       if (clipMatch) {
-        const claims = authorize(req, 'audio:decrypt')
-        const wav = await write('openAudioClip', [clipMatch[1], claims.sub, claims.role])
+        const wav = await write('openAudioClip', [clipMatch[1], actor.sub, actor.role])
         metrics.incAudioOpen()
         metrics.recordHttp('GET', '/api/audio/:id', 200)
         res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': wav.length })
@@ -604,8 +612,21 @@ const server = http.createServer(async (req, res) => {
       const target = url.match(/^\/api\/(calls|cases|people)\/(\d+)$/)
       if (target) {
         const id = Number(target[2])
-        if (target[1] === 'calls') return send(200, await write('context', [id]), '/api/calls/:id')
-        if (target[1] === 'cases') return send(200, await read('timeline', [id]), '/api/cases/:id')
+        const patient = actor.role === 'patient'
+        if (target[1] === 'calls') {
+          const ctx = await write('context', [id])
+          if (!patient) return send(200, ctx, '/api/calls/:id')
+          const { id: personId, name, year, med } = ctx.person
+          const { summary, summaryVerified, ...call } = ctx.call
+          return send(200, { call, person: { id: personId, name, year, med } }, '/api/calls/:id')
+        }
+        if (target[1] === 'cases') {
+          const tl = await read('timeline', [id])
+          if (!patient) return send(200, tl, '/api/cases/:id')
+          // Màn hình người bệnh chỉ cần biết ca đã được nhận hay chưa.
+          const { status, priority, resolution } = tl.item
+          return send(200, { item: { id, status, priority, resolution } }, '/api/cases/:id')
+        }
         return send(
           200,
           await read('profile', [id, Math.max(0, parseInt(params.offset) || 0)]),
@@ -623,16 +644,15 @@ const server = http.createServer(async (req, res) => {
 
       if (url === '/api/auth/token') {
         const credentials = login(data, req.socket.remoteAddress)
-        res.setHeader(
-          'Set-Cookie',
-          'careloop=' + credentials.token + '; HttpOnly; SameSite=Strict; Path=/; Max-Age=28800',
-        )
+        checkPortal(req, credentials.role)
+        res.setHeader('Set-Cookie', setCookie(req, credentials.token))
         return send(200, credentials, '/api/auth/token')
       }
 
       if (url === '/api/voice/tts') {
         let textToSpeak
         if (Number.isSafeInteger(data.caseId)) {
+          if (actor.role === 'patient') throw fault(403, 'Không đủ quyền đọc lời kể của ca.')
           const item = await write('getCase', [data.caseId])
           if (!item?.quote) throw fault(404, 'Không tìm thấy lời kể của ca.')
           textToSpeak = item.quote
@@ -697,7 +717,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/smartvoice/summary') {
-        authorize(req, 'records:clinical')
         if (data.confirmed !== true || !Number.isSafeInteger(data.caseId) || data.caseId < 1)
           throw fault(422, 'Chọn ca và xác nhận gửi lời thoại đến VNPT.')
         const { item, person } = await read('timeline', [data.caseId])
@@ -732,7 +751,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/smartreader/ocr') {
-        authorize(req, 'records:clinical')
         const sample = vnpt.samples.find((s) => s.id === data.sampleId)
         if (
           !sample ||
@@ -758,7 +776,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/smartvoice/test') {
-        authorize(req, 'records:clinical')
         const rawText = typeof data.text === 'string' ? data.text.trim() : ''
         const sampleText =
           rawText && rawText.length <= 450
@@ -781,7 +798,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/ekyc/verify') {
-        authorize(req, 'records:clinical')
         const sampleMode = data.sample === true && !data.frontImage
         const front = sampleMode
           ? {
@@ -818,7 +834,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/smartbot/test') {
-        authorize(req, 'records:clinical')
         const person =
           Number.isSafeInteger(data.personId) && data.personId > 0
             ? await write('profile', [data.personId])
@@ -841,7 +856,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/health') {
-        authorize(req, 'records:clinical')
         const samplePng = readFileSync(root + 'datasets/prescription-images/rx-001.png')
         const [ttsCheck, ekycCheck, srCheck] = await vnptWork.run(() =>
           Promise.all([
@@ -961,7 +975,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/smartreader/scan') {
-        const actor = authorize(req, 'records:clinical')
         const sample = vnpt.samples.find((s) => s.id === data.sampleId)
         if (!sample) throw fault(422, 'Chọn hồ sơ cần đối chiếu.')
         const rawText = typeof data.rawText === 'string' ? data.rawText.trim() : sample.rawText
@@ -1011,7 +1024,6 @@ const server = http.createServer(async (req, res) => {
         )
       }
       if (url === '/api/vnpt/smartreader/confirm') {
-        const actor = authorize(req, 'records:clinical')
         const review = reviews.get(data.reviewId)
         if (!review || review.expires < Date.now() || review.owner !== actor.jti)
           throw fault(409, 'Phiếu đã hết hạn hoặc không thuộc phiên này. Đọc lại đơn.')
@@ -1028,7 +1040,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/his/push-summary') {
-        authorize(req, 'cases:write')
         const caseId = Number(data.caseId)
         if (!Number.isSafeInteger(caseId)) throw fault(400, 'Thiếu mã ca cần đẩy sang VNPT HIS.')
         const tl = await read('timeline', [caseId])
@@ -1047,7 +1058,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/his/pull') {
-        authorize(req, 'records:clinical')
         const refId = 'HIS-SYNC-' + randomUUID()
         const { mode, rows } = await vnpt.pullFromHis()
         const syncedProfiles = rows.length ? await mutate('importHis', [rows]) : 0
@@ -1064,7 +1074,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/vncallbot/preview') {
-        const actor = authorize(req, 'schedule:manage')
         const ids = data.personIds
         if (
           !Array.isArray(ids) ||
@@ -1122,7 +1131,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/vnpt/vncallbot/dispatch') {
-        const actor = authorize(req, 'schedule:manage')
         const output = await campaignWork.run(async () => {
           const live = await campaignMode()
           const gov = await read('governance', [])
@@ -1183,12 +1191,22 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/governance') {
-        authorize(req, data.protocol ? 'governance:write' : 'schedule:manage')
-        return send(200, await mutate('updateGovernance', [data]), '/api/governance')
+        // Phác đồ do bác sĩ duyệt, lịch trực và đầu số do quản trị viên cấu hình.
+        const { protocol, roster } = data
+        if (!protocol === !roster) throw fault(422, 'Chọn sửa phác đồ hoặc lịch trực.')
+        if (!actor.scopes.includes(protocol ? 'governance:write' : 'system:manage'))
+          throw fault(403, 'Phiên hết hạn hoặc không đủ quyền.')
+        return send(
+          200,
+          await mutate('updateGovernance', [
+            { protocol, roster },
+            { sub: actor.sub, role: actor.role },
+          ]),
+          '/api/governance',
+        )
       }
 
       if (url === '/api/wellness' || url === '/api/wellness/review') {
-        const actor = authorize(req, 'records:clinical')
         if (!Number.isSafeInteger(data.person) || data.person < 1)
           throw fault(400, 'Thiếu mã hồ sơ.')
         const out = url.endsWith('/review')
@@ -1197,7 +1215,6 @@ const server = http.createServer(async (req, res) => {
         return send(200, out, url)
       }
       if (url === '/api/operations/boost-staff') {
-        const actor = authorize(req, 'cases:write')
         const out = await mutate(
           'requestStaffSupport',
           [
@@ -1210,7 +1227,6 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (url === '/api/devices/readings') {
-        const actor = authorize(req, req.headers.authorization ? 'device:ingest' : 'cases:write')
         const out = await mutate('ingestDeviceReading', [data, actor])
         metrics.incDevice()
         return send(201, out, '/api/devices/readings')
@@ -1218,21 +1234,23 @@ const server = http.createServer(async (req, res) => {
 
       const shredMatch = url.match(/^\/api\/audio\/([a-zA-Z0-9_-]+)\/shred$/)
       if (shredMatch) {
-        const claims = authorize(req, 'governance:write')
-        const out = await mutate('shredAudioKey', [shredMatch[1], claims.sub])
+        const out = await mutate('shredAudioKey', [shredMatch[1], actor.sub, actor.role])
         metrics.incAudioShred()
         return send(200, out, '/api/audio/:id/shred')
       }
 
-      if (url === '/api/calls')
+      if (url === '/api/calls') {
+        if (data.parent && actor.role === 'patient')
+          throw fault(403, 'Chỉ bác sĩ được gọi lại xác nhận ca.')
         return send(
           201,
           await startCallSession(data.person, data.parent, data.missedId, data.advice),
           '/api/calls',
         )
+      }
 
       const m = url.match(
-        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|note|close|dispatch-115)$/,
+        /^\/api\/(calls|cases)\/(\d+)\/(turn|end|no-answer|emergency-context|take|note|close|dispatch-115|ai-review)$/,
       )
       if (m) {
         const id = Number(m[2])
@@ -1258,29 +1276,40 @@ const server = http.createServer(async (req, res) => {
               '/api/calls/emergency',
             )
           case 'cases/take': {
-            const actor = authorize(req, 'cases:write')
             const out = await mutate('take', [id, { sub: actor.sub, role: actor.role }], true)
             emergencyVault.acknowledgeCase(id)
             return send(200, out, '/api/cases/take')
           }
           case 'cases/note': {
-            const { sub, role } = authorize(req, 'cases:write')
             return send(
               200,
-              await mutate('addCaseNote', [id, data.note, { sub, role }]),
+              await mutate('addCaseNote', [id, data.note, { sub: actor.sub, role: actor.role }]),
               '/api/cases/note',
             )
           }
           case 'cases/close': {
-            const actor = authorize(req, 'cases:write')
             return send(
               200,
               await mutate('close', [id, data.note, { sub: actor.sub, role: actor.role }]),
               '/api/cases/close',
             )
           }
+          case 'cases/ai-review': {
+            const { item } = await read('timeline', [id])
+            const { aiAssessment } = await read('profile', [item.person, 0])
+            if (data.sign !== aiAssessment.suspectedSign)
+              throw fault(409, 'Nhận định của AI vừa thay đổi. Xem lại trước khi kiểm định.')
+            return send(
+              200,
+              await mutate('reviewAi', [
+                id,
+                { verdict: data.verdict, note: data.note, sign: data.sign },
+                { sub: actor.sub, role: actor.role },
+              ]),
+              '/api/cases/ai-review',
+            )
+          }
           case 'cases/dispatch-115': {
-            const actor = authorize(req, 'cases:write')
             const out = await mutate(
               'dispatch115',
               [

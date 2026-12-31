@@ -30,8 +30,9 @@ Khi xác nhận, máy chủ đọc lại những hồ sơ trên phiếu. Tiến 
 
 Trên máy đã có công cụ trong `data/tools`, mở **CareLoop-Cluster.cmd** hoặc chạy `npm.cmd run cluster`. Khi thấy dòng “CareLoop v0.4 ready”, mở http://127.0.0.1:3210. Khi đã có cụm đang chạy, bấm lại tệp CMD sẽ mở trình duyệt.
 
-- Chọn **Điều dưỡng** và dùng giá trị sau dấu bằng ở dòng `CARELOOP_NURSE_PASSWORD` trong `data/cluster.env`.
-- Chọn **Bác sĩ** và dùng `CARELOOP_DOCTOR_PASSWORD` để sửa phác đồ hoặc hủy khóa ghi âm. Dùng nút tài khoản ở góc trên để đăng xuất.
+- Mở `/doctor` và dùng giá trị sau dấu bằng ở dòng `CARELOOP_DOCTOR_PASSWORD` trong `data/cluster.env` để xử lý ca, kiểm định nhận định của AI và duyệt phác đồ.
+- Mở `/admin` và dùng `CARELOOP_ADMIN_PASSWORD` để xem tải, đổi ca trực, kiểm tra kết nối hoặc hủy khóa ghi âm. Dùng nút tài khoản ở góc trên để đăng xuất.
+- Trang `/patient` hỏi `CARELOOP_PATIENT_PASSWORD`. Nếu `data/cluster.env` tạo từ bản cũ, lệnh chạy cụm tự thêm hai mật khẩu mới và giữ nguyên các dòng khác. `CARELOOP_NURSE_PASSWORD` không còn dùng.
 - Dùng Ctrl+C tại cửa sổ đang chạy hoặc `npm.cmd run cluster:stop` từ cửa sổ khác. Giữ nguyên `data/cluster.env` sau lần khởi tạo đầu tiên. Tệp này cũng chứa mật khẩu cơ sở dữ liệu và khóa nội bộ. Không gửi tệp cho người khác.
 - Dữ liệu thử lưu ở `data/native04`. Gateway dùng cổng 3210, voice 3211, PostgreSQL 55435, Redis 56405. Tất cả chỉ lắng nghe trên 127.0.0.1.
 
@@ -62,13 +63,13 @@ Dòng cuối dùng để dừng sau khi thử. Nếu đã điền thông tin VNP
 
 ## SQLite ngoại tuyến
 
-Mở **CareLoop.cmd** hoặc chạy `npm.cmd start`. Trình duyệt tự mở phiên điều dưỡng khi chạy ngoại tuyến và chưa bật mật khẩu. Để bắt buộc đăng nhập, đặt `CARELOOP_SECURE=1` và mật khẩu riêng từng vai trò dài tối thiểu 12 ký tự trong `.env`. Bảng hồ sơ và cuộc gọi nằm ở `data/demo.sqlite`. Cụm PostgreSQL khởi tạo độc lập với 60 hồ sơ mẫu. Không tự nhập hồ sơ SQLite cũ.
+Mở **CareLoop.cmd** hoặc chạy `npm.cmd start`. Khi chạy ngoại tuyến và chưa bật mật khẩu, chọn cổng bác sĩ, quản trị viên hoặc bệnh nhân ở trang gốc là vào thẳng. Để bắt buộc đăng nhập, đặt `CARELOOP_SECURE=1` và mật khẩu riêng từng vai trò dài tối thiểu 12 ký tự trong `.env`. Bảng hồ sơ và cuộc gọi nằm ở `data/demo.sqlite`. Cụm PostgreSQL khởi tạo độc lập với 60 hồ sơ mẫu. Không tự nhập hồ sơ SQLite cũ.
 
 ## Kiểm tra trong 3 phút
 
-1. Mở **Phác đồ C4**, chỉnh lịch trực chính và dự phòng. Mở **Mô phỏng cuộc gọi**, nhấn phím 5. Xem lịch sử ca và tên người nhận. Nếu chưa tiếp nhận, sau 45 giây kiểm tra báo dự phòng. Không có SMS hay cuộc gọi cấp cứu thật.
-2. Tạo cuộc gọi khác, xác minh năm sinh. Chọn lưu đoạn ghi âm cho lượt hiện tại, cấp quyền micro, nói và dừng. Nếu chưa có STT thì nhập lời vừa nói. Khi lượt này mở ca và hồ sơ cho phép ghi âm, vào **Kho D1–D3 & Khóa** và chọn **Nghe micro**. Nhãn **Âm mẫu** dành cho dữ liệu khởi tạo. Ca mới chỉ nhập chữ không sinh tệp âm thanh.
-3. Mở **Hệ sinh thái VNPT**, chọn đơn mẫu, đọc và đối chiếu, xác nhận đúng hồ sơ rồi khởi động lại và kiểm tra đơn. Khi không có kết nối HIS, thao tác đồng bộ báo 0 hồ sơ. Mở **Lịch gọi S1** và chuyển trang để xem đủ danh sách.
+1. Ở cổng quản trị viên, mở **Ca trực & Đầu số**, chỉnh bác sĩ trực chính và dự phòng. Ở cổng bác sĩ, mở **Mô phỏng cuộc gọi**, nhấn phím 5. Xem lịch sử ca và tên người nhận. Nếu chưa tiếp nhận, sau 45 giây kiểm tra báo dự phòng. Không có SMS hay cuộc gọi cấp cứu thật.
+2. Tạo cuộc gọi khác, xác minh năm sinh. Chọn lưu đoạn ghi âm cho lượt hiện tại, cấp quyền micro, nói và dừng. Nếu chưa có STT thì nhập lời vừa nói. Khi lượt này mở ca và hồ sơ cho phép ghi âm, mở ca đó với vai bác sĩ và chọn **Nghe bản ghi micro**. Nhãn **Âm mẫu** dành cho dữ liệu khởi tạo. Ca mới chỉ nhập chữ không sinh tệp âm thanh.
+3. Với vai bác sĩ, mở **Đối chiếu đơn thuốc**, chọn đơn mẫu, đọc và đối chiếu, xác nhận đúng hồ sơ rồi khởi động lại và kiểm tra đơn. Với vai quản trị viên, mở **Dịch vụ VNPT AI**, thao tác đồng bộ HIS không thay đổi hồ sơ khi chưa có kết nối. Với vai bác sĩ, mở **Cuộc gọi AI** và chuyển trang để xem đủ danh sách.
 
 ## Dịch vụ và giới hạn
 
@@ -101,4 +102,4 @@ Bài giao diện dùng Microsoft Edge. Để thử cụm, đặt `DATABASE_URL` 
 | SQLite, 1.000 máy khách, 5 vòng | 10.000 yêu cầu thành công trong 8,304 giây, không thử lại. P95 phím 5 đạt 186 ms |
 | SmartVoice giả lập thêm 25 ms mỗi yêu cầu đến nhà cung cấp | 1.000 STT và 1.000 TTS thành công, tối đa 6 STT và 4 TTS đồng thời. P95 lần lượt 35 và 69 ms |
 
-Hai bài HTTP dùng khoảng 10.000 hồ sơ và 100.000 cuộc gọi lịch sử giả lập, cùng một phiên điều dưỡng. P95 đo từng loại yêu cầu ở phía máy khách. Kết quả không đại diện cho 1.000 cuộc gọi thoại đồng thời, tải kéo dài, độ chính xác lâm sàng hoặc độ trễ dịch vụ VNPT thực tế.
+Hai bài HTTP dùng khoảng 10.000 hồ sơ và 100.000 cuộc gọi lịch sử giả lập, cùng một phiên bác sĩ. P95 đo từng loại yêu cầu ở phía máy khách. Kết quả không đại diện cho 1.000 cuộc gọi thoại đồng thời, tải kéo dài, độ chính xác lâm sàng hoặc độ trễ dịch vụ VNPT thực tế.

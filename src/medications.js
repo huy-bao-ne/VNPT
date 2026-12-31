@@ -1,5 +1,5 @@
 // Danh mục dược lý chuẩn cho thuốc ngoại trú mạn tính tại Việt Nam + Tóm tắt AI lịch sử cuộc gọi theo ngày.
-import { normalize } from './dialogue.js'
+import { inspect, normalize } from './dialogue.js'
 
 const CATALOG = {
   amlodipin: {
@@ -145,9 +145,21 @@ export function describeMedication(person) {
 
 const TIRED_RE =
   /met|chong mat|hoa mat|an uong kem|kho ngu|mat ngu|sung|phu|chat dep|quen uong|het thuoc|dau dau|dau khop|te chan|ho nhieu|hut hoi|huyet ap cao/i
-const URGENT_RE =
-  /dau.*nguc|tuc nguc|kho tho|khong tho|meo mieng|liet|ngat|co giat|cap cuu|chay mau|non ra mau|ho ra mau|19\d|20\d|21\d|\b5\b/i
+// Cách kể rộng hơn luật S2, ví dụ “đau nhói bên ngực”. Chỉ để nhắc người trực trong phần tóm tắt.
+const BROAD_URGENT_RE = /\bdau (?:\S+ ){0,4}nguc\b|\bliet\b/
 const GOOD_RE = /van khoe|khoe|on dinh|binh thuong|khong sao|khong a|da duoc ho tro/i
+
+// Xét từng câu bằng đúng luật S2 của cuộc gọi, để câu phủ định và con số thường không thành báo khẩn.
+function urgentSigns(text) {
+  const { risk, symptoms } = inspect(text)
+  if (risk !== 'other') return symptoms
+  return normalize(text)
+    .split(/[,.!?;]|\b(?:nhung|ma)\b/)
+    .flatMap((part) => {
+      const m = BROAD_URGENT_RE.exec(part)
+      return m && !/\b(?:khong|chua|chang|ko|het)\b/.test(part.slice(0, m.index)) ? [m[0]] : []
+    })
+}
 
 export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), person = {}) {
   return calls.map((call) => {
@@ -186,7 +198,7 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
       mood = 'missed'
       moodLabel = 'Chưa xác minh'
       headline = 'Chưa xác minh đúng người nghe — dừng cuộc gọi để bảo mật'
-    } else if (linkedCase?.priority === 0 || URGENT_RE.test(joined)) {
+    } else if (linkedCase?.priority === 0 || userQuotes.some((q) => urgentSigns(q).length)) {
       mood = 'urgent'
       moodLabel = 'Khẩn cấp'
       headline = linkedCase?.issue
@@ -200,7 +212,7 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
       moodLabel = 'Mệt · Cần theo dõi'
       headline = linkedCase?.issue
         ? `Ghi nhận: ${linkedCase.issue}`
-        : 'Bác báo có dấu hiệu mệt hoặc cần điều dưỡng hỗ trợ thêm'
+        : 'Bác báo có dấu hiệu mệt hoặc cần bác sĩ hỗ trợ thêm'
     } else if (call.phase === 'confirmed') {
       mood = 'stable'
       moodLabel = 'Đã xác nhận ổn'
@@ -209,6 +221,10 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
       mood = 'stable'
       moodLabel = 'Khỏe · Ổn định'
       headline = 'Bác cho biết hôm nay vẫn khỏe, sinh hoạt bình thường'
+    } else if (call.phase === 'done' && userQuotes.some((q) => inspect(q).risk === 'negative')) {
+      mood = 'stable'
+      moodLabel = 'Khỏe · Ổn định'
+      headline = 'Bác cho biết không có dấu hiệu khẩn vừa nhắc tới'
     }
 
     const parts = []
@@ -220,11 +236,15 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
       const sampleQuote = userQuotes.slice(0, 2).join(' — ')
       if (mood === 'urgent') {
         parts.push(
-          `Trợ lý ghi nhận dấu hiệu nguy kịch qua lời kể trực tiếp: “${sampleQuote}”. Hệ thống đã cắt lời an toàn và chuyển ngay lên hàng đợi Khẩn cấp.`,
+          `Trợ lý ghi nhận dấu hiệu nguy kịch qua lời kể trực tiếp: “${sampleQuote}”. ${
+            linkedCase?.priority === 0
+              ? 'Hệ thống đã cắt lời an toàn và chuyển ngay lên hàng đợi Khẩn cấp.'
+              : 'Chưa có ca khẩn gắn với cuộc gọi này, cần bác sĩ đối chiếu lời kể gốc ngay.'
+          }`,
         )
       } else if (mood === 'tired') {
         parts.push(
-          `Bác trao đổi có triệu chứng mệt hoặc cần hỗ trợ: “${sampleQuote}”. Khuyến nghị điều dưỡng theo dõi sát diễn biến và đối chiếu lượng thuốc ${person?.med || 'đang dùng'}.`,
+          `Bác trao đổi có triệu chứng mệt hoặc cần hỗ trợ: “${sampleQuote}”. Đề nghị bác sĩ theo dõi sát diễn biến và đối chiếu lượng thuốc ${person?.med || 'đang dùng'}.`,
         )
       } else {
         parts.push(
@@ -288,6 +308,11 @@ export function buildAiAssessment({
   const combinedText = normalize(
     [currentCase?.issue, currentCase?.quote, ...recentQuotes].filter(Boolean).join(' '),
   )
+  // Nhãn ca do hệ thống đặt nên dùng nguyên. Lời kể chỉ lấy dấu hiệu khẩn không bị phủ định.
+  const urgentText = [
+    normalize(currentCase?.issue || ''),
+    ...[currentCase?.quote, ...recentQuotes].filter(Boolean).flatMap(urgentSigns),
+  ].join(' ')
   const condNorm = normalize(person.condition || '')
   const medNorm = normalize(person.med || '')
 
@@ -304,7 +329,7 @@ export function buildAiAssessment({
   let reasoning = []
   let doctorCheck = 'Xác minh trực tiếp diễn biến triệu chứng, sinh hiệu và mức độ tuân thủ thuốc.'
 
-  if (/meo mieng|liet|yeu nua nguoi|noi ngong|dot quy/.test(combinedText)) {
+  if (/meo mieng|liet|yeu nua nguoi|noi ngong|dot quy/.test(urgentText)) {
     level = 'urgent'
     levelLabel = 'Nguy cơ cấp cứu cao'
     suspectedSign = 'Nghi ngờ dấu hiệu đột quỵ cấp (FAST dương tính)'
@@ -315,7 +340,7 @@ export function buildAiAssessment({
       reasoning.push(`Bệnh nền ${person.condition} làm tăng nguy cơ biến cố mạch máu não.`)
     doctorCheck =
       'Xác nhận thời điểm khởi phát triệu chứng (giờ vàng đột quỵ) và kích hoạt điều phối 115 ngay.'
-  } else if (/dau.*nguc|tuc nguc|kho tho|khong tho|tho gap|tho doc/.test(combinedText)) {
+  } else if (/dau.*nguc|tuc nguc|kho tho|khong tho|tho gap|tho doc/.test(urgentText)) {
     level = 'urgent'
     levelLabel = 'Nguy cơ cấp cứu cao'
     suspectedSign =
@@ -411,7 +436,7 @@ export function buildAiAssessment({
     levelLabel = 'Ổn định / Hỗ trợ hành chính'
     suspectedSign = 'Chưa phát hiện dấu hiệu lâm sàng nguy hiểm qua các lượt gọi gần đây'
     reasoning.push('Các câu trả lời gần nhất không có triệu chứng cấp tính.')
-    doctorCheck = 'Điều dưỡng hỗ trợ xác nhận lịch tái khám hoặc nhu cầu gọi lại của người bệnh.'
+    doctorCheck = 'Xác nhận lịch tái khám hoặc nhu cầu gọi lại của người bệnh.'
   }
 
   // Bổ sung tổng hợp dọc nhiều lượt gọi

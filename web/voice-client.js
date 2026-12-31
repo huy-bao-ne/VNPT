@@ -1,3 +1,5 @@
+// Trang điện thoại thêm dòng nhận diện để máy chủ dùng phiên của người bệnh.
+export const clientHeaders = {}
 export const APPROVED_FILLERS = [
   'Dạ, con nghe rồi ạ.',
   'Vâng, cháu đang ghi lại lời bác ạ.',
@@ -124,7 +126,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
       const r = await checked(
         await fetch('/api/voice/stt?' + query, {
           method: 'POST',
-          headers: { 'Content-Type': 'audio/wav' },
+          headers: { 'Content-Type': 'audio/wav', ...clientHeaders },
           body,
           signal,
         }),
@@ -365,7 +367,7 @@ export function playVoice(target, done, failed, options = {}) {
     try {
       const r = await fetch('/api/voice/filler', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...clientHeaders },
         signal: controller.signal,
         body: JSON.stringify({
           ...(options.region ? { region: options.region } : {}),
@@ -403,7 +405,7 @@ export function playVoice(target, done, failed, options = {}) {
       const r = await checked(
         await fetch('/api/voice/tts', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...clientHeaders },
           signal: controller.signal,
           body: JSON.stringify(payload),
         }),

@@ -263,7 +263,7 @@ test('Leo thang S4 sau 45 giây và 4 bậc gọi nhỡ S1', (t) => {
   assert.match(r3.turns.at(-1).text, /chưa phải báo khẩn/)
   const r4 = s.noAnswer(s.start(11).id)
   assert.equal(r4.streak, 4)
-  assert(r4.caseId, 'Lần thứ 4 (qua ngày 2) phải mở ca cho điều dưỡng')
+  assert(r4.caseId, 'Lần thứ 4 (qua ngày 2) phải mở ca cho bác sĩ')
   assert.equal(s.getCase(r4.caseId).issue, 'Không liên lạc được nhiều lần')
 })
 

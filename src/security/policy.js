@@ -1,0 +1,33 @@
+// Bảng phân quyền API theo ba luồng: bác sĩ (hồ sơ và ca), quản trị viên (vận hành), người bệnh (cuộc gọi).
+// Mỗi dòng ghi phương thức, đường dẫn và các quyền được chấp nhận, chỉ cần có một trong số đó.
+const CALL = ['cases:write', 'patient:call']
+const RULES = [
+  ['GET', /^\/metrics$/, ['system:read']],
+  ['GET', /^\/api\/(status|datasets|benchmark|vault)$/, ['system:read']],
+  ['GET', /^\/api\/(vnpt|governance)$/, ['system:read', 'records:clinical']],
+  ['GET', /^\/api\/(state|revision)$/, ['cases:read', 'system:read', 'patient:call']],
+  ['GET', /^\/api\/schedule$/, ['schedule:manage']],
+  ['GET', /^\/api\/people\/\d+$/, ['records:clinical']],
+  ['GET', /^\/api\/calls\/\d+$/, ['records:clinical', 'patient:call']],
+  ['GET', /^\/api\/cases\/\d+$/, ['cases:read', 'patient:call']],
+  ['GET', /^\/api\/audio\/[^/]+$/, ['audio:decrypt']],
+  ['POST', /^\/api\/audio\/[^/]+\/shred$/, ['system:manage']],
+  ['*', /^\/api\/prescriptions\//, ['records:clinical']],
+  ['POST', /^\/api\/(voice\/(stt|tts|filler)|telemetry\/voice)$/, CALL],
+  ['POST', /^\/api\/calls(\/\d+\/(turn|end|no-answer|emergency-context))?$/, CALL],
+  ['POST', /^\/api\/cases\/\d+\/ai-review$/, ['clinical:review']],
+  ['POST', /^\/api\/vnpt\/(smartvoice|smartbot)\/test$/, ['system:manage', 'patient:call']],
+  ['POST', /^\/api\/vnpt\/(health|ekyc\/verify|his\/pull)$/, ['system:manage']],
+  ['POST', /^\/api\/vnpt\/(smartvoice\/summary|smartreader\/\w+)$/, ['records:clinical']],
+  ['POST', /^\/api\/vnpt\/vncallbot\/\w+$/, ['schedule:manage']],
+  ['POST', /^\/api\/governance$/, ['governance:write', 'system:manage']],
+  ['POST', /^\/api\/operations\/boost-staff$/, ['system:manage']],
+  ['POST', /^\/api\/wellness(\/review)?$/, ['records:clinical']],
+  ['POST', /^\/api\/devices\/readings$/, ['device:ingest', 'cases:write']],
+]
+
+// Đường dẫn chưa khai báo chỉ dành cho bác sĩ, nên quên thêm dòng mới không mở quyền cho vai khác.
+export function requiredScopes(method, url) {
+  const rule = RULES.find(([m, path]) => (m === '*' || m === method) && path.test(url))
+  return rule ? rule[2] : ['cases:write']
+}
