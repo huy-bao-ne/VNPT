@@ -150,7 +150,7 @@ const BROAD_URGENT_RE = /\bdau (?:\S+ ){0,4}nguc\b|\bliet\b/
 const GOOD_RE = /van khoe|khoe|on dinh|binh thuong|khong sao|khong a|da duoc ho tro/i
 
 // Xét từng câu bằng đúng luật S2 của cuộc gọi, để câu phủ định và con số thường không thành báo khẩn.
-function urgentSigns(text) {
+export function urgentSigns(text) {
   const { risk, symptoms } = inspect(text)
   if (risk !== 'other') return symptoms
   return normalize(text)

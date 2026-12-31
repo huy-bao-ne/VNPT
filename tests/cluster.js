@@ -95,12 +95,17 @@ try {
   assert.equal(st.queue, 'redis')
   const ops = await api('state')
   assert.equal(ops.cases, undefined)
+  assert.deepEqual(Object.keys(ops.risk), ['counts', 'rising'])
   assert.equal(typeof ops.operations.shiftCapacity, 'number')
   await api('governance', { roster: { primaryDoctor: 'Doctor A', backupDoctor: 'Doctor B' } })
   token = doctor
   await api('governance', { roster: { primaryDoctor: 'X' } }, 403)
   await api('status', null, 403)
   await api('state?page=home&q=tran')
+  const { risk } = await api('state?page=home')
+  assert.equal(risk.queue[0].level, 'urgent')
+  assert.equal((await api('state?page=people&risk=act')).total, risk.counts.act)
+  assert.equal((await api('people/' + risk.queue[0].personId)).risk.trend.days.length, 7)
   const c = await api('calls', { person: 1 }, 201)
   const say = (text, version) => api('calls/' + c.id + '/turn', { text, version })
   await say('1954', 1)
@@ -162,13 +167,16 @@ try {
   )
   const campaign = await api('vnpt/vncallbot/dispatch', {})
   assert.equal(campaign.mode, 'scheduled')
-  await sleep(1600)
-  assert(
-    Number(
-      (await db.query("SELECT COUNT(*) n FROM careloop.vnpt_logs WHERE action='dispatch_call'"))
-        .rows[0].n,
-    ) > 0,
-  )
+  // Chờ tới khi hàng đợi gọi xong, tối đa 8 giây, vì máy bận có thể chậm hơn.
+  let dialed = 0
+  for (let i = 0; i < 40 && !dialed; i++) {
+    await sleep(200)
+    const { rows } = await db.query(
+      "SELECT COUNT(*) n FROM careloop.vnpt_logs WHERE action='dispatch_call'",
+    )
+    dialed = Number(rows[0].n)
+  }
+  assert(dialed > 0)
   if (process.argv.includes('--load')) {
     await db.query(`SET search_path TO careloop,public;
   INSERT INTO people(id,name,year,sex,med,daily,days,relative,lookup,pseudoId)

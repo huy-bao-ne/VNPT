@@ -116,6 +116,7 @@ paths:
         - {in: query, name: page, schema: {type: string, enum: [home, cases, history, people, phone]}}
         - {in: query, name: person, schema: {type: integer}, description: Hồ sơ mẫu nhận cuộc gọi trên trang phone}
         - {in: query, name: period, schema: {type: string, enum: [all, 24h]}, description: Lọc ca đã đóng hoặc lịch sử gọi}
+        - {in: query, name: risk, schema: {type: string, enum: [stable, watch, act, urgent, unknown]}, description: Lọc trang people theo mức nguy cơ}
       security: [{ bearerAuth: ['cases:read'] }, { bearerAuth: ['system:read'] }, { bearerAuth: ['patient:call'] }]
       responses:
         '200': { description: Dữ liệu phân trang theo bộ lọc }
@@ -130,7 +131,7 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200': { description: Hồ sơ kèm huyết áp và ước tính thuốc A6. wellness.metrics chứa nhật ký đã lưu. wellness.demo là ví dụ riêng. }
+        '200': { description: Hồ sơ kèm huyết áp và ước tính thuốc A6. wellness.metrics chứa nhật ký đã lưu. wellness.demo là ví dụ riêng. risk chứa mức nguy cơ bốn mức, lý do và diễn biến 7 ngày. }
 
   /api/calls:
     post:
@@ -183,7 +184,7 @@ paths:
 
   /api/cases/{id}/take:
     post:
-      summary: Điều dưỡng tiếp nhận ca và giải phóng liên hệ khẩn trong RAM S4
+      summary: Bác sĩ tiếp nhận ca và giải phóng liên hệ khẩn trong RAM S4
       security: [{ bearerAuth: ['cases:write'] }]
       responses:
         '200': { description: Đã nhận ca }

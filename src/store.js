@@ -1451,7 +1451,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       switch (scenario) {
         case 'someone_calling_115':
           reply =
-            'Dạ, cháu xin kết thúc cuộc gọi ngay để nhường đường dây cho nhà mình gọi 115. Điều dưỡng trực sẽ gọi lại kiểm tra sau 2 phút ạ.'
+            'Dạ, cháu xin kết thúc cuộc gọi ngay để nhường đường dây cho nhà mình gọi 115. Bác sĩ trực sẽ gọi lại kiểm tra sau 2 phút ạ.'
           logNote =
             'Có người bên cạnh đang gọi 115 · Đã nhường đường dây, hẹn bác sĩ gọi lại sau 2 phút.'
           topic = 'urgent.callback_2m'

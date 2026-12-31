@@ -327,6 +327,22 @@ export function renderGovernancePage(ctx, helpers) {
         </div>
       </section>
       <section class="card detail">
+        <div class="panel-title"><h2>Tiêu chí phân loại nguy cơ</h2><span class="count">${esc(ctx.risk.version)}</span></div>
+        <div class="detail-body risk-criteria">
+          <p class="load-notice">${icon('TriangleAlert', 16)}<span>Bản nháp cho hồ sơ mẫu. Cần chuyên gia y tế thẩm định trước khi dùng với bệnh nhân thật.</span></p>
+          ${[...ctx.risk.levels]
+            .reverse()
+            .map(
+              (l) =>
+                `<div class="risk-rule"><span class="risk-tag risk-${esc(l.key)}"><i></i>${esc(l.label)}</span><p>${esc(l.rule)}</p></div>`,
+            )
+            .join('')}
+          <details><summary>Dấu hiệu và bệnh nền liên quan (${ctx.risk.symptoms.length})</summary>
+            <table><thead><tr><th>Dấu hiệu</th><th>Khi đứng riêng</th><th>Lên mức can thiệp khi có bệnh nền</th></tr></thead><tbody>
+            ${ctx.risk.symptoms.map((s) => `<tr><td>${esc(s.label)}</td><td>${esc(s.level)}</td><td>${esc(s.relatedLabel || '—')}</td></tr>`).join('')}
+            </tbody></table>
+          </details>
+        </div>
         <div class="panel-title"><h2>Ca trực hiện tại</h2></div>
         <div class="detail-body">
           <div class="facts">

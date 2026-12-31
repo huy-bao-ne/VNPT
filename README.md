@@ -61,6 +61,16 @@ Mở các cổng cạnh nhau để quan sát cùng một ca. Bản SQLite trên 
 4. **Bác sĩ** · Xem nhận định của AI, chọn **Đồng ý với AI** hoặc **Điều chỉnh**, rồi chọn **Gọi lại xác nhận**. Quay về điện thoại, nghe máy và xác minh lại.
 5. **Đối chiếu kết quả** · Trả lời “Chưa” để thấy ca vẫn mở. Sau khi xử lý, gọi lại và chọn câu xác nhận đã được hỗ trợ. Kiểm tra lịch sử ở cổng bác sĩ.
 
+### Phân loại nguy cơ bốn mức
+
+Cổng bác sĩ xếp người bệnh vào bốn mức: 🟢 ổn định, 🟡 cần theo dõi, 🟠 cần nhân viên y tế can thiệp và 🔴 khẩn cấp. Mức được tính từ triệu chứng, bệnh nền, lịch sử hội thoại và số đo.
+
+1. Ở **Tổng quan**, xem số người từng mức và những người cần chú ý trước. Bấm một mức để lọc danh sách.
+2. Mở hồ sơ hoặc ca để xem lý do, câu nói gốc và diễn biến 7 ngày.
+3. Mô phỏng một cuộc gọi, kể “Bác hơi chóng mặt” với hồ sơ tăng huyết áp rồi xem mức thay đổi.
+
+Tiêu chí là bản nháp và [cần chuyên gia y tế thẩm định](datasets/RISK.md) trước khi dùng với bệnh nhân thật.
+
 ### Theo dõi quá tải với vai quản trị viên
 
 1. Mở **Cổng quản trị viên** ở `/admin`, có thể đặt cạnh cửa sổ của bác sĩ.

@@ -60,7 +60,7 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
     if (missedCases.has(p.id)) {
       dueAt = now
       state = 'case_opened'
-      nextAction = 'Điều dưỡng kiểm tra ca mất liên lạc'
+      nextAction = 'Bác sĩ kiểm tra ca mất liên lạc'
     } else if (streak === 1) {
       const mins = openPrio !== undefined && openPrio <= 1 ? 30 : 15
       dueAt = (last?.created || now) + mins * 60000

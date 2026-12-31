@@ -5244,3 +5244,230 @@ body[data-portal='admin'] .vnpt-live-pill {
   background: #1a345f;
   color: #c6d4ea;
 }
+
+/* Phân loại nguy cơ bốn mức */
+.risk-stable {
+  --risk: #0b9b62;
+  --risk-ink: #0f6b45;
+  --risk-bg: #e8f8f0;
+}
+.risk-watch {
+  --risk: #e3b008;
+  --risk-ink: #735600;
+  --risk-bg: #fff8d9;
+}
+.risk-act {
+  --risk: #ea6c0a;
+  --risk-ink: #9a3f00;
+  --risk-bg: #ffeddc;
+}
+.risk-urgent {
+  --risk: #d92626;
+  --risk-ink: #a31616;
+  --risk-bg: #ffe8e8;
+}
+.risk-unknown {
+  --risk: #8595ab;
+  --risk-ink: #4c5f7d;
+  --risk-bg: #edf1f6;
+}
+.risk-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--risk-bg);
+  color: var(--risk-ink);
+  font-size: 12px;
+  font-weight: 650;
+}
+.risk-tag i,
+.risk-tile i,
+.risk-days i {
+  flex: 0 0 auto;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--risk);
+}
+.risk-move {
+  font-size: 12px;
+  font-weight: 600;
+  color: #4c5f7d;
+}
+.risk-move.up {
+  color: #a31616;
+}
+.risk-board {
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 12px;
+}
+.risk-board-head,
+.risk-board-foot,
+.risk-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.risk-board-head,
+.risk-board-foot {
+  justify-content: space-between;
+}
+.risk-board-head b,
+.risk-head b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #102849;
+}
+.risk-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.risk-tile {
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  text-align: left;
+  border: 1px solid transparent;
+  border-left: 4px solid var(--risk);
+  border-radius: 10px;
+  background: var(--risk-bg);
+  color: var(--risk-ink);
+}
+.risk-tile:hover {
+  border-color: var(--risk);
+}
+.risk-tile strong {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.risk-tile span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.risk-queue {
+  display: grid;
+  gap: 8px;
+}
+.risk-queue .handoff-row {
+  background: #fbfdff;
+  border-color: #dfe7f1;
+}
+.catalog-row > .risk-tag {
+  justify-self: start;
+}
+.risk-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.risk-filter [aria-pressed='true'] {
+  border-color: var(--risk);
+  box-shadow: inset 0 0 0 1px var(--risk);
+}
+.risk-card {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 11px;
+  border: 1px solid #dfe7f1;
+  border-left: 5px solid var(--risk);
+  border-radius: 13px;
+  background: white;
+}
+.risk-card .risk-factors {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  list-style: none;
+}
+.risk-factors li {
+  display: grid;
+  grid-template-columns: 86px 1fr;
+  gap: 10px;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.risk-group {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.risk-factors q {
+  display: block;
+  color: #4c5f7d;
+  overflow-wrap: anywhere;
+}
+.risk-factors small,
+.risk-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.risk-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 10px 0;
+  border-block: 1px solid #edf1f6;
+}
+.risk-days span {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+.risk-days i {
+  width: 13px;
+  height: 13px;
+}
+.risk-action {
+  margin: 0;
+  font-size: 13.5px;
+}
+.risk-rule {
+  padding: 10px 0;
+  border-bottom: 1px solid #edf1f6;
+}
+.risk-rule p {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.risk-criteria details {
+  margin-top: 12px;
+}
+.risk-criteria table {
+  width: 100%;
+  margin-top: 8px;
+  font-size: 12.5px;
+}
+.risk-criteria td,
+.risk-criteria th {
+  padding: 6px 8px 6px 0;
+  text-align: left;
+  vertical-align: top;
+}
+@media (max-width: 760px) {
+  .risk-tiles {
+    grid-template-columns: 1fr 1fr;
+  }
+  .risk-factors li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

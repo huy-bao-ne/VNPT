@@ -269,7 +269,7 @@ function elderlyChoices(p, call) {
             label: 'Bệnh này có triệu chứng gì?',
             tone: 'choice-blue',
           },
-          { text: 'Tôi muốn gặp điều dưỡng', label: 'Gặp điều dưỡng', tone: 'soft' },
+          { text: 'Tôi muốn gặp bác sĩ', label: 'Gặp bác sĩ', tone: 'soft' },
           { text: 'Không cần gì', label: 'Kết thúc', tone: 'choice-ok' },
         ]
       // Chỉ đổi gợi ý trong màn hình đóng vai. Máy chủ vẫn xử lý câu trả lời.
@@ -487,7 +487,7 @@ function render() {
 
   let bodyHtml = ''
 
-  // Chuông gọi đến từ Điều dưỡng (khi bên Cổng Bệnh viện bấm Gọi lại xác nhận)
+  // Chuông gọi đến từ bác sĩ (khi bên Cổng Bệnh viện bấm Gọi lại xác nhận)
   if (state.incoming && !isActive) {
     bodyHtml += `
       <div class="ring-banner">

@@ -118,6 +118,7 @@ let data,
   period = 'all',
   filter = 'open',
   level = 'all',
+  riskFilter = '',
   query = '',
   call,
   callPollTimer,
@@ -134,6 +135,88 @@ const btn = (a, t, i, cl = 'btn', id = '') =>
 const ib = (a, i, title, id = '') =>
   `<button class="ib" data-do="${a}" data-id="${id}" aria-label="${title}" title="${title}">${icon(i, 19)}</button>`
 const badge = (c) => `<span class="pill p${c.priority}"><i></i>${priority[c.priority]}</span>`
+// Bốn mức nguy cơ, luôn đi kèm chữ để không phụ thuộc vào màu.
+const RISKS = [
+  ['urgent', 'Khẩn cấp'],
+  ['act', 'Cần nhân viên y tế can thiệp'],
+  ['watch', 'Cần theo dõi'],
+  ['stable', 'Ổn định'],
+]
+const riskTag = (r) => `<span class="risk-tag risk-${esc(r.level)}"><i></i>${esc(r.label)}</span>`
+const riskMove = (direction) =>
+  direction === 'up'
+    ? '<span class="risk-move up">▲ Tăng so với hôm qua</span>'
+    : direction === 'down'
+      ? '<span class="risk-move">▼ Giảm so với hôm qua</span>'
+      : ''
+const RISK_GROUPS = {
+  symptom: 'Triệu chứng',
+  condition: 'Bệnh nền',
+  history: 'Lịch sử',
+  medication: 'Thuốc',
+  vitals: 'Số đo',
+  contact: 'Liên lạc',
+}
+// Thẻ mức nguy cơ kèm từng lý do, nguồn lời kể và diễn biến 7 ngày.
+function riskCard(r) {
+  if (!r) return ''
+  return `<section class="risk-card risk-${esc(r.level)}" aria-label="Mức nguy cơ">
+    <div class="risk-head"><b>${icon('Activity', 16)} Mức nguy cơ</b>${riskTag(r)}${riskMove(r.trend.direction)}</div>
+    <ul class="risk-factors">
+      ${r.factors
+        .map(
+          (
+            f,
+          ) => `<li><span class="risk-group">${RISK_GROUPS[f.group] || ''}</span><div>${esc(f.text)}${f.quote ? `<q>${esc(f.quote)}</q>` : ''}
+          ${f.at || f.caseId ? `<small>${[f.at ? when(f.at) : '', f.caseId ? code(f.caseId) : f.callId ? 'Cuộc gọi #' + f.callId : ''].filter(Boolean).join(' · ')}</small>` : ''}</div></li>`,
+        )
+        .join('')}
+    </ul>
+    <div class="risk-days" role="img" aria-label="Diễn biến 7 ngày: ${r.trend.days.map((d) => short(d.at) + ' ' + d.label).join(', ')}">
+      ${r.trend.days.map((d, i) => `<span title="${esc(short(d.at) + ' · ' + d.label)}"><i class="risk-${esc(d.level)}"></i>${i === 6 ? 'Nay' : short(d.at)}</span>`).join('')}
+    </div>
+    <p class="risk-action"><b>Gợi ý:</b> ${esc(r.action)}</p>
+    <small class="risk-note">Tiêu chí ${esc(r.version)} là bản nháp, chưa được chuyên gia y tế thẩm định. Bác sĩ quyết định mức cuối cùng.${
+      r.reference
+        ? ` Tài liệu về bệnh nền, không dùng để tính mức: <a href="${esc(r.reference.url)}" target="_blank" rel="noopener">${esc(r.reference.provider)} · ${esc(r.reference.topic)}</a>.`
+        : ''
+    }</small>
+  </section>`
+}
+// Bảng phân loại trên trang chủ bác sĩ: số người từng mức và ai cần chú ý trước.
+function riskBoard(risk) {
+  if (!risk) return ''
+  const { counts, rising, queue, queueTotal } = risk
+  return `<section class="card risk-board" aria-label="Phân loại nguy cơ">
+    <div class="risk-board-head"><b>${icon('Activity', 16)} Phân loại nguy cơ người bệnh</b>
+      <small>${rising ? `${rising} người tăng mức so với hôm qua` : 'Không có ai tăng mức so với hôm qua'}</small></div>
+    <div class="risk-tiles">
+      ${RISKS.map(([key, label]) => `<button class="risk-tile risk-${key}" data-do="risk" data-id="${key}"><strong>${counts[key]}</strong><span><i></i>${label}</span></button>`).join('')}
+    </div>
+    <div class="risk-queue">
+      ${
+        queue
+          .slice(0, 3)
+          .map(
+            (r) => `<div class="handoff-row">
+              <div class="handoff-main">
+                <div class="handoff-who"><b>${esc(r.name)}</b>${riskTag(r)}${riskMove(r.direction)}</div>
+                <small class="handoff-quote">${esc(r.factors[0].text)}${r.factors.length > 1 ? ` · thêm ${r.factors.length - 1} lý do` : ''}</small>
+                <small class="handoff-quote">${r.openCase ? 'Đang có ca ' + code(r.openCase) : '<b>Chưa có ca nào đang mở</b>'}</small>
+              </div>
+              ${r.openCase ? btn('focus', 'Mở ca', 'ClipboardCheck', 'btn handoff-btn', r.openCase) : btn('person', 'Xem hồ sơ', 'UserRound', 'btn primary handoff-btn', r.personId)}
+            </div>`,
+          )
+          .join('') ||
+        `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>Chưa có ai ở mức cần can thiệp.</span></div>`
+      }
+    </div>
+    <div class="risk-board-foot">
+      <small>${counts.unknown ? `${counts.unknown} người chưa đủ dữ liệu vì chưa có cuộc gọi trong 14 ngày. ` : ''}Tiêu chí bản nháp, chưa được chuyên gia y tế thẩm định.</small>
+      <span>${counts.unknown ? btn('risk', 'Xem người chưa đủ dữ liệu', '', 'link', 'unknown') : ''}${queueTotal > 3 ? btn('risk', 'Xem thêm', '', 'link', 'act') : ''}</span>
+    </div>
+  </section>`
+}
 const empty = (t) => `<div class="empty">${icon('Inbox', 32)}${t}</div>`
 const avatar = (p) =>
   `<span class="avatar av${(p.id - 1) % 6}">${p.name
@@ -199,6 +282,7 @@ async function go(next, tab = 'open', id, range = 'all') {
   page = targetPage
   filter = tab
   level = 'all'
+  riskFilter = ''
   query = ''
   selected = id
   subViewData = null
@@ -419,6 +503,7 @@ function doctorHome() {
     </section>`
         : ''
     }
+    ${riskBoard(data.risk)}
     <section class="card ops-command-board" aria-label="Việc của bác sĩ">
       <div class="ops-board-grid">
         <div class="ops-col ops-health">
@@ -650,6 +735,7 @@ function adminHome() {
               })
               .join('')}
           </div>
+          <div class="ops-col-foot"><small>Mức nguy cơ: ${RISKS.map(([key, label]) => `${label} ${data.risk.counts[key]}`).join(' · ')} · Chưa đủ dữ liệu ${data.risk.counts.unknown}</small></div>
           <div class="ops-col-foot"><small>${tr.aiReview.pending} nhận định AI đang chờ bác sĩ kiểm định</small></div>
         </div>
       </div>
@@ -791,7 +877,11 @@ function render() {
     ${
       ['home', 'cases'].includes(page)
         ? renderQueue()
-        : `<section class="card catalog"><div class="panel-title"><h2>${page === 'people' ? 'Hồ sơ người bệnh' : 'Nhật ký cuộc gọi'}</h2>${searchField()}</div><div id="rows"></div><div id="pager"></div></section>`
+        : `<section class="card catalog"><div class="panel-title"><h2>${page === 'people' ? 'Hồ sơ người bệnh' : 'Nhật ký cuộc gọi'}</h2>${searchField()}</div>${
+            page === 'people' && data.risk
+              ? `<div class="risk-filter" role="group" aria-label="Lọc theo mức nguy cơ">${[...RISKS, ['unknown', 'Chưa đủ dữ liệu']].map(([key, label]) => `<button class="risk-tag risk-${key}" data-do="risk" data-id="${key}" aria-pressed="${riskFilter === key}"><i></i>${label} · ${data.risk.counts[key]}</button>`).join('')}</div>`
+              : ''
+          }<div id="rows"></div><div id="pager"></div></section>`
     }`
   $('#query').value = query
   rows()
@@ -813,7 +903,7 @@ function rows() {
             .map(person)
             .map(
               (p) =>
-                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span><b>${esc(p.condition || 'Ngoại trú')}</b><small>${pid(p.id)} · Thuốc: ${esc(p.med || 'theo đơn')} · Tái khám ${p.days} ngày</small></span><span class="pill ${p.opened ? 'p1' : 'p2'}"><i></i>${p.opened ? p.opened + ' ca mở' : 'Ổn định'}</span>${icon('ChevronRight')}</button>`,
+                `<button class="catalog-row" data-do="person" data-id="${p.id}">${identity(p)}<span><b>${esc(p.condition || 'Ngoại trú')}</b><small>${pid(p.id)} · Thuốc: ${esc(p.med || 'theo đơn')} · Tái khám ${p.days} ngày${p.opened ? ` · <b>${p.opened} ca mở</b>` : ''}</small></span>${p.risk ? riskTag(p.risk) : '<span></span>'}${icon('ChevronRight')}</button>`,
             )
         : data.calls.map(
             (c) =>
@@ -1135,7 +1225,7 @@ async function enrichDetail(c) {
               ' · ' +
               esc(ai.levelLabel),
           ]
-      assessSlot.innerHTML = `<section class="ai-assess-card lvl-${esc(ai.level)}">
+      assessSlot.innerHTML = `${riskCard(prof.risk)}<section class="ai-assess-card lvl-${esc(ai.level)}">
         <div class="ai-assess-head">
           <span>${icon('Stethoscope', 16)} <b>Đánh giá sơ bộ của AI</b></span>
           <span class="ai-assess-badge ${reviewState[0]}">${reviewState[1]}</span>
@@ -1508,6 +1598,7 @@ function renderPatientProfilePage(payload) {
     </section>`
         : ''
     }
+    ${riskCard(payload.risk)}
     ${aiOverview}
     ${admissionsSection}
     ${encountersTable}
@@ -1879,7 +1970,16 @@ async function refresh(partial = false) {
   const statePage = ['home', 'cases', 'people', 'history'].includes(page) ? page : 'home'
   const jobs = [
     api(
-      'state?' + new URLSearchParams({ page: statePage, filter, level, q: query, index, period }),
+      'state?' +
+        new URLSearchParams({
+          page: statePage,
+          filter,
+          level,
+          q: query,
+          index,
+          period,
+          risk: riskFilter,
+        }),
     ),
   ]
   if (SUBPAGES.includes(page)) {
@@ -2546,6 +2646,12 @@ async function run(action, id) {
       selected = null
       await refresh(true)
       $('#rows').scrollIntoView()
+      break
+    case 'risk':
+      if (page !== 'people') await go('people')
+      riskFilter = riskFilter === id ? '' : id
+      index = 1
+      await refresh()
       break
     case 'setlevel':
       level = id

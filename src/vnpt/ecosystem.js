@@ -462,7 +462,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         role: 'Đồng bộ lịch hẹn & đơn thuốc từ VNPT HIS, trả phiếu tóm tắt A4 đã đối chiếu về hồ sơ khám',
         connected: config.his,
         endpoint: endpointLabel(env.VNPT_HIS_URL, 'Cổng tích hợp VNPT HIS (HL7 / REST)'),
-        sovereign: 'Điều dưỡng không phải nhập liệu hai lần',
+        sovereign: 'Bác sĩ không phải nhập liệu hai lần',
       },
       {
         code: 'VNPT Voice Brandname',
