@@ -190,17 +190,105 @@ export function createViews(db) {
       ...args,
     )
     const openCases = all(
-      "SELECT person,min(priority) priority FROM cases WHERE status!='closed' " +
+      "SELECT id,person,issue,priority,status,quote,created FROM cases WHERE status!='closed' " +
         (personId ? 'AND person=?' : '') +
-        ' GROUP BY person',
+        ' ORDER BY priority ASC, id DESC',
       ...args,
     )
+    const openCaseByPerson = new Map()
+    for (const oc of openCases) {
+      if (!openCaseByPerson.has(oc.person)) openCaseByPerson.set(oc.person, oc)
+    }
+    const callStatsRows = all(
+      `SELECT person,
+        count(*) AS totalCalls,
+        sum(CASE WHEN phase NOT IN ('missed','failed') THEN 1 ELSE 0 END) AS answeredCalls,
+        sum(CASE WHEN phase IN ('missed','failed') THEN 1 ELSE 0 END) AS missedTotal,
+        max(CASE WHEN phase IN ('verify','ask','clarify','follow','count','callback') THEN id ELSE NULL END) AS activeCallId
+       FROM calls ${personId ? 'WHERE person=?' : ''} GROUP BY person`,
+      ...args,
+    )
+    const callStatsByPerson = new Map(callStatsRows.map((r) => [r.person, r]))
+    const peopleById = new Map(allPeople.map((p) => [p.id, p]))
+    const recentCallList = all(
+      `SELECT id,person,created,phase,parent,turns FROM calls ${personId ? 'WHERE person=?' : ''} ORDER BY id DESC LIMIT 360`,
+      ...args,
+    )
+    const callsByPerson = new Map()
+    for (const cl of recentCallList) {
+      let arr = callsByPerson.get(cl.person)
+      if (!arr) {
+        arr = []
+        callsByPerson.set(cl.person, arr)
+      }
+      if (arr.length < 5) arr.push(cl)
+    }
+    const casesByCallId = new Map(
+      all(
+        `SELECT id,callId,issue,priority,status FROM cases WHERE callId IS NOT NULL ${personId ? 'AND person=?' : ''}`,
+        ...args,
+      ).map((r) => [r.callId, r]),
+    )
+
     const result = buildScheduleView(allPeople, recentCalls, openCases)
-    const total = result.items.length
+    const enrichedAll = result.items.map((it) => {
+      const st = callStatsByPerson.get(it.personId) || {
+        totalCalls: 0,
+        answeredCalls: 0,
+        missedTotal: 0,
+        activeCallId: null,
+      }
+      const oc = openCaseByPerson.get(it.personId) || null
+      const pCalls = callsByPerson.get(it.personId) || []
+      const recentSummary = summarizeDailyCalls(pCalls, casesByCallId, peopleById.get(it.personId))
+      return {
+        ...it,
+        totalCalls: Number(st.totalCalls) || 0,
+        answeredCalls: Number(st.answeredCalls) || 0,
+        missedTotal: Number(st.missedTotal) || 0,
+        activeCallId: st.activeCallId || null,
+        openCase: oc
+          ? {
+              id: oc.id,
+              issue: oc.issue,
+              priority: oc.priority,
+              status: oc.status,
+              quote: oc.quote,
+            }
+          : null,
+        recentCalls: recentSummary,
+      }
+    })
+
+    const activeNow = enrichedAll.filter((x) => x.activeCallId)
+    const waitingHuman = enrichedAll
+      .filter((x) => x.openCase)
+      .sort((a, b) => a.openCase.priority - b.openCase.priority)
+    const missed = enrichedAll.filter((x) => x.missedStreak > 0 || x.lastPhase === 'missed')
+    const needToCall = enrichedAll.filter(
+      (x) =>
+        !x.activeCallId &&
+        !x.openCase &&
+        x.missedStreak === 0 &&
+        (x.state === 'due_soon' || x.totalCalls === 0),
+    )
+    const completed = enrichedAll.filter(
+      (x) => !x.activeCallId && !x.openCase && x.missedStreak === 0 && x.answeredCalls > 0,
+    )
+
+    const total = enrichedAll.length
     const current = Math.min(Math.max(1, parseInt(index) || 1), Math.max(1, Math.ceil(total / 30)))
-    if (index) result.items = result.items.slice((current - 1) * 30, current * 30)
+    const pagedItems = index ? enrichedAll.slice((current - 1) * 30, current * 30) : enrichedAll
     return {
       ...result,
+      items: pagedItems,
+      callBuckets: {
+        activeNow: { count: activeNow.length, items: activeNow },
+        waitingHuman: { count: waitingHuman.length, items: waitingHuman },
+        needToCall: { count: needToCall.length, items: needToCall },
+        missed: { count: missed.length, items: missed },
+        completed: { count: completed.length, items: completed },
+      },
       total,
       current,
       notifications: all('SELECT * FROM notifications ORDER BY id DESC LIMIT 25'),

@@ -4301,6 +4301,212 @@ a.phone-preview {
 .ehr-page .ai-assess-card {
   margin-bottom: 0;
 }
+
+/* Dual-Mode AI Calls Screen (By Phone Status vs By Patient) */
+.sched-mode-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.sched-mode-pills {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: #e9f1fc;
+  border: 1px solid #d4e3f8;
+  flex-wrap: wrap;
+}
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: #364e73;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mode-pill.active {
+  background: #0d47a1;
+  color: #ffffff;
+  box-shadow: 0 2px 6px rgba(13, 71, 161, 0.2);
+}
+.bucket-strip {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.bucket-card {
+  text-align: left;
+  padding: 12px 13px;
+  cursor: pointer;
+  display: grid;
+  gap: 3px;
+  border: 1.5px solid #e2eaf6;
+  background: #ffffff;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    transform 0.12s;
+}
+.bucket-card:hover {
+  border-color: #9cbcf2;
+  transform: translateY(-1px);
+}
+.bucket-card.active {
+  border-color: #1453b8;
+  box-shadow: 0 0 0 3px rgba(20, 83, 184, 0.12);
+  background: #f5f9ff;
+}
+.bucket-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.bucket-top span {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+}
+.bucket-top strong {
+  font-size: 24px;
+  line-height: 1;
+  color: #0f294d;
+}
+.bucket-card b {
+  font-size: 13px;
+  color: #102849;
+}
+.bucket-card small {
+  font-size: 11.5px;
+  color: #5d7090;
+}
+.bucket-card.b-green .bucket-top span {
+  background: #e7f8ef;
+  color: #0f7a49;
+}
+.bucket-card.b-amber .bucket-top span {
+  background: #fef4dd;
+  color: #a15804;
+}
+.bucket-card.b-blue .bucket-top span {
+  background: #e8f1ff;
+  color: #1553b8;
+}
+.bucket-card.b-red .bucket-top span {
+  background: #feeaea;
+  color: #b91c1c;
+}
+.bucket-card.b-slate .bucket-top span {
+  background: #eef2f8;
+  color: #425674;
+}
+.sched-person-row {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border: none;
+  border-bottom: 1px solid #edf2fa;
+  background: #ffffff;
+  cursor: pointer;
+}
+.sched-person-row:hover {
+  background: #f6f9ff;
+}
+.sched-person-row.active {
+  background: #edf4ff;
+  border-left: 3px solid #1453b8;
+}
+.sched-p-main {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.sched-p-main b {
+  font-size: 13.5px;
+  color: #102849;
+}
+.sched-p-main small {
+  font-size: 12px;
+  color: #5a6d8c;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sched-p-counts {
+  display: grid;
+  gap: 2px;
+  text-align: right;
+  font-size: 12px;
+  color: #4a5e7d;
+  white-space: nowrap;
+}
+.patient-call-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.pck {
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: #f5f8ff;
+  border: 1px solid #e1eaf8;
+  display: grid;
+  gap: 2px;
+}
+.pck span {
+  font-size: 11.5px;
+  color: #5a6d8c;
+}
+.pck b {
+  font-size: 18px;
+  color: #0f294d;
+}
+.pck.ok {
+  background: #f1fbf6;
+  border-color: #cdecd9;
+}
+.pck.ok b {
+  color: #0f7247;
+}
+.pck.warn {
+  background: #fff5f5;
+  border-color: #f6c4c4;
+}
+.pck.warn b {
+  color: #b41d1d;
+}
+@media (max-width: 1100px) {
+  .bucket-strip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 680px) {
+  .bucket-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .patient-call-kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .sched-person-row {
+    grid-template-columns: 1fr auto;
+  }
+}
 .dossier-kpis {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

@@ -4,61 +4,214 @@
 // 3. Quản trị phác đồ lâm sàng & lịch trực (C4)
 // 4. Đo kiểm trực tiếp bộ 450 câu 3 miền, độ trễ chạy nháp (O1/O2) & Ma trận 27 thành phần
 
-export function renderSchedulePage(ctx, helpers) {
+export function renderSchedulePage(ctx, helpers, ui = {}) {
   const { esc, icon, btn, when, pid, code } = helpers
   const s = ctx.summary
-  const stateBadge = (st) => {
+  const buckets = ctx.callBuckets || {
+    activeNow: { count: 0, items: [] },
+    waitingHuman: { count: 0, items: [] },
+    needToCall: { count: 0, items: [] },
+    missed: { count: 0, items: [] },
+    completed: { count: 0, items: [] },
+  }
+  const mode = ui.mode === 'by-patient' ? 'by-patient' : 'by-status'
+  const defaultBucket =
+    buckets.activeNow.count > 0
+      ? 'activeNow'
+      : buckets.waitingHuman.count > 0
+        ? 'waitingHuman'
+        : 'needToCall'
+  const activeBucketKey = buckets[ui.bucket] ? ui.bucket : defaultBucket
+  const bucketDefs = [
+    ['activeNow', 'Đang trò chuyện với AI', 'PhoneCall', 'b-green', 'Kết nối trực tiếp lúc này'],
+    ['waitingHuman', 'Chờ gặp nhân viên y tế', 'Headphones', 'b-amber', 'Sau AI cần BS/ĐD gọi lại'],
+    [
+      'needToCall',
+      'Cần được gọi (S1 / A6)',
+      'CalendarClock',
+      'b-blue',
+      'Đến lịch hoặc sắp vơi thuốc',
+    ],
+    ['missed', 'Bỏ lỡ / Không nghe máy', 'ClockAlert', 'b-red', 'Đang trong 4 bậc gọi nhắc'],
+    ['completed', 'Đã gọi xong · Ổn định', 'CircleCheckBig', 'b-slate', 'AI xử lý xong & lưu sổ'],
+  ]
+  const stateBadge = (st, it) => {
+    if (it?.activeCallId) return '<span class="pill p2"><i></i>Đang gọi với AI</span>'
+    if (it?.openCase)
+      return `<span class="pill ${it.openCase.priority === 0 ? 'p0' : 'p1'}"><i></i>Chờ NVYT · ${esc(it.openCase.issue)}</span>`
     if (st === 'retry' || st === 'escalating')
       return '<span class="pill p1"><i></i>Đang gọi nhắc S1</span>'
     if (st === 'case_opened') return '<span class="pill p0"><i></i>Đã mở ca S1</span>'
     if (st === 'due_soon') return '<span class="pill p1"><i></i>Sắp vơi thuốc A6</span>'
-    return '<span class="pill p2"><i></i>Đúng lịch</span>'
+    return '<span class="pill p2"><i></i>Ổn định · Đúng lịch</span>'
   }
+
+  const modeSwitch = `<div class="sched-mode-bar">
+    <div class="sched-mode-pills" role="tablist" aria-label="Hướng theo dõi cuộc gọi">
+      <button type="button" class="mode-pill ${mode === 'by-status' ? 'active' : ''}" data-do="sched-mode" data-id="by-status">${icon('PhoneCall', 15)} Hướng 2 · Theo trạng thái cuộc gọi</button>
+      <button type="button" class="mode-pill ${mode === 'by-patient' ? 'active' : ''}" data-do="sched-mode" data-id="by-patient">${icon('Users', 15)} Hướng 1 · Theo từng bệnh nhân</button>
+    </div>
+    <div class="actions">${btn('vncallbot', 'Đẩy VNPT vnCallbot', 'PhoneForwarded', 'btn')}</div>
+  </div>`
+
+  if (mode === 'by-patient') {
+    const picked = ctx.items.find((x) => x.personId === ui.personId) || ctx.items[0] || null
+    const rightHtml = picked
+      ? `<div class="detail-body">
+          <div class="between" style="gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <div>
+              <h3 style="margin:0">${esc(picked.name)} <span class="mono">${pid(picked.personId)}</span></h3>
+              <small>${esc(picked.condition)} · ${esc(picked.cadenceLabel)} · ${picked.mode === 'extended' ? 'Thiết bị G2' : 'Điện thoại phổ thông'}</small>
+            </div>
+            ${stateBadge(picked.state, picked)}
+          </div>
+          <div class="patient-call-kpis">
+            <div class="pck"><span>Tổng đã gọi</span><b>${picked.totalCalls}</b></div>
+            <div class="pck ok"><span>Đã nghe máy</span><b>${picked.answeredCalls}</b></div>
+            <div class="pck ${picked.missedTotal ? 'warn' : ''}"><span>Bỏ lỡ (S1)</span><b>${picked.missedTotal}</b></div>
+            <div class="pck"><span>Thuốc còn</span><b>${picked.estimatedPillsLeft != null ? '~' + picked.estimatedPillsLeft + ' v' : '—'}</b></div>
+          </div>
+          <div class="actions" style="gap:8px;flex-wrap:wrap;margin:10px 0 14px">
+            ${btn('start', 'Gọi cho bác ngay', 'PhoneOutgoing', 'btn primary', picked.personId)}
+            ${btn('person', 'Mở bệnh án 12 tháng', 'UserRound', 'btn', picked.personId)}
+            ${picked.openCase ? btn('focus', 'Mở ca ' + code(picked.openCase.id), 'ArrowRight', 'btn', picked.openCase.id) : ''}
+            <a class="btn" href="/patient?person=${picked.personId}" target="_blank" rel="noopener">${icon('PhoneCall', 15)} Điện thoại bác này ↗</a>
+          </div>
+          <h3 style="margin:0 0 8px">Lịch sử trò chuyện cùng bác (${picked.recentCalls?.length || 0} cuộc gần nhất)</h3>
+          <div class="audit-list">
+            ${
+              picked.recentCalls?.length
+                ? picked.recentCalls
+                    .map(
+                      (rc) => `<button class="list" data-do="call" data-id="${rc.id}">
+                        <span>
+                          <b>${esc(rc.dayLabel)} · ${esc(rc.timeLabel)}</b> <span class="diary-pill mood-${esc(rc.mood)}"><i></i>${esc(rc.moodLabel)}</span>
+                          <small>${esc(rc.aiSummary)}</small>
+                        </span>
+                        ${icon('ChevronRight')}
+                      </button>`,
+                    )
+                    .join('')
+                : '<div class="empty">Chưa có lịch sử cuộc gọi nào với bác này. Bấm “Gọi cho bác ngay” để bắt đầu.</div>'
+            }
+          </div>
+        </div>`
+      : '<div class="detail-body"><div class="empty">Chọn một bệnh nhân bên trái để xem lịch sử gọi chi tiết.</div></div>'
+
+    return `
+      ${modeSwitch}
+      <div class="panels">
+        <section class="card queue">
+          <div class="panel-title">
+            <h2><span>Lịch gọi định kỳ &amp; Gọi nhắc S1 · Theo bệnh nhân</span> <span class="count">${ctx.total}</span></h2>
+          </div>
+          <div class="table-wrap">
+            ${ctx.total > 30 ? '<div class="paging">' + (ctx.current > 1 ? btn('schedulePage', 'Trước', 'ChevronLeft', 'link', ctx.current - 1) : '') + 'Trang ' + ctx.current + '/' + Math.ceil(ctx.total / 30) + (ctx.current * 30 < ctx.total ? btn('schedulePage', 'Tiếp', 'ChevronRight', 'link', ctx.current + 1) : '') + '</div>' : ''}
+            ${ctx.items
+              .slice(0, 30)
+              .map(
+                (
+                  it,
+                ) => `<button type="button" class="sched-person-row ${picked?.personId === it.personId ? 'active' : ''}" data-do="sched-pick" data-id="${it.personId}">
+                  <div class="sched-p-main">
+                    <b>${esc(it.name)} <span class="mono">${pid(it.personId)}</span></b>
+                    <small>${esc(it.condition)} · ${esc(it.nextAction)}</small>
+                  </div>
+                  <div class="sched-p-counts">
+                    <span>Đã gọi <b>${it.totalCalls}</b></span>
+                    <span class="${it.missedTotal ? 'danger' : ''}">Bỏ lỡ <b>${it.missedTotal}</b></span>
+                  </div>
+                  ${stateBadge(it.state, it)}
+                </button>`,
+              )
+              .join('')}
+          </div>
+        </section>
+        <section class="card detail">
+          <div class="panel-title"><h2>Chi tiết cuộc gọi &amp; Lịch sử trò chuyện</h2></div>
+          ${rightHtml}
+        </section>
+      </div>`
+  }
+
+  // Hướng 2 · Theo trạng thái điện thoại / cuộc gọi
+  const currentBucket = buckets[activeBucketKey] || { count: 0, items: [] }
+  const bucketTitle = bucketDefs.find((b) => b[0] === activeBucketKey)?.[1] || 'Danh sách cuộc gọi'
+
   return `
-    <section class="metrics">
-      <div class="card metric"><span class="metric-label"><span>${icon('Users', 18)}</span>Quy mô theo dõi</span><span class="metric-value">${s.totalPatients}<small class="sub-stat">${s.closeFollowCount} sát · ${s.stableCount} ổn định</small></span></div>
-      <div class="card metric m1"><span class="metric-label"><span>${icon('ClockAlert', 18)}</span>Hàng đợi gọi nhỡ S1</span><span class="metric-value">${s.retryQueueCount}<small class="sub-stat">${s.lowMedCount} hồ sơ sắp vơi thuốc</small></span></div>
-      <div class="card metric m3"><span class="metric-label"><span>${icon('Timer', 18)}</span>Giờ công / tuần</span><span class="metric-value">${s.careloopHoursWeek}h<small class="sub-stat">Thay cho ${s.manualHoursWeek}h gọi tay (-${s.hoursSavedPct}%)</small></span></div>
-      <div class="card metric m2"><span class="metric-label"><span>${icon('Activity', 18)}</span>Thiết bị mở rộng G2</span><span class="metric-value">${s.extendedDeviceCount}<small class="sub-stat">CP biến đổi ~${Math.round(s.monthlyVarCostVnd / 1000).toLocaleString('vi-VN')}k đ/th</small></span></div>
+    ${modeSwitch}
+    <section class="bucket-strip" aria-label="Phân loại trạng thái cuộc gọi điện thoại">
+      ${bucketDefs
+        .map(([key, label, ic, tone, sub]) => {
+          const cnt = buckets[key]?.count || 0
+          return `<button type="button" class="card bucket-card ${tone} ${activeBucketKey === key ? 'active' : ''}" data-do="sched-bucket" data-id="${key}" aria-pressed="${activeBucketKey === key}">
+            <div class="bucket-top"><span>${icon(ic, 18)}</span><strong>${cnt}</strong></div>
+            <b>${esc(label)}</b>
+            <small>${esc(sub)}</small>
+          </button>`
+        })
+        .join('')}
     </section>
     <div class="panels">
       <section class="card queue">
         <div class="panel-title">
-          <h2><span>Lịch gọi định kỳ & Gọi nhắc S1</span> <span class="count">${ctx.total}</span></h2>
-          <div class="actions">${btn('vncallbot', 'Đẩy VNPT vnCallbot', 'PhoneForwarded', 'btn')}</div>
+          <h2><span>${esc(bucketTitle)}</span> <span class="count">${currentBucket.count}</span></h2>
+          <small style="color:var(--muted)">Lịch gọi định kỳ &amp; Gọi nhắc S1</small>
         </div>
         <div class="table-wrap">
-          ${ctx.total > 30 ? '<div class="paging">' + (ctx.current > 1 ? btn('schedulePage', 'Trước', 'ChevronLeft', 'link', ctx.current - 1) : '') + 'Trang ' + ctx.current + '/' + Math.ceil(ctx.total / 30) + (ctx.current * 30 < ctx.total ? btn('schedulePage', 'Tiếp', 'ChevronRight', 'link', ctx.current + 1) : '') + '</div>' : ''}
-          ${ctx.items
-            .slice(0, 30)
-            .map(
-              (it) => `<div class="sched-row">
-                <button class="sched-who" data-do="person" data-id="${it.personId}">
-                  <b>${esc(it.name)} <span class="mono">${pid(it.personId)}</span></b>
-                  <small>${esc(it.condition)} · ${esc(it.cadenceLabel)} · ${it.mode === 'extended' ? 'Chế độ mở rộng (G2)' : 'Điện thoại phổ thông'}</small>
-                </button>
-                <div class="sched-next">
-                  ${stateBadge(it.state)}
-                  <small>${esc(it.nextAction)}</small>
-                </div>
-                <div class="actions">
-                  ${btn('start', 'Gọi', 'PhoneOutgoing', 'btn', it.personId)}
-                  <a class="ib" href="/patient?person=${it.personId}" target="_blank" rel="noopener" title="Mở điện thoại người bệnh này">${icon('PhoneCall', 16)}</a>
-                </div>
-              </div>`,
-            )
-            .join('')}
+          ${
+            currentBucket.items.length
+              ? currentBucket.items
+                  .slice(0, 40)
+                  .map(
+                    (it) => `<div class="sched-row">
+                      <button class="sched-who" data-do="person" data-id="${it.personId}">
+                        <b>${esc(it.name)} <span class="mono">${pid(it.personId)}</span></b>
+                        <small>${esc(it.condition)} · Đã gọi <b>${it.totalCalls}</b> · Bỏ lỡ <b>${it.missedTotal}</b>${it.openCase ? ' · ' + esc(it.openCase.issue) : ' · ' + esc(it.nextAction)}</small>
+                      </button>
+                      <div class="sched-next">
+                        ${stateBadge(it.state, it)}
+                        <small>${it.openCase ? `“${esc(it.openCase.quote).slice(0, 56)}”` : esc(it.nextAction)}</small>
+                      </div>
+                      <div class="actions">
+                        ${
+                          it.activeCallId
+                            ? btn(
+                                'call',
+                                'Xem đang gọi',
+                                'PhoneCall',
+                                'btn primary',
+                                it.activeCallId,
+                              )
+                            : it.openCase
+                              ? btn('focus', 'Mở ca', 'ArrowRight', 'btn primary', it.openCase.id)
+                              : btn('start', 'Gọi ngay', 'PhoneOutgoing', 'btn', it.personId)
+                        }
+                        <a class="ib" href="/patient?person=${it.personId}" target="_blank" rel="noopener" title="Mở điện thoại người bệnh này">${icon('PhoneCall', 16)}</a>
+                      </div>
+                    </div>`,
+                  )
+                  .join('')
+              : `<div class="empty" style="padding:28px 16px">Hiện không có người bệnh nào trong nhóm “${esc(bucketTitle)}”.</div>`
+          }
         </div>
       </section>
       <section class="card detail">
-        <div class="panel-title"><h2>Nhật ký thông báo S6 (Outbox)</h2></div>
+        <div class="panel-title"><h2>Hiệu quả gọi tự động S1 &amp; Thông báo S6</h2></div>
         <div class="detail-body">
-          <p class="hint">Mọi cảnh báo và tin nhắn đều ghi cùng giao dịch với ca trong bảng <b>Outbox (N1)</b> và kiểm tra cờ đồng ý của người bệnh trước khi phát.</p>
+          <div class="patient-call-kpis" style="margin-bottom:12px">
+            <div class="pck"><span>Quy mô</span><b>${s.totalPatients}</b></div>
+            <div class="pck ok"><span>Giờ công/tuần</span><b>${s.careloopHoursWeek}h</b></div>
+            <div class="pck"><span>Giảm gọi tay</span><b>-${s.hoursSavedPct}%</b></div>
+            <div class="pck"><span>Thiết bị G2</span><b>${s.extendedDeviceCount}</b></div>
+          </div>
+          <p class="hint" style="margin-bottom:12px">Thay cho <b>${s.manualHoursWeek}h/tuần</b> gọi thủ công (${s.closeFollowCount} sát · ${s.stableCount} ổn định · chi phí biến đổi ~${Math.round(s.monthlyVarCostVnd / 1000).toLocaleString('vi-VN')}k đ/tháng). Mọi thông báo kiểm quyền đồng ý và ghi Outbox N1.</p>
+          <h3 style="margin:0 0 8px">Nhật ký thông báo S6 (Outbox)</h3>
           <div class="audit-list">
             ${
               ctx.notifications.length
                 ? ctx.notifications
-                    .slice(0, 14)
+                    .slice(0, 12)
                     .map(
                       (n) => `<div class="audit-item">
                         <div class="between"><b>${esc(n.channel)} → ${esc(n.recipient)}</b><small>${when(n.at)}</small></div>
@@ -67,7 +220,7 @@ export function renderSchedulePage(ctx, helpers) {
                       </div>`,
                     )
                     .join('')
-                : '<div class="empty">Chưa có thông báo</div>'
+                : '<div class="empty">Chưa có thông báo Outbox mới phát sinh trong phiên trực.</div>'
             }
           </div>
         </div>

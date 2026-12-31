@@ -4,7 +4,10 @@ import { browse, capture, renderDataRoom } from './data-room.js'
 let lastReport = null
 let session,
   recording,
-  schedulePage = 1
+  schedulePage = 1,
+  scheduleMode = 'by-status',
+  scheduleBucket = '',
+  schedulePersonId = null
 import { recordVoice, playVoice } from './voice-client.js'
 import {
   renderSchedulePage,
@@ -558,7 +561,11 @@ function render() {
       : page === 'datasets'
         ? renderDataRoom(subViewData, viewHelpers)
         : page === 'schedule'
-          ? renderSchedulePage(subViewData, viewHelpers)
+          ? renderSchedulePage(subViewData, viewHelpers, {
+              mode: scheduleMode,
+              bucket: scheduleBucket,
+              personId: schedulePersonId,
+            })
           : page === 'vault'
             ? renderVaultPage(subViewData, viewHelpers)
             : page === 'governance'
@@ -1863,6 +1870,18 @@ async function run(action, id) {
       )
       break
     }
+    case 'sched-mode':
+      scheduleMode = id
+      render()
+      break
+    case 'sched-bucket':
+      scheduleBucket = id
+      render()
+      break
+    case 'sched-pick':
+      schedulePersonId = n
+      render()
+      break
     case 'schedulePage':
       schedulePage = n
       await refresh()

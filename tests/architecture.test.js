@@ -223,6 +223,9 @@ test('Cổng thiết bị G2 (Chế độ mở rộng), quản trị phác đồ
   const sched = v.schedule()
   assert.equal(sched.summary.totalPatients, 60)
   assert(sched.notifications.length > 0)
+  assert(sched.callBuckets && typeof sched.callBuckets.waitingHuman.count === 'number')
+  assert(typeof sched.items[0].totalCalls === 'number')
+  assert(Array.isArray(sched.items[0].recentCalls))
 
   const m = createMetricsRegistry()
   m.recordTurn(120, { urgent: false })
