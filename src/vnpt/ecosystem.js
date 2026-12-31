@@ -470,7 +470,7 @@ export function createVnptEcosystem(env = {}, request = fetch) {
         role: `Hiện tên "${rosterBrandname || config.voiceBrandname}" thay cho số lạ để người cao tuổi yên tâm nghe máy`,
         connected: false,
         endpoint: `VinaPhone SIP / Voice Brandname (${rosterBrandname || config.voiceBrandname})`,
-        sovereign: 'Chống giả mạo cuộc gọi lừa đảo',
+        sovereign: 'Chống giả mạo Mục 6.2 · không bao giờ hỏi tiền, OTP hay số giấy tờ',
       },
       {
         code: 'VNPT vnCallbot',

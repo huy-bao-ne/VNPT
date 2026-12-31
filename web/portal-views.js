@@ -325,7 +325,7 @@ function connectionPanel(setup, { icon, esc, btn }) {
    ${voiceCard('stt', 'Chuyển giọng nói thành chữ', 'Mic', 'Có thể nhập lời kể bằng bàn phím hoặc micro trình duyệt.')}
    ${voiceCard('tts', 'Đọc lời trợ lý thành tiếng', 'Volume2', 'Có thể dùng giọng đọc của trình duyệt nếu được hỗ trợ.')}
    ${tokenCard('smartReader', 'VNPT SmartReader', 'OCR đơn thuốc & sổ khám', 'FileText', 'VNPT_SMARTREADER_', 'VNPT_SMARTREADER_URL', 'Hiện dùng OCR tiếng Việt cục bộ trên máy chủ.', 'Có thể gửi ảnh mẫu sau khi xác nhận. Ảnh tự chọn chỉ được đọc cục bộ')}
-   ${tokenCard('ekyc', 'VNPT eKYC', 'Xác thực danh tính & Liveness', 'UserRoundCheck', 'VNPT_EKYC_', 'VNPT_EKYC_URL', 'Sẵn sàng gắn bước xác thực CCCD nhân sự / người bệnh.', 'Đủ 3/3 khóa · Kết nối trực tiếp api.idg.vnpt.vn (addFile, card/liveness, ocr/id, face/compare)')}
+   ${tokenCard('ekyc', 'VNPT eKYC', 'Xác thực tại quầy & nhân sự (không qua điện thoại)', 'UserRoundCheck', 'VNPT_EKYC_', 'VNPT_EKYC_URL', 'Chỉ dùng trực tiếp tại quầy tiếp đón hoặc xác thực nhân sự y tế (Mục 6.2 không hỏi giấy tờ qua điện thoại).', 'Đủ 3/3 khóa · Chỉ dùng tại quầy/nhân sự (addFile, card/liveness, ocr/id, face/compare) · không dùng trong cuộc gọi')}
    ${tokenCard('smartBot', 'VNPT SmartBot', 'Định tuyến kịch bản hội thoại', 'MessageSquareText', 'VNPT_SMARTBOT_', 'VNPT_SMARTBOT_BOT_ID', 'Cần bộ khóa SmartBot và Bot ID.', setup.smartBot?.routed ? 'Đã cấu hình phân loại câu chưa rõ. Bot cần có ý định phù hợp' : 'Đã cấu hình cổng SmartBot, chưa dùng trong cuộc gọi')}
    ${tokenCard('genAi', 'VNPT GenAI', 'Phân loại bằng mô hình riêng', 'MessageSquareText', 'VNPT_GENAI_', 'VNPT_GENAI_URL', 'Tùy chọn. SmartBot dùng bộ khóa riêng.', 'Đã cấu hình mô hình phân loại riêng')}
    </div>
@@ -427,8 +427,9 @@ export function renderVnptPage(ctx, helpers) {
           </div>
 
           <div class="vnpt-lab-block">
-            <h3>${icon('UserRoundCheck', 16)} VNPT eKYC · Xác thực giấy tờ & Liveness</h3>
-            <p class="hint" style="margin:4px 0 10px">Gọi thật <code>file-service/v1/addFile</code>, <code>card/liveness</code>, tùy chọn <code>ocr/id</code> và <code>face/compare</code>. Không lưu ảnh hoặc số CCCD thô trong CareLoop.</p>
+            <h3>${icon('UserRoundCheck', 16)} VNPT eKYC · Xác thực tại quầy &amp; nhân sự</h3>
+            <p class="hint" style="margin:4px 0 6px"><b>Ranh giới Mục 6.2:</b> Chỉ dùng trực tiếp tại quầy tiếp đón hoặc xác thực nhân sự y tế. Cuộc gọi điện thoại CareLoop <b>tuyệt đối không bao giờ hỏi tiền, mã OTP hay số CCCD/giấy tờ</b>.</p>
+            <p class="hint" style="margin:0 0 10px">Gọi thật <code>file-service/v1/addFile</code>, <code>card/liveness</code>, tùy chọn <code>ocr/id</code> và <code>face/compare</code>. Không lưu ảnh hoặc số CCCD thô trong CareLoop.</p>
             <div class="vnpt-actions" style="margin-bottom:10px">
               ${btn('ekycsample', 'Chạy thử VNPT eKYC thật (ảnh mẫu)', 'ShieldCheck', 'btn wide')}
             </div>

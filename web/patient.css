@@ -804,3 +804,20 @@ summary:focus-visible {
   min-height: 52px;
   padding-block: 10px;
 }
+.safety-pledge {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 11px 16px;
+  background: #f0f6ff;
+  border-top: 1px solid #d7e4fb;
+  color: #163d7a;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 560;
+}
+.safety-pledge svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  color: #1453b8;
+}

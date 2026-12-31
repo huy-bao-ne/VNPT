@@ -526,6 +526,7 @@ function render() {
           <p>${state.incoming ? 'Cuộc gọi đến' : call ? (call.parent ? 'Điều dưỡng gọi lại xác nhận' : 'Trợ lý gọi hỏi thăm sức khỏe') : 'Bác ' + esc(p.name) + ' · Đang chờ cuộc gọi'}</p>
         </div>
         <div class="screen-body">${bodyHtml}</div>
+        <div class="safety-pledge">${icon('ShieldCheck', 15)}<span>An toàn: Phòng khám không bao giờ hỏi tiền, mã OTP hay số CCCD qua điện thoại.</span></div>
       </div>
     </div>`
   if (editing && $('.extra-tools')) {

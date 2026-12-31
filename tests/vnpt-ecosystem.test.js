@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { createVnptEcosystem, parseSmartReaderPrescription } from '../src/vnpt/ecosystem.js'
 import { createVnptEkyc, decodeBase64Image } from '../src/vnpt/ekyc.js'
 import { createVnptSmartBot } from '../src/vnpt/smartbot.js'
+import { greeting, question, lowMedQuestion, callback } from '../src/dialogue.js'
+import { APPROVED_FILLERS } from '../src/observability/metrics.js'
 import { chat } from '../src/assistant.js'
 import { createStore, people } from '../src/store.js'
 import { createViews } from '../src/views.js'
@@ -237,4 +239,16 @@ test('VNPT SmartBot luôn che danh tính G3 trước khi gửi và hỗ trợ SS
     VNPT_SMARTBOT_ACCESS_TOKEN: 'c',
   })
   await assert.rejects(noBotId.converse({ text: 'xin chào' }), { status: 422 })
+})
+
+test('Tuân thủ Mục 6.2: lời thoại điện thoại không bao giờ hỏi tiền, OTP hay số giấy tờ', () => {
+  const forbidden =
+    /\b(?:otp|cccd|cmnd|can cuoc|chung minh|chuyen tien|chuyen khoan|so tai khoan|so giay to)\b/i
+  const prompts = [greeting, question, lowMedQuestion('Amlodipin'), callback, ...APPROVED_FILLERS]
+  for (const line of prompts) {
+    assert.doesNotMatch(line, forbidden)
+  }
+  const vnpt = createVnptEcosystem({})
+  const brand = vnpt.servicesMatrix('BV_NGOAITRU').find((s) => s.code === 'VNPT Voice Brandname')
+  assert.match(brand.sovereign, /không bao giờ hỏi tiền, OTP hay số giấy tờ/i)
 })
