@@ -251,19 +251,19 @@ export function createVnptEcosystem(env = {}, request = fetch) {
   }
 
   // VNPT GenAI adapter cho phân loại ý định A2 hoặc kiểm tra ngữ cảnh A3 theo JSON Schema.
-  async function invokeGenAi({ messages, schemaName, schema }) {
+  async function invokeGenAi({ messages, schemaName, schema, maxTokens = 64, timeout = 1800 }) {
     if (!config.genAi) return null
     try {
       const response = await request(env.VNPT_GENAI_URL.trim(), {
         method: 'POST',
         redirect: 'error',
-        signal: AbortSignal.timeout(1800),
+        signal: AbortSignal.timeout(timeout),
         headers: vnptHeaders('VNPT_GENAI_'),
         body: JSON.stringify({
           model: env.VNPT_GENAI_MODEL?.trim() || 'vnpt-genai-healthcare-vn',
           temperature: 0,
           stream: false,
-          max_tokens: 64,
+          max_tokens: maxTokens,
           response_format: {
             type: 'json_schema',
             json_schema: { name: schemaName, strict: true, schema },

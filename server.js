@@ -1,3 +1,5 @@
+import { writeSummary } from './src/clinical/report.js'
+import { outsideText, spokenText } from './src/clinical/memory.js'
 import { generateAnswer } from './src/knowledge.js'
 import { recognizePrescription } from './src/ocr.js'
 import { parseSmartReaderPrescription } from './src/vnpt/ecosystem.js'
@@ -112,6 +114,37 @@ async function mutate(method, args, urgent = false) {
   if (streams.size) checkRevision()
   return result
 }
+// Máy chủ tính số liệu, GenAI chỉ viết câu nối, rồi mới lưu. Hai người cùng mở một hồ sơ thì
+// dùng chung một lượt viết.
+const writing = new Map()
+function createReport(person, doctor) {
+  if (!writing.has(person))
+    writing.set(
+      person,
+      (async () => {
+        const { savedId, sign, timeline, chart, ...data } = await read('reportDraft', [person])
+        if (savedId) return { id: savedId, fresh: false }
+        const generate = vnpt.config.genAi
+          ? (args) => vnptWork.run(() => vnpt.invokeGenAi(args))
+          : null
+        const { mode, summary } = await writeSummary(data, generate)
+        return mutate('saveReport', [person, { sign, mode, data: { ...data, summary } }, doctor])
+      })().finally(() => writing.delete(person)),
+    )
+  return writing.get(person)
+}
+// Từ 6 giờ sáng, lưu một bản chụp danh sách ưu tiên của ngày để so với lúc sau và xem lại.
+async function morningBriefing() {
+  const hour = new Date(Date.now() + 7 * 3600000).getUTCHours()
+  if (hour < 6) return
+  try {
+    if (!(await read('briefingSaved', [])))
+      await write('saveBriefing', [await read('briefing', [])])
+  } catch (e) {
+    console.error('Chưa lưu được báo cáo đầu ngày:', e.message)
+  }
+}
+setInterval(morningBriefing, 60000).unref()
 // Kênh báo thay đổi cho màn hình bác sĩ. Chỉ gửi số phiên bản, trình duyệt tự tải dữ liệu theo quyền.
 const streams = new Set()
 let checking = false
@@ -306,6 +339,7 @@ for (const name of [
   'voice-client.js',
   'call-monitor.js',
   'memory.js',
+  'report.js',
   'style.css',
   'logo.svg',
 ]) {
@@ -661,6 +695,19 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'Content-Type': 'audio/wav', 'Content-Length': wav.length })
         return res.end(wav)
       }
+      if (url === '/api/briefing')
+        return send(
+          200,
+          { today: await read('briefing', []), days: await read('briefingHistory', []) },
+          url,
+        )
+      const version = url.match(/^\/api\/people\/(\d+)\/reports\/(\d+)$/)
+      if (version)
+        return send(
+          200,
+          await read('reportVersion', [Number(version[1]), Number(version[2])]),
+          '/api/people/:id/reports/:id',
+        )
       const target = url.match(/^\/api\/(calls|cases|people)\/(\d+)$/)
       if (target) {
         const id = Number(target[2])
@@ -1299,6 +1346,19 @@ const server = http.createServer(async (req, res) => {
         return send(200, out, '/api/risk-tasks/:id')
       }
 
+      const reportMatch = url.match(/^\/api\/people\/(\d+)\/report(\/review)?$/)
+      if (reportMatch) {
+        const person = Number(reportMatch[1])
+        const doctor = { sub: actor.sub, role: actor.role }
+        if (reportMatch[2])
+          return send(
+            200,
+            await mutate('reviewReport', [person, data, doctor]),
+            '/api/people/:id/report/review',
+          )
+        return send(200, await createReport(person, doctor), '/api/people/:id/report')
+      }
+
       const memoryMatch = url.match(/^\/api\/people\/(\d+)\/memory$/)
       if (memoryMatch) {
         const doctor = { sub: actor.sub, role: actor.role }
@@ -1440,6 +1500,7 @@ server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '12
       .catch(() => {})
   runRetention()
   setInterval(runRetention, 3600000).unref()
+  setTimeout(morningBriefing, 2000).unref()
   // Nạp sẵn cache SmartVoice TTS cho 4 câu đệm trung tính + lời chào/xác nhận để tiếng đầu tiên < 0,8s
   if (voice.info().tts && process.env.CARELOOP_TEST !== '1' && env.CARELOOP_PREWARM_TTS !== '0') {
     ;(async () => {

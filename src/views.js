@@ -23,6 +23,7 @@ import {
   monitorSettings,
 } from './clinical/call-monitor.js'
 import { lookup } from './knowledge.js'
+import { buildBriefing, readReport, startOfDay } from './clinical/report.js'
 
 // Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
 const CLINICAL_AUDITS = new Set([
@@ -36,7 +37,7 @@ const CLINICAL_AUDITS = new Set([
 ])
 const HIDDEN_DETAIL = 'Nội dung lâm sàng chỉ hiển thị cho bác sĩ.'
 
-export function createViews(db) {
+export function createViews(db, clock = Date.now) {
   const one = (sql, ...args) => db.prepare(sql).get(...args)
   const all = (sql, ...args) => db.prepare(sql).all(...args)
   const count = (sql, ...args) => one('SELECT count(*) n FROM ' + sql, ...args).n
@@ -135,7 +136,7 @@ export function createViews(db) {
       'SELECT id,at,sys,dia,pulse,weight,source,callId FROM readings WHERE person=? ORDER BY at,id',
       id,
     )
-    const visitNow = Date.now()
+    const visitNow = clock()
     const week = 7 * 86400000
     const visitWeeks = Array.from({ length: 4 }, (_, i) => ({
       from: visitNow - (4 - i) * week,
@@ -236,10 +237,71 @@ export function createViews(db) {
       }),
       risk: personRisk(enrichedPerson),
       memory: readMemory(all, id),
+      report: report(id),
       missedStreak,
       cases: personCases,
       total: count('cases WHERE person=?', id),
     }
+  }
+
+  const reportRow = (r) => r && { ...r, data: JSON.parse(r.data) }
+  // Số liệu luôn tính mới. `saved` là bản gần nhất bác sĩ có thể xác nhận, `history` là các bản cũ.
+  function report(id) {
+    const current = readReport(all, id, clock())
+    return {
+      current,
+      saved:
+        reportRow(
+          one('SELECT * FROM patient_reports WHERE person=? ORDER BY id DESC LIMIT 1', id),
+        ) || null,
+      history: all(
+        'SELECT id,at,mode,status,actor,reviewed,note FROM patient_reports WHERE person=? ORDER BY id DESC LIMIT 30',
+        id,
+      ),
+      log: all('SELECT * FROM report_log WHERE person=? ORDER BY id DESC LIMIT 60', id),
+    }
+  }
+  function reportDraft(id) {
+    const current = readReport(all, id, clock())
+    if (!current) throw Object.assign(Error('Không tìm thấy hồ sơ'), { status: 404 })
+    const last = one(
+      'SELECT id,sign FROM patient_reports WHERE person=? ORDER BY id DESC LIMIT 1',
+      id,
+    )
+    return { ...current, savedId: last?.sign === current.sign ? last.id : null }
+  }
+  function reportVersion(person, id) {
+    const row = reportRow(one('SELECT * FROM patient_reports WHERE id=? AND person=?', id, person))
+    if (!row) throw Object.assign(Error('Không tìm thấy báo cáo'), { status: 404 })
+    return { ...row, log: all('SELECT * FROM report_log WHERE report=? ORDER BY id DESC', id) }
+  }
+  // Ai cần xem trước hôm nay, xếp theo đúng thứ tự của bảng nguy cơ.
+  function briefing(limit = 0, risk = riskBoard()) {
+    const list = [...risk.queue, ...[...risk.people.values()].filter((r) => !(r.rank >= 2))]
+    const out = buildBriefing(all, list, clock())
+    const morning = one('SELECT at,data FROM daily_briefings WHERE day=?', out.day)
+    const count = (r) => r && { at: r.at, total: JSON.parse(r.data).total }
+    const items = limit ? out.items.slice(0, limit) : out.items
+    const names = new Map(list.map((r) => [r.personId, r.name]))
+    return {
+      ...out,
+      items: items.map((r) => ({ ...r, name: names.get(r.personId) })),
+      morning: count(morning) || null,
+      yesterday:
+        count(
+          one('SELECT at,data FROM daily_briefings WHERE day<? ORDER BY day DESC LIMIT 1', out.day),
+        ) || null,
+    }
+  }
+  function briefingSaved() {
+    return Boolean(one('SELECT day FROM daily_briefings WHERE day=?', startOfDay(clock())))
+  }
+  function briefingHistory() {
+    const names = new Map(all('SELECT id,name FROM people').map((p) => [p.id, p.name]))
+    return all('SELECT data FROM daily_briefings ORDER BY day DESC LIMIT 14').map((r) => {
+      const b = JSON.parse(r.data)
+      return { ...b, items: b.items.map((x) => ({ ...x, name: names.get(x.personId) })) }
+    })
   }
 
   // Người có cuộc gọi, ca hoặc số đo mới kể từ lần tính trước. Mốc lùi lại một đoạn vì
@@ -263,7 +325,7 @@ export function createViews(db) {
        UNION SELECT c.person FROM events e JOIN cases c ON c.id=e.caseId WHERE e.id>?
        UNION SELECT person FROM readings WHERE id>?`,
       marks.call - 50,
-      Date.now() - 1800000,
+      clock() - 1800000,
       marks.event - 50,
       marks.reading - 50,
     ).map((r) => r.person)
@@ -272,13 +334,13 @@ export function createViews(db) {
   let board
   function riskBoard() {
     const rev = revision()
-    const fresh = board && board.expires > Date.now()
+    const fresh = board && board.expires > clock()
     if (fresh && board.rev === rev) return board
     // Chỉ tính lại người vừa thay đổi. Mỗi 5 phút tính lại tất cả vì mức còn đổi theo thời gian.
     const marks = riskMarks()
     const touched = fresh && board.marks.setup === marks.setup ? riskTouched(board.marks) : null
     const people = touched ? board.people : new Map()
-    for (const [id, input] of touched?.length === 0 ? [] : readRiskInputs(all, touched)) {
+    for (const [id, input] of touched?.length === 0 ? [] : readRiskInputs(all, touched, clock())) {
       const today = classifyRisk(input)
       const before = classifyRisk({ ...input, now: input.now - 86400000 })
       people.set(id, {
@@ -299,7 +361,7 @@ export function createViews(db) {
     board = {
       rev,
       marks,
-      expires: touched ? board.expires : Date.now() + 300000,
+      expires: touched ? board.expires : clock() + 300000,
       people,
       counts,
       rising: list.filter((r) => r.direction === 'up' && r.rank >= 1).length,
@@ -318,7 +380,7 @@ export function createViews(db) {
     return board
   }
   function personRisk(person) {
-    const input = readRiskInputs(all, [person.id]).get(person.id)
+    const input = readRiskInputs(all, [person.id], clock()).get(person.id)
     const reference = person.icd10 ? lookup(person.icd10).source : null
     return {
       ...classifyRisk(input),
@@ -809,6 +871,7 @@ export function createViews(db) {
         queueTotal: risk.queue.length,
         work: riskWork(),
       },
+      briefing: page === 'home' ? briefing(6, risk) : undefined,
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
       people: [...peopleMap.values()].map((p) => {
         const r = risk?.people.get(p.id)
@@ -847,6 +910,11 @@ export function createViews(db) {
     ...scheduleReader(db, all, revision),
     state,
     alerts,
+    reportDraft,
+    reportVersion,
+    briefing,
+    briefingSaved,
+    briefingHistory,
     revision,
     timeline,
     profile,

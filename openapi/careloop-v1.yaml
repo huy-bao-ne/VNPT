@@ -14,16 +14,20 @@ components:
     VoiceSetup:
       type: object
       properties:
-        state: {type: string, enum: [configured, configured_tokens, live_url, partial, missing, unavailable]}
-        remainingDays: {type: [integer, 'null'], minimum: 0}
-        mode: {type: string, enum: [track1, v3]}
-        imageOcr: {type: boolean}
-        hasBotId: {type: boolean}
-        hasUrl: {type: boolean}
-        routed: {type: boolean}
+        state:
+          {
+            type: string,
+            enum: [configured, configured_tokens, live_url, partial, missing, unavailable],
+          }
+        remainingDays: { type: [integer, 'null'], minimum: 0 }
+        mode: { type: string, enum: [track1, v3] }
+        imageOcr: { type: boolean }
+        hasBotId: { type: boolean }
+        hasUrl: { type: boolean }
+        routed: { type: boolean }
         missing:
           type: array
-          items: {type: string, enum: [TOKEN_ID, TOKEN_KEY, ACCESS_TOKEN]}
+          items: { type: string, enum: [TOKEN_ID, TOKEN_KEY, ACCESS_TOKEN] }
   securitySchemes:
     bearerAuth:
       type: http
@@ -104,7 +108,12 @@ paths:
             schema:
               type: object
               properties:
-                password: { type: string, format: password, description: Bắt buộc trừ khi chọn vai trong bản thử trên máy cá nhân }
+                password:
+                  {
+                    type: string,
+                    format: password,
+                    description: Bắt buộc trừ khi chọn vai trong bản thử trên máy cá nhân,
+                  }
                 role: { type: string, enum: [doctor, admin, patient, device_gateway] }
       responses:
         '200': { description: Đã cấp JWT kèm scopes theo vai trò }
@@ -113,11 +122,35 @@ paths:
     get:
       summary: Bảng tổng quan ca trực, người bệnh và lịch sử gọi
       parameters:
-        - {in: query, name: page, schema: {type: string, enum: [home, cases, history, people, phone]}}
-        - {in: query, name: person, schema: {type: integer}, description: Hồ sơ mẫu nhận cuộc gọi trên trang phone}
-        - {in: query, name: period, schema: {type: string, enum: [all, 24h]}, description: Lọc ca đã đóng hoặc lịch sử gọi}
-        - {in: query, name: risk, schema: {type: string, enum: [stable, watch, act, urgent, unknown]}, description: Lọc trang people theo mức nguy cơ}
-      security: [{ bearerAuth: ['cases:read'] }, { bearerAuth: ['system:read'] }, { bearerAuth: ['patient:call'] }]
+        - {
+            in: query,
+            name: page,
+            schema: { type: string, enum: [home, cases, history, people, phone] },
+          }
+        - {
+            in: query,
+            name: person,
+            schema: { type: integer },
+            description: Hồ sơ mẫu nhận cuộc gọi trên trang phone,
+          }
+        - {
+            in: query,
+            name: period,
+            schema: { type: string, enum: [all, 24h] },
+            description: Lọc ca đã đóng hoặc lịch sử gọi,
+          }
+        - {
+            in: query,
+            name: risk,
+            schema: { type: string, enum: [stable, watch, act, urgent, unknown] },
+            description: Lọc trang people theo mức nguy cơ,
+          }
+      security:
+        [
+          { bearerAuth: ['cases:read'] },
+          { bearerAuth: ['system:read'] },
+          { bearerAuth: ['patient:call'] },
+        ]
       responses:
         '200': { description: Dữ liệu phân trang theo bộ lọc }
 
@@ -131,7 +164,13 @@ paths:
           required: true
           schema: { type: integer }
       responses:
-        '200': { description: Hồ sơ kèm huyết áp và ước tính thuốc A6. wellness.metrics chứa nhật ký đã lưu. wellness.demo là ví dụ riêng. risk chứa mức nguy cơ bốn mức, lý do và diễn biến 7 ngày. memory chứa điều AI ghi nhớ kèm nguồn và tóm tắt cuộc gọi. }
+        '200':
+          {
+            description: Hồ sơ kèm huyết áp và ước tính thuốc A6. wellness.metrics chứa nhật ký đã lưu. wellness.demo là ví dụ riêng. risk chứa mức nguy cơ bốn mức,
+            lý do và diễn biến 7 ngày. memory chứa điều AI ghi nhớ kèm nguồn và tóm tắt cuộc gọi. report chứa số liệu hiện tại,
+            bản đã lưu,
+            lịch sử bản và nhật ký kiểm định.,
+          }
 
   /api/people/{id}/memory:
     post:
@@ -150,16 +189,84 @@ paths:
               type: object
               required: [action]
               properties:
-                action: {type: string, enum: [add, edit, remove, address]}
-                kind: {type: string, enum: [symptom, instruction, note], description: Dùng với add}
-                text: {type: string, maxLength: 200}
-                status: {type: string, enum: [open, improving, resolved], description: Dùng với edit}
-                id: {type: integer, description: Mã điều ghi nhớ, dùng với edit và remove}
-                updated: {type: integer, description: Phiên bản đang xem, dùng với edit và remove}
+                action: { type: string, enum: [add, edit, remove, address] }
+                kind:
+                  { type: string, enum: [symptom, instruction, note], description: Dùng với add }
+                text: { type: string, maxLength: 200 }
+                status:
+                  { type: string, enum: [open, improving, resolved], description: Dùng với edit }
+                id: { type: integer, description: Mã điều ghi nhớ, dùng với edit và remove }
+                updated: { type: integer, description: Phiên bản đang xem, dùng với edit và remove }
       responses:
         '200': { description: Mã điều ghi nhớ }
         '400': { description: Nội dung không hợp lệ }
         '409': { description: Đã có bản mới hơn hoặc không thuộc hồ sơ này }
+
+  /api/people/{id}/report:
+    post:
+      summary: Lưu bản tổng hợp mới. Dữ liệu chưa đổi thì trả lại bản cũ
+      description: Máy chủ tính số liệu. VNPT GenAI chỉ viết câu nối, lỗi hoặc sai khuôn thì dùng câu mẫu.
+      security: [{ bearerAuth: ['records:clinical'] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Mã bản báo cáo }
+
+  /api/people/{id}/reports/{reportId}:
+    get:
+      summary: Một bản báo cáo đã lưu của người bệnh
+      security: [{ bearerAuth: ['records:clinical'] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+        - name: reportId
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200': { description: Nội dung, số liệu và chỉnh sửa của bản đó }
+        '404': { description: Không có bản này trong hồ sơ }
+
+  /api/people/{id}/report/review:
+    post:
+      summary: Bác sĩ xác nhận, sửa, bỏ hoặc khôi phục nhận định
+      security: [{ bearerAuth: ['clinical:review'] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, revision, action]
+              properties:
+                id: { type: integer, description: Mã bản báo cáo đang xem }
+                revision: { type: integer, description: Phiên bản đang xem }
+                action: { type: string, enum: [confirm, edit, drop, restore] }
+                item: { type: string, description: Mã nhận định. summary là đoạn tổng hợp }
+                text: { type: string, description: Nội dung mới, dùng với edit }
+                note: { type: string, description: Lý do, bắt buộc với drop }
+      responses:
+        '200': { description: Trạng thái và phiên bản mới }
+        '400': { description: Nội dung không hợp lệ }
+        '404': { description: Không có bản này trong hồ sơ }
+        '409': { description: Đã có bản mới hơn }
+
+  /api/briefing:
+    get:
+      summary: Báo cáo đầu ngày, gồm người cần ưu tiên, lý do và các ngày trước
+      security: [{ bearerAuth: ['records:clinical'] }]
+      responses:
+        '200': { description: today là bản tính tại lúc gọi. days là các bản đã lưu }
 
   /api/calls:
     post:
@@ -180,7 +287,12 @@ paths:
               properties:
                 text: { type: string, maxLength: 500 }
                 version: { type: integer }
-                recording: { type: string, format: uuid, description: Mã WAV của cùng phiên và lượt trong 90 giây }
+                recording:
+                  {
+                    type: string,
+                    format: uuid,
+                    description: Mã WAV của cùng phiên và lượt trong 90 giây,
+                  }
       summary: Xử lý một lượt lời thoại (S2 tách vế, A2/A3 song song qua G3, A5 chạy nền, A6 đếm thuốc)
       security: [{ bearerAuth: ['cases:write'] }, { bearerAuth: ['patient:call'] }]
       responses:
@@ -212,15 +324,32 @@ paths:
               type: object
               required: [kind]
               properties:
-                kind: {type: string, enum: [beat, ask, cut, heard, lost, gap, hangup, late]}
-                mic: {type: string, enum: ['on', unused, denied, missing, muted, lost]}
-                words: {type: string, maxLength: 500, description: Phần câu đã nghe với cut, hoặc câu gửi bù với late}
-                seconds: {type: number, description: Thời gian mất kết nối với gap}
-                version: {type: integer, description: Số lượt thoại hiện có, dùng với cut}
-                key: {type: string, maxLength: 40, description: Mã riêng của tín hiệu. Gửi lại cùng mã thì máy chủ chỉ tính một lần}
-                resent: {type: boolean, description: Bản gửi lại sau khi mất mạng}
+                kind: { type: string, enum: [beat, ask, cut, heard, lost, gap, hangup, late] }
+                mic: { type: string, enum: ['on', unused, denied, missing, muted, lost] }
+                words:
+                  {
+                    type: string,
+                    maxLength: 500,
+                    description: Phần câu đã nghe với cut,
+                    hoặc câu gửi bù với late,
+                  }
+                seconds: { type: number, description: Thời gian mất kết nối với gap }
+                version: { type: integer, description: Số lượt thoại hiện có, dùng với cut }
+                key:
+                  {
+                    type: string,
+                    maxLength: 40,
+                    description: Mã riêng của tín hiệu. Gửi lại cùng mã thì máy chủ chỉ tính một lần,
+                  }
+                resent: { type: boolean, description: Bản gửi lại sau khi mất mạng }
       responses:
-        '200': { description: Trạng thái theo dõi live, asking, lost hoặc ended, kèm giai đoạn cuộc gọi và mã ca }
+        '200':
+          {
+            description: Trạng thái theo dõi live,
+            asking,
+            lost hoặc ended,
+            kèm giai đoạn cuộc gọi và mã ca,
+          }
         '400': { description: Tín hiệu không hợp lệ }
 
   /api/calls/{id}/hold:
@@ -231,7 +360,12 @@ paths:
         required: true
         content:
           application/json:
-            schema: {type: object, required: [text], properties: {text: {type: string, maxLength: 500}}}
+            schema:
+              {
+                type: object,
+                required: [text],
+                properties: { text: { type: string, maxLength: 500 } },
+              }
       responses:
         '200': { description: Đã ghi lời vào cuộc gọi và nhật ký ca }
         '409': { description: Cuộc gọi khẩn đã kết thúc }
@@ -240,9 +374,19 @@ paths:
     get:
       summary: Danh mục dữ liệu mô phỏng và kế hoạch thu giọng
       parameters:
-        - {in: query, name: name, schema: {type: string}, description: Mã tập dữ liệu cần tải}
-        - {in: query, name: page, schema: {type: integer, minimum: 1}, description: Trang 10 mục hoặc bỏ trống để lấy toàn bộ}
-        - {in: query, name: q, schema: {type: string, maxLength: 120}, description: Tìm kiếm khi phân trang}
+        - { in: query, name: name, schema: { type: string }, description: Mã tập dữ liệu cần tải }
+        - {
+            in: query,
+            name: page,
+            schema: { type: integer, minimum: 1 },
+            description: Trang 10 mục hoặc bỏ trống để lấy toàn bộ,
+          }
+        - {
+            in: query,
+            name: q,
+            schema: { type: string, maxLength: 120 },
+            description: Tìm kiếm khi phân trang,
+          }
       responses:
         '200': { description: Danh mục hoặc dữ liệu đầy đủ của bộ dataset chuẩn }
 
@@ -258,7 +402,7 @@ paths:
       summary: Bác sĩ báo đã xem cảnh báo khẩn, không dừng đồng hồ chuyển dự phòng
       security: [{ bearerAuth: ['cases:write'] }]
       parameters:
-        - {in: path, name: id, required: true, schema: {type: integer}}
+        - { in: path, name: id, required: true, schema: { type: integer } }
       responses:
         '200': { description: Đã ghi nhận }
         '409': { description: Ca đã được tiếp nhận hoặc đã đóng }
@@ -275,14 +419,15 @@ paths:
       summary: Kênh sự kiện (SSE) báo cho màn hình bác sĩ khi dữ liệu thay đổi, chỉ gửi số phiên bản
       security: [{ bearerAuth: ['cases:read'] }]
       responses:
-        '200': { description: Luồng text/event-stream, máy chủ đóng sau 10 phút để kiểm tra lại phiên }
+        '200':
+          { description: Luồng text/event-stream, máy chủ đóng sau 10 phút để kiểm tra lại phiên }
 
   /api/risk-tasks/{id}:
     post:
       summary: Bác sĩ duyệt hoặc bỏ qua đề xuất gọi hỏi thăm bổ sung
       security: [{ bearerAuth: ['cases:write'] }]
       parameters:
-        - {in: path, name: id, required: true, schema: {type: integer}}
+        - { in: path, name: id, required: true, schema: { type: integer } }
       requestBody:
         required: true
         content:
@@ -301,7 +446,7 @@ paths:
       summary: Ghi việc đã hỗ trợ vào nhật ký và giữ nguyên trạng thái ca
       security: [{ bearerAuth: ['cases:write'] }]
       parameters:
-        - {in: path, name: id, required: true, schema: {type: integer}}
+        - { in: path, name: id, required: true, schema: { type: integer } }
       requestBody:
         required: true
         content:
@@ -310,7 +455,7 @@ paths:
               type: object
               required: [note]
               properties:
-                note: {type: string, minLength: 1, maxLength: 500}
+                note: { type: string, minLength: 1, maxLength: 500 }
       responses:
         '200': { description: Đã lưu ghi chú }
         '409': { description: Ca chưa nhận hoặc đã đóng }
@@ -336,7 +481,8 @@ paths:
               properties:
                 verdict: { type: string, enum: [agree, adjust] }
                 sign: { type: string, description: Nhận định của AI mà bác sĩ đang xem }
-                note: { type: string, maxLength: 500, description: Bắt buộc từ 8 ký tự khi điều chỉnh }
+                note:
+                  { type: string, maxLength: 500, description: Bắt buộc từ 8 ký tự khi điều chỉnh }
       responses:
         '200': { description: Đã lưu kết quả kiểm định }
         '409': { description: Nhận định của AI đã thay đổi hoặc ca đã đóng }
@@ -370,19 +516,24 @@ paths:
               anyOf:
                 - required: [weightKg]
                 - required: [sleepHours]
-              dependentRequired: {callId: [turn], turn: [callId]}
+              dependentRequired: { callId: [turn], turn: [callId] }
               properties:
-                person: {type: integer, minimum: 1}
-                date: {type: string, format: date}
-                weightKg: {type: number, exclusiveMinimum: 0, maximum: 500}
-                sleepHours: {type: number, minimum: 0, maximum: 24}
-                replace: {type: boolean, default: false}
-                callId: {type: integer, minimum: 1}
-                turn: {type: integer, minimum: 1, description: Lượt lời chứa đúng một số đo đã đối chiếu}
+                person: { type: integer, minimum: 1 }
+                date: { type: string, format: date }
+                weightKg: { type: number, exclusiveMinimum: 0, maximum: 500 }
+                sleepHours: { type: number, minimum: 0, maximum: 24 }
+                replace: { type: boolean, default: false }
+                callId: { type: integer, minimum: 1 }
+                turn:
+                  {
+                    type: integer,
+                    minimum: 1,
+                    description: Lượt lời chứa đúng một số đo đã đối chiếu,
+                  }
       responses:
-        '200': {description: Danh sách chỉ số thay đổi trong written}
-        '409': {description: Cần xác nhận sửa hoặc số đo không khớp lời kể}
-        '422': {description: Ngày hoặc chỉ số không hợp lệ}
+        '200': { description: Danh sách chỉ số thay đổi trong written }
+        '409': { description: Cần xác nhận sửa hoặc số đo không khớp lời kể }
+        '422': { description: Ngày hoặc chỉ số không hợp lệ }
   /api/wellness/review:
     post:
       summary: Tạo phiếu đối chiếu thường hoặc trả lại phiếu đang mở cho cùng hồ sơ
@@ -395,9 +546,9 @@ paths:
               type: object
               required: [person]
               properties:
-                person: {type: integer, minimum: 1}
+                person: { type: integer, minimum: 1 }
       responses:
-        '200': {description: Mã caseId và cờ created}
+        '200': { description: Mã caseId và cờ created }
   /api/devices/readings:
     post:
       summary: Nhận số đo sinh hiệu từ đồng hồ thông minh hoặc máy đo tại nhà (Chế độ mở rộng qua G2)
@@ -414,16 +565,16 @@ paths:
                 - required: [weightKg]
                 - required: [weight]
                 - required: [sleepHours]
-              dependentRequired: {sys: [dia], dia: [sys], pulse: [sys, dia]}
+              dependentRequired: { sys: [dia], dia: [sys], pulse: [sys, dia] }
               properties:
                 person: { type: integer, minimum: 1 }
                 sys: { type: integer, minimum: 60, maximum: 260 }
                 dia: { type: integer, minimum: 35, maximum: 170 }
                 pulse: { type: integer, minimum: 1, maximum: 350 }
                 weight: { type: number, deprecated: true }
-                weightKg: {type: number, exclusiveMinimum: 0, maximum: 500}
-                sleepHours: {type: number, minimum: 0, maximum: 24}
-                date: {type: string, format: date, description: Huyết áp chỉ nhận cho hôm nay}
+                weightKg: { type: number, exclusiveMinimum: 0, maximum: 500 }
+                sleepHours: { type: number, minimum: 0, maximum: 24 }
+                date: { type: string, format: date, description: Huyết áp chỉ nhận cho hôm nay }
                 source: { type: string, enum: [bp_monitor, smartwatch, scale] }
       responses:
         '201': { description: Đã tiếp nhận. Chỉ đánh giá mở ca tự động khi có cặp huyết áp. }
@@ -448,11 +599,20 @@ paths:
       summary: Lịch gọi định kỳ S1, hàng đợi gọi nhắc và nhật ký thông báo S6
       security: [{ bearerAuth: ['schedule:manage'] }]
       parameters:
-        - {name: index, in: query, schema: {type: integer, minimum: 1, default: 1}}
-        - {name: mode, in: query, schema: {type: string, enum: [by-status, by-patient], default: by-patient}}
-        - {name: bucket, in: query, schema: {type: string, enum: [activeNow, waitingHuman, needToCall, missed, completed]}}
-        - {name: personId, in: query, schema: {type: integer, minimum: 1}}
-        - {name: q, in: query, schema: {type: string, maxLength: 80}}
+        - { name: index, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - {
+            name: mode,
+            in: query,
+            schema: { type: string, enum: [by-status, by-patient], default: by-patient },
+          }
+        - {
+            name: bucket,
+            in: query,
+            schema:
+              { type: string, enum: [activeNow, waitingHuman, needToCall, missed, completed] },
+          }
+        - { name: personId, in: query, schema: { type: integer, minimum: 1 } }
+        - { name: q, in: query, schema: { type: string, maxLength: 80 } }
       responses:
         '200':
           description: >
@@ -476,7 +636,12 @@ paths:
     get:
       summary: Xem kiến trúc và thông tin vận hành
       parameters:
-        - {in: query, name: run, schema: {type: string, enum: ['1']}, description: Chỉ chạy đánh giá ngoại tuyến khi yêu cầu rõ ràng}
+        - {
+            in: query,
+            name: run,
+            schema: { type: string, enum: ['1'] },
+            description: Chỉ chạy đánh giá ngoại tuyến khi yêu cầu rõ ràng,
+          }
       responses:
         '200': { description: Báo cáo đo kiểm kỹ thuật theo mục 4.3 }
 
@@ -498,23 +663,23 @@ paths:
                       vnFace:
                         type: object
                         properties:
-                          storage: {type: string, enum: [missing, stored, unavailable]}
-                          live: {type: boolean, const: false}
-                      stt: {$ref: '#/components/schemas/VoiceSetup'}
-                      tts: {$ref: '#/components/schemas/VoiceSetup'}
-                      smartReader: {$ref: '#/components/schemas/VoiceSetup'}
-                      ekyc: {$ref: '#/components/schemas/VoiceSetup'}
+                          storage: { type: string, enum: [missing, stored, unavailable] }
+                          live: { type: boolean, const: false }
+                      stt: { $ref: '#/components/schemas/VoiceSetup' }
+                      tts: { $ref: '#/components/schemas/VoiceSetup' }
+                      smartReader: { $ref: '#/components/schemas/VoiceSetup' }
+                      ekyc: { $ref: '#/components/schemas/VoiceSetup' }
                       smartBot:
                         allOf:
-                          - {$ref: '#/components/schemas/VoiceSetup'}
+                          - { $ref: '#/components/schemas/VoiceSetup' }
                           - type: object
                             properties:
                               routes:
                                 type: object
                                 description: Các nhãn SmartBot và hướng xử lý do CareLoop hỗ trợ
-                                additionalProperties: {type: string}
+                                additionalProperties: { type: string }
 
-                      genAi: {$ref: '#/components/schemas/VoiceSetup'}
+                      genAi: { $ref: '#/components/schemas/VoiceSetup' }
 
   /api/vnpt/smartvoice/summary:
     post:
@@ -528,8 +693,8 @@ paths:
               type: object
               required: [caseId, confirmed]
               properties:
-                caseId: {type: integer, minimum: 1}
-                confirmed: {type: boolean, const: true}
+                caseId: { type: integer, minimum: 1 }
+                confirmed: { type: boolean, const: true }
       responses:
         '200':
           description: Bản nháp chưa ghi vào hồ sơ
@@ -538,13 +703,13 @@ paths:
               schema:
                 type: object
                 properties:
-                  caseId: {type: integer}
-                  callId: {type: integer}
-                  summary: {type: string, maxLength: 5000}
-        '422': {description: Chưa xác nhận hoặc lời thoại chưa đủ điều kiện}
-        '429': {description: Kênh đang bận}
-        '502': {description: Không nhận được bản nháp hợp lệ}
-        '503': {description: Chưa cấu hình dịch vụ}
+                  caseId: { type: integer }
+                  callId: { type: integer }
+                  summary: { type: string, maxLength: 5000 }
+        '422': { description: Chưa xác nhận hoặc lời thoại chưa đủ điều kiện }
+        '429': { description: Kênh đang bận }
+        '502': { description: Không nhận được bản nháp hợp lệ }
+        '503': { description: Chưa cấu hình dịch vụ }
 
   /api/vnpt/smartreader/ocr:
     post:
@@ -559,8 +724,8 @@ paths:
               additionalProperties: false
               required: [sampleId, confirmed]
               properties:
-                sampleId: {type: string}
-                confirmed: {type: boolean, const: true}
+                sampleId: { type: string }
+                confirmed: { type: boolean, const: true }
       responses:
         '200':
           description: Văn bản để đối chiếu trước khi cập nhật
@@ -569,11 +734,11 @@ paths:
               schema:
                 type: object
                 properties:
-                  text: {type: string, maxLength: 3000}
-        '422': {description: Thiếu xác nhận hoặc sai mã mẫu}
-        '429': {description: Kênh đang bận}
-        '502': {description: Không có kết quả OCR hợp lệ}
-        '503': {description: Thiếu khóa SmartReader}
+                  text: { type: string, maxLength: 3000 }
+        '422': { description: Thiếu xác nhận hoặc sai mã mẫu }
+        '429': { description: Kênh đang bận }
+        '502': { description: Không có kết quả OCR hợp lệ }
+        '503': { description: Thiếu khóa SmartReader }
 
   /api/vnpt/smartvoice/test:
     post:
@@ -586,16 +751,28 @@ paths:
             schema:
               type: object
               properties:
-                text: {type: string, maxLength: 450}
-                region: {type: string, enum: [female_north, male_north, female_central, male_central, female_south, male_south]}
-                speed: {type: number, minimum: 0.8, maximum: 1.2}
+                text: { type: string, maxLength: 450 }
+                region:
+                  {
+                    type: string,
+                    enum:
+                      [
+                        female_north,
+                        male_north,
+                        female_central,
+                        male_central,
+                        female_south,
+                        male_south,
+                      ],
+                  }
+                speed: { type: number, minimum: 0.8, maximum: 1.2 }
       responses:
         '200':
           description: Âm thanh WAV tổng hợp trực tiếp từ VNPT SmartVoice TTS v2
           content:
             audio/wav: {}
-        '502': {description: VNPT từ chối xác thực hoặc trả lỗi}
-        '503': {description: Chưa cấu hình khóa VNPT SmartVoice TTS}
+        '502': { description: VNPT từ chối xác thực hoặc trả lỗi }
+        '503': { description: Chưa cấu hình khóa VNPT SmartVoice TTS }
 
   /api/vnpt/ekyc/verify:
     post:
@@ -608,15 +785,16 @@ paths:
             schema:
               type: object
               properties:
-                sample: {type: boolean, description: Dùng ảnh mẫu nội bộ để kiểm tra kết nối thật 1 bấm}
-                frontImage: {type: string, description: Ảnh mặt trước dạng data URL base64}
-                backImage: {type: string, description: Ảnh mặt sau tùy chọn để chạy OCR CCCD}
-                faceImage: {type: string, description: Ảnh chân dung tùy chọn để đối chiếu 1:1}
-                personId: {type: integer, minimum: 1}
+                sample:
+                  { type: boolean, description: Dùng ảnh mẫu nội bộ để kiểm tra kết nối thật 1 bấm }
+                frontImage: { type: string, description: Ảnh mặt trước dạng data URL base64 }
+                backImage: { type: string, description: Ảnh mặt sau tùy chọn để chạy OCR CCCD }
+                faceImage: { type: string, description: Ảnh chân dung tùy chọn để đối chiếu 1:1 }
+                personId: { type: integer, minimum: 1 }
       responses:
-        '200': {description: Kết quả xác thực VNPT eKYC có chữ ký số (đã che số CCCD)}
-        '502': {description: VNPT eKYC trả lỗi}
-        '503': {description: Chưa cấu hình khóa VNPT eKYC}
+        '200': { description: Kết quả xác thực VNPT eKYC có chữ ký số (đã che số CCCD) }
+        '502': { description: VNPT eKYC trả lỗi }
+        '503': { description: Chưa cấu hình khóa VNPT eKYC }
 
   /api/vnpt/smartbot/test:
     post:
@@ -630,33 +808,33 @@ paths:
               type: object
               required: [text]
               properties:
-                text: {type: string, maxLength: 500}
-                botId: {type: string}
-                personId: {type: integer, minimum: 1}
+                text: { type: string, maxLength: 500 }
+                botId: { type: string }
+                personId: { type: integer, minimum: 1 }
       responses:
-        '200': {description: Phản hồi trực tiếp từ VNPT SmartBot}
-        '422': {description: Thiếu Bot ID}
-        '503': {description: Chưa cấu hình khóa VNPT SmartBot}
+        '200': { description: Phản hồi trực tiếp từ VNPT SmartBot }
+        '422': { description: Thiếu Bot ID }
+        '503': { description: Chưa cấu hình khóa VNPT SmartBot }
 
   /api/vnpt/health:
     post:
       summary: Kiểm tra TTS, eKYC và dịch vụ tệp SmartReader. STT, SmartBot và vnFace chỉ báo cấu hình
       security: [{ bearerAuth: ['system:manage'] }]
       responses:
-        '200': {description: Trạng thái cấu hình và độ trễ nếu có thực hiện yêu cầu}
+        '200': { description: Trạng thái cấu hình và độ trễ nếu có thực hiện yêu cầu }
 
   /api/prescriptions/image/{personId}:
     get:
       summary: Đọc ảnh PNG của đơn mẫu giả lập
       security: [{ bearerAuth: ['records:clinical'] }]
       parameters:
-        - {name: personId, in: path, required: true, schema: {type: integer, minimum: 1}}
+        - { name: personId, in: path, required: true, schema: { type: integer, minimum: 1 } }
       responses:
         '200':
           description: Ảnh đơn mẫu
           content:
             image/png: {}
-        '404': {description: Không có ảnh mẫu}
+        '404': { description: Không có ảnh mẫu }
   /api/prescriptions/ocr:
     post:
       summary: Nhận dạng văn bản tiếng Việt trên máy chủ bằng Tesseract
@@ -667,11 +845,11 @@ paths:
         content:
           image/png: {}
       responses:
-        '200': {description: Văn bản text cùng confidence và engine. Chưa ghi vào hồ sơ.}
-        '415': {description: Sai định dạng}
-        '422': {description: Không đọc được chữ hoặc sai kích thước}
-        '429': {description: Đang xử lý một ảnh khác}
-        '504': {description: Quá thời gian 30 giây}
+        '200': { description: Văn bản text cùng confidence và engine. Chưa ghi vào hồ sơ. }
+        '415': { description: Sai định dạng }
+        '422': { description: Không đọc được chữ hoặc sai kích thước }
+        '429': { description: Đang xử lý một ảnh khác }
+        '504': { description: Quá thời gian 30 giây }
 
   /api/vnpt/smartreader/scan:
     post:
@@ -685,9 +863,13 @@ paths:
               type: object
               required: [sampleId]
               properties:
-                sampleId: {type: string}
-                rawText: {type: string}
-                local: {type: boolean, description: Đặt true để chỉ phân tích cục bộ như giao diện web. Nếu bỏ qua có thể gọi SmartReader khi đã cấu hình.}
+                sampleId: { type: string }
+                rawText: { type: string }
+                local:
+                  {
+                    type: boolean,
+                    description: Đặt true để chỉ phân tích cục bộ như giao diện web. Nếu bỏ qua có thể gọi SmartReader khi đã cấu hình.,
+                  }
       responses:
         '200': { description: reviewId và hai bộ giá trị previous và extracted }
         '422': { description: Không đủ thông tin hoặc không khớp hồ sơ }
@@ -704,12 +886,12 @@ paths:
               type: object
               required: [reviewId, personId, confirmed]
               properties:
-                reviewId: {type: string, format: uuid}
-                personId: {type: integer}
-                confirmed: {type: boolean, const: true}
+                reviewId: { type: string, format: uuid }
+                personId: { type: integer }
+                confirmed: { type: boolean, const: true }
       responses:
-        '200': {description: Hồ sơ được cập nhật}
-        '409': {description: Phiếu hết hạn hoặc hồ sơ đã đổi}
+        '200': { description: Hồ sơ được cập nhật }
+        '409': { description: Phiếu hết hạn hoặc hồ sơ đã đổi }
 
   /api/vnpt/his/push-summary:
     post:
@@ -735,11 +917,14 @@ paths:
                   minItems: 1
                   maxItems: 30
                   uniqueItems: true
-                  items: {type: integer, minimum: 1}
+                  items: { type: integer, minimum: 1 }
       responses:
-        '200': {description: Phiếu gồm planId dùng một lần trong 120 giây hoặc null nếu không có hồ sơ đủ điều kiện. Trả kèm live và danh sách items cùng số hồ sơ excluded.}
-        '422': {description: Danh sách không hợp lệ}
-        '503': {description: Hàng đợi chưa sẵn sàng}
+        '200':
+          {
+            description: Phiếu gồm planId dùng một lần trong 120 giây hoặc null nếu không có hồ sơ đủ điều kiện. Trả kèm live và danh sách items cùng số hồ sơ excluded.,
+          }
+        '422': { description: Danh sách không hợp lệ }
+        '503': { description: Hàng đợi chưa sẵn sàng }
 
   /api/vnpt/vncallbot/dispatch:
     post:
@@ -755,15 +940,15 @@ paths:
                 - type: object
                   required: [planId, confirmed]
                   properties:
-                    planId: {type: string, format: uuid}
-                    confirmed: {type: boolean, const: true}
-                - {type: object, maxProperties: 0}
+                    planId: { type: string, format: uuid }
+                    confirmed: { type: boolean, const: true }
+                - { type: object, maxProperties: 0 }
       responses:
-        '200': {description: Biên nhận chuyển lịch. Chưa xác nhận kết quả cuộc gọi.}
-        '409': {description: Phiếu hết hiệu lực hoặc hồ sơ đã thay đổi}
-        '422': {description: Thiếu phiếu xác nhận}
-        '429': {description: Hệ thống đang bận}
-        '503': {description: Hàng đợi chưa sẵn sàng}
+        '200': { description: Biên nhận chuyển lịch. Chưa xác nhận kết quả cuộc gọi. }
+        '409': { description: Phiếu hết hiệu lực hoặc hồ sơ đã thay đổi }
+        '422': { description: Thiếu phiếu xác nhận }
+        '429': { description: Hệ thống đang bận }
+        '503': { description: Hàng đợi chưa sẵn sàng }
 
   /metrics:
     get:

@@ -211,6 +211,49 @@ try {
   token = admin
   await api('people/41/memory', fix, 403)
   token = doctor
+  // Báo cáo: số liệu, lưu bản, sửa có kiểm phiên bản, quyền xem và báo cáo đầu ngày trên PostgreSQL.
+  const { report } = await api('people/41')
+  const dizzyRow = report.current.rows.find((r) => r.key === 'symptom:dizzy')
+  assert.equal(Number(dizzyRow.week), 1)
+  const source = await api('calls/' + dizzyRow.refs[0].callId)
+  assert.equal(source.call.turns[dizzyRow.refs[0].turn - 1].text, dizzyRow.refs[0].quote)
+  const made = await api('people/41/report', {})
+  assert.equal((await api('people/41/report', {})).id, made.id)
+  const draft = (await api('people/41')).report
+  assert.equal(draft.saved.id, made.id)
+  const change = {
+    id: made.id,
+    revision: draft.saved.data.revision || 0,
+    action: 'edit',
+    item: 'symptom:dizzy',
+    text: 'Chóng mặt nhẹ, đã đỡ.',
+  }
+  const edited = await api('people/41/report/review', change)
+  await api('people/41/report/review', change, 409)
+  await api('people/42/report/review', { ...change, revision: edited.revision }, 404)
+  await api('people/41/report/review', {
+    id: made.id,
+    revision: edited.revision,
+    action: 'confirm',
+  })
+  const checked = (await api('people/41')).report
+  assert.equal(checked.saved.status, 'confirmed')
+  assert.deepEqual(
+    checked.log.map((l) => l.action),
+    ['confirm', 'edit'],
+  )
+  assert.equal((await api('people/41/reports/' + made.id)).id, made.id)
+  await api('people/42/reports/' + made.id, null, 404)
+  const { today } = await api('briefing')
+  assert.equal(today.items.length, today.total)
+  assert(today.items.every((p) => p.reasons.length))
+  token = admin
+  await api('briefing', null, 403)
+  await api('people/41/reports/' + made.id, null, 403)
+  await api('people/41/report', {}, 403)
+  await api('people/41/report/review', { ...change, revision: 2 }, 403)
+  assert.equal((await api('state?page=home')).briefing, undefined)
+  token = doctor
   const live = await fetch(base + 'stream', { headers: { Authorization: 'Bearer ' + token } })
   const pushed = live.body.getReader()
   assert.match(Buffer.from((await pushed.read()).value).toString(), /data: \d+/)

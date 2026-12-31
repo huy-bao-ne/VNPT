@@ -21,6 +21,7 @@ import {
   memoryKeeper,
   speakTo,
 } from './clinical/memory.js'
+import { composeTemplate, startOfDay } from './clinical/report.js'
 
 export const people = PROFILES_60
 export { active }
@@ -391,6 +392,20 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     );
     CREATE INDEX IF NOT EXISTS call_summary_person ON call_summaries(person,callId DESC);
 
+    -- Báo cáo tổng hợp cho bác sĩ: mỗi lần nội dung đổi là một bản, kèm mọi lần xác nhận và chỉnh sửa
+    CREATE TABLE IF NOT EXISTS patient_reports(
+      id INTEGER PRIMARY KEY,person INTEGER NOT NULL,at INTEGER NOT NULL,sign TEXT NOT NULL,mode TEXT NOT NULL,
+      data TEXT NOT NULL,status TEXT NOT NULL,actor TEXT,reviewed INTEGER,note TEXT
+    );
+    CREATE INDEX IF NOT EXISTS patient_report_latest ON patient_reports(person,id DESC);
+    CREATE INDEX IF NOT EXISTS patient_report_reviewed ON patient_reports(reviewed);
+    CREATE TABLE IF NOT EXISTS report_log(
+      id INTEGER PRIMARY KEY,report INTEGER NOT NULL,person INTEGER NOT NULL,at INTEGER NOT NULL,actor TEXT NOT NULL,
+      action TEXT NOT NULL,item TEXT,old_text TEXT,new_text TEXT,note TEXT
+    );
+    CREATE INDEX IF NOT EXISTS report_log_person ON report_log(person,id DESC);
+    CREATE TABLE IF NOT EXISTS daily_briefings(day INTEGER PRIMARY KEY,at INTEGER NOT NULL,data TEXT NOT NULL);
+
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
       id INTEGER PRIMARY KEY,name TEXT,year INTEGER,sex TEXT,med TEXT,daily INTEGER,days INTEGER,
@@ -507,6 +522,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE TRIGGER IF NOT EXISTS callback_add AFTER INSERT ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS callback_edit AFTER UPDATE ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS memory_add AFTER INSERT ON memory_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS report_add AFTER INSERT ON patient_reports BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS report_edit AFTER UPDATE ON patient_reports BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_vnpt_log AFTER INSERT ON vnpt_logs BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     `)
   if (!connection) {
@@ -1960,6 +1977,162 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         expect(task, 'Đề xuất đã được xử lý hoặc không còn cần nữa.', 409)
         audit(now, actor.sub, actor.role, 'cases:write', 'risk_task', `RT-${id}`, task.status)
         return { id, status: task.status, due: task.due }
+      }),
+    // Lưu một bản tổng hợp mới. Nội dung không đổi thì dùng lại bản gần nhất.
+    saveReport: (person, draft, actor = demoDoctor) =>
+      tx(() => {
+        const last = one(
+          'SELECT * FROM patient_reports WHERE person=? ORDER BY id DESC LIMIT 1',
+          person,
+        )
+        if (last?.sign === draft.sign) return { id: last.id, fresh: false }
+        const now = clock()
+        const data = { ...draft.data, edits: {} }
+        // Nhận định có đúng những nguồn cũ thì giữ quyết định bác sĩ đã đưa ra, không bắt sửa lại.
+        const before = last ? JSON.parse(last.data) : null
+        for (const item of data.items) {
+          const old = before?.edits?.[item.id]
+          if (old && before.items.find((x) => x.id === item.id)?.sign === item.sign)
+            data.edits[item.id] = { ...old, carried: true }
+        }
+        const kept = Object.keys(data.edits).length > 0
+        if (kept) data.summary = composeTemplate(data)
+        // Bản nháp trong ngày chưa ai đụng tới thì cập nhật tại chỗ, lịch sử chỉ giữ bản có ý nghĩa.
+        // Tăng số phiên bản để màn hình cũ không xác nhận nhầm nội dung chưa xem.
+        if (last?.status === 'draft' && startOfDay(last.at) === startOfDay(now)) {
+          data.revision = (before.revision || 0) + 1
+          run(
+            'UPDATE patient_reports SET at=?,sign=?,mode=?,data=? WHERE id=?',
+            now,
+            draft.sign,
+            kept ? 'template' : draft.mode,
+            JSON.stringify(data),
+            last.id,
+          )
+          return { id: last.id, fresh: true }
+        }
+        const saved = run(
+          'INSERT INTO patient_reports(person,at,sign,mode,data,status) VALUES(?,?,?,?,?,?)',
+          person,
+          now,
+          draft.sign,
+          kept ? 'template' : draft.mode,
+          JSON.stringify(data),
+          'draft',
+        )
+        const id = Number(saved)
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'records:clinical',
+          'report_create',
+          profile(person).pseudoId,
+          `Bản #${id}`,
+        )
+        return { id, fresh: true }
+      }),
+    // Bác sĩ xác nhận cả bản, hoặc sửa, bỏ, khôi phục từng nhận định. Lần nào cũng giữ chữ cũ.
+    reviewReport: (person, input = {}, actor = demoDoctor) =>
+      tx(() => {
+        const { action, item } = input
+        const clean = (x) => (typeof x === 'string' ? x.trim() : '')
+        const text = clean(input.text)
+        const note = clean(input.note)
+        expect(['confirm', 'edit', 'drop', 'restore'].includes(action), 'Chọn thao tác hợp lệ.')
+        expect(text.length <= 1200 && note.length <= 500, 'Nội dung quá dài.')
+        const row = one(
+          'SELECT * FROM patient_reports WHERE id=? AND person=?',
+          Number(input.id) || 0,
+          person,
+        )
+        expect(row, 'Không tìm thấy báo cáo của hồ sơ này.', 404)
+        const newest = one('SELECT max(id) AS id FROM patient_reports WHERE person=?', person).id
+        expect(newest === row.id, 'Đã có bản tổng hợp mới hơn. Tải lại để xem.', 409)
+        const data = JSON.parse(row.data)
+        expect(
+          (data.revision || 0) === Number(input.revision || 0),
+          'Bác sĩ khác vừa cập nhật báo cáo này. Tải lại để xem.',
+          409,
+        )
+        const now = clock()
+        const log = (what, was, is) =>
+          run(
+            'INSERT INTO report_log(report,person,at,actor,action,item,old_text,new_text,note) VALUES(?,?,?,?,?,?,?,?,?)',
+            row.id,
+            person,
+            now,
+            actor.sub,
+            action,
+            what,
+            was,
+            is,
+            note || null,
+          )
+        if (action === 'confirm') {
+          expect(row.status !== 'confirmed', 'Báo cáo này đã được xác nhận.', 409)
+          log(null, null, null)
+        } else {
+          const own = data.items.find((x) => x.id === item)
+          expect(
+            own || (item === 'summary' && action !== 'drop'),
+            'Không tìm thấy nhận định cần sửa.',
+          )
+          expect(action !== 'edit' || text.length >= 5, 'Nhập nội dung từ 5 ký tự.')
+          expect(action !== 'drop' || note.length >= 5, 'Ghi lý do bỏ nhận định, từ 5 ký tự.')
+          const old = data.edits[item]
+          expect(action !== 'restore' || old, 'Nhận định này chưa được chỉnh sửa.')
+          const origin = own ? own.text : data.summary.map((p) => p.text || p).join('')
+          log(
+            item,
+            old ? (old.dropped ? '(đã bỏ)' : old.text) : origin,
+            action === 'edit' ? text : action === 'drop' ? '(đã bỏ)' : origin,
+          )
+          delete data.edits[item]
+          if (action !== 'restore')
+            data.edits[item] = {
+              ...(action === 'drop' ? { dropped: true } : { text }),
+              note,
+              actor: actor.sub,
+              at: now,
+            }
+          // Đoạn tổng hợp không được nhắc lại điều bác sĩ vừa sửa hoặc bỏ.
+          if (own) data.summary = composeTemplate(data)
+        }
+        data.revision = (data.revision || 0) + 1
+        const confirmed = action === 'confirm'
+        run(
+          'UPDATE patient_reports SET data=?,mode=?,status=?,actor=?,reviewed=?,note=? WHERE id=?',
+          JSON.stringify(data),
+          confirmed || item === 'summary' ? row.mode : 'template',
+          confirmed ? 'confirmed' : 'edited',
+          actor.sub,
+          now,
+          note || (confirmed ? null : row.note),
+          row.id,
+        )
+        // Nhật ký kiểm toán chỉ ghi mã, không ghi nội dung sức khỏe.
+        audit(
+          now,
+          actor.sub,
+          actor.role,
+          'clinical:review',
+          'report_' + action,
+          profile(person).pseudoId,
+          `Bản #${row.id}`,
+        )
+        return { id: row.id, status: confirmed ? 'confirmed' : 'edited', revision: data.revision }
+      }),
+    // Bản chụp đầu ngày, mỗi ngày một bản dù nhiều máy chủ cùng ghi.
+    saveBriefing: (briefing) =>
+      tx(() => {
+        run(
+          'INSERT INTO daily_briefings(day,at,data) VALUES(?,?,?) ON CONFLICT(day) DO NOTHING',
+          briefing.day,
+          briefing.at,
+          JSON.stringify(briefing),
+        )
+        return { day: briefing.day }
       }),
     // Bác sĩ sửa điều AI ghi nhớ. Mọi thay đổi giữ lại bản cũ trong nhật ký.
     editMemory: (person, data = {}, actor = demoDoctor) =>

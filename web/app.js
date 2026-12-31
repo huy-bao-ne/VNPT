@@ -20,6 +20,19 @@ import {
   renderVnptPage,
 } from './portal-views.js'
 import { memoryCard, memoryForm, openSources } from './memory.js'
+import {
+  briefingCard,
+  briefingHistory,
+  briefingList,
+  evidenceView,
+  historyView,
+  keepChart,
+  needsReport,
+  reportCard,
+  reportForm,
+  shownReport,
+  versionView,
+} from './report.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -402,34 +415,16 @@ function renderAlarm() {
 // Bảng phân loại trên trang chủ bác sĩ: số người từng mức và ai cần chú ý trước.
 function riskBoard(risk) {
   if (!risk) return ''
-  const { counts, rising, queue, queueTotal } = risk
+  const { counts, rising } = risk
   return `<section class="card risk-board" aria-label="Phân loại nguy cơ">
     <div class="risk-board-head"><b>${icon('Activity', 16)} Phân loại nguy cơ người bệnh</b>
       <small>${rising ? `${rising} người tăng mức so với hôm qua` : 'Không có ai tăng mức so với hôm qua'}</small></div>
     <div class="risk-tiles">
       ${RISKS.map(([key, label]) => `<button class="risk-tile risk-${key}" data-do="risk" data-id="${key}"><strong>${counts[key]}</strong><span><i></i>${label}</span></button>`).join('')}
     </div>
-    <div class="risk-queue">
-      ${
-        queue
-          .slice(0, 3)
-          .map(
-            (r) => `<div class="handoff-row">
-              <div class="handoff-main">
-                <div class="handoff-who"><b>${esc(r.name)}</b>${riskTag(r)}${riskMove(r.direction)}</div>
-                <small class="handoff-quote">${esc(r.factors[0].text)}${r.factors.length > 1 ? ` · thêm ${r.factors.length - 1} lý do` : ''}</small>
-                <small class="handoff-quote">${r.openCase ? 'Đang có ca ' + code(r.openCase) : '<b>Chưa có ca nào đang mở</b>'}</small>
-              </div>
-              ${r.openCase ? btn('focus', 'Mở ca', 'ClipboardCheck', 'btn handoff-btn', r.openCase) : btn('person', 'Xem hồ sơ', 'UserRound', 'btn primary handoff-btn', r.personId)}
-            </div>`,
-          )
-          .join('') ||
-        `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>Chưa có ai ở mức cần can thiệp.</span></div>`
-      }
-    </div>
     <div class="risk-board-foot">
       <small>${counts.unknown ? `${counts.unknown} người chưa đủ dữ liệu vì chưa có cuộc gọi trong 14 ngày. ` : ''}Tiêu chí bản nháp, chưa được chuyên gia y tế thẩm định.</small>
-      <span>${counts.unknown ? btn('risk', 'Xem người chưa đủ dữ liệu', '', 'link', 'unknown') : ''}${queueTotal > 3 ? btn('risk', 'Xem thêm', '', 'link', 'act') : ''}</span>
+      <span>${counts.unknown ? btn('risk', 'Xem người chưa đủ dữ liệu', '', 'link', 'unknown') : ''}</span>
     </div>
   </section>`
 }
@@ -443,7 +438,22 @@ const avatar = (p) =>
 const identity = (p) =>
   `<span class="identity">${avatar(p)}<span><b>${esc(p.name)}</b><small>${p.sex} · ${age(p)}</small></span></span>`
 
-const viewHelpers = { esc, icon, btn, when, pid, code }
+const viewHelpers = { esc, icon, btn, when, pid, code, short, time, age, riskTag }
+// Lưu bản tổng hợp khi số liệu của hồ sơ đang mở đã khác bản gần nhất.
+let reportTried = ''
+async function saveReport(payload) {
+  const id = payload?.person?.id
+  if (page !== 'patient-profile' || !needsReport(payload.report)) return
+  const key = id + ':' + payload.report.current.sign
+  if (reportTried === key) return
+  reportTried = key
+  try {
+    await api('people/' + id + '/report', {})
+    if (page === 'patient-profile' && profileView.id === id) await refresh()
+  } catch {
+    toast('Chưa lưu được bản tổng hợp. Số liệu trên màn hình vẫn là mới nhất.')
+  }
+}
 // Trí nhớ đang hiện trên màn hình, để biểu mẫu sửa đúng bản bác sĩ vừa xem.
 let shownMemory = null
 function memorySection(memory, id) {
@@ -725,6 +735,7 @@ function doctorHome() {
     </section>`
         : ''
     }
+    ${briefingCard(data.briefing, viewHelpers)}
     ${riskBoard(data.risk)}
     ${workBoard(data.risk?.work)}
     <section class="card ops-command-board" aria-label="Việc của bác sĩ">
@@ -1028,7 +1039,9 @@ function renderQueue() {
 function render() {
   chrome()
   if (page === 'patient-profile') {
-    $('main').innerHTML = renderPatientProfilePage(subViewData)
+    keepChart(() => {
+      $('main').innerHTML = renderPatientProfilePage(subViewData)
+    })
     return
   }
 
@@ -1586,6 +1599,7 @@ async function profile(id, offset = 0) {
   document.body.classList.remove('show-menu')
   render()
   window.scrollTo(0, 0)
+  saveReport(payload)
 }
 function renderPatientProfilePage(payload) {
   if (!payload?.person) return empty('Đang tải hồ sơ bệnh án…')
@@ -1599,7 +1613,6 @@ function renderPatientProfilePage(payload) {
     medicationDetail,
     callHistory = [],
     history12m,
-    aiAssessment,
     missedStreak = 0,
     cases: list,
     total,
@@ -1752,18 +1765,6 @@ function renderPatientProfilePage(payload) {
     </div>
   </section>`
 
-  const aiOverview = aiAssessment
-    ? `<section class="ai-assess-card lvl-${esc(aiAssessment.level)}" style="margin-top:0">
-        <div class="ai-assess-head">
-          <span>${icon('Stethoscope', 16)} <b>Tổng hợp đánh giá sơ bộ của AI trên toàn hồ sơ</b></span>
-          <span class="ai-assess-badge ${esc(aiAssessment.level)}">${esc(aiAssessment.levelLabel)}</span>
-        </div>
-        <div class="ai-assess-sign">${esc(aiAssessment.suspectedSign)}</div>
-        <p class="ai-assess-trend">${esc(aiAssessment.trendNote)}</p>
-        <div class="ai-assess-check"><b>Gợi ý bác sĩ theo dõi:</b> ${esc(aiAssessment.doctorCheck)}</div>
-      </section>`
-    : ''
-
   const recentCallsHtml = callHistory.length
     ? `<section class="dossier-section">
         <div class="dossier-head"><b>${icon('MessageSquareText', 16)} Lịch sử trò chuyện AI gần đây (${callHistory.length} lượt)</b><small>Bấm vào từng lượt để xem nguyên văn</small></div>
@@ -1799,6 +1800,8 @@ function renderPatientProfilePage(payload) {
       </div>
     </div>
 
+    ${reportCard(payload.report, p, viewHelpers)}
+
     <section class="card dossier-hero">
       <div class="between" style="gap:12px;flex-wrap:wrap;margin-bottom:10px">
         ${identity(p)}
@@ -1826,7 +1829,6 @@ function renderPatientProfilePage(payload) {
     }
     ${riskCard(payload.risk)}
     ${memorySection(payload.memory, id)}
-    ${aiOverview}
     ${admissionsSection}
     ${encountersTable}
     <div class="dossier-two-col">
@@ -2242,6 +2244,7 @@ async function refresh(partial = false) {
     const listTop = page === 'schedule' && partial ? $('.queue .table-wrap')?.scrollTop : 0
     render()
     if (listTop && $('.queue .table-wrap')) $('.queue .table-wrap').scrollTop = listTop
+    if (page === 'patient-profile') saveReport(sub)
     return
   }
   chrome()
@@ -2411,6 +2414,65 @@ async function run(action, id) {
       dialog.close()
       await refresh()
       toast('Đã lưu kết quả kiểm định ' + code(n))
+      break
+    case 'report-evidence': {
+      const view = evidenceView(id, viewHelpers)
+      if (view) modal(esc(view.title), view.body)
+      break
+    }
+    case 'report-edit':
+      modal(id === 'summary' ? 'Sửa đoạn tổng hợp' : 'Sửa nhận định', reportForm(id, viewHelpers))
+      break
+    case 'report-confirm':
+    case 'report-restore':
+    case 'report-save':
+    case 'report-drop': {
+      const form = $('#report-form')
+      const now = shownReport()
+      const kind = { save: 'edit' }[action.slice(7)] || action.slice(7)
+      const own = ['edit', 'drop'].includes(kind)
+      await api('people/' + now.person + '/report/review', {
+        id: now.version.id,
+        revision: now.data.revision || 0,
+        action: kind,
+        item: own ? form.dataset.item : id,
+        ...(own ? { text: form.elements.text.value, note: form.elements.note.value } : {}),
+      })
+      dialog.close()
+      await refresh()
+      toast(
+        {
+          confirm: 'Đã xác nhận báo cáo',
+          restore: 'Đã khôi phục bản của AI',
+          drop: 'Đã bỏ nhận định, chữ cũ còn trong lịch sử',
+          edit: 'Đã lưu bản sửa, chữ cũ còn trong lịch sử',
+        }[kind],
+      )
+      break
+    }
+    case 'report-history':
+      modal('Lịch sử báo cáo', historyView(viewHelpers))
+      break
+    case 'report-version':
+      modal(
+        'Báo cáo #' + n,
+        versionView(await api(`people/${shownReport().person}/reports/${n}`), viewHelpers),
+        'wide-dialog',
+      )
+      break
+    case 'briefing-all':
+      modal(
+        'Bệnh nhân cần ưu tiên hôm nay',
+        briefingList((await api('briefing')).today, viewHelpers),
+        'wide-dialog',
+      )
+      break
+    case 'briefing-history':
+      modal(
+        'Báo cáo đầu ngày đã lưu',
+        briefingHistory((await api('briefing')).days, viewHelpers),
+        'wide-dialog',
+      )
       break
     case 'memory-add':
       modal('Thêm điều AI cần nhớ', memoryForm('add', n, null, viewHelpers))
@@ -3221,6 +3283,7 @@ document.addEventListener('submit', (e) => {
   if (['login', 'dataset-search'].includes(e.target.id)) return
   if (e.target.id === 'schedule-search') return dispatch('sched-find', '')
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
+  if (e.target.id === 'report-form') return dispatch('report-save', '')
   if (e.target.id === 'memory-form') return dispatch('memory-save', e.target.dataset.id)
   if (e.target.id === 'ai-review-form') return dispatch('save-ai-review', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')

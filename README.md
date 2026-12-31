@@ -21,8 +21,8 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 
 CareLoop kết nối cuộc hỏi thăm sau khám với công việc của bác sĩ. Trợ lý hỏi lại khi thông tin chưa rõ, đối chiếu lời kể với hồ sơ mẫu và mở ca khi cần người xử lý. Trên cổng bác sĩ, người trực có thể xem câu nói gốc, nhận ca, ghi cách xử lý và gọi lại. Nếu người bệnh vẫn cần giúp đỡ, ca tiếp tục mở.
 
-| Người bệnh | Bác sĩ | Quản trị viên |
-| --- | --- | --- |
+| Người bệnh                                                          | Bác sĩ                                                                                       | Quản trị viên                                                                                          |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
 | Nhận cuộc gọi, trả lời bằng giọng nói hoặc chữ, gọi lại khi lỡ máy. | Kiểm định tổng hợp của AI, tiếp nhận ca, đối chiếu thuốc, gọi lại xác nhận và duyệt phác đồ. | Theo dõi quá tải và tài nguyên máy chủ, gọi thêm bác sĩ, quản lý ca trực, kết nối VNPT và khóa ghi âm. |
 
 Mỗi vai có một cổng riêng: `/doctor`, `/admin` và `/patient`. Trang gốc `/` để chọn cổng. Mỗi cổng giữ phiên đăng nhập riêng nên có thể mở cả ba trên một trình duyệt. Quản trị viên chỉ thấy số liệu tổng hợp, không mở được hồ sơ, lời kể hay ca của người bệnh. Quyền từng API nằm trong [bảng phân quyền](src/security/policy.js).
@@ -43,10 +43,10 @@ npm start
 
 Mở các cổng cạnh nhau để quan sát cùng một ca. Bản SQLite trên máy cá nhân cho phép thử với hồ sơ mẫu và câu trả lời có sẵn ngay cả khi chưa có khóa VNPT.
 
-| Muốn thử | Cách mở | Địa chỉ |
-| --- | --- | --- |
-| Theo dõi cả ba cổng | `npm start` hoặc `CareLoop.cmd` trên Windows | [Chọn cổng](http://127.0.0.1:3210/) · [Bác sĩ](http://127.0.0.1:3210/doctor) · [Quản trị viên](http://127.0.0.1:3210/admin) · [Bệnh nhân](http://127.0.0.1:3210/patient) |
-| Thử giọng nói trên Windows với dữ liệu riêng | `CareLoop-Web.cmd` | [Chọn cổng](http://127.0.0.1:3215/) · [Bác sĩ](http://127.0.0.1:3215/doctor) · [Quản trị viên](http://127.0.0.1:3215/admin) · [Bệnh nhân](http://127.0.0.1:3215/patient) |
+| Muốn thử                                     | Cách mở                                             | Địa chỉ                                                                                                                                                                  |
+| -------------------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Theo dõi cả ba cổng                          | `npm start` hoặc `CareLoop.cmd` trên Windows        | [Chọn cổng](http://127.0.0.1:3210/) · [Bác sĩ](http://127.0.0.1:3210/doctor) · [Quản trị viên](http://127.0.0.1:3210/admin) · [Bệnh nhân](http://127.0.0.1:3210/patient) |
+| Thử giọng nói trên Windows với dữ liệu riêng | `CareLoop-Web.cmd`                                  | [Chọn cổng](http://127.0.0.1:3215/) · [Bác sĩ](http://127.0.0.1:3215/doctor) · [Quản trị viên](http://127.0.0.1:3215/admin) · [Bệnh nhân](http://127.0.0.1:3215/patient) |
 | Thử phân quyền, PostgreSQL và hàng đợi Redis | [Cụm Windows hoặc Docker Compose](deploy/README.md) | [Chọn cổng](http://127.0.0.1:3210/) · [Bác sĩ](http://127.0.0.1:3210/doctor) · [Quản trị viên](http://127.0.0.1:3210/admin) · [Bệnh nhân](http://127.0.0.1:3210/patient) |
 
 **Các cửa sổ phải dùng cùng số cổng trong địa chỉ.** Bản web ở `3215` dùng SQLite riêng và tắt kết nối HIS, vnCallbot. Dừng máy chủ bằng `Ctrl+C` trước khi chạy chế độ khác trên cùng cổng. Trong PowerShell, có thể dùng `npm.cmd` thay cho `npm`.
@@ -81,13 +81,13 @@ Mở cổng bác sĩ và điện thoại người bệnh ở hai cửa sổ cạ
 
 Để thử **chuyển dự phòng**, lặp lại bước 2 và không tiếp nhận. Sau 45 giây, thanh đỏ báo đã chuyển người trực dự phòng. Quản trị viên đổi thời hạn ở **Ca trực & Đầu số**.
 
-| Mức | Hệ thống tự làm |
-| --- | --- |
-| 🟢 Ổn định | Giữ nguyên lịch gọi định kỳ |
-| 🟡 Cần theo dõi | Đề xuất gọi hỏi thăm bổ sung, bác sĩ duyệt hoặc bỏ qua |
-| 🟠 Cần can thiệp | Mở ca và báo bác sĩ |
-| 🔴 Khẩn cấp | Mở ca khẩn, báo người trực, quá hạn thì chuyển dự phòng |
-| ⚪ Chưa đủ dữ liệu | Đưa vào danh sách cần gọi để thu thập thêm |
+| Mức                | Hệ thống tự làm                                         |
+| ------------------ | ------------------------------------------------------- |
+| 🟢 Ổn định         | Giữ nguyên lịch gọi định kỳ                             |
+| 🟡 Cần theo dõi    | Đề xuất gọi hỏi thăm bổ sung, bác sĩ duyệt hoặc bỏ qua  |
+| 🟠 Cần can thiệp   | Mở ca và báo bác sĩ                                     |
+| 🔴 Khẩn cấp        | Mở ca khẩn, báo người trực, quá hạn thì chuyển dự phòng |
+| ⚪ Chưa đủ dữ liệu | Đưa vào danh sách cần gọi để thu thập thêm              |
 
 Thông báo và liên hệ 115 đều là mô phỏng. Tiêu chí là bản nháp và [cần chuyên gia y tế thẩm định](datasets/RISK.md) trước khi dùng với bệnh nhân thật.
 
@@ -101,15 +101,15 @@ Mở `/doctor` và `/patient?person=9` ở hai cửa sổ. Nên cấu hình VNPT
 4. **Bác sĩ** · Thanh đỏ thêm giờ mất phản hồi, nguyên nhân và trạng thái gọi lại. Mở ca để xem lời cuối, micro, kết nối gần nhất và lịch sử cảnh báo.
 5. **Người bệnh** · Sau 10 giây, máy đổ chuông gọi lại. Nghe máy và xác minh, cổng bác sĩ báo đã liên lạc lại được.
 
-| Tình huống | Hệ thống làm |
-| --- | --- |
-| Đang nói rồi ngừng khi chưa hết câu | Hỏi còn nghe máy không, giữ phần đã nghe để ghép với câu tiếp theo |
-| Báo dấu hiệu nguy hiểm rồi mất phản hồi | Giữ ca khẩn, báo thêm cho bác sĩ, xếp gọi lại sớm |
-| Im lặng ở cuộc gọi thường | Hỏi lại hai lần rồi mới dừng, sau đó gọi lại |
-| Micro bị chặn, tắt tiếng hoặc bị rút | Báo lỗi thiết bị cho hai bên và chuyển sang nút bấm |
-| Mất Internet hoặc đóng trang | Máy chủ tự nhận ra khi hết tín hiệu, xếp gọi lại. Câu chưa gửi được gửi bù khi có mạng |
-| Mạng đứt đúng lúc hỏi lại | Trang gọi gửi lại tín hiệu tới khi máy chủ xác nhận, mỗi tín hiệu chỉ tính một lần, rồi hỏi lại thành tiếng |
-| Người bệnh gác máy | Ghi nhận kết thúc, ca đang mở giữ nguyên |
+| Tình huống                              | Hệ thống làm                                                                                                |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Đang nói rồi ngừng khi chưa hết câu     | Hỏi còn nghe máy không, giữ phần đã nghe để ghép với câu tiếp theo                                          |
+| Báo dấu hiệu nguy hiểm rồi mất phản hồi | Giữ ca khẩn, báo thêm cho bác sĩ, xếp gọi lại sớm                                                           |
+| Im lặng ở cuộc gọi thường               | Hỏi lại hai lần rồi mới dừng, sau đó gọi lại                                                                |
+| Micro bị chặn, tắt tiếng hoặc bị rút    | Báo lỗi thiết bị cho hai bên và chuyển sang nút bấm                                                         |
+| Mất Internet hoặc đóng trang            | Máy chủ tự nhận ra khi hết tín hiệu, xếp gọi lại. Câu chưa gửi được gửi bù khi có mạng                      |
+| Mạng đứt đúng lúc hỏi lại               | Trang gọi gửi lại tín hiệu tới khi máy chủ xác nhận, mỗi tín hiệu chỉ tính một lần, rồi hỏi lại thành tiếng |
+| Người bệnh gác máy                      | Ghi nhận kết thúc, ca đang mở giữ nguyên                                                                    |
 
 Tự gọi lại là mô phỏng trên trang web, không gọi ra số điện thoại. Quá số lần gọi, hệ thống mở ca hoặc nhắc bác sĩ liên hệ trực tiếp. Quản trị viên đổi các ngưỡng ở **Ca trực & Đầu số**. Đây là số của bản thử, [cần chuyên gia y tế thẩm định](datasets/RISK.md#ngưỡng-giám-sát-cuộc-gọi).
 
@@ -126,14 +126,14 @@ Lệnh này dựng một kho riêng `data/demo-tri-nho.sqlite`, chạy sẵn cu�
 3. **Hôm nay** · Mở `/patient?person=9`, thử xác minh sai để thấy AI không nhắc gì tới bệnh, rồi xác minh **1957**. AI nhớ là đã đỡ và hỏi tiếp. Trả lời “Hết hẳn rồi cháu”.
 4. **Bác sĩ** · Mở hồ sơ người bệnh, phần **Điều AI ghi nhớ**. Chọn **Nguồn và lịch sử** để xem từng lần thay đổi, bấm vào cuộc gọi để tới đúng câu nói gốc. Sửa, bỏ hoặc thêm chỉ dẫn rồi gọi lại để thấy AI dùng bản mới.
 
-| Thông tin | AI dùng để |
-| --- | --- |
-| Tuổi, giới tính | Chọn xưng hô, bác sĩ có thể đổi |
-| Triệu chứng chưa hết | Hỏi lại, tối đa hai điều mỗi cuộc gọi. Dấu hiệu khẩn đứng trước |
-| Đơn thuốc | Hỏi đã uống thuốc chưa. Hai lần liền đã uống thì ba ngày sau mới hỏi lại |
-| Bệnh nền và số đo | Chọn câu trong phác đồ đã duyệt, kèm số đo gần nhất |
-| Chỉ dẫn của bác sĩ | Câu kết thúc bằng dấu hỏi thì AI hỏi, còn lại đọc nguyên văn ở cuối cuộc gọi |
-| Lịch tái khám | Nhắc khi còn từ 7 ngày trở xuống |
+| Thông tin            | AI dùng để                                                                   |
+| -------------------- | ---------------------------------------------------------------------------- |
+| Tuổi, giới tính      | Chọn xưng hô, bác sĩ có thể đổi                                              |
+| Triệu chứng chưa hết | Hỏi lại, tối đa hai điều mỗi cuộc gọi. Dấu hiệu khẩn đứng trước              |
+| Đơn thuốc            | Hỏi đã uống thuốc chưa. Hai lần liền đã uống thì ba ngày sau mới hỏi lại     |
+| Bệnh nền và số đo    | Chọn câu trong phác đồ đã duyệt, kèm số đo gần nhất                          |
+| Chỉ dẫn của bác sĩ   | Câu kết thúc bằng dấu hỏi thì AI hỏi, còn lại đọc nguyên văn ở cuối cuộc gọi |
+| Lịch tái khám        | Nhắc khi còn từ 7 ngày trở xuống                                             |
 
 Điều người bệnh đã nói trong ngày thì không hỏi lại, trừ dấu hiệu khẩn. Người bệnh báo đỡ không tự đóng ca. Trước khi xác minh, AI không đọc và không ghi trí nhớ. Lời kể của những lần trước và tên người bệnh không gửi tới mô hình ngôn ngữ hay dịch vụ phân tích, còn dịch vụ giọng nói nhận câu cần đọc đã bỏ tên. AI chỉ nhớ các cuộc gọi từ bản cập nhật này trở đi.
 
@@ -145,14 +145,14 @@ Lệnh này dựng một kho riêng `data/demo-tri-nho.sqlite`, chạy sẵn cu�
 
 ### Sáu tình huống nên thử
 
-| Tình huống | Thao tác hoặc lời thoại mẫu | Điều cần quan sát |
-| --- | --- | --- |
-| Hỏi thăm định kỳ | “Hôm nay bác vẫn khỏe.” | Câu hỏi theo hồ sơ và nhu cầu hỗ trợ tiếp theo. |
-| Cuộc gọi nhỡ | Chọn **Không bắt máy** rồi **Gọi lại phòng khám**. | Hệ thống yêu cầu xác minh lại trước khi tiếp tục. |
-| Triệu chứng nhẹ | “Tôi hơi mệt.” | Trợ lý hỏi thêm về thời điểm và diễn biến. |
-| Tình trạng nặng hơn | “Hôm nay tôi mệt hơn hôm qua nhiều.” | Kiểm tra mức ưu tiên và lý do mở ca trên cổng. |
-| Khẩn cấp hoặc mất phản hồi | Bấm **phím 5** hoặc nói “Tôi đau ngực và khó thở”, rồi để yên máy. | Ca khẩn xuất hiện ngay, sau đó trợ lý hỏi lại và cổng bác sĩ báo mất phản hồi. |
-| Tư vấn sức khỏe | Chọn **Hỏi về sức khỏe**, hỏi “Đau đầu mấy hôm nay có phải do trời lạnh?” | Trợ lý hỏi về dấu hiệu nguy hiểm trước khi hướng dẫn bước tiếp theo và tránh kết luận nguyên nhân. |
+| Tình huống                 | Thao tác hoặc lời thoại mẫu                                               | Điều cần quan sát                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| Hỏi thăm định kỳ           | “Hôm nay bác vẫn khỏe.”                                                   | Câu hỏi theo hồ sơ và nhu cầu hỗ trợ tiếp theo.                                                    |
+| Cuộc gọi nhỡ               | Chọn **Không bắt máy** rồi **Gọi lại phòng khám**.                        | Hệ thống yêu cầu xác minh lại trước khi tiếp tục.                                                  |
+| Triệu chứng nhẹ            | “Tôi hơi mệt.”                                                            | Trợ lý hỏi thêm về thời điểm và diễn biến.                                                         |
+| Tình trạng nặng hơn        | “Hôm nay tôi mệt hơn hôm qua nhiều.”                                      | Kiểm tra mức ưu tiên và lý do mở ca trên cổng.                                                     |
+| Khẩn cấp hoặc mất phản hồi | Bấm **phím 5** hoặc nói “Tôi đau ngực và khó thở”, rồi để yên máy.        | Ca khẩn xuất hiện ngay, sau đó trợ lý hỏi lại và cổng bác sĩ báo mất phản hồi.                     |
+| Tư vấn sức khỏe            | Chọn **Hỏi về sức khỏe**, hỏi “Đau đầu mấy hôm nay có phải do trời lạnh?” | Trợ lý hỏi về dấu hiệu nguy hiểm trước khi hướng dẫn bước tiếp theo và tránh kết luận nguyên nhân. |
 
 Cửa sổ **Mô phỏng cuộc gọi** của bác sĩ không có micro và nhịp kết nối, nên vẫn dùng mốc minh họa 45 giây trong demo cục bộ. Im lặng chỉ là tín hiệu cần kiểm tra liên lạc, không đủ để kết luận người bệnh ngất.
 
@@ -166,11 +166,11 @@ Tạo `.env` từ [mẫu cấu hình](.env.example) nếu chưa có. Lệnh Powe
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-| Dịch vụ | Cấu hình trong `.env` | Cách kiểm tra |
-| --- | --- | --- |
-| SmartVoice STT | Bộ khóa `VNPT_STT_*` và `VNPT_STT_MODE=track1` cho gói Track 1 | Nói một câu mẫu và đối chiếu văn bản nhận được. |
-| SmartBot | Bộ khóa `VNPT_SMARTBOT_*` và `VNPT_SMARTBOT_BOT_ID` | Gửi một câu, xem nhãn ý định, phản hồi và thời gian xử lý. |
-| SmartVoice TTS | Bộ khóa `VNPT_TTS_*` và giọng mặc định `VNPT_TTS_REGION` | Nghe phản hồi, đổi vùng giọng hoặc tốc độ rồi so sánh. |
+| Dịch vụ        | Cấu hình trong `.env`                                          | Cách kiểm tra                                              |
+| -------------- | -------------------------------------------------------------- | ---------------------------------------------------------- |
+| SmartVoice STT | Bộ khóa `VNPT_STT_*` và `VNPT_STT_MODE=track1` cho gói Track 1 | Nói một câu mẫu và đối chiếu văn bản nhận được.            |
+| SmartBot       | Bộ khóa `VNPT_SMARTBOT_*` và `VNPT_SMARTBOT_BOT_ID`            | Gửi một câu, xem nhãn ý định, phản hồi và thời gian xử lý. |
+| SmartVoice TTS | Bộ khóa `VNPT_TTS_*` và giọng mặc định `VNPT_TTS_REGION`       | Nghe phản hồi, đổi vùng giọng hoặc tốc độ rồi so sánh.     |
 
 Mỗi bộ khóa có `TOKEN_ID`, `TOKEN_KEY` và `ACCESS_TOKEN` riêng. Khởi động lại máy chủ sau khi sửa cấu hình. Trạng thái **Đã cấu hình** chỉ cho biết ứng dụng đã tìm thấy thông tin cần thiết. Hãy thử từng dịch vụ để xác nhận quyền truy cập.
 
@@ -186,13 +186,13 @@ Mỗi bộ khóa có `TOKEN_ID`, `TOKEN_KEY` và `ACCESS_TOKEN` riêng. Khởi �
 <details>
 <summary><strong>Khi không nghe được giọng hoặc không thấy ca mới</strong></summary>
 
-| Hiện tượng | Kiểm tra trước |
-| --- | --- |
-| Không bật được micro | Dùng địa chỉ loopback trong bảng chạy thử, cấp quyền micro và kiểm tra thiết bị đầu vào. |
+| Hiện tượng                           | Kiểm tra trước                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Không bật được micro                 | Dùng địa chỉ loopback trong bảng chạy thử, cấp quyền micro và kiểm tra thiết bị đầu vào.               |
 | Có lời nhận dạng nhưng chưa rõ nguồn | Khi thiếu khóa STT, trình duyệt có thể dùng dịch vụ nhận dạng riêng. Kiểm tra lại trong phần thử VNPT. |
-| SmartBot không trả nhãn | Kiểm tra Bot ID, quyền của bộ khóa và câu gửi sau khi lọc thông tin nhận dạng. |
-| Rảnh tay tự dừng | Chế độ này dừng khi chuyển tab, gác máy, nhận dạng lỗi hoặc không phát hiện lời nói trong 15 giây. |
-| Cổng không có ca vừa thử | Kiểm tra cổng, hồ sơ mẫu và mã ca. Phần thử SmartBot độc lập không ghi ca vào hàng đợi. |
+| SmartBot không trả nhãn              | Kiểm tra Bot ID, quyền của bộ khóa và câu gửi sau khi lọc thông tin nhận dạng.                         |
+| Rảnh tay tự dừng                     | Chế độ này dừng khi chuyển tab, gác máy, nhận dạng lỗi hoặc không phát hiện lời nói trong 15 giây.     |
+| Cổng không có ca vừa thử             | Kiểm tra cổng, hồ sơ mẫu và mã ca. Phần thử SmartBot độc lập không ghi ca vào hàng đợi.                |
 
 </details>
 
@@ -222,24 +222,49 @@ flowchart TD
 
 ### Từ cuộc gọi đến hồ sơ theo dõi
 
-| Nghiệp vụ | Cách CareLoop xử lý |
-| --- | --- |
-| Điều phối | Xem theo trạng thái hoặc theo người bệnh. Xem trước danh sách đủ điều kiện trước khi xác nhận. Vào hàng đợi chưa có nghĩa là tổng đài đã gọi. |
-| Thuốc và lịch hẹn | Ước tính số thuốc còn lại theo đơn, hỏi người bệnh đếm lại và chuyển chênh lệch cho nhân viên kiểm tra. |
-| Nhật ký 60 ngày | Xem diễn biến số đo theo mốc riêng từng người, so sánh các tuần và lập phiếu theo dõi. |
-| Đối chiếu hồ sơ | SmartReader đọc ảnh đơn mẫu. Nhân viên kiểm tra nội dung OCR trước khi lưu. Tóm tắt hội thoại là bản nháp để đối chiếu. |
-| Truy vết | Mã ca liên kết lời kể, người tiếp nhận, ghi chú, lần gọi lại và kết quả xử lý. |
+| Nghiệp vụ         | Cách CareLoop xử lý                                                                                                                           |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Điều phối         | Xem theo trạng thái hoặc theo người bệnh. Xem trước danh sách đủ điều kiện trước khi xác nhận. Vào hàng đợi chưa có nghĩa là tổng đài đã gọi. |
+| Thuốc và lịch hẹn | Ước tính số thuốc còn lại theo đơn, hỏi người bệnh đếm lại và chuyển chênh lệch cho nhân viên kiểm tra.                                       |
+| Nhật ký 60 ngày   | Xem diễn biến số đo theo mốc riêng từng người, so sánh các tuần và lập phiếu theo dõi.                                                        |
+| Đối chiếu hồ sơ   | SmartReader đọc ảnh đơn mẫu. Nhân viên kiểm tra nội dung OCR trước khi lưu. Tóm tắt hội thoại là bản nháp để đối chiếu.                       |
+| Truy vết          | Mã ca liên kết lời kể, người tiếp nhận, ghi chú, lần gọi lại và kết quả xử lý.                                                                |
+
+### Demo báo cáo sức khỏe cho bác sĩ
+
+```bash
+npm run demo:report
+```
+
+Lệnh này dựng một kho riêng `data/demo-bao-cao.sqlite` với 30 ngày cuộc gọi của bác Huy, chạy qua đúng bộ hội thoại, rồi mở máy chủ ở cổng 3221. Kho đang dùng không bị đụng tới.
+
+1. **Đầu ngày** · Mở `/doctor`. **Báo cáo đầu ngày** ghi hôm nay có bao nhiêu người cần ưu tiên, vì sao, ai tăng mức so với hôm qua và bao nhiêu người đã được xem.
+2. **Đọc báo cáo** · Chọn **Xem tổng hợp** ở dòng Vũ Quốc Huy. Trang có đoạn tổng hợp, nội dung cần xem xét, số liệu 7 và 30 ngày, diễn biến đáng chú ý và biểu đồ.
+3. **Kiểm nguồn** · Mỗi nhận định có nút **Xem bằng chứng**, mở nguyên văn câu nói, số đo hoặc cuộc gọi gốc. Các câu gạch chân trong đoạn tổng hợp cũng bấm được.
+4. **Kiểm định** · Chọn **Sửa** để viết lại hoặc bỏ một nhận định kèm lý do, rồi **Xác nhận báo cáo**. **Lịch sử báo cáo** giữ từng bản, chữ cũ, chữ mới và người sửa.
+5. **Có tin mới** · Mở `/patient?person=12`, xác minh **1958** và báo còn chóng mặt. Trang bác sĩ tự có bản mới chờ xem xét, bản đã xác nhận vẫn giữ nguyên.
+
+| Phần                                      | Cách làm                                                                                                                                            |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Số liệu, xu hướng, bằng chứng             | Máy chủ tính từ cuộc gọi, số đo, [trí nhớ](src/clinical/memory.js) và [mức nguy cơ](datasets/RISK.md). Điều bác sĩ đã bỏ khỏi trí nhớ thì không đếm |
+| Câu chữ                                   | VNPT GenAI chỉ nối các nhận định có sẵn thành đoạn văn                                                                                              |
+| Khi GenAI tắt, lỗi hoặc trả lời sai khuôn | Dùng câu mẫu, báo cáo vẫn đủ nội dung                                                                                                               |
+| Quyền xem                                 | Chỉ bác sĩ. Quản trị viên không thấy báo cáo cá nhân và danh sách ưu tiên                                                                           |
+
+GenAI nhận các mã như `{f1}` kèm chủ đề, ví dụ “báo chóng mặt (số lần)”. Tên, số đo và lời kể không được gửi đi. Câu trả lời chỉ được dùng khi có đủ mọi mã và mọi từ còn lại nằm trong danh sách từ nối cho phép, nên nếu GenAI thêm con số, chẩn đoán hay lời khuyên về thuốc thì hệ thống bỏ câu đó và dùng câu mẫu.
+
+Số lần uống thuốc là theo lời người bệnh, không phải số viên đã uống. [Ngưỡng xu hướng](datasets/RISK.md#xu-hướng-trong-báo-cáo) là bản nháp, cần chuyên gia y tế thẩm định.
 
 ### Bản đồ mã nguồn
 
-| Thành phần | Điểm bắt đầu |
-| --- | --- |
-| Giao diện | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js) |
-| Máy chủ | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml) |
-| Hội thoại | [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js) |
-| Nghiệp vụ | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
-| Dịch vụ | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js) |
-| Vận hành | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Kiểm thử tự động](tests/) |
+| Thành phần | Điểm bắt đầu                                                                                                                                                                                                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Giao diện  | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js)                                                                                                   |
+| Máy chủ    | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml)                                                                                                                                                                                                                |
+| Hội thoại  | [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                                                                      |
+| Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
+| Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                        |
+| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Kiểm thử tự động](tests/)                                                                                                                                                                                 |
 
 ## Tra cứu y tế
 
@@ -249,16 +274,17 @@ Trong `/patient`, mở **Tra cứu y tế · Xem nguồn** hoặc vào **Hỏi v
 
 Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm phổ biến trên Linux và macOS. Trên Windows có thể dùng `npm.cmd`.
 
-| Lệnh | Phạm vi |
-| --- | --- |
-| `npm test` | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp. |
-| `npm run test:eval` | Đánh giá các kịch bản trên bộ dữ liệu mẫu. |
-| `npm run test:ui` | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt. |
-| `npm run test:calls` | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập. |
-| `npm run test:memory` | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ. |
-| `npm run test:load` | Đo tải ứng dụng cục bộ trong môi trường thử riêng. |
-| `npm run test:smartbot` | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật. |
-| `npm run test:vnpt` | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật. |
+| Lệnh                    | Phạm vi                                                                                                   |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `npm test`              | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp.                                                       |
+| `npm run test:eval`     | Đánh giá các kịch bản trên bộ dữ liệu mẫu.                                                                |
+| `npm run test:ui`       | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                      |
+| `npm run test:calls`    | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập.                                      |
+| `npm run test:memory`   | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                           |
+| `npm run test:report`   | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu. |
+| `npm run test:load`     | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                        |
+| `npm run test:smartbot` | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                     |
+| `npm run test:vnpt`     | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                       |
 
 ### Đọc kết quả đúng phạm vi
 

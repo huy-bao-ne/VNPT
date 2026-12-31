@@ -4,12 +4,12 @@ Bản nháp `NC-v0.1` cho hồ sơ mẫu, **chưa được chuyên gia y tế th
 
 ## Bốn mức
 
-| Mức | Khi nào | Hệ thống tự làm |
-| --- | --- | --- |
-| 🟢 Ổn định | Có cuộc gọi trong 14 ngày và không ghi nhận dấu hiệu nào bên dưới | Giữ nguyên lịch gọi định kỳ |
-| 🟡 Cần theo dõi | Một triệu chứng nhẹ chưa liên quan bệnh nền, huyết áp lệch dần, nhỡ máy từ 2 lần liên tiếp, hoặc vừa xử lý xong dấu hiệu trước đó | Đề xuất gọi hỏi thăm bổ sung lúc 9 giờ hôm sau, bác sĩ duyệt mới vào lịch |
-| 🟠 Cần nhân viên y tế can thiệp | Triệu chứng liên quan trực tiếp tới bệnh nền, lặp lại hoặc nặng lên, từ 2 nhóm dấu hiệu cùng lúc, huyết áp vượt ngưỡng phác đồ, hoặc báo vẫn chưa được hỗ trợ | Mở ca và báo bác sĩ |
-| 🔴 Khẩn cấp | Dấu hiệu khẩn trong lời kể, ca khẩn chưa đóng, hoặc huyết áp ở ngưỡng nguy kịch | Mở ca khẩn, báo người trực, quá hạn chưa ai nhận thì chuyển người dự phòng |
+| Mức                             | Khi nào                                                                                                                                                       | Hệ thống tự làm                                                            |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 🟢 Ổn định                      | Có cuộc gọi trong 14 ngày và không ghi nhận dấu hiệu nào bên dưới                                                                                             | Giữ nguyên lịch gọi định kỳ                                                |
+| 🟡 Cần theo dõi                 | Một triệu chứng nhẹ chưa liên quan bệnh nền, huyết áp lệch dần, nhỡ máy từ 2 lần liên tiếp, hoặc vừa xử lý xong dấu hiệu trước đó                             | Đề xuất gọi hỏi thăm bổ sung lúc 9 giờ hôm sau, bác sĩ duyệt mới vào lịch  |
+| 🟠 Cần nhân viên y tế can thiệp | Triệu chứng liên quan trực tiếp tới bệnh nền, lặp lại hoặc nặng lên, từ 2 nhóm dấu hiệu cùng lúc, huyết áp vượt ngưỡng phác đồ, hoặc báo vẫn chưa được hỗ trợ | Mở ca và báo bác sĩ                                                        |
+| 🔴 Khẩn cấp                     | Dấu hiệu khẩn trong lời kể, ca khẩn chưa đóng, hoặc huyết áp ở ngưỡng nguy kịch                                                                               | Mở ca khẩn, báo người trực, quá hạn chưa ai nhận thì chuyển người dự phòng |
 
 Người chưa có cuộc gọi trong 14 ngày được ghi ⚪ **Chưa đủ dữ liệu**, không xếp vào Ổn định, và nằm trong danh sách cần gọi để thu thập thêm thông tin.
 
@@ -56,17 +56,17 @@ Trên [450 câu mẫu ba miền](sentences-450.json), 300 câu gắn nhãn khẩ
 
 Các số dưới đây do nhóm đặt cho buổi thử, chưa được thẩm định lâm sàng. Quản trị viên đổi được trong giới hạn cho phép ở **Ca trực & Đầu số**. Mã nguồn ở `src/clinical/call-monitor.js`.
 
-| Ngưỡng | Mặc định | Giới hạn |
-| --- | --- | --- |
-| Cuộc gọi thường, hỏi lại sau khi im lặng | 10 giây | 5–60 |
-| Đang có ca khẩn hoặc nguy cơ cao, hỏi lại sau khi im lặng | 5 giây | 3–30 |
-| Chờ trả lời sau mỗi lần hỏi lại | 8 giây | 4–30 |
-| Không dùng micro, hỏi lại sau khi không chạm màn hình | 45 giây | 15–300 |
-| Coi là mất kết nối khi hết tín hiệu | 15 giây | 8–60 |
-| Tự gọi lại ca khẩn | 10 giây | 5–120 |
-| Tự gọi lại cuộc gọi thường | 120 giây | 30–3600 |
-| Đổ chuông mỗi lần gọi lại | 30 giây | 15–90 |
-| Số lần tự gọi lại | 3 lần | 1–5 |
+| Ngưỡng                                                    | Mặc định | Giới hạn |
+| --------------------------------------------------------- | -------- | -------- |
+| Cuộc gọi thường, hỏi lại sau khi im lặng                  | 10 giây  | 5–60     |
+| Đang có ca khẩn hoặc nguy cơ cao, hỏi lại sau khi im lặng | 5 giây   | 3–30     |
+| Chờ trả lời sau mỗi lần hỏi lại                           | 8 giây   | 4–30     |
+| Không dùng micro, hỏi lại sau khi không chạm màn hình     | 45 giây  | 15–300   |
+| Coi là mất kết nối khi hết tín hiệu                       | 15 giây  | 8–60     |
+| Tự gọi lại ca khẩn                                        | 10 giây  | 5–120    |
+| Tự gọi lại cuộc gọi thường                                | 120 giây | 30–3600  |
+| Đổ chuông mỗi lần gọi lại                                 | 30 giây  | 15–90    |
+| Số lần tự gọi lại                                         | 3 lần    | 1–5      |
 
 - Khi không nghe được giọng, thời gian chờ trả lời và thời gian hỏi lại của ca khẩn dài gấp đôi, vì chỉ biết người bệnh còn đó qua thao tác chạm.
 - Cảnh báo khẩn gửi ngay khi nhận ra dấu hiệu nguy hiểm, không phụ thuộc ngưỡng nào ở trên.
@@ -74,3 +74,15 @@ Các số dưới đây do nhóm đặt cho buổi thử, chưa được thẩm 
 - Câu nói dở được đoán từ từ nối ở cuối câu như “và”, “nhưng”, nên có thể đoán sai.
 
 Cần thẩm định ít nhất ba việc trước khi dùng thật: thời gian im lặng phù hợp với người cao tuổi nói chậm, số lần và khoảng cách gọi lại, và người phải nhận báo khi gọi lại không được.
+
+## Xu hướng trong báo cáo
+
+Báo cáo cho bác sĩ so 7 ngày gần nhất với 7 ngày trước đó và 30 ngày gần nhất với 30 ngày trước đó.
+
+| Nội dung                           | Cách tính ở bản thử                                                    |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| Huyết áp tăng hoặc giảm            | Trung bình tâm thu lệch từ 5 mmHg và mỗi giai đoạn có ít nhất 3 lần đo |
+| Nguy cơ tăng hoặc giảm             | Mức hiện tại so với mức ở đầu giai đoạn, theo bốn mức ở trên           |
+| Số lần báo triệu chứng, quên thuốc | Đếm theo cuộc gọi, mỗi cuộc tính một lần, theo lời người bệnh          |
+
+Thiếu số đo thì báo cáo ghi rõ là chưa đủ, không suy ra là ổn. Các ngưỡng này là bản nháp, cần chuyên gia y tế thẩm định.

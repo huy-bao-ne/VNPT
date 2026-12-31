@@ -52,6 +52,16 @@ export function prepareDemo(path, now = Date.now()) {
   return calls
 }
 
+// Mở máy chủ trên kho của bản demo, tắt cùng lúc với lệnh này.
+export function openDemo(path, PORT) {
+  const server = spawn(process.execPath, ['server.js'], {
+    cwd: fileURLToPath(new URL('../', import.meta.url)),
+    env: { ...process.env, PORT, CARELOOP_DB: path, DATABASE_URL: '', REDIS_URL: '' },
+    stdio: 'inherit',
+  })
+  server.on('exit', (code) => process.exit(code ?? 0))
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('../', import.meta.url))
   const path = root + 'data/demo-tri-nho.sqlite'
@@ -66,10 +76,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 Điện thoại của bác: http://localhost:${PORT}/patient?person=${PATIENT}
 Màn hình bác sĩ:    http://localhost:${PORT}/doctor
 Nhấn Ctrl+C để dừng.\n`)
-  const server = spawn(process.execPath, ['server.js'], {
-    cwd: root,
-    env: { ...process.env, PORT, CARELOOP_DB: path, DATABASE_URL: '', REDIS_URL: '' },
-    stdio: 'inherit',
-  })
-  server.on('exit', (code) => process.exit(code ?? 0))
+  openDemo(path, PORT)
 }

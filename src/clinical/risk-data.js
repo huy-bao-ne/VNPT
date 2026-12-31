@@ -2,9 +2,10 @@ import { RISK_WINDOW_DAYS } from './risk.js'
 
 // Gom dữ liệu để phân loại trong vài truy vấn, tránh hỏi riêng từng hồ sơ.
 // Bỏ trống ids để lấy tất cả. Trang bác sĩ và bộ xử lý tự động dùng chung hàm này.
-export function readRiskInputs(all, ids = null, now = Date.now()) {
+// `back` là số ngày cần tính lại mức trong quá khứ.
+export function readRiskInputs(all, ids = null, now = Date.now(), back = 7) {
   if (ids && !ids.length) return new Map()
-  const since = now - (RISK_WINDOW_DAYS + 7) * 86400000
+  const since = now - (RISK_WINDOW_DAYS + back) * 86400000
   const mine = (column) => (ids ? ` AND ${column} IN (${ids.map(Number).join(',')})` : '')
   const limits = new Map(
     all('SELECT * FROM clinical_protocols').map((p) => [
@@ -43,7 +44,7 @@ export function readRiskInputs(all, ids = null, now = Date.now()) {
         SELECT id,person,created,phase,parent,turns,
           row_number() OVER (PARTITION BY person ORDER BY id DESC) AS nth
         FROM calls WHERE created>?${mine('person')}) recent
-       LEFT JOIN case_calls l ON l.callId=recent.id WHERE nth<=40`,
+       LEFT JOIN case_calls l ON l.callId=recent.id WHERE nth<=${back > 7 ? 200 : 40}`,
       since,
     ).map((c) => ({ ...c, turns: JSON.parse(c.turns) })),
   )

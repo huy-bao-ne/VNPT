@@ -11,6 +11,10 @@ const RULES = [
   ['GET', /^\/api\/schedule$/, ['schedule:manage']],
   ['GET', /^\/api\/people\/\d+$/, ['records:clinical']],
   ['POST', /^\/api\/people\/\d+\/memory$/, ['records:clinical']],
+  // Báo cáo cá nhân và danh sách ưu tiên có tên người bệnh, chỉ bác sĩ được xem và kiểm định.
+  ['GET', /^\/api\/(briefing|people\/\d+\/reports\/\d+)$/, ['records:clinical']],
+  ['POST', /^\/api\/people\/\d+\/report$/, ['records:clinical']],
+  ['POST', /^\/api\/people\/\d+\/report\/review$/, ['clinical:review']],
   ['GET', /^\/api\/calls\/\d+$/, ['records:clinical', 'patient:call']],
   ['GET', /^\/api\/cases\/\d+$/, ['cases:read', 'patient:call']],
   ['GET', /^\/api\/audio\/[^/]+$/, ['audio:decrypt']],

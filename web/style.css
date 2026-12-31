@@ -5860,3 +5860,535 @@ body[data-portal='admin'] .vnpt-live-pill {
   font: inherit;
   font-weight: 400;
 }
+
+/* Tổng hợp sức khỏe cho bác sĩ */
+.report-card {
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+}
+.report-card > * {
+  min-width: 0;
+}
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.report-head h2 {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+.report-head p {
+  margin: 4px 0;
+  font-size: 14px;
+}
+.report-state {
+  display: grid;
+  justify-items: end;
+  align-content: start;
+  gap: 5px;
+}
+.report-card small,
+.evidence-list small,
+.report-log small,
+.briefing small {
+  color: #52657e;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.report-card h3 {
+  margin: 8px 0 -4px;
+  font-size: 14px;
+}
+.report-card .hint,
+.report-new,
+.report-dose {
+  margin: 0;
+  font-size: 13.5px;
+}
+.report-new {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #fff8d9;
+  color: #5c4700;
+}
+.report-card .link,
+.evidence-list .link,
+.report-new .link {
+  min-height: 0;
+  padding: 0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.report-summary {
+  padding: 13px 15px;
+  border-radius: 11px;
+  background: #f3f7fd;
+}
+.report-summary p {
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.claim {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: #8fb0e4;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.claim:hover {
+  color: var(--blue);
+}
+.report-items,
+.report-events,
+.evidence-list,
+.report-log,
+.brief-list,
+.brief-reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.report-card li,
+.evidence-list li,
+.report-log li,
+.briefing li {
+  margin: 0;
+  color: #1c2b42;
+}
+.report-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #edf1f6;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.report-item > div:first-child {
+  display: grid;
+  gap: 3px;
+}
+.report-item del,
+.report-log del {
+  color: #63748c;
+}
+.report-actions {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.tone-urgent > div:first-child > span,
+.report-events .tone-urgent > span {
+  color: #a31616;
+  font-weight: 600;
+}
+.tone-warn > div:first-child > span,
+.report-events .tone-warn > span {
+  font-weight: 600;
+}
+.report-events .tone-good > span {
+  color: #08734f;
+}
+.report-table table,
+.version-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.report-table th,
+.report-table td,
+.version-table th,
+.version-table td {
+  padding: 9px 10px 9px 0;
+  border-top: 1px solid #edf1f6;
+  text-align: left;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.report-table thead th {
+  border: 0;
+  color: #52657e;
+  font-size: 12.5px;
+}
+.report-table td:last-child {
+  padding-right: 0;
+  text-align: right;
+}
+.report-events li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 10px;
+  padding: 8px 0;
+  border-top: 1px solid #edf1f6;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.report-events time,
+.evidence-list time,
+.report-log time {
+  color: #52657e;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.report-timeline summary {
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.report-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.report-foot > small {
+  flex: 1 1 280px;
+}
+.report-foot .actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report-chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 5px 8px;
+}
+.chart-legend {
+  grid-column: 2;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font-size: 12.5px;
+}
+.chart-legend i {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+.key-sys,
+.dot-sys {
+  background: #175fd2;
+}
+.key-dia,
+.dot-dia {
+  background: #0e9f8e;
+}
+.axis,
+.plot {
+  position: relative;
+  height: 150px;
+  margin: 6px 0 8px;
+}
+.axis span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-50%);
+  color: #52657e;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.plot hr {
+  position: absolute;
+  left: 0;
+  right: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid #e8edf4;
+}
+.plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.plot polyline {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.bp-sys {
+  stroke: #175fd2;
+}
+.bp-dia {
+  stroke: #0e9f8e;
+}
+.plot i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+  transform: translate(-50%, -50%);
+}
+.plot > b {
+  position: absolute;
+  transform: translate(-100%, -165%);
+  font-size: 12.5px;
+}
+.plot p {
+  position: absolute;
+  inset: 40% 0 auto;
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  color: #52657e;
+}
+.strip-label {
+  color: #52657e;
+  font-size: 12px;
+  text-align: right;
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(30, 1fr);
+  gap: 2px;
+  height: 16px;
+}
+.strip span {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.strip .cell {
+  width: 100%;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--risk);
+}
+.strip .cell.risk-unknown {
+  background: #e3e9f1;
+}
+.strip .mark {
+  color: #475872;
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}
+.strip .miss {
+  color: #a34b00;
+  font-weight: 800;
+}
+.strip .took {
+  color: #08734f;
+}
+.strip-days {
+  display: flex;
+  justify-content: space-between;
+  color: #52657e;
+  font-size: 11.5px;
+}
+.hair {
+  position: absolute;
+  top: 26px;
+  bottom: 18px;
+  width: 1px;
+  background: #7c8ca3;
+  pointer-events: none;
+}
+.chart-tip {
+  position: absolute;
+  top: 24px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  max-width: 230px;
+  padding: 9px 11px;
+  border: 1px solid #d5deea;
+  border-radius: 9px;
+  background: white;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+.hair[hidden],
+.chart-tip[hidden] {
+  display: none;
+}
+.evidence-list li,
+.report-log li {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 1px solid #edf1f6;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.evidence-list li > div,
+.report-log li > div {
+  display: grid;
+  gap: 3px;
+  justify-items: start;
+  overflow-wrap: anywhere;
+}
+.evidence-claim {
+  margin: 0 0 10px;
+  font-weight: 600;
+}
+.evidence-list q {
+  color: #33475f;
+}
+
+dialog.wide-dialog {
+  width: min(680px, 95vw);
+}
+
+/* Báo cáo đầu ngày */
+section.briefing {
+  margin-bottom: 14px;
+  padding: 16px 18px;
+  display: grid;
+  gap: 10px;
+}
+.briefing > .between > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.briefing h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.briefing h2 strong {
+  color: #a31616;
+}
+.briefing p {
+  margin: 0;
+  font-size: 14px;
+}
+.brief-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.brief-reasons li {
+  padding: 4px 11px;
+  border-radius: 99px;
+  background: #edf2f9;
+  font-size: 13px;
+}
+.brief-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 0;
+  border-top: 1px solid #edf1f6;
+}
+.brief-list li > div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.brief-list .btn {
+  flex: none;
+}
+.brief-who {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.briefing .brief-up {
+  color: #a31616;
+  font-weight: 600;
+}
+.briefing .brief-seen {
+  color: #08734f;
+}
+.brief-foot {
+  gap: 14px;
+}
+details.briefing {
+  padding: 10px 0;
+  border-top: 1px solid #edf1f6;
+}
+details.briefing summary {
+  cursor: pointer;
+}
+details.briefing .brief-reasons {
+  margin: 10px 0;
+}
+@media (max-width: 700px) {
+  .report-card {
+    padding: 14px;
+  }
+  .report-state {
+    justify-items: start;
+  }
+  .report-item,
+  .brief-list li {
+    display: grid;
+    gap: 7px;
+  }
+  .brief-list .btn {
+    justify-self: start;
+  }
+  .report-events li {
+    grid-template-columns: 46px 1fr;
+  }
+  .report-events .link {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .report-table thead {
+    display: none;
+  }
+  .report-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    padding: 10px 0;
+    border-top: 1px solid #edf1f6;
+  }
+  .report-table th[scope='row'] {
+    grid-column: 1 / -1;
+    font-weight: 600;
+  }
+  .report-table th,
+  .report-table td {
+    padding: 3px 8px 3px 0;
+    border: 0;
+  }
+  .report-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    color: #52657e;
+    font-size: 12px;
+  }
+  .report-table td:last-child {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+  .report-chart {
+    grid-template-columns: 70px 1fr;
+  }
+}
+/* Nhãn đợt nhập viện dài được xuống dòng trên điện thoại. */
+.admit-card .between {
+  flex-wrap: wrap;
+}
+.admit-card .diary-pill {
+  white-space: normal;
+}
