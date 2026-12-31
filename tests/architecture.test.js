@@ -297,6 +297,10 @@ test('Hồ sơ 4 khung: dược lý thuốc, lịch sử trò chuyện AI theo n
   assert(prof.aiAssessment.suspectedSign.length > 10)
   assert(prof.aiAssessment.doctorCheck.length > 10)
   assert.match(prof.aiAssessment.disclaimer, /xác nhận/i)
+  assert(prof.history12m.encounters.length >= 6)
+  assert(prof.history12m.primaryFacility.includes('Bệnh viện'))
+  assert(prof.history12m.medHistory12m.length >= 2)
+  assert.equal(typeof prof.history12m.hospitalizations, 'number')
 
   const c = s.start(1)
   const out = s.respond(c.id, 'Đau tức ngực dữ dội và khó thở quá.', 1)

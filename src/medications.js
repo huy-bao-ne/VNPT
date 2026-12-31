@@ -424,3 +424,289 @@ export function buildAiAssessment({
       'Gợi ý sơ bộ do AI tổng hợp từ nhiều lượt gọi — cần bác sĩ đối chiếu & xác nhận lâm sàng.',
   }
 }
+
+const VN_HOSPITALS = {
+  north: [
+    'Bệnh viện Bạch Mai',
+    'Bệnh viện Tim Hà Nội',
+    'Bệnh viện Lão khoa Trung ương',
+    'Bệnh viện Hữu Nghị',
+  ],
+  central: ['Bệnh viện Trung ương Huế', 'Bệnh viện Đà Nẵng', 'Bệnh viện C Đà Nẵng'],
+  south: [
+    'Bệnh viện Đại học Y Dược TP.HCM',
+    'Bệnh viện Chợ Rẫy',
+    'Bệnh viện Nhân dân 115',
+    'Bệnh viện Thống Nhất',
+  ],
+}
+
+const DEPT_BY_PROTO = {
+  'THA-v2.1': 'Khoa Tim mạch – Tăng huyết áp',
+  'STM-v1.4': 'Khoa Nội Tim mạch – Suy tim',
+  'DTD-v1.8': 'Khoa Nội tiết – Đái tháo đường',
+  'COPD-v1.2': 'Khoa Hô hấp',
+}
+
+// Dựng lịch sử bệnh án ngoại trú & nội trú 12 tháng qua cho từng hồ sơ mẫu (ổn định theo mã hồ sơ).
+export function buildLongitudinalHistory({
+  person = {},
+  medicationDetail = null,
+  cases = [],
+  vitals = null,
+} = {}) {
+  const id = Number(person.id) || 1
+  const region = VN_HOSPITALS[person.region] ? person.region : 'north'
+  const hospList = VN_HOSPITALS[region]
+  const primaryHospital = hospList[id % hospList.length]
+  const secondaryHospital = hospList[(id + 1) % hospList.length]
+  const department = DEPT_BY_PROTO[person.protocol] || 'Khoa Khám bệnh Ngoại trú'
+  const med = medicationDetail || describeMedication(person)
+  const proto = person.protocol || 'THA-v2.1'
+  const icd = person.icd10 || 'I10'
+
+  const scenarioByProto = {
+    'THA-v2.1': {
+      admitReason: 'Cơn tăng huyết áp độ 2 (HA 178/104 mmHg) kèm đau đầu vùng chẩm và hoa mắt',
+      admitTx:
+        'Hạ áp tích cực đường tĩnh mạch/uống, tầm soát điện tim & siêu âm tim, chỉnh đơn ngoại trú',
+      abnormalMid:
+        'Đau đầu nhẹ buổi sáng, đo huyết áp tại nhà 156/94 mmHg khi quên uống thuốc 2 hôm',
+      abnormalLate: 'Chóng mặt thoáng qua khi đứng dậy nhanh, bác sĩ dặn theo dõi HA sáng – chiều',
+      stableNote:
+        'Huyết áp kiểm soát ổn định quanh 126–134/78–82 mmHg, chưa ghi nhận tổn thương cơ quan đích mới',
+      prevDose: `${med.brandLabel} · liều khởi đầu theo dõi đáp ứng`,
+    },
+    'STM-v1.4': {
+      admitReason: 'Đợt cấp suy tim sung huyết, khó thở khi nằm và phù nhẹ 2 cổ chân',
+      admitTx:
+        'Lợi tiểu giảm sung huyết, kiểm soát cân nặng và điện giải đồ, ổn định ra viện sau 5 ngày',
+      abnormalMid:
+        'Chiều mang dép hơi chật, tăng 1,5 kg trong 4 ngày — điều chỉnh lịch theo dõi muối & nước',
+      abnormalLate: 'Mệt nhẹ khi đi cầu thang, nghe phổi trong, duy trì phác đồ nền',
+      stableNote: 'Hết khó thở khi nằm, cân nặng ổn định, tuân thủ thuốc đều đặn',
+      prevDose: `${med.brandLabel} · dò liều ổn định suy tim`,
+    },
+    'DTD-v1.8': {
+      admitReason: 'Đường huyết tăng cao kéo dài (HbA1c 8,6%) kèm mệt mỏi, khát nước nhiều',
+      admitTx:
+        'Kiểm soát đường huyết nội trú ngắn ngày, tư vấn dinh dưỡng và điều chỉnh thuốc uống',
+      abnormalMid:
+        'Tê nhẹ đầu ngón chân buổi tối, kiểm tra mạch mu chân & tư vấn chăm sóc bàn chân đái tháo đường',
+      abnormalLate: 'Đôi lúc run tay nhẹ trước bữa trưa do ăn muộn sau uống thuốc',
+      stableNote: 'Đường huyết đói 6,2–6,8 mmol/L, HbA1c cải thiện về 6,9%, bàn chân không loét',
+      prevDose: `${med.brandLabel} · liều duy trì kiểm soát đường huyết`,
+    },
+    'COPD-v1.2': {
+      admitReason: 'Đợt cấp bệnh phổi tắc nghẽn mạn tính (COPD), ho khạc đờm đục và khó thở tăng',
+      admitTx: 'Khí dung giãn phế quản, corticoid ngắn ngày và tập phục hồi chức năng hô hấp',
+      abnormalMid:
+        'Ho khò khè nhiều hơn khi trời trở lạnh, phải dùng thêm thuốc xịt cắt cơn ban đêm',
+      abnormalLate: 'Hụt hơi nhẹ khi đi bộ nhanh, hướng dẫn lại kỹ thuật hít đúng cách',
+      stableNote: 'Phổi thông khí ổn, giảm rõ cơn khó thở về đêm, duy trì thuốc hít dự phòng đều',
+      prevDose: `${med.brandLabel} · duy trì dự phòng đợt cấp`,
+    },
+  }[proto] || {
+    admitReason: 'Đợt tiến triển triệu chứng mạn tính cần theo dõi nội trú ngắn ngày',
+    admitTx: 'Ổn định sinh hiệu và điều chỉnh phác đồ ngoại trú',
+    abnormalMid: 'Ghi nhận mệt mỏi kéo dài và ngủ kém',
+    abnormalLate: 'Cần theo dõi sát tuân thủ dùng thuốc',
+    stableNote: 'Tình trạng ngoại trú ổn định',
+    prevDose: med.brandLabel,
+  }
+
+  const isHighRisk = person.followTier === 'close' || proto === 'STM-v1.4' || proto === 'COPD-v1.2'
+  const hospitalizations = isHighRisk ? (id % 3 === 0 ? 2 : 1) : id % 4 === 0 ? 1 : 0
+
+  const admissions = []
+  if (hospitalizations >= 1) {
+    admissions.push({
+      id: `NV-${id}-1`,
+      dateRange: '14/05/2026 – 19/05/2026',
+      days: 5,
+      hospital: primaryHospital,
+      department: `Khoa Nội trú · ${department}`,
+      reason: scenarioByProto.admitReason,
+      treatment: scenarioByProto.admitTx,
+      dischargeMed: `${med.brandLabel} (${med.dosageText})`,
+    })
+  }
+  if (hospitalizations >= 2) {
+    admissions.push({
+      id: `NV-${id}-2`,
+      dateRange: '08/09/2026 – 12/09/2026',
+      days: 4,
+      hospital: secondaryHospital,
+      department: 'Khoa Cấp cứu – Nội tổng hợp',
+      reason: `Tái phát triệu chứng trên nền ${person.condition} do tự ngưng thuốc 3 ngày`,
+      treatment:
+        'Theo dõi monitor, bù dịch/cân bằng sinh hiệu, củng cố tuân thủ thuốc & đăng ký CareLoop',
+      dischargeMed: `${med.brandLabel} (${med.dosageText})`,
+    })
+  }
+
+  const encounters = [
+    {
+      date: '18/02/2026',
+      type: 'routine',
+      typeLabel: 'Khám định kỳ',
+      hospital: primaryHospital,
+      department,
+      diagnosis: `${person.condition} (${icd})`,
+      medication: scenarioByProto.prevDose,
+      abnormal: 'Không có triệu chứng bất thường',
+      note: scenarioByProto.stableNote,
+    },
+    ...(admissions[0]
+      ? [
+          {
+            date: '14/05/2026',
+            type: 'admission',
+            typeLabel: `Nhập viện (${admissions[0].days} ngày)`,
+            hospital: admissions[0].hospital,
+            department: admissions[0].department,
+            diagnosis: `${person.condition} (${icd}) · Đợt cấp`,
+            medication: admissions[0].dischargeMed,
+            abnormal: admissions[0].reason,
+            note: admissions[0].treatment,
+          },
+        ]
+      : [
+          {
+            date: '12/05/2026',
+            type: 'abnormal',
+            typeLabel: 'Triệu chứng bất thường',
+            hospital: primaryHospital,
+            department,
+            diagnosis: `${person.condition} (${icd})`,
+            medication: `${med.brandLabel} · ${med.daily} lần/ngày`,
+            abnormal: scenarioByProto.abnormalMid,
+            note: 'Bác sĩ khám ngoại trú điều chỉnh hướng dẫn sinh hoạt và hẹn theo dõi sát hơn.',
+          },
+        ]),
+    {
+      date: '22/07/2026',
+      type: 'routine',
+      typeLabel: 'Tái khám ngoại trú',
+      hospital: primaryHospital,
+      department,
+      diagnosis: `${person.condition} (${icd}) · Ổn định sau chỉnh đơn`,
+      medication: `${med.brandLabel} (${med.dosageText})`,
+      abnormal: 'Không có biến cố mới',
+      note: 'Xét nghiệm chức năng gan, thận, mỡ máu trong giới hạn theo dõi; tiếp tục duy trì đơn hiện tại.',
+    },
+    ...(admissions[1]
+      ? [
+          {
+            date: '08/09/2026',
+            type: 'admission',
+            typeLabel: `Nhập viện (${admissions[1].days} ngày)`,
+            hospital: admissions[1].hospital,
+            department: admissions[1].department,
+            diagnosis: `${person.condition} (${icd}) · Tái nhập viện`,
+            medication: admissions[1].dischargeMed,
+            abnormal: admissions[1].reason,
+            note: admissions[1].treatment,
+          },
+        ]
+      : [
+          {
+            date: '16/09/2026',
+            type: 'abnormal',
+            typeLabel: 'Triệu chứng bất thường',
+            hospital: secondaryHospital,
+            department: 'Phòng khám Ngoại trú',
+            diagnosis: `${person.condition} (${icd})`,
+            medication: `${med.brandLabel} (${med.dosageText})`,
+            abnormal: scenarioByProto.abnormalLate,
+            note: 'Bác sĩ tư vấn đo sinh hiệu đều tại nhà và ghi sổ theo dõi.',
+          },
+        ]),
+    {
+      date: '11/11/2026',
+      type: 'routine',
+      typeLabel: 'Tái khám cấp thuốc',
+      hospital: primaryHospital,
+      department,
+      diagnosis: `${person.condition} (${icd})`,
+      medication: `${med.brandLabel} · Cấp ${person.dispensed || 30} viên (${person.daily || 1}/ngày)`,
+      abnormal: 'Không ghi nhận triệu chứng cấp tính',
+      note: 'Tiếp tục theo dõi định kỳ qua trợ lý CareLoop, tái khám đúng hẹn.',
+    },
+    {
+      date: '05/12/2026',
+      type: 'routine',
+      typeLabel: 'Cấp đơn ngoại trú gần nhất',
+      hospital: primaryHospital,
+      department,
+      diagnosis: `${person.condition} (${icd})`,
+      medication: `${med.brandLabel} (${med.ingredient}) · Cấp ${person.dispensed || 30} viên`,
+      abnormal:
+        vitals?.status && vitals.status !== 'ok' && vitals.status !== 'collecting'
+          ? `Xu hướng huyết áp cần chú ý (${vitals.latest?.sys}/${vitals.latest?.dia} mmHg)`
+          : 'Tạm ổn định lúc tái khám',
+      note: `Hẹn tái khám tiếp theo sau ${person.days || 7} ngày.`,
+    },
+  ]
+
+  const recentCaseItems = (cases || []).slice(0, 4).map((c) => {
+    const d = new Date(c.created)
+    const dateStr = Number.isNaN(d.getTime())
+      ? 'Gần đây'
+      : `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`
+    return {
+      date: dateStr,
+      type: c.priority === 0 ? 'urgent' : 'abnormal',
+      typeLabel: c.priority === 0 ? 'Cảnh báo khẩn (CareLoop)' : 'Bất thường (CareLoop)',
+      hospital: 'Theo dõi tại nhà · CareLoop',
+      department,
+      diagnosis: c.issue,
+      medication: `${med.brandLabel} (${med.daily || 1}/ngày)`,
+      abnormal: c.quote,
+      note: `Mã ca CA-${String(c.id).padStart(4, '0')} · Trạng thái: ${c.status === 'closed' ? 'Đã xử lý' : c.status === 'taken' ? 'Đang xử lý' : 'Chờ tiếp nhận'}.`,
+    }
+  })
+
+  const fullTimeline = [...recentCaseItems, ...encounters.reverse()]
+  const abnormalHighlights = fullTimeline
+    .filter((e) => ['admission', 'abnormal', 'urgent'].includes(e.type))
+    .map((e) => ({
+      date: e.date,
+      tag: e.typeLabel,
+      hospital: e.hospital,
+      detail: e.abnormal,
+      level: e.type,
+    }))
+
+  const medHistory12m = [
+    {
+      period: '01/2026 – 05/2026',
+      drug: med.brandLabel,
+      ingredient: med.ingredient,
+      dosage: `${med.daily || 1} lần/ngày (giai đoạn đầu theo dõi)`,
+      status: 'Duy trì đúng đơn ngoại trú',
+    },
+    {
+      period: '06/2026 – 12/2026 (Hiện tại)',
+      drug: med.brandLabel,
+      ingredient: med.ingredient,
+      dosage: med.dosageText,
+      status: hospitalizations
+        ? 'Cố định liều sau đợt điều trị nội trú, theo dõi sát qua CareLoop'
+        : 'Đáp ứng ổn định, cấp đơn định kỳ 30–60 ngày',
+    },
+  ]
+
+  return {
+    periodLabel: '12 tháng gần đây (01/2026 – 12/2026)',
+    primaryFacility: primaryHospital,
+    department,
+    totalVisits: encounters.length + (cases?.length ? 1 : 0),
+    hospitalizations,
+    abnormalCount: abnormalHighlights.length,
+    admissions,
+    medHistory12m,
+    abnormalHighlights,
+    encounters: fullTimeline,
+  }
+}

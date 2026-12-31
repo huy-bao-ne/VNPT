@@ -1,5 +1,10 @@
 import { wellnessView } from './clinical/wellness.js'
-import { describeMedication, summarizeDailyCalls, buildAiAssessment } from './medications.js'
+import {
+  describeMedication,
+  summarizeDailyCalls,
+  buildAiAssessment,
+  buildLongitudinalHistory,
+} from './medications.js'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 // Lớp truy vấn chỉ đọc (R1 Views): cung cấp dữ liệu phân trang bảng ca, hồ sơ tách kho D1/D2,
 // lịch gọi S1, phác đồ C4, kho ghi âm mã hóa D3 và thống kê tích hợp hệ sinh thái VNPT.
@@ -135,8 +140,15 @@ export function createViews(db) {
       customLimits,
     )
     const medication = estimateMedication(person)
+    const medicationDetail = describeMedication(person)
     const callHistory = summarizeDailyCalls(recentCalls, casesByCallId, person)
     const latestOpenCase = personCases.find((c) => c.status !== 'closed') || personCases[0] || null
+    const history12m = buildLongitudinalHistory({
+      person: enrichedPerson,
+      medicationDetail,
+      cases: personCases,
+      vitals,
+    })
     return {
       person: enrichedPerson,
       separatedStores: { d1, d2 },
@@ -145,8 +157,9 @@ export function createViews(db) {
       vitals,
       readings: series.slice(-28),
       medication,
-      medicationDetail: describeMedication(person),
+      medicationDetail,
       callHistory,
+      history12m,
       aiAssessment: buildAiAssessment({
         person: enrichedPerson,
         vitals,

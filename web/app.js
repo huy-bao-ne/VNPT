@@ -1040,6 +1040,10 @@ async function profile(id, offset = 0) {
     vitals,
     readings = [],
     medication,
+    medicationDetail,
+    callHistory = [],
+    history12m,
+    aiAssessment,
     missedStreak = 0,
     cases: list,
     total,
@@ -1074,36 +1078,198 @@ async function profile(id, offset = 0) {
         : ''
   const storeSplit = separatedStores?.d2
     ? `<div class="split-stores">
-        <div><small>Kho D1 (Danh tính)</small><b>${esc(p.phone || '090xxxxxxx')}</b><small>${esc(p.address || 'Địa chỉ mẫu')}</small></div>
-        <div><small>Kho D2 (Ẩn danh)</small><b class="mono">${esc(p.pseudoId)}</b><small>Phác đồ ${esc(p.protocol || 'THA-v2.1')} · ${p.mode === 'extended' ? 'Thiết bị G2' : 'Cơ bản'}</small></div>
+        <div><small>Kho D1 (Danh tính &amp; Liên hệ)</small><b>${esc(p.phone || '090xxxxxxx')}</b><small>${esc(p.address || 'Địa chỉ mẫu')}${p.relative && p.relativeName ? ` · Người thân: ${esc(p.relativeName)} (${esc(p.relPhone || '')})` : ' · Chưa đồng ý báo người thân'}</small></div>
+        <div><small>Kho D2 (Lâm sàng ẩn danh)</small><b class="mono">${esc(p.pseudoId)}${p.icd10 ? ' · ICD-10: ' + esc(p.icd10) : ''}</b><small>Phác đồ ${esc(p.protocol || 'THA-v2.1')} · ${p.mode === 'extended' ? 'Thiết bị G2' : 'Cơ bản'} · ${p.followTier === 'close' ? 'Theo dõi sát' : 'Ổn định'}</small></div>
       </div>`
     : ''
-  const medBlock = medication
-    ? `<div class="hint ${medication.lowBeforeVisit ? 'warn-box' : ''}">
-        <b>A6 · Đơn mẫu ${esc(p.med)} (${p.daily} viên/ngày):</b> Cấp ${medication.dispensed} viên cách đây ${medication.elapsed} ngày — ước tính còn <b>~${medication.estimatedLeft} viên</b> cho <b>${p.days} ngày</b> tới lịch tái khám.${medication.lowBeforeVisit ? ' Cần nhắc người bệnh đếm lại thuốc trong cuộc gọi.' : ''}
-      </div>`
+  const h12 = history12m || {
+    periodLabel: '12 tháng gần đây',
+    primaryFacility: 'Phòng khám Ngoại trú',
+    department: 'Nội tổng hợp',
+    totalVisits: 0,
+    hospitalizations: 0,
+    abnormalCount: 0,
+    admissions: [],
+    medHistory12m: [],
+    abnormalHighlights: [],
+    encounters: [],
+  }
+  const md = medicationDetail
+  const medDetailSection = md
+    ? `<section class="dossier-section">
+        <div class="dossier-head"><b>${icon('Pill', 16)} Phác đồ thuốc hiện dùng &amp; Lịch sử dùng thuốc 12 tháng</b><small>Tái khám sau ${p.days} ngày</small></div>
+        <div class="med-detail-grid">
+          <div class="med-name-row">
+            <strong>${esc(md.brandLabel)}</strong>
+            <span class="med-class-tag">${esc(md.drugClass)}</span>
+          </div>
+          <div class="med-meta-list">
+            <div><span>Thành phần hoạt chất</span><b>${esc(md.ingredient)} (${esc(md.dosageForm)})</b></div>
+            <div><span>Liều lượng &amp; Cách dùng</span><b>${esc(md.dosageText)}</b></div>
+            <div><span>Lưu ý lâm sàng</span><small>${esc(md.caution)}</small></div>
+          </div>
+        </div>
+        ${
+          medication
+            ? `<div class="hint ${medication.lowBeforeVisit ? 'warn-box' : ''}" style="margin:10px 0 0">
+                <b>A6 · Ước tính thuốc hiện tại:</b> Cấp ${medication.dispensed} viên cách đây ${medication.elapsed} ngày — ước tính còn <b>~${medication.estimatedLeft} viên</b> cho <b>${p.days} ngày</b> tới lịch tái khám.${medication.lowBeforeVisit ? ' Cần nhắc người bệnh đếm lại thuốc trong cuộc gọi.' : ''}
+              </div>`
+            : ''
+        }
+        ${
+          h12.medHistory12m?.length
+            ? `<div class="med-hist-list">${h12.medHistory12m
+                .map(
+                  (m) => `<div class="med-hist-row">
+                    <span class="mono">${esc(m.period)}</span>
+                    <div><b>${esc(m.drug)}</b> · ${esc(m.dosage)}<small>${esc(m.status)}</small></div>
+                  </div>`,
+                )
+                .join('')}</div>`
+            : ''
+        }
+      </section>`
     : ''
+
+  const admissionsSection = `<section class="dossier-section">
+    <div class="dossier-head"><b>${icon('Hospital', 16)} Lịch sử nhập viện &amp; Triệu chứng bất thường (${esc(h12.periodLabel)})</b><small>${h12.hospitalizations} lần nhập viện · ${h12.abnormalCount} đợt bất thường</small></div>
+    ${
+      h12.admissions?.length
+        ? `<div class="admit-list">${h12.admissions
+            .map(
+              (a) => `<div class="admit-card">
+                <div class="between"><b>${esc(a.hospital)} · ${esc(a.department)}</b><span class="diary-pill mood-urgent"><i></i>Nhập viện ${a.days} ngày · ${esc(a.dateRange)}</span></div>
+                <p><b>Lý do vào viện:</b> ${esc(a.reason)}</p>
+                <small><b>Xử trí &amp; ra viện:</b> ${esc(a.treatment)} · Đơn ra viện: ${esc(a.dischargeMed)}</small>
+              </div>`,
+            )
+            .join('')}</div>`
+        : `<div class="admit-none">${icon('CircleCheckBig', 16)}<span>Chưa ghi nhận đợt nhập viện nào trong 12 tháng qua — kiểm soát ngoại trú ổn định.</span></div>`
+    }
+    ${
+      h12.abnormalHighlights?.length
+        ? `<div class="abnormal-strip">
+            <small class="abnormal-title">Các đợt triệu chứng bất thường đã ghi nhận trong 12 tháng:</small>
+            ${h12.abnormalHighlights
+              .slice(0, 5)
+              .map(
+                (ab) => `<div class="abnormal-item">
+                  <span class="mono">${esc(ab.date)}</span>
+                  <span class="diary-pill ${ab.level === 'urgent' || ab.level === 'admission' ? 'mood-urgent' : 'mood-tired'}"><i></i>${esc(ab.tag)}</span>
+                  <span>${esc(ab.detail)}</span>
+                </div>`,
+              )
+              .join('')}
+          </div>`
+        : ''
+    }
+  </section>`
+
+  const encountersTable = `<section class="dossier-section">
+    <div class="dossier-head"><b>${icon('ClipboardList', 16)} Dòng thời gian khám chữa bệnh 12 tháng qua</b><small>Đầy đủ cơ sở khám, bệnh lý, thuốc &amp; diễn biến</small></div>
+    <div class="ehr-table-wrap">
+      <table class="ehr-table">
+        <thead>
+          <tr>
+            <th>Thời gian</th>
+            <th>Cơ sở khám &amp; Khoa</th>
+            <th>Chẩn đoán &amp; Tình trạng</th>
+            <th>Thuốc sử dụng</th>
+            <th>Triệu chứng bất thường / Ghi chú</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${h12.encounters
+            .map(
+              (ev) => `<tr class="ehr-row-${esc(ev.type)}">
+                <td class="mono">${esc(ev.date)}<small>${esc(ev.typeLabel)}</small></td>
+                <td><b>${esc(ev.hospital)}</b><small>${esc(ev.department)}</small></td>
+                <td><b>${esc(ev.diagnosis)}</b></td>
+                <td>${esc(ev.medication)}</td>
+                <td><span>${esc(ev.abnormal)}</span><small>${esc(ev.note)}</small></td>
+              </tr>`,
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  </section>`
+
+  const aiOverview = aiAssessment
+    ? `<section class="ai-assess-card lvl-${esc(aiAssessment.level)}" style="margin-top:0">
+        <div class="ai-assess-head">
+          <span>${icon('Stethoscope', 16)} <b>Tổng hợp đánh giá sơ bộ của AI trên toàn hồ sơ</b></span>
+          <span class="ai-assess-badge ${esc(aiAssessment.level)}">${esc(aiAssessment.levelLabel)}</span>
+        </div>
+        <div class="ai-assess-sign">${esc(aiAssessment.suspectedSign)}</div>
+        <p class="ai-assess-trend">${esc(aiAssessment.trendNote)}</p>
+        <div class="ai-assess-check"><b>Gợi ý bác sĩ theo dõi:</b> ${esc(aiAssessment.doctorCheck)}</div>
+      </section>`
+    : ''
+
+  const recentCallsHtml = callHistory.length
+    ? `<section class="dossier-section">
+        <div class="dossier-head"><b>${icon('MessageSquareText', 16)} Lịch sử trò chuyện AI gần đây (${callHistory.length} lượt)</b><small>Bấm vào từng lượt để xem nguyên văn</small></div>
+        <div class="dossier-calls">
+          ${callHistory
+            .slice(0, 6)
+            .map(
+              (cl) => `<button class="list" data-do="call" data-id="${cl.id}">
+                <span>
+                  <b>${esc(cl.dayLabel)} · ${esc(cl.timeLabel)}</b> — <span class="diary-pill mood-${esc(cl.mood)}"><i></i>${esc(cl.moodLabel)}</span>
+                  <small>${esc(cl.aiSummary)}</small>
+                </span>
+                ${icon('ChevronRight')}
+              </button>`,
+            )
+            .join('')}
+        </div>
+      </section>`
+    : ''
+
   modal(
     'Hồ sơ ' + pid(id),
-    `${identity(p)}
-    <p>Năm sinh mẫu <b>${p.year}</b> · Bệnh mạn tính: <b>${esc(p.condition || 'Tăng huyết áp')}</b> · Tái khám sau <b>${p.days} ngày</b></p>
-    ${storeSplit}
-    ${medBlock}
-    ${vitalsBlock}
-    ${dailySummary(wellness, id, viewHelpers)}
-    <div class="device-box">
-      <small><b>Chế độ mở rộng (G2):</b> Mô phỏng nhận số đo từ máy đo huyết áp hoặc đồng hồ thông minh tại nhà</small>
-      <div class="actions" style="margin-top:7px;flex-wrap:wrap">
-        ${btn('device', 'Máy đo: 126/78 (ổn)', 'Activity', 'chip', `${id}-126-78-bp_monitor`)}
-        ${btn('device', 'Đồng hồ: 168/102 (cao)', 'HeartPulse', 'chip', `${id}-168-102-smartwatch`)}
+    `<div class="dossier-top">
+      <div class="between" style="gap:12px;flex-wrap:wrap">
+        ${identity(p)}
+        <div class="actions" style="gap:8px;flex-wrap:wrap">
+          ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary', id)}
+          <a class="btn" href="/patient?person=${id}" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Mở điện thoại bác này ↗</a>
+        </div>
+      </div>
+      <p style="margin:10px 0 12px">Năm sinh <b>${p.year}</b> · Bệnh mạn tính: <b>${esc(p.condition || 'Tăng huyết áp')}</b>${p.icd10 ? ` (<span class="mono">${esc(p.icd10)}</span>)` : ''} · Cơ sở quản lý chính: <b>${esc(h12.primaryFacility)}</b>${missedStreak ? ` · <span class="danger"><b>${missedStreak} lượt</b> chưa bắt máy (S1)</span>` : ''}</p>
+      ${storeSplit}
+      <div class="dossier-kpis">
+        <div class="dkpi"><small>Lượt khám (12 tháng)</small><strong>${h12.totalVisits}</strong><span>${esc(h12.primaryFacility)}</span></div>
+        <div class="dkpi ${h12.hospitalizations ? 'warn' : 'ok'}"><small>Số lần nhập viện (1 năm)</small><strong>${h12.hospitalizations}</strong><span>${h12.hospitalizations ? 'Cần theo dõi sát tái nhập viện' : 'Chưa nhập viện trong năm'}</span></div>
+        <div class="dkpi ${h12.abnormalCount ? 'amber' : 'ok'}"><small>Triệu chứng bất thường</small><strong>${h12.abnormalCount}</strong><span>Đợt ghi nhận 12 tháng qua</span></div>
+        <div class="dkpi"><small>Thuốc hiện dùng</small><strong>${esc(p.med)}</strong><span>${medication ? `Còn ~${medication.estimatedLeft}/${medication.dispensed} viên · Hẹn ${p.days} ngày` : `${p.daily} viên/ngày`}</span></div>
       </div>
     </div>
-    <p>${p.relative ? `Đã đồng ý báo người thân khi có ca khẩn (${esc(p.relativeName || 'đã đăng ký')}).` : 'Chưa cho phép báo người thân.'}${missedStreak ? ` · Đang có <b>${missedStreak} lượt</b> chưa bắt máy (S1).` : ''}</p>
-    <div class="actions" style="gap:8px;flex-wrap:wrap;margin:12px 0">
-      ${btn('start', 'Gọi mô phỏng', 'PhoneOutgoing', 'btn primary', id)}
-      <a class="btn" href="/patient?person=${id}" target="_blank" rel="noopener">${icon('PhoneCall', 16)} Mở điện thoại bác này ↗</a>
+    ${aiOverview}
+    ${admissionsSection}
+    ${encountersTable}
+    <div class="dossier-two-col">
+      <div>${medDetailSection}</div>
+      <div style="display:grid;gap:14px;align-content:start">
+        ${vitalsBlock}
+        ${dailySummary(wellness, id, viewHelpers)}
+        <div class="device-box">
+          <small><b>Chế độ mở rộng (G2):</b> Mô phỏng nhận số đo từ máy đo huyết áp hoặc đồng hồ thông minh tại nhà</small>
+          <div class="actions" style="margin-top:7px;flex-wrap:wrap">
+            ${btn('device', 'Máy đo: 126/78 (ổn)', 'Activity', 'chip', `${id}-126-78-bp_monitor`)}
+            ${btn('device', 'Đồng hồ: 168/102 (cao)', 'HeartPulse', 'chip', `${id}-168-102-smartwatch`)}
+          </div>
+        </div>
+      </div>
     </div>
-    <h3>Lịch sử ca</h3>${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}`,
+    ${recentCallsHtml}
+    <section class="dossier-section">
+      <div class="dossier-head"><b>${icon('Inbox', 16)} Lịch sử ca mở trên CareLoop (${total})</b><small>Bấm để mở nhật ký chi tiết ca</small></div>
+      ${list.map((c) => `<button class="list" data-do="timeline" data-id="${c.id}"><span>${esc(c.issue)}<small>${code(c.id)} · ${when(c.created)} · ${states[c.status]}</small></span>${icon('ChevronRight')}</button>`).join('') || empty('Chưa có ca')}
+      ${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}
+    </section>`,
+    'patient-dossier',
   )
 }
 function voiceOptionsHtml() {
