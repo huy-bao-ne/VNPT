@@ -1754,6 +1754,34 @@ body:has(dialog[open]) {
   padding: 14px;
   margin-bottom: 14px;
 }
+.route-map {
+  margin: 12px 0;
+  font-size: 13px;
+}
+.route-map summary {
+  color: #205197;
+  font-weight: 650;
+  cursor: pointer;
+}
+.route-map dl {
+  max-height: 320px;
+  overflow: auto;
+}
+.route-map dl div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border);
+}
+.route-map dt {
+  min-width: 115px;
+  color: #214a85;
+}
+.route-map dd {
+  margin: 0;
+  flex: 1 1 160px;
+}
 .vnpt-lab-block h3 {
   display: flex;
   align-items: center;
@@ -3454,6 +3482,13 @@ a.phone-preview {
 .diary-pill.mood-stable i {
   background: #10b981;
 }
+.diary-pill.mood-unknown {
+  color: #385575;
+  background: #e9f0f9;
+}
+.diary-pill.mood-unknown i {
+  background: #657e99;
+}
 .diary-pill.mood-missed {
   background: #eef2f7;
   color: #52627a;
@@ -4303,6 +4338,85 @@ a.phone-preview {
 }
 
 /* Dual-Mode AI Calls Screen (By Phone Status vs By Patient) */
+.sched-search,
+.sched-search label,
+.sched-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sched-search {
+  margin: 0 0 16px;
+  flex-wrap: wrap;
+}
+.sched-search label {
+  flex: 1;
+  max-width: 520px;
+  min-width: 180px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: white;
+  padding: 0 12px;
+  color: var(--muted);
+}
+.sched-search label:focus-within {
+  border-color: #2850d4;
+  box-shadow: 0 0 0 3px #e2eeff;
+}
+.sched-search input {
+  min-width: 0;
+  flex: 1;
+  background: transparent;
+  padding: 10px 0;
+  border: 0;
+  box-shadow: none;
+  outline: 0;
+}
+.sched-search small {
+  margin-left: auto;
+}
+.sched-pager {
+  justify-content: space-between;
+  margin: 0;
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 8px var(--px);
+  font-size: 12px;
+  font-weight: 600;
+  background: #f4f8ff;
+  color: #435a80;
+  border-bottom: 1px solid #dfe7f6;
+  font-variant-numeric: tabular-nums;
+}
+.schedule-review .audit-list {
+  max-height: 42dvh;
+}
+.schedule-review .actions {
+  flex-wrap: wrap;
+}
+.schedule-review .audit-item small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.schedule-details {
+  scroll-margin-top: 76px;
+}
+@media (max-width: 600px) {
+  .sched-search label {
+    min-width: calc(100% - 78px);
+  }
+  .sched-pager {
+    gap: 5px;
+    padding: 7px 10px;
+  }
+  .sched-pager .link {
+    padding: 6px 2px;
+  }
+  .sched-pager svg {
+    display: none;
+  }
+}
 .sched-mode-bar {
   display: flex;
   align-items: center;
@@ -4490,6 +4604,191 @@ a.phone-preview {
 }
 .pck.warn b {
   color: #b41d1d;
+}
+.pck.amber {
+  background: #fffaf0;
+  border-color: #f5dfb0;
+}
+.pck.amber b {
+  color: #9a5404;
+}
+.pck small {
+  font-size: 11px;
+  color: #5e7190;
+}
+.sched-toolbar {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: grid;
+  gap: 10px;
+}
+.sched-toolbar .sched-search {
+  margin: 0;
+}
+.sched-filter-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.s1-ladder-box {
+  margin-top: 12px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: #f6f9ff;
+  border: 1px solid #dce7f8;
+}
+.s1-ladder-box.has-missed {
+  background: #fff7f7;
+  border-color: #f7c7c7;
+}
+.s1-ladder-box b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #0f294d;
+}
+.s1-steps {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.s1-step {
+  padding: 7px 8px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #e2eaf6;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #5b6e8d;
+}
+.s1-step i {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 11px;
+  background: #e9f0fa;
+  color: #465b7d;
+}
+.s1-step.hit {
+  background: #feecec;
+  border-color: #f4b2b2;
+  color: #991b1b;
+  font-weight: 600;
+}
+.s1-step.hit i {
+  background: #dc2626;
+  color: #ffffff;
+}
+.s1-next-note {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #364b6d;
+}
+.sched-case-banner {
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  background: #fff9eb;
+  border: 1px solid #f5dca4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.sched-case-banner b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #925204;
+}
+.sched-case-banner p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: #3b4f6e;
+}
+.patient-convo-list {
+  display: grid;
+  gap: 8px;
+}
+.convo-card {
+  width: 100%;
+  text-align: left;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid #e2eaf6;
+  background: #f9fbff;
+  cursor: pointer;
+  display: grid;
+  gap: 6px;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+.convo-card:hover {
+  border-color: #9bbbf2;
+  background: #f1f6ff;
+}
+.convo-card.mood-urgent {
+  background: #fff6f6;
+  border-color: #f6c4c4;
+}
+.convo-card.mood-tired {
+  background: #fffcf2;
+  border-color: #f6dfaa;
+}
+.convo-summary {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #1a2f50;
+}
+.convo-quotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.convo-quotes span {
+  font-size: 12px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #dce6f5;
+  color: #2f4568;
+}
+.outbox-drawer {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #f7faff;
+  border: 1px solid #e2eaf6;
+}
+.outbox-drawer summary {
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #364b6d;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 720px) {
+  .s1-steps {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 @media (max-width: 1100px) {
   .bucket-strip {

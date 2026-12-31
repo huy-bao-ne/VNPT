@@ -12,6 +12,13 @@ CareLoop thay bệnh viện gọi điện hỏi thăm định kỳ bằng tiến
 - **Luồng 1 — Cổng Bệnh viện (`/` · [web/index.html](web/index.html), [web/app.js](web/app.js)):** Dành cho **Bác sĩ trực** (quản trị lâm sàng: duyệt phác đồ C4, hủy khóa ghi âm C3, vận hành VNPT AI) và **Điều dưỡng trực** (tiếp nhận ca, gọi lại xác nhận, đối chiếu đơn thuốc OCR, nhật ký 60 ngày).
 - **Luồng 2 — Điện thoại Người bệnh (`/patient` · [web/patient.html](web/patient.html), [web/patient.js](web/patient.js), [web/patient.css](web/patient.css)):** Giao diện điện thoại cỡ chữ lớn cho người cao tuổi, hiển thị **VNPT Voice Brandname**, phát giọng thật **VNPT SmartVoice 3 miền** (`0,9x` chậm rõ), có nút đỏ **Phím 5 · Báo khẩn cấp** và **tự đổ chuông theo thời gian thực** khi Điều dưỡng ở Luồng 1 bấm **Gọi lại xác nhận**.
 
+### Cuộc gọi AI
+
+- Tìm tên có dấu hoặc không dấu, mã NB hoặc mã hồ sơ ẩn danh. Mỗi trang hiển thị tối đa 30 người. Mỗi người thuộc một nhóm theo thứ tự ưu tiên đang gọi, chờ nhân viên, bỏ lỡ hoặc chưa xác minh, đến lịch, đã kết thúc.
+- **Theo người bệnh** mở tối đa năm cuộc gần nhất của đúng người được chọn. Bảng không tải nội dung hội thoại của những người khác để hiển thị số lượt.
+- **Xem trước lịch trang này** liệt kê người đủ điều kiện và ghi rõ mô phỏng hay gọi thật. Phiếu xác nhận thuộc phiên đăng nhập, dùng một lần trong hai phút. Hệ thống loại các hồ sơ đang gọi, có ca mở, đủ bốn lần nhỡ hoặc lượt gần nhất xác minh thất bại. Nhân viên vẫn có thể xem và xử lý từng hồ sơ.
+- Việc chuyển lịch vào hàng đợi chưa xác nhận tổng đài đã gọi. Ước tính giờ công dựa trên nhịp gọi từng nhóm và giả định demo.
+
 ### Kết nối VNPT Track 1
 
 Màn hình **Hệ sinh thái VNPT** hiển thị cấu hình trên máy chủ. Số ngày còn lại chỉ xuất hiện khi xác định được mốc thời gian. Nút kiểm tra có thể dùng hạn mức TTS, eKYC và dịch vụ tệp SmartReader. Với STT, SmartBot và vnFace, nút này chỉ đọc cấu hình.

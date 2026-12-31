@@ -61,16 +61,16 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
       dueAt = (last?.created || now) + 60 * 60000
       nextAction =
         openPrio !== undefined && openPrio <= 1
-          ? 'Đã báo người thân (hồ sơ theo dõi sát)'
+          ? 'Kiểm tra thông báo người thân và lịch gọi lại'
           : 'Gọi nhắc lần 3 sau 60 phút + gửi SMS'
       state = 'retry'
     } else if (streak === 3) {
       dueAt = (last?.created || now) + 12 * 3600000
-      nextAction = 'Đã nhắn người thân · Chờ gọi lại ngày thứ 2'
+      nextAction = 'Chờ gọi lại sau 12 giờ · Kiểm tra nhật ký thông báo'
       state = 'escalating'
     } else if (streak >= 4) {
       dueAt = now
-      nextAction = 'Đã chuyển ca cho điều dưỡng / trạm y tế'
+      nextAction = 'Đã đủ 4 lần nhỡ · Kiểm tra ca trước khi gọi tiếp'
       state = 'case_opened'
     } else if (med?.lowBeforeVisit) {
       dueAt = Math.min(dueAt, now + 2 * 3600000)
@@ -90,6 +90,7 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
       missedStreak: streak,
       lowMed: Boolean(med?.lowBeforeVisit),
       estimatedPillsLeft: med?.estimatedLeft ?? null,
+      lastCallId: last?.id ?? null,
       lastCallAt: last?.created || null,
       lastPhase: last?.phase || null,
       dueAt,
@@ -105,8 +106,9 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
 
   const closeCount = items.filter((x) => x.followTier === 'close').length
   const stableCount = items.length - closeCount
-  const manualHoursWeek = Number(((items.length * 2 * 6) / 60).toFixed(1))
-  const careloopHoursWeek = Number(((items.length * 2 * 0.15 * 8) / 60).toFixed(1))
+  const weeklyCalls = closeCount * 2 + stableCount
+  const manualHoursWeek = Number(((weeklyCalls * 6) / 60).toFixed(1))
+  const careloopHoursWeek = Number(((weeklyCalls * 0.15 * 8) / 60).toFixed(1))
   const monthlyVarCostVnd = closeCount * 70200 + stableCount * 22950
 
   return {
@@ -117,9 +119,10 @@ export function buildScheduleView(people, calls, cases, now = Date.now()) {
       retryQueueCount: items.filter((x) => x.state === 'retry' || x.state === 'escalating').length,
       lowMedCount: items.filter((x) => x.lowMed).length,
       extendedDeviceCount: items.filter((x) => x.mode === 'extended').length,
+      weeklyCalls,
       manualHoursWeek,
       careloopHoursWeek,
-      hoursSavedPct: 80,
+      hoursSavedPct: weeklyCalls ? 80 : 0,
       monthlyVarCostVnd,
     },
     items,

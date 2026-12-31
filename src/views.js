@@ -11,7 +11,7 @@ import { PROFILES_60 } from '../datasets/profiles-60.js'
 import { normalize } from './dialogue.js'
 import { analyzeReadings, estimateMedication } from './cusum.js'
 import { buildSummary, verifySummary } from './summary.js'
-import { buildScheduleView } from './clinical/scheduler.js'
+import { scheduleReader } from './clinical/schedule-reader.js'
 
 export function createViews(db) {
   const one = (sql, ...args) => db.prepare(sql).get(...args)
@@ -170,128 +170,6 @@ export function createViews(db) {
       missedStreak,
       cases: personCases,
       total: count('cases WHERE person=?', id),
-    }
-  }
-
-  function schedule(index = 0, personId = null) {
-    // One indexed latest record and the full unanswered streak per patient.
-    const args = personId ? [personId] : []
-    const allPeople = all(
-      'SELECT id,name,pseudoId,condition,protocol,mode,followTier,dispensed,elapsedDays,med,daily,days FROM people ' +
-        (personId ? 'WHERE id=?' : '') +
-        ' ORDER BY id',
-      ...args,
-    )
-    const recentCalls = all(
-      `SELECT c.id,c.person,c.created,c.phase,c.parent,
-     (SELECT count(*) FROM calls m WHERE m.person=c.person AND m.phase='missed' AND m.id>COALESCE(
-     (SELECT max(a.id) FROM calls a WHERE a.person=c.person AND a.phase NOT IN ('missed','verify','ended')),0)) AS streak
-     FROM people p JOIN calls c ON c.id=(SELECT max(id) FROM calls WHERE person=p.id) ${personId ? 'WHERE p.id=?' : ''}`,
-      ...args,
-    )
-    const openCases = all(
-      "SELECT id,person,issue,priority,status,quote,created FROM cases WHERE status!='closed' " +
-        (personId ? 'AND person=?' : '') +
-        ' ORDER BY priority ASC, id DESC',
-      ...args,
-    )
-    const openCaseByPerson = new Map()
-    for (const oc of openCases) {
-      if (!openCaseByPerson.has(oc.person)) openCaseByPerson.set(oc.person, oc)
-    }
-    const callStatsRows = all(
-      `SELECT person,
-        count(*) AS totalCalls,
-        sum(CASE WHEN phase NOT IN ('missed','failed') THEN 1 ELSE 0 END) AS answeredCalls,
-        sum(CASE WHEN phase IN ('missed','failed') THEN 1 ELSE 0 END) AS missedTotal,
-        max(CASE WHEN phase IN ('verify','ask','clarify','follow','count','callback') THEN id ELSE NULL END) AS activeCallId
-       FROM calls ${personId ? 'WHERE person=?' : ''} GROUP BY person`,
-      ...args,
-    )
-    const callStatsByPerson = new Map(callStatsRows.map((r) => [r.person, r]))
-    const peopleById = new Map(allPeople.map((p) => [p.id, p]))
-    const recentCallList = all(
-      `SELECT id,person,created,phase,parent,turns FROM calls ${personId ? 'WHERE person=?' : ''} ORDER BY id DESC LIMIT 360`,
-      ...args,
-    )
-    const callsByPerson = new Map()
-    for (const cl of recentCallList) {
-      let arr = callsByPerson.get(cl.person)
-      if (!arr) {
-        arr = []
-        callsByPerson.set(cl.person, arr)
-      }
-      if (arr.length < 5) arr.push(cl)
-    }
-    const casesByCallId = new Map(
-      all(
-        `SELECT id,callId,issue,priority,status FROM cases WHERE callId IS NOT NULL ${personId ? 'AND person=?' : ''}`,
-        ...args,
-      ).map((r) => [r.callId, r]),
-    )
-
-    const result = buildScheduleView(allPeople, recentCalls, openCases)
-    const enrichedAll = result.items.map((it) => {
-      const st = callStatsByPerson.get(it.personId) || {
-        totalCalls: 0,
-        answeredCalls: 0,
-        missedTotal: 0,
-        activeCallId: null,
-      }
-      const oc = openCaseByPerson.get(it.personId) || null
-      const pCalls = callsByPerson.get(it.personId) || []
-      const recentSummary = summarizeDailyCalls(pCalls, casesByCallId, peopleById.get(it.personId))
-      return {
-        ...it,
-        totalCalls: Number(st.totalCalls) || 0,
-        answeredCalls: Number(st.answeredCalls) || 0,
-        missedTotal: Number(st.missedTotal) || 0,
-        activeCallId: st.activeCallId || null,
-        openCase: oc
-          ? {
-              id: oc.id,
-              issue: oc.issue,
-              priority: oc.priority,
-              status: oc.status,
-              quote: oc.quote,
-            }
-          : null,
-        recentCalls: recentSummary,
-      }
-    })
-
-    const activeNow = enrichedAll.filter((x) => x.activeCallId)
-    const waitingHuman = enrichedAll
-      .filter((x) => x.openCase)
-      .sort((a, b) => a.openCase.priority - b.openCase.priority)
-    const missed = enrichedAll.filter((x) => x.missedStreak > 0 || x.lastPhase === 'missed')
-    const needToCall = enrichedAll.filter(
-      (x) =>
-        !x.activeCallId &&
-        !x.openCase &&
-        x.missedStreak === 0 &&
-        (x.state === 'due_soon' || x.totalCalls === 0),
-    )
-    const completed = enrichedAll.filter(
-      (x) => !x.activeCallId && !x.openCase && x.missedStreak === 0 && x.answeredCalls > 0,
-    )
-
-    const total = enrichedAll.length
-    const current = Math.min(Math.max(1, parseInt(index) || 1), Math.max(1, Math.ceil(total / 30)))
-    const pagedItems = index ? enrichedAll.slice((current - 1) * 30, current * 30) : enrichedAll
-    return {
-      ...result,
-      items: pagedItems,
-      callBuckets: {
-        activeNow: { count: activeNow.length, items: activeNow },
-        waitingHuman: { count: waitingHuman.length, items: waitingHuman },
-        needToCall: { count: needToCall.length, items: needToCall },
-        missed: { count: missed.length, items: missed },
-        completed: { count: completed.length, items: completed },
-      },
-      total,
-      current,
-      notifications: all('SELECT * FROM notifications ORDER BY id DESC LIMIT 25'),
     }
   }
 
@@ -577,12 +455,11 @@ export function createViews(db) {
     }
   }
   return {
-    scheduledPerson: (id) => schedule(0, id).items[0],
+    ...scheduleReader(db, all, revision),
     state,
     revision,
     timeline,
     profile,
-    schedule,
     governance,
     vault,
     vnptOverview,

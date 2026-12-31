@@ -26,7 +26,7 @@ import {
   resolveVoiceSpeed,
 } from './src/voice.js'
 import { decodeBase64Image } from './src/vnpt/ekyc.js'
-import { chat } from './src/assistant.js'
+import { chat, smartBotRoutes, urgentIntent } from './src/assistant.js'
 import { screen, greeting, callback } from './src/dialogue.js'
 import { assess, redact } from './src/safety.js'
 
@@ -62,8 +62,20 @@ const voice = voiceClient(env),
 const { tokens, authorize, secure, localDemo, login } = access(env)
 const ocr = limiter(1)
 const vnptWork = limiter(3)
+const campaignPlans = new Map()
+const campaignWork = limiter(2)
+async function campaignMode() {
+  if (!jobs) {
+    if (vnpt.config.vnCallbot) throw fault(503, 'Chế độ gọi thật cần hàng đợi Redis.')
+    return false
+  }
+  const worker = await jobs.workerInfo()
+  if (!worker) throw fault(503, 'Tiến trình xử lý lịch gọi chưa sẵn sàng.')
+  return worker.vnCallbot === true
+}
 const reviews = new Map()
 setInterval(() => {
+  for (const [id, plan] of campaignPlans) if (plan.expires <= Date.now()) campaignPlans.delete(id)
   for (const [id, r] of reviews) if (r.expires < Date.now()) reviews.delete(id)
 }, 30000).unref()
 const samples = new Map()
@@ -175,7 +187,7 @@ async function processTurn(id, data) {
   const res = await mutate(
     'respond',
     [id, text, version, signal, decision, wav],
-    signal === 'urgent',
+    signal === 'urgent' || urgentIntent(decision?.intent),
   )
   if (wav) samples.delete(data.recording)
   if (res.priority === 0) emergencyVault.promoteUrgent(id, res.caseId)
@@ -184,7 +196,7 @@ async function processTurn(id, data) {
     tokens.closeCallSession(id)
   }
   const turnMeta = {
-    urgent: signal === 'urgent',
+    urgent: res.priority === 0 || signal === 'urgent',
     interruptedDraft: data.interruptedDraft === true,
     ...(Number.isFinite(data.firstSoundMs) ? { firstSoundMs: Number(data.firstSoundMs) } : {}),
   }
@@ -441,7 +453,19 @@ const server = http.createServer(async (req, res) => {
       }
       if (url === '/api/schedule') {
         authorize(req, 'schedule:manage')
-        return send(200, await read('schedule', [params.index || 1]), '/api/schedule')
+        return send(
+          200,
+          await read('schedule', [
+            params.index || 1,
+            {
+              mode: params.mode === 'by-status' ? 'by-status' : 'by-patient',
+              bucket: params.bucket,
+              q: params.q,
+              personId: params.personId,
+            },
+          ]),
+          '/api/schedule',
+        )
       }
       if (url === '/api/governance') {
         authorize(req, 'records:clinical')
@@ -472,6 +496,7 @@ const server = http.createServer(async (req, res) => {
           ekyc: readiness.ekyc,
           smartBot: {
             ...readiness.smartBot,
+            routes: smartBotRoutes,
             routed: jobs
               ? !!worker?.smartBot && !worker?.genAi
               : vnpt.config.smartBot && !vnpt.config.genAi,
@@ -1013,24 +1038,123 @@ const server = http.createServer(async (req, res) => {
         return send(200, { mode, syncedProfiles, receiptId: refId }, '/api/vnpt/his/pull')
       }
 
-      if (url === '/api/vnpt/vncallbot/dispatch') {
-        authorize(req, 'schedule:manage')
-        const sched = await read('schedule', [])
-        const gov = await read('governance', [])
-        const items = sched.items.filter((i) => i.state !== 'case_opened')
-        const brand = gov.roster?.voiceBrandname
-        if (vnpt.config.vnCallbot && !jobs) throw fault(503, 'Chế độ gọi thật cần hàng đợi Redis.')
-        const dispatched = jobs
-          ? await jobs.enqueue(items, brand)
-          : await vnpt.dispatchVnCallbotCampaign(items, brand)
-        await mutate('recordVnptEvent', [
-          'VNPT vnCallbot',
-          'dispatch_campaign',
-          dispatched.campaignId,
-          dispatched.mode,
-          `Chiến dịch ${dispatched.campaignId} · ${dispatched.mode} · ${items.length} hồ sơ.`,
+      if (url === '/api/vnpt/vncallbot/preview') {
+        const actor = authorize(req, 'schedule:manage')
+        const ids = data.personIds
+        if (
+          !Array.isArray(ids) ||
+          !ids.length ||
+          ids.length > 30 ||
+          new Set(ids).size !== ids.length ||
+          ids.some((id) => !Number.isSafeInteger(id) || id < 1)
+        )
+          throw fault(422, 'Chọn từ 1 đến 30 hồ sơ khác nhau.')
+        const [live, rows, gov] = await Promise.all([
+          campaignMode(),
+          read('campaignPeople', [ids]),
+          read('governance', []),
         ])
-        return send(200, dispatched, '/api/vnpt/vncallbot')
+        const planId = randomUUID(),
+          expires = Date.now() + 120000
+        const brand = gov.roster?.voiceBrandname || vnpt.config.voiceBrandname
+        const approved = rows.filter((it) => it.eligible)
+        if (approved.length) {
+          if (campaignPlans.size >= 128) throw fault(429, 'Quá nhiều lịch chờ xác nhận.')
+          campaignPlans.set(planId, {
+            owner: actor.jti,
+            brand,
+            live,
+            expires,
+            items: approved.map(
+              ({ personId, lastCallId, dueAt, state, cadenceLabel, nextAction }) => ({
+                personId,
+                lastCallId,
+                dueAt,
+                state,
+                cadenceLabel,
+                nextAction,
+              }),
+            ),
+          })
+        }
+        return send(
+          200,
+          {
+            planId: approved.length ? planId : null,
+            brand,
+            live,
+            expires,
+            excluded: ids.length - approved.length,
+            items: approved.map(({ personId, name, dueAt, nextAction }) => ({
+              personId,
+              name,
+              dueAt,
+              nextAction,
+            })),
+          },
+          url,
+        )
+      }
+
+      if (url === '/api/vnpt/vncallbot/dispatch') {
+        const actor = authorize(req, 'schedule:manage')
+        const output = await campaignWork.run(async () => {
+          const live = await campaignMode()
+          const gov = await read('governance', [])
+          const brand = gov.roster?.voiceBrandname || vnpt.config.voiceBrandname
+          let items
+          if (data.planId) {
+            const plan = campaignPlans.get(data.planId)
+            if (
+              !plan ||
+              plan.owner !== actor.jti ||
+              plan.expires <= Date.now() ||
+              data.confirmed !== true
+            )
+              throw fault(409, 'Phiếu đã hết hạn hoặc chưa được xác nhận. Vui lòng xem lại lịch.')
+            campaignPlans.delete(data.planId)
+            if (plan.live !== live || plan.brand !== brand)
+              throw fault(409, 'Cấu hình gọi đã thay đổi. Vui lòng xem lại lịch.')
+            const fresh = await read('campaignPeople', [plan.items.map((it) => it.personId)])
+            const byId = new Map(fresh.map((it) => [it.personId, it]))
+            items = plan.items.map((prev) => {
+              const it = byId.get(prev.personId)
+              if (
+                !it?.eligible ||
+                it.lastCallId !== prev.lastCallId ||
+                it.state !== prev.state ||
+                it.cadenceLabel !== prev.cadenceLabel ||
+                it.nextAction !== prev.nextAction
+              )
+                throw fault(409, 'Danh sách đã thay đổi. Vui lòng xem lại trước khi xếp lịch.')
+              return { ...it, dueAt: prev.dueAt }
+            })
+          } else {
+            // Compatibility for older local demos only. Never infer authorization to place live calls.
+            if (live || Object.keys(data).length)
+              throw fault(422, 'Cần xem trước và xác nhận lịch gọi.')
+            items = (await read('campaignPeople', [null])).filter((it) => it.eligible)
+          }
+          const dispatched = jobs
+            ? await jobs.enqueue(items, brand, live)
+            : await vnpt.dispatchVnCallbotCampaign(items, brand)
+          await mutate('recordVnptEvent', [
+            'VNPT vnCallbot',
+            'dispatch_campaign',
+            dispatched.campaignId,
+            dispatched.mode,
+            'Chiến dịch ' +
+              dispatched.campaignId +
+              ' · ' +
+              (live ? 'Hàng đợi thật' : 'Mô phỏng') +
+              ' · ' +
+              items.length +
+              ' hồ sơ.',
+          ])
+          const { batch, ...receipt } = dispatched
+          return receipt
+        })
+        return send(200, output, url)
       }
 
       if (url === '/api/governance') {

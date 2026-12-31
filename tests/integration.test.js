@@ -223,7 +223,7 @@ test('Điện thoại nhận cuộc gọi của hồ sơ ngoài trang đầu dù
   t.after(() => s.db.close())
   const v = createViews(s.db)
   const call = s.start(57)
-  for (let i = 0; i < 21; i++) s.start(1)
+  for (let i = 0; i < 21; i++) s.start(i + 1)
   const phone = v.state({ page: 'phone', person: '57' })
   assert.equal(phone.calls[0].id, call.id)
   assert.equal(phone.people.length, 60)

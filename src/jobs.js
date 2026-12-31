@@ -69,9 +69,11 @@ export function jobsClient(env) {
       const [signal, decision] = await bounded(job.waitUntilFinished(events, 3800), 4000)
       return [signal, decision ? { ...decision, queued: true } : null]
     },
-    async enqueue(items, brand) {
+    async enqueue(items, brand, live = false) {
       const worker = await workerInfo()
       if (!worker) throw fault(503, 'Tiến trình xử lý lịch gọi chưa sẵn sàng.')
+      if (worker.vnCallbot !== live)
+        throw fault(409, 'Chế độ gọi đã thay đổi. Vui lòng xem lại lịch.')
       const campaignId = 'VNCB-' + crypto.randomUUID()
       const now = Date.now()
       // Schedule only references, re-read state before dispatch. No transcript or contact in campaign jobs.
@@ -83,6 +85,10 @@ export function jobsClient(env) {
               data: {
                 personId: it.personId,
                 last: it.lastCallAt,
+                dueAt: it.dueAt,
+                lastCallId: it.lastCallId,
+                state: it.state,
+                cadence: it.cadenceLabel,
                 brand,
                 campaignId,
                 live: worker.vnCallbot,
@@ -143,8 +149,19 @@ export async function work(env, db) {
       const { personId, last, brand, campaignId } = job.data
       if (job.data.live !== vnpt.config.vnCallbot) return 'configuration_changed'
       const item = await db.read('scheduledPerson', [personId])
-      if (!item || item.lastCallAt !== last || item.state === 'case_opened') return 'obsolete'
-      const result = await vnpt.dispatchVnCallbotCampaign([item], brand, 'VNCB-' + job.id)
+      if (
+        !item?.eligible ||
+        item.lastCallAt !== last ||
+        (job.data.lastCallId !== undefined && item.lastCallId !== job.data.lastCallId) ||
+        (job.data.state && job.data.state !== item.state) ||
+        (job.data.cadence && job.data.cadence !== item.cadenceLabel)
+      )
+        return 'obsolete'
+      const result = await vnpt.dispatchVnCallbotCampaign(
+        [{ ...item, dueAt: job.data.dueAt ?? item.dueAt }],
+        brand,
+        'VNCB-' + job.id,
+      )
       await db.write('recordVnptEvent', [
         'VNPT vnCallbot',
         'dispatch_call',

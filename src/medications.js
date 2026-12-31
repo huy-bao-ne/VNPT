@@ -171,9 +171,12 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
     const joined = normalize(userQuotes.join(' '))
     const linkedCase = casesByCallId.get(call.id) || null
 
-    let mood = 'stable'
-    let moodLabel = 'Khỏe · Ổn định'
-    let headline = 'Bác trả lời ổn định, chưa ghi nhận dấu hiệu bất thường'
+    let mood = 'unknown'
+    let moodLabel = 'Chưa đủ thông tin'
+    let headline = 'Chưa có xác nhận về tình trạng người nghe'
+    const inProgress = ['verify', 'ask', 'clarify', 'follow', 'count', 'callback'].includes(
+      call.phase,
+    )
 
     if (call.phase === 'missed') {
       mood = 'missed'
@@ -189,6 +192,9 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
       headline = linkedCase?.issue
         ? `Cảnh báo khẩn: ${linkedCase.issue}`
         : 'Bác có dấu hiệu nguy kịch cần bác sĩ/115 can thiệp ngay'
+    } else if (inProgress) {
+      moodLabel = 'Đang gọi'
+      headline = 'Cuộc gọi đang diễn ra, chưa có kết quả cuối cùng.'
     } else if (linkedCase || TIRED_RE.test(joined) || call.phase === 'pending') {
       mood = 'tired'
       moodLabel = 'Mệt · Cần theo dõi'
@@ -206,10 +212,10 @@ export function summarizeDailyCalls(calls = [], casesByCallId = new Map(), perso
     }
 
     const parts = []
-    if (mood === 'missed') {
-      parts.push(
-        `Ngày này hệ thống gọi nhưng chưa kết nối được với bác ${person?.name ? person.name.split(' ').at(-1) : ''}. Lịch gọi nhắc S1 tự động lên lượt gọi lại theo 4 bậc.`,
-      )
+    if (mood === 'missed' || mood === 'unknown') {
+      parts.push(headline)
+      if (!inProgress && mood === 'unknown' && userQuotes.length)
+        parts.push('Lời kể: “' + userQuotes[0].slice(0, 180) + '”')
     } else if (userQuotes.length) {
       const sampleQuote = userQuotes.slice(0, 2).join(' — ')
       if (mood === 'urgent') {
@@ -290,6 +296,7 @@ export function buildAiAssessment({
   const tiredCalls = callHistory.filter((c) => c.mood === 'tired').length
   const stableCalls = callHistory.filter((c) => c.mood === 'stable').length
   const missedCalls = callHistory.filter((c) => c.mood === 'missed').length
+  const unknownCalls = callHistory.filter((c) => c.mood === 'unknown').length
 
   let level = 'monitor'
   let levelLabel = 'Theo dõi lâm sàng'
@@ -393,6 +400,12 @@ export function buildAiAssessment({
     suspectedSign = 'Người bệnh có thắc mắc liên quan điều chỉnh liều / chẩn đoán (vượt phạm vi AI)'
     reasoning.push('AI đã từ chối đổi liều theo khóa an toàn A2 và chuyển sang bác sĩ phụ trách.')
     doctorCheck = 'Bác sĩ gọi trao đổi trực tiếp để giải đáp và điều chỉnh đơn nếu cần.'
+  } else if (!stableCalls) {
+    level = 'monitor'
+    levelLabel = 'Chưa đủ thông tin'
+    suspectedSign = 'Chưa có xác nhận về tình trạng hiện tại qua cuộc gọi.'
+    reasoning.push('Chưa đủ dữ liệu để nhận định tình trạng ổn định.')
+    doctorCheck = 'Đối chiếu cuộc gọi gốc và xác minh lại thông tin.'
   } else {
     level = 'monitor'
     levelLabel = 'Ổn định / Hỗ trợ hành chính'
@@ -404,7 +417,7 @@ export function buildAiAssessment({
   // Bổ sung tổng hợp dọc nhiều lượt gọi
   const trendNote =
     totalCalls > 0
-      ? `Tổng hợp ${totalCalls} lượt gọi gần đây: ${urgentCalls} lượt khẩn, ${tiredCalls} lượt có triệu chứng/mệt, ${stableCalls} lượt ổn định${missedCalls ? `, ${missedCalls} lượt chưa bắt máy` : ''}.`
+      ? `Tổng hợp ${totalCalls} lượt gọi gần đây: ${urgentCalls} lượt khẩn, ${tiredCalls} lượt có triệu chứng/mệt, ${stableCalls} lượt ổn định${missedCalls ? `, ${missedCalls} lượt chưa kết nối hoặc xác minh` : ''}${unknownCalls ? `, ${unknownCalls} lượt chưa có kết luận` : ''}.`
       : 'Đây là lượt ghi nhận đầu tiên trên hồ sơ theo dõi này.'
 
   if (vitals?.latest && !reasoning.some((r) => r.includes('Huyết áp gần nhất'))) {

@@ -1,3 +1,4 @@
+import { urgentIntent } from './assistant.js'
 import { normalize, parsePillCount, screen } from './dialogue.js'
 import { parseBloodPressure } from './cusum.js'
 
@@ -35,7 +36,14 @@ export function buildSummary(call, caseItem = null) {
     const pills = parsePillCount(normalize(t.text))
     const risk = screen(t.text)
 
-    if (t.text === '5' || risk === 'urgent' || t.signal === 'urgent') {
+    if (nextBot?.decision?.source === 'vnpt_smartbot' && urgentIntent(nextBot.decision.intent)) {
+      lines.push({
+        category: 'Cảnh báo khẩn · SmartBot',
+        summary: 'Người trực cần xác minh khẩn theo nhãn ' + nextBot.decision.intent,
+        turn,
+        quote: t.text,
+      })
+    } else if (t.text === '5' || risk === 'urgent' || t.signal === 'urgent') {
       lines.push({
         category: 'Cảnh báo khẩn (S2/A3)',
         summary:
@@ -153,7 +161,9 @@ export function verifySummary(call, lines) {
     }
     const quoteRisk = screen(row.quote)
     if (
-      (quoteRisk === 'urgent' || row.quote === '5') &&
+      (quoteRisk === 'urgent' ||
+        row.quote === '5' ||
+        urgentIntent(call.turns[row.turn]?.decision?.intent)) &&
       /binh thuong|van khoe|khong co dau hieu|on dinh/.test(sumNorm)
     ) {
       errors.push(`Dòng ${idx + 1}: Bỏ sót hoặc đảo ngược dấu hiệu khẩn trong câu gốc.`)

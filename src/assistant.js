@@ -75,6 +75,26 @@ export function backgroundCheck(call, person, text) {
   return null
 }
 
+// Names from the team's SmartBot console. Keep the local training corpus separate.
+export const smartBotRoutes = Object.freeze({
+  emergency: 'Mở ca khẩn mô phỏng để người trực xác minh',
+  unresponsive: 'Chuyển khẩn cho người trực xác minh tình trạng không đáp ứng',
+  worsening: 'Chuyển điều dưỡng kiểm tra diễn biến xấu',
+  headache: 'Ghi nhận đau đầu để điều dưỡng kiểm tra',
+  health_advice: 'Chuyển yêu cầu tư vấn cho nhân viên y tế',
+  missed_call: 'Ghi yêu cầu gọi lại, không tăng số lần nhỡ',
+  stable: 'Hỏi còn cần hỗ trợ, không tự đóng ca',
+  xin_chao: 'Chào và hỏi nhu cầu',
+  fallback: 'Hỏi lại một lần rồi chuyển người trực',
+  repeat: 'Nhắc lại câu hỏi',
+  identity: 'Giới thiệu trợ lý và mục đích gọi',
+  appointment: 'Chuyển yêu cầu lịch tái khám',
+  medicine: 'Hỏi số lượng thuốc còn lại',
+  human: 'Ghi yêu cầu gặp nhân viên',
+  dose: 'Từ chối tư vấn liều và chuyển chuyên môn',
+  symptom: 'Hỏi thời điểm và diễn biến triệu chứng',
+})
+export const urgentIntent = (intent) => intent === 'emergency' || intent === 'unresponsive'
 const botIntents = new Map([
   ['nhac_lai', 'repeat'],
   ['danh_tinh', 'identity'],
@@ -110,7 +130,7 @@ export async function chat(
       })
       const key = normalize(result.intent || '').replace(/[ -]+/g, '_')
       const intent = botIntents.get(key) ?? key
-      if (labels.includes(intent) && intent !== 'unknown')
+      if (Object.hasOwn(smartBotRoutes, intent))
         return { ...local, intent, source: 'vnpt_smartbot' }
     } catch {
       if (!model) return { ...local, source: 'fallback' }
@@ -190,7 +210,20 @@ export function dialogueBranch(c, p, text, base, decision) {
       reply: 'Cháu đã ghi lại diễn biến để điều dưỡng kiểm tra và gọi lại cho bác ạ.',
     }
   }
-  if (c.phase !== 'ask' || base.issue !== 'Cần kiểm tra lời kể') return base
+  if (c.phase !== 'ask' || base.priority === 0) return base
+  if (urgentIntent(decision?.intent)) {
+    return {
+      phase: 'case',
+      priority: 0,
+      issue:
+        decision.intent === 'unresponsive'
+          ? 'Cần xác minh khẩn · Không đáp ứng'
+          : 'Cần xác minh khẩn · SmartBot',
+      detail: 'SmartBot gắn nhãn ' + decision.intent + '. Người trực cần đối chiếu lời kể gốc.',
+      reply: 'Đã mở ca khẩn mô phỏng cho người trực. Không có cuộc gọi thật nào được thực hiện.',
+    }
+  }
+  if (base.issue !== 'Cần kiểm tra lời kể') return base
   const ask = (reply) => ({ phase: 'ask', reply })
   const line = normalize(text)
   let intent = decision?.intent
@@ -199,6 +232,33 @@ export function dialogueBranch(c, p, text, base, decision) {
   }
   if (!intent) return base
   switch (intent) {
+    case 'worsening':
+      return { ...base, issue: 'Người nghe báo tình trạng xấu đi', priority: 1 }
+    case 'headache':
+      return { ...base, issue: 'Cần kiểm tra lời kể về đau đầu', priority: 1 }
+    case 'health_advice':
+      return {
+        ...base,
+        issue: 'Yêu cầu tư vấn sức khỏe',
+        reply:
+          'Cháu sẽ chuyển câu hỏi cho nhân viên y tế. Cháu không thể chẩn đoán hay chỉ định điều trị ạ.',
+      }
+    case 'missed_call':
+      return {
+        ...base,
+        issue: 'Đề nghị liên hệ lại sau cuộc gọi nhỡ',
+        reply: 'Cháu đã ghi nhận để nhân viên kiểm tra lịch sử gọi và liên hệ lại ạ.',
+      }
+    case 'stable':
+      if (decision.note) return base
+      return c.turns.at(-1)?.decision?.intent === 'stable'
+        ? base
+        : ask('Cảm ơn bác đã chia sẻ. Bác còn điều gì cần phòng khám hỗ trợ không ạ?')
+    case 'xin_chao':
+      return ask('Cháu chào bác. Hôm nay bác cần phòng khám hỗ trợ gì ạ?')
+    case 'fallback':
+      if (c.turns.at(-1)?.decision?.intent === 'fallback') return base
+      return ask('Cháu chưa nghe rõ ý bác. Bác nói lại giúp cháu hoặc yêu cầu gặp điều dưỡng nhé.')
     case 'identity':
       return ask(
         'Cháu là trợ lý AI CareLoop của phòng khám, gọi để hỏi thăm bác sau khám. Bác cần hỗ trợ gì ạ?',

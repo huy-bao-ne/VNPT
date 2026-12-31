@@ -5,8 +5,9 @@ let lastReport = null
 let session,
   recording,
   schedulePage = 1,
-  scheduleMode = 'by-status',
+  scheduleMode = 'by-patient',
   scheduleBucket = '',
+  scheduleQuery = '',
   schedulePersonId = null
 import { recordVoice, playVoice } from './voice-client.js'
 import {
@@ -146,7 +147,16 @@ async function go(next, tab = 'open', id, range = 'all') {
   period = range
   clearTimeout(searchTimer)
   stopAudio()
-  schedulePage = 1
+  if (!(
+    page === 'patient-profile' &&
+    targetPage === 'schedule' &&
+    profileView.returnTo === 'schedule'
+  )) {
+    schedulePage = 1
+    scheduleQuery = ''
+    scheduleBucket = ''
+    schedulePersonId = null
+  }
   page = targetPage
   filter = tab
   level = 'all'
@@ -565,6 +575,7 @@ function render() {
               mode: scheduleMode,
               bucket: scheduleBucket,
               personId: schedulePersonId,
+              query: scheduleQuery,
             })
           : page === 'vault'
             ? renderVaultPage(subViewData, viewHelpers)
@@ -1433,7 +1444,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
-          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot · ' + esc(t.decision.intent) : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span></div>`,
       )
       .join('')}</div>
     ${
@@ -1631,7 +1642,16 @@ function voiceInfo() {
       : 'Giọng đọc dùng trình duyệt và có thể cần mạng.')
   )
 }
+function editingSchedule() {
+  const input = $('#schedule-query')
+  return (
+    page === 'schedule' &&
+    input &&
+    (document.activeElement === input || input.value !== scheduleQuery)
+  )
+}
 async function refresh(partial = false) {
+  if (partial && editingSchedule()) return
   if (
     partial &&
     page === 'vnpt' &&
@@ -1647,13 +1667,32 @@ async function refresh(partial = false) {
     ),
   ]
   if (['schedule', 'vault', 'governance', 'vnpt', 'datasets', 'benchmark'].includes(page)) {
-    jobs.push(api(page === 'schedule' ? page + '?index=' + schedulePage : page))
+    jobs.push(
+      api(
+        page === 'schedule'
+          ? 'schedule?' +
+              new URLSearchParams({
+                index: schedulePage,
+                mode: scheduleMode,
+                bucket: scheduleBucket,
+                personId: schedulePersonId || '',
+                q: scheduleQuery,
+              })
+          : page,
+      ),
+    )
   } else if (page === 'patient-profile' && profileView.id) {
     jobs.push(api('people/' + profileView.id + '?offset=' + (profileView.offset || 0)))
   }
   const [result, sub] = await Promise.all(jobs)
   if (ticket !== seq) return
+  if (partial && editingSchedule()) return
   data = result
+  if (page === 'schedule' && sub) {
+    schedulePage = sub.current
+    scheduleBucket = sub.bucket || ''
+    schedulePersonId = sub.pickedId
+  }
   if (sub) subViewData = page === 'benchmark' ? { ...sub, report: lastReport } : sub
   index = data.current
   if (
@@ -1667,8 +1706,12 @@ async function refresh(partial = false) {
       'benchmark',
       'patient-profile',
     ].includes(page)
-  )
-    return render()
+  ) {
+    const listTop = page === 'schedule' && partial ? $('.queue .table-wrap')?.scrollTop : 0
+    render()
+    if (listTop && $('.queue .table-wrap')) $('.queue .table-wrap').scrollTop = listTop
+    return
+  }
   chrome()
   if (page === 'home' && $('#home-metrics')) $('#home-metrics').outerHTML = metrics()
   rows()
@@ -1870,22 +1913,28 @@ async function run(action, id) {
       )
       break
     }
+    case 'sched-find':
+    case 'sched-clear':
     case 'sched-mode':
-      scheduleMode = id
-      render()
-      break
     case 'sched-bucket':
-      scheduleBucket = id
-      render()
-      break
-    case 'sched-pick':
-      schedulePersonId = n
-      render()
-      break
     case 'schedulePage':
-      schedulePage = n
+    case 'sched-pick': {
+      const previousTop = $('.queue .table-wrap')?.scrollTop || 0
+      if (action === 'sched-find' || action === 'sched-clear') {
+        scheduleQuery = action === 'sched-clear' ? '' : $('#schedule-query').value.trim()
+        scheduleBucket = ''
+      }
+      if (action === 'sched-mode') scheduleMode = id
+      if (action === 'sched-bucket') scheduleBucket = id
+      if (action !== 'sched-pick') schedulePage = action === 'schedulePage' ? n : 1
+      schedulePersonId = action === 'sched-pick' ? n : null
       await refresh()
+      if (action === 'sched-pick' && $('.queue .table-wrap'))
+        $('.queue .table-wrap').scrollTop = previousTop
+      if (action === 'sched-pick' && innerWidth <= 980)
+        $('.schedule-details')?.scrollIntoView({ block: 'start' })
       break
+    }
     case 'logout':
       await api('logout', {})
       location.reload()
@@ -2069,7 +2118,8 @@ async function run(action, id) {
         box.hidden = false
         box.innerHTML = `<b>VNPT SmartBot (${out.ms} ms)</b>
           <div>Câu sau khi che G3: <code>${esc(out.redactedText)}</code></div>
-          <div>Ý định: ${esc(out.intent || 'Chưa xác định')}</div><div>Phản hồi: <b>${esc(out.reply)}</b></div>`
+          <div>Ý định: ${esc(out.intent || 'Chưa xác định')}</div>
+          <div>Nhánh dự kiến: ${esc(Object.hasOwn(subViewData?.setup?.smartBot?.routes || {}, out.intent) ? subViewData.setup.smartBot.routes[out.intent] : 'Giữ luồng xử lý an toàn hiện tại')}</div><div>Phản hồi: <b>${esc(out.reply)}</b></div>`
       }
       toast(`VNPT SmartBot đã phản hồi (${out.ms} ms)`)
       break
@@ -2095,7 +2145,27 @@ async function run(action, id) {
       break
     }
     case 'vncallbot': {
-      const out = await api('vnpt/vncallbot/dispatch', {})
+      if (page !== 'schedule') return go('schedule')
+      if ($('#schedule-query')?.value.trim() !== scheduleQuery)
+        return toast('Bấm Tìm để áp dụng bộ lọc trước khi xem lịch.')
+      const rows = subViewData.items || []
+      if (!rows.length) return toast('Trang này chưa có hồ sơ.')
+      const plan = await api('vnpt/vncallbot/preview', { personIds: rows.map((it) => it.personId) })
+      modal(
+        'Xem trước lịch gọi',
+        `<div class="schedule-review">
+        <span class="pill ${plan.live ? 'p0' : 'p2'}">${plan.live ? 'Gọi thật qua VNPT' : 'Mô phỏng · Không gọi điện thật'}</span>
+        <p><b>${plan.items.length} / ${rows.length} hồ sơ trên trang này</b> · ${esc(plan.brand)}</p>
+        ${plan.excluded ? '<p class="hint">Đã loại ' + plan.excluded + ' hồ sơ đang gọi, có ca mở, chưa xác minh, đã đủ lượt nhắc hoặc không còn trong danh sách.</p>' : ''}
+        <div class="audit-list">${plan.items.map((it) => `<div class="audit-item"><div class="between"><b>${esc(it.name)} · ${pid(it.personId)}</b><small>${it.dueAt <= Date.now() ? 'Đến hạn' : when(it.dueAt)}</small></div><small>${esc(it.nextAction)}</small></div>`).join('')}</div>
+        ${plan.planId ? '<p class="hint">Phiếu dùng một lần trong 2 phút. Các lượt chưa tới hạn sẽ chờ theo lịch.</p>' : ''}
+        <div class="actions">${btn('dismiss', 'Quay lại', '', 'btn')}${plan.planId ? btn('confirm-campaign', plan.live ? 'Xác nhận xếp lịch gọi thật' : 'Xác nhận mô phỏng', 'PhoneForwarded', 'btn primary', plan.planId) : ''}</div></div>`,
+      )
+      break
+    }
+    case 'confirm-campaign': {
+      const out = await api('vnpt/vncallbot/dispatch', { planId: id, confirmed: true })
+      dialog.close()
       await refresh()
       toast(
         out.mode === 'scheduled'
@@ -2508,6 +2578,7 @@ document.addEventListener('click', (e) => {
 document.addEventListener('submit', (e) => {
   e.preventDefault()
   if (['login', 'dataset-search'].includes(e.target.id)) return
+  if (e.target.id === 'schedule-search') return dispatch('sched-find', '')
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')
     return dispatch('confirm-dispatch115', e.target.dataset.id)

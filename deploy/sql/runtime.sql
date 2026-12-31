@@ -98,6 +98,8 @@ CREATE TABLE IF NOT EXISTS calls(
     CREATE INDEX IF NOT EXISTS cases_taken ON cases(taken);
     CREATE INDEX IF NOT EXISTS calls_created ON calls(created);
     CREATE INDEX IF NOT EXISTS calls_person ON calls(person,id DESC);
+    CREATE INDEX IF NOT EXISTS schedule_active ON calls(person,id DESC)
+      WHERE phase IN ('verify','ask','clarify','follow','count','callback');
     CREATE INDEX IF NOT EXISTS last_answer ON calls(person,id DESC) WHERE phase NOT IN ('missed','verify','ended');
     CREATE INDEX IF NOT EXISTS missed_index ON calls(person,id DESC) WHERE phase='missed';
     CREATE INDEX IF NOT EXISTS clip_case ON d3_clips(caseId);

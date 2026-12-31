@@ -334,6 +334,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE INDEX IF NOT EXISTS cases_taken ON cases(taken);
     CREATE INDEX IF NOT EXISTS calls_created ON calls(created);
     CREATE INDEX IF NOT EXISTS calls_person ON calls(person,id DESC);
+    CREATE INDEX IF NOT EXISTS schedule_active ON calls(person,id DESC)
+      WHERE phase IN ('verify','ask','clarify','follow','count','callback');
     CREATE INDEX IF NOT EXISTS last_answer ON calls(person,id DESC) WHERE phase NOT IN ('missed','verify','ended');
     CREATE INDEX IF NOT EXISTS missed_index ON calls(person,id DESC) WHERE phase='missed';
     CREATE INDEX IF NOT EXISTS clip_case ON d3_clips(caseId);
@@ -745,6 +747,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       }
       const p = profile(person)
       expect(Number.isInteger(person) && !!p)
+      const ongoing = one(
+        "SELECT id FROM calls WHERE person=? AND phase IN ('verify','ask','clarify','follow','count','callback') ORDER BY id DESC LIMIT 1",
+        person,
+      )
+      expect(!ongoing, 'Hồ sơ đang có cuộc gọi. Mở cuộc gọi đang diễn ra để tiếp tục.', 409)
       const now = clock()
       const id = insertCall(person, now, 'verify', [msg('bot', greeting)], parent)
       if (parent) event(parent, now, 'call', 'Bắt đầu gọi lại xác nhận #' + id)

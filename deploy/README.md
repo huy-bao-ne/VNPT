@@ -15,10 +15,16 @@ Trang **Hệ sinh thái VNPT** cho biết đã có tệp khóa vnFace trên máy
 - Điền riêng Token ID, Token Key và Access Token cho STT và TTS trong `.env`. Dùng `VNPT_STT_MODE=track1` để gửi WAV qua multipart. Cấu hình cũ không đặt biến này hoặc đặt `v3` dùng WAV nhị phân khi chạy Node. Docker mặc định chọn Track 1. Quyền tóm tắt cần được VNPT cấp cho khóa STT.
 - Lấy ba khóa SmartBot trên [Portal Hackathon](https://hackathon.vnptai.io/round-2) và Bot ID trong **Cài đặt chung → Thông tin bot** ở [SmartBot](https://console-smartbot.vnpt.vn/). Điền `VNPT_SMARTBOT_BOT_ID` và ba trường khóa riêng. Không dùng mật khẩu Portal làm khóa. GenAI riêng chỉ dùng khi có URL và bộ khóa dành cho dịch vụ đó.
 - Có thể dùng `node deploy/import-portal.js` cho ba trường STT hoặc thêm `--bot-id` để nhập Bot ID. Mở địa chỉ cục bộ được in ra trong vòng 5 phút. Chỉ dùng khi đã có tệp `.env` và các trường đích đều trống. Khởi động lại các tiến trình để nhận cấu hình.
-- Khi chuẩn bị kịch bản cho bot riêng tư, giữ tên 7 ý định trong [bộ câu mẫu](../datasets/smartbot-intents.json). Các nhãn gồm `repeat`, `identity`, `appointment`, `medicine`, `human`, `dose` và `symptom`. Tệp này là dữ liệu nguồn của CareLoop, chưa tải lên VNPT. Bot trống có thể không trả về nhãn.
+- Bản cục bộ có [49 câu thuộc 7 ý định](../datasets/smartbot-intents.json). Cổng quản trị của đội ngày 31/12/2026 hiển thị 16 ý định, 344 câu mẫu, gồm cả hai ý định mặc định. Không nhập lại bộ cũ để đồng bộ. CareLoop nhận đủ 16 nhãn ở bước hỏi thăm. Bảng ánh xạ nằm trong `src/assistant.js` và có thể xem trong Hệ sinh thái VNPT → SmartBot. Việc hiển thị số câu chưa cho biết độ chính xác.
 - SmartReader dùng dịch vụ tệp và OCR của IDG cho ảnh mẫu. `VNPT_SMARTREADER_URL` chỉ dành cho bộ chuyển đổi văn bản tùy chỉnh. Ảnh tự chọn đi qua Tesseract tại máy chủ CareLoop.
 - Các tính năng đã bật có thể phát sinh yêu cầu thật khi sử dụng giao diện. Chỉ dùng dữ liệu giả lập. Chế độ chọn vai không mật khẩu chỉ dành cho SQLite trên máy cá nhân. Bật đăng nhập trước khi dùng chung.
 - Tài liệu BTC cung cấp cho [STT](https://docs.google.com/document/d/1gUSF0RtTaJj_sJ8Gnoj1eVIeFQRWeUgO/edit), [tóm tắt](https://docs.google.com/document/d/1tPeuOFiDvCfS18GVEs5kX3M7qBaP3zPC/edit), [SmartBot](https://docs.google.com/document/d/1HV0otxYNTRmHgn0jBH5UKSKN7c0LbvwD/edit) và [SmartReader](https://docs.google.com/document/d/1IJtYgaMFJTHODsOJdUeUD4STI8vHFvA5/edit).
+
+### Điều phối cuộc gọi
+
+Hai luồng đọc dùng chỉ mục theo người và lưu tạm danh sách điều phối trong tối đa 2,5 giây, làm mới khi phiên bản dữ liệu thay đổi. Khi phải dựng lại danh sách, hệ thống vẫn đọc thông tin lịch của toàn bộ người bệnh. Việc đếm lịch sử chi tiết chỉ áp dụng cho trang hiện tại. Phiếu xem trước lưu trong bộ nhớ của từng máy chủ, tối đa 128 phiếu. Nếu chạy nhiều máy chủ cần giữ cùng phiên tới cùng máy hoặc chuyển phiếu sang kho dùng chung. Khởi động lại máy chủ sẽ làm hết hiệu lực phiếu.
+
+Khi xác nhận, máy chủ đọc lại những hồ sơ trên phiếu. Tiến trình gọi kiểm tra lại trạng thái trước khi chuyển lịch đến nhà cung cấp. Dữ liệu trong Redis chỉ chứa mã tham chiếu và thông tin điều phối. API cũ gửi đối tượng rỗng vẫn mô phỏng toàn bộ danh sách đủ điều kiện khi không bật tổng đài thật.
 
 ## Cụm Windows x64
 

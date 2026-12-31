@@ -287,8 +287,18 @@ paths:
     get:
       summary: Lịch gọi định kỳ S1, hàng đợi gọi nhắc và nhật ký thông báo S6
       security: [{ bearerAuth: ['schedule:manage'] }]
+      parameters:
+        - {name: index, in: query, schema: {type: integer, minimum: 1, default: 1}}
+        - {name: mode, in: query, schema: {type: string, enum: [by-status, by-patient], default: by-patient}}
+        - {name: bucket, in: query, schema: {type: string, enum: [activeNow, waitingHuman, needToCall, missed, completed]}}
+        - {name: personId, in: query, schema: {type: integer, minimum: 1}}
+        - {name: q, in: query, schema: {type: string, maxLength: 80}}
       responses:
-        '200': { description: Lịch gọi trên 60 hồ sơ }
+        '200':
+          description: >
+            Tối đa 30 hồ sơ. Chế độ by-status trả các hàng tại callBuckets[bucket].items,
+            by-patient trả items và tối đa 5 cuộc gọi của pickedId. matched đếm kết quả tìm kiếm,
+            total đếm hồ sơ trong danh sách đang xem, summary tính trên toàn bộ hồ sơ.
 
   /api/governance:
     get:
@@ -334,7 +344,15 @@ paths:
                       tts: {$ref: '#/components/schemas/VoiceSetup'}
                       smartReader: {$ref: '#/components/schemas/VoiceSetup'}
                       ekyc: {$ref: '#/components/schemas/VoiceSetup'}
-                      smartBot: {$ref: '#/components/schemas/VoiceSetup'}
+                      smartBot:
+                        allOf:
+                          - {$ref: '#/components/schemas/VoiceSetup'}
+                          - type: object
+                            properties:
+                              routes:
+                                type: object
+                                description: Các nhãn SmartBot và hướng xử lý do CareLoop hỗ trợ
+                                additionalProperties: {type: string}
 
                       genAi: {$ref: '#/components/schemas/VoiceSetup'}
 
@@ -540,12 +558,52 @@ paths:
       responses:
         '200': { description: Mã biên nhận đồng bộ VNPT HIS }
 
+  /api/vnpt/vncallbot/preview:
+    post:
+      summary: Lập phiếu xem trước cho trang hiện tại, chưa xếp lịch
+      security: [{ bearerAuth: ['schedule:manage'] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [personIds]
+              properties:
+                personIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 30
+                  uniqueItems: true
+                  items: {type: integer, minimum: 1}
+      responses:
+        '200': {description: Phiếu gồm planId dùng một lần trong 120 giây hoặc null nếu không có hồ sơ đủ điều kiện. Trả kèm live và danh sách items cùng số hồ sơ excluded.}
+        '422': {description: Danh sách không hợp lệ}
+        '503': {description: Hàng đợi chưa sẵn sàng}
+
   /api/vnpt/vncallbot/dispatch:
     post:
       summary: Đẩy chiến dịch gọi định kỳ S1 kèm VNPT Voice Brandname sang VNPT vnCallbot
       security: [{ bearerAuth: ['schedule:manage'] }]
+      requestBody:
+        required: true
+        description: Phiếu phải thuộc phiên đăng nhập hiện tại. Đối tượng rỗng chỉ hỗ trợ mô phỏng cũ trên toàn danh sách.
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - type: object
+                  required: [planId, confirmed]
+                  properties:
+                    planId: {type: string, format: uuid}
+                    confirmed: {type: boolean, const: true}
+                - {type: object, maxProperties: 0}
       responses:
-        '200': { description: Mã chiến dịch và số lượt gọi đã xếp hàng }
+        '200': {description: Biên nhận chuyển lịch. Chưa xác nhận kết quả cuộc gọi.}
+        '409': {description: Phiếu hết hiệu lực hoặc hồ sơ đã thay đổi}
+        '422': {description: Thiếu phiếu xác nhận}
+        '429': {description: Hệ thống đang bận}
+        '503': {description: Hàng đợi chưa sẵn sàng}
 
   /metrics:
     get:
