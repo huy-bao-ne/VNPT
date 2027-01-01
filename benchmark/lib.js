@@ -36,6 +36,16 @@ export function freshSamples() {
   const { heard } = data('fresh-192-heard.json')
   return [...rows, ...rows.map((r) => ({ ...r, set: 'fresh_stt', answer: heard[r.id] || '' }))]
 }
+// Bộ câu khẩn giai đoạn 16.4, khóa trước khi sửa luật. Một nửa là câu khẩn, còn lại là câu dễ báo nhầm.
+export const LOCKED = {
+  urgent: 'Câu khẩn 16.4, câu chữ',
+  urgent_stt: 'Câu khẩn 16.4, qua VNPT Speech to Text',
+}
+export function lockedSamples() {
+  const rows = data('urgent-150.json').map(({ id, question, text, expect, region }) => ({ set: 'urgent', id, question, answer: text, intent: expect, region })) // prettier-ignore
+  const { heard } = data('urgent-150-heard.json')
+  return [...rows, ...rows.map((r) => ({ ...r, set: 'urgent_stt', answer: heard[r.id] || '' }))]
+}
 // SmartBot trong cuộc gọi nhận câu đã chuẩn hóa, nên các câu bị đổi phải được đo riêng.
 export const CLEAN = '_clean'
 export const cleanSamples = (rows) =>
@@ -49,7 +59,7 @@ export const cleanSamples = (rows) =>
     .filter((r) => r.answer !== r.raw)
     .map(({ raw, ...r }) => r)
 export const botSamples = () => {
-  const rows = [...samples(), ...freshSamples()]
+  const rows = [...samples(), ...freshSamples(), ...lockedSamples()]
   return [...rows, ...cleanSamples(rows)]
 }
 

@@ -26,8 +26,9 @@ flowchart LR
 - **Mô hình chỉ chọn ý định trong danh sách đã duyệt.** Nhãn lạ, câu trả lời tự do hay đề nghị về thuốc đều bị bỏ. Mô hình thêm được cảnh báo, không gỡ được cảnh báo của luật.
 - **SmartBot chỉ được hỏi khi bộ luật chưa hiểu**, và đứng trước GenAI. Không có GenAI thì cuộc gọi vẫn chạy đủ. SmartBot không có nhãn thì A2 hỏi lại người bệnh một lần, lời kể vẫn được báo bác sĩ ngay.
 - **Nhãn SmartBot chưa phải lời người bệnh.** “Đồng ý”, “không có”, “đỡ hơn” phải được người bệnh xác nhận. Câu hỏi về dấu hiệu khẩn không bao giờ dùng nhãn này. Luật nằm ở `botAnswer` trong [answers.js](../clinical/answers.js).
-- **Nhãn phải có căn cứ trong lời nói.** [bot-labels.js](../clinical/bot-labels.js) so nhãn với lời vừa nói và câu vừa hỏi, không khớp thì hỏi lại. Nhãn khẩn mặc định được tin. Chỉ khi lời nói là chuyện thường ngày mới hỏi thẳng “Bác đang cần giúp khẩn cấp ngay lúc này, đúng không ạ?”.
+- **Nhãn phải có căn cứ trong lời nói.** [bot-labels.js](../clinical/bot-labels.js) so nhãn với lời vừa nói và câu vừa hỏi, không khớp thì hỏi lại. Lời nói rõ là chuyện thường ngày mà bị gắn nhãn khẩn thì chưa mở ca, chỉ hỏi thẳng “Bác đang cần giúp khẩn cấp ngay lúc này, đúng không ạ?”.
 - **Dấu hiệu khẩn được xét hai lần**, trên câu gốc và câu đã [chuẩn hóa](../clinical/speech-normalizer.js), rồi lấy mức nặng hơn.
+- **Lời nghe nghi là khẩn, hoặc chỉ SmartBot cho là khẩn,** thì mở ca ưu tiên cho bác sĩ trước, hỏi lại sau. Người bệnh xác nhận hoặc im lặng thì nâng lên khẩn. Trả lời “không” thì ca vẫn còn để bác sĩ xem.
 - **Một Agent lỗi không dừng cuộc gọi.** Riêng A10 mở ca thì không được im lặng bỏ qua: ghi ca lỗi thì cả lượt bị hủy và trang gọi nhận thông báo lỗi.
 - **Vết không chứa dữ liệu người bệnh.** `report` chỉ trả về câu soạn sẵn và con số. Không đưa lời nói, tên, thuốc, số đo, mã cuộc gọi hay mã người bệnh vào đây.
 - **PhoBERT và XLM-R không phải Agent.** Chúng chạy sau khi người bệnh đã nhận câu trả lời.

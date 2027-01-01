@@ -1127,7 +1127,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           }
       }
       // Đã nhận ra triệu chứng hay việc cụ thể thì báo bác sĩ luôn, không hỏi lại.
-      if (!factsIn(text, p).length && !symptomsIn(text).length) next = askAgain(c, next) || next
+      if (!factsIn(text, p).length && !symptomsIn(text).length)
+        next = askAgain(c, next, decision?.source === 'speech_check') || next
       // Không đọc được cách xưng hô đã chọn thì dùng cách mặc định, không được làm hỏng lượt khẩn.
       const chosen = guarded('đọc cách xưng hô', () => memory.addressChoice(p.id))
       const address = addressOf(p, now, chosen || '')
@@ -1206,7 +1207,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
           ...Object.fromEntries(
-            ['asked', 'about', 'again', 'choice', 'waiting', 'check', 'followed']
+            ['asked', 'about', 'again', 'choice', 'waiting', 'check', 'followed', 'probe']
               .filter((k) => next[k])
               .map((k) => [k, next[k]]),
           ),

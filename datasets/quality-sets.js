@@ -10,9 +10,20 @@ export const SETS = {
   },
   field: { name: 'Bộ thực địa', independent: true, rows: load('field-300.json') },
   fresh: {
+    // Đã mở ra để sửa luật ở giai đoạn 16.4. Bộ độc lập thay thế là urgent.
     name: 'Bộ câu mới giai đoạn 16.3',
-    independent: true,
+    independent: false,
     rows: load('fresh-192.json'),
+  },
+  urgent: {
+    name: 'Bộ câu khẩn khóa',
+    independent: true,
+    rows: load('urgent-150.json'),
+  },
+  urgentDev: {
+    name: 'Bộ câu tìm lỗi khẩn',
+    independent: false,
+    rows: load('urgent-dev.json'),
   },
   improve: { name: 'Bộ cải thiện', independent: false, rows: load('improve-500.json') },
   old: { name: 'Bộ 300 câu cũ', independent: false, rows: load('voice-300.json') },

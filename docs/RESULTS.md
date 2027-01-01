@@ -31,7 +31,7 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 
 ## Đọc kết quả đúng phạm vi
 
-- **Dữ liệu huấn luyện** · [Bộ cục bộ](../datasets/smartbot-intents.json) gồm 49 câu thuộc 7 ý định. [Bản xuất SmartBot](../datasets/smartbot-console.json) gồm 344 câu thuộc 16 ý định. Console hiện có 554 câu thuộc 23 ý định, bản xuất mới chưa được nhập vào kho. Không dùng bộ nhỏ để ghi đè cấu hình trên console.
+- **Dữ liệu huấn luyện** · [Bộ cục bộ](../datasets/smartbot-intents.json) gồm 49 câu thuộc 7 ý định. [Bản xuất SmartBot](../datasets/smartbot-console.json) gồm 344 câu thuộc 16 ý định. Từ giai đoạn 16.4, console có 1.754 câu thuộc 23 ý định: [554 câu cũ](../datasets/smartbot-console-23.json) và [1.200 câu mới](../datasets/smartbot-train.json). Không dùng bộ nhỏ để ghi đè cấu hình trên console.
 - **Nhận diện ý định** · Trong lần đo ghi tại [báo cáo đối chiếu](../CARELOOP-REVIEW.md), 12/16 câu chính trả đúng nhãn. Bốn câu thiếu nhãn được ghi riêng. Đây là kết quả trên bộ câu thử nhỏ, chưa đủ để suy rộng cho cuộc gọi thực tế.
 - **Độ trễ cuộc gọi với VNPT thật** · Đo ngày 01/01/2027 trên một máy, bốn cuộc gọi cùng lúc, 20 lượt nói, trong khi bác sĩ tạo 9 báo cáo. Người nói là giọng đọc VNPT. Cột cuối là lần đo trước khi tối ưu, chỉ có 5 lượt và dùng bộ câu khác, nên chỉ để tham khảo.
 
@@ -80,11 +80,11 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
   | Miền Nam              |      95% |      78,8% | **80,3%** |
   | Nhầm “có” với “không” |        0 |          4 |     **1** |
   | Sót câu khẩn          |        0 |       2/60 |  **0/60** |
-  | Báo khẩn nhầm         |        0 |      4/240 | **4/240** |
+  | Báo khẩn nhầm         |        0 |      4/240 | **3/240** |
 
-  Bốn câu thực địa bị lộ câu sai đã được chuyển sang bộ cải thiện và thay bằng câu mới, nên hai cột không cùng hẳn một bộ câu. Ở giai đoạn 16.3 thêm bốn câu TD-016, TD-150, TD-216, TD-278 được mở ra để sửa. Các câu còn lại không được dùng để sửa luật. Trên [192 câu mới](../benchmark/README.md#mục-tiêu-giai-đoạn-163), máy còn sót 6/36 câu khẩn qua Speech to Text. Phần lớn lỗi còn lại do Speech to Text. **Chưa đủ cơ sở dùng với người bệnh thật.**
+  Bốn câu thực địa bị lộ câu sai đã được chuyển sang bộ cải thiện và thay bằng câu mới, nên hai cột không cùng hẳn một bộ câu. Ở giai đoạn 16.3 thêm bốn câu TD-016, TD-150, TD-216, TD-278 được mở ra để sửa. Các câu còn lại không được dùng để sửa luật. Trên [192 câu mới](../benchmark/README.md#mục-tiêu-giai-đoạn-163), máy còn sót 6/36 câu khẩn qua Speech to Text. Giai đoạn 16.4 sửa tiếp và đo trên [150 câu khóa khác](../benchmark/README.md#mục-tiêu-giai-đoạn-164): mở ca khẩn ngay cho 88/90 câu khẩn dạng chữ và 72/90 qua Speech to Text. Những câu còn lại mở ca ưu tiên, đa số được hỏi lại ngay. Không câu nào thiếu ca. Phần lớn lỗi còn lại do Speech to Text. **Chưa đủ cơ sở dùng với người bệnh thật.**
 
-- **Mô hình phân loại ý định** · Đang chạy đối chiếu, chưa quyết định câu trả lời nào. Trên 330 câu kiểm tra mới, bộ luật đúng 47,3%, TF-IDF 85,8%, XLM-RoBERTa 90,6% và PhoBERT 91,5%. Điểm này có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Cả ba mô hình vẫn nhầm “có” với “không” nên chưa thay được bộ luật. Cách chạy, dữ liệu và kết quả đầy đủ ở [ml/README.md](../ml/README.md).
+- **Mô hình phân loại ý định** · Đang chạy đối chiếu, chưa quyết định câu trả lời nào. Trên 330 câu kiểm tra mới, bộ luật đúng 47,6%, TF-IDF 85,8%, XLM-RoBERTa 90,6% và PhoBERT 91,5%. Điểm này có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Cả ba mô hình vẫn nhầm “có” với “không” nên chưa thay được bộ luật. Cách chạy, dữ liệu và kết quả đầy đủ ở [ml/README.md](../ml/README.md).
 
 - **Shadow Mode với trọng số thật** · Trên CPU laptop, 200 câu từ tập dò: PhoBERT trung vị 62 ms, P95 89 ms; XLM-R trung vị 61 ms, P95 94 ms; cả hai cộng đường truyền P95 195 ms. Chữ gõ, không tính giọng nói: máy chủ trả lời sau 6 ms ở trung vị dù bật hay tắt mô hình, P95 là 18 ms khi bật và 15 ms khi tắt, 32 lượt mỗi bên. Cùng lời nói cho cùng câu trả lời. Tắt AI Service giữa cuộc gọi, câu “Tự nhiên đau ngực quá” vẫn mở ca khẩn. Đây là lời nói mẫu trên một máy, chưa phải tải thật.
 

@@ -22,14 +22,29 @@
 | [voice-plan-200.json](voice-plan-200.json)               |    200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ.                                                                      |
 | [voice-test-300.json](voice-test-300.json)               |    300 | Bộ kiểm tra độc lập thứ nhất, 100 câu mỗi miền. Mới chấm bằng giọng máy.                                                                                                                                                    |
 | [field-300.json](field-300.json)                         |    300 | Bộ thực địa, 30 người, mỗi người 10 câu. Đây là bộ cần thu bằng giọng người thật. Chưa có bản ghi nào.                                                                                                                      |
-| [fresh-192.json](fresh-192.json)                         |    192 | Bộ câu mới giai đoạn 16.3, khóa trước khi sửa mã, không dùng để huấn luyện. [Lời VNPT nghe được](fresh-192-heard.json) từ giọng máy và tiếng ồn giả lập.                                                                    |
+| [fresh-192.json](fresh-192.json)                         |    192 | Bộ câu mới giai đoạn 16.3, khóa trước khi sửa mã. Đã mở ra để sửa luật ở giai đoạn 16.4 nên không còn độc lập. Không dùng để huấn luyện. [Lời VNPT nghe được](fresh-192-heard.json) từ giọng máy và tiếng ồn giả lập.       |
+| [urgent-150.json](urgent-150.json)                       |    150 | Bộ khóa giai đoạn 16.4, 90 câu khẩn và 60 câu dễ báo nhầm. Chỉ xem tổng số, không mở câu sai. Kèm [lời VNPT nghe được](urgent-150-heard.json).                                                                              |
+| [urgent-dev.json](urgent-dev.json)                       |    265 | Câu dùng để tìm và sửa lỗi luật khẩn. Không phải bộ đánh giá.                                                                                                                                                               |
+| [smartbot-train.json](smartbot-train.json)               |  1.200 | Câu huấn luyện SmartBot giai đoạn 16.4, chín nhóm, ba miền.                                                                                                                                                                 |
 | [improve-500.json](improve-500.json)                     |    734 | Bộ cải thiện. Câu dùng để sửa luật nghe hiểu, ưu tiên miền Trung. Không dùng làm điểm đánh giá.                                                                                                                             |
 | [voice-300.json](voice-300.json)                         |    300 | Bộ 300 câu cũ. Đã dùng để sửa luật nên nay thuộc nhóm cải thiện.                                                                                                                                                            |
 | [short-answers.json](short-answers.json)                 |    432 | Lời đáp ngắn đã gắn nhãn, dùng để viết và giữ bộ luật. Người viết luật cũng viết câu nên không phải bộ đánh giá độc lập.                                                                                                    |
 
 Hai tệp âm thanh do VNPT Text to Speech đọc, không phải giọng người thật. [voice-check.wav](voice-check.wav) là câu mẫu để kiểm tra kết nối. [voice-lead.wav](voice-lead.wav) là câu dẫn “Dạ cháu ơi, bác trả lời là” ghép trước lời đáp ngắn, vì VNPT Speech to Text hay trả rỗng hoặc nghe nhầm khi chỉ có một vài tiếng.
 
-Tổng cộng 2.735 mục mẫu và 510 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
+Trước giai đoạn 16.4 có 2.735 mục mẫu và 510 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
+
+## Câu huấn luyện SmartBot
+
+1. [smartbot-train-cores.js](smartbot-train-cores.js) giữ câu gốc viết tay và chỉ tiêu từng ý định. Chỉ dùng ý định đã có trên SmartBot, không tạo ý định mới.
+2. `node --env-file=.env datasets/hear-smartbot-train.js` cho VNPT đọc rồi nghe lại, để lấy lỗi nghe thật.
+3. `node datasets/smartbot-train.js` ghép đủ 1.200 câu, loại câu giống bộ đánh giá, kiểm tra trùng và xung đột ý định. Có xung đột thì lệnh báo lỗi.
+4. `python datasets/export-smartbot-train.py` xuất chín tệp Excel vào [smartbot-import](smartbot-import/), mỗi nhóm một tệp, để import lần lượt.
+5. Huấn luyện xong, chạy `npm run benchmark:smartbot -- --fresh` rồi `npm run benchmark:compare`.
+
+Nguồn câu gồm câu viết tay, lời VNPT nghe được và biến thể ngập ngừng, câu dài, câu nhiều ý. Biến thể được ghép theo mẫu nên không thay được lời người thật. Trùng và xung đột được đối chiếu với [bản xuất từ console](smartbot-console-23.json) ngay trước khi import: 23 ý định, 554 câu. 554 câu này không trùng y hệt câu nào trong các bộ đánh giá.
+
+Console cộng thêm câu mới vào ý định sẵn có, không ghi đè. [Bản sao lưu](smartbot-backup/truoc-16.4.xlsx) cùng mẫu import, dùng khi cần quay lại. Import lại bản này không tự gỡ 1.200 câu mới, phải xóa câu cũ trên console trước.
 
 ## Thu giọng
 

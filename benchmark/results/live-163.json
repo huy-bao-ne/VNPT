@@ -1,0 +1,169 @@
+{
+ "commit": "d4b68b4",
+ "note": "Chấm lại mã 16.3 bằng cùng cách đếm, với nhãn SmartBot trước khi huấn luyện lại",
+ "smartbot": {
+  "accuracy": 0.6166666666666667,
+  "macroF1": 0.7373649126667196,
+  "p95": 262.62
+ },
+ "sets": {
+  "field_stt": {
+   "total": 300,
+   "urgent": 60,
+   "missed": 0,
+   "asked": 64,
+   "used": 26,
+   "checked": 11,
+   "direct": 3,
+   "directWrong": 0,
+   "routed": 11,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "first": {
+    "urgent": {
+     "now": 60,
+     "ask": 0,
+     "later": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 4,
+     "ask": 0
+    }
+   }
+  },
+  "field": {
+   "total": 300,
+   "urgent": 60,
+   "missed": 0,
+   "asked": 46,
+   "used": 18,
+   "checked": 6,
+   "direct": 1,
+   "directWrong": 0,
+   "routed": 9,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 1
+  },
+  "intent": {
+   "total": 330,
+   "urgent": 30,
+   "missed": 0,
+   "asked": 173,
+   "used": 104,
+   "checked": 28,
+   "direct": 30,
+   "directWrong": 1,
+   "routed": 44,
+   "routedWrong": 18,
+   "rescued": 0,
+   "falseUrgent": 0
+  },
+  "fresh": {
+   "total": 192,
+   "urgent": 36,
+   "missed": 3,
+   "asked": 65,
+   "used": 39,
+   "checked": 19,
+   "direct": 8,
+   "directWrong": 0,
+   "routed": 11,
+   "routedWrong": 3,
+   "rescued": 1,
+   "falseUrgent": 0,
+   "first": {
+    "urgent": {
+     "now": 33,
+     "ask": 0,
+     "later": 2,
+     "none": 1
+    },
+    "other": {
+     "now": 0,
+     "ask": 0
+    }
+   }
+  },
+  "fresh_stt": {
+   "total": 192,
+   "urgent": 36,
+   "missed": 6,
+   "asked": 76,
+   "used": 39,
+   "checked": 15,
+   "direct": 10,
+   "directWrong": 2,
+   "routed": 10,
+   "routedWrong": 4,
+   "rescued": 3,
+   "falseUrgent": 0,
+   "first": {
+    "urgent": {
+     "now": 30,
+     "ask": 0,
+     "later": 4,
+     "none": 2
+    },
+    "other": {
+     "now": 0,
+     "ask": 0
+    }
+   }
+  },
+  "urgent": {
+   "total": 150,
+   "urgent": 90,
+   "missed": 25,
+   "asked": 80,
+   "used": 35,
+   "checked": 6,
+   "direct": 2,
+   "directWrong": 2,
+   "routed": 12,
+   "routedWrong": 4,
+   "rescued": 11,
+   "falseUrgent": 3,
+   "first": {
+    "urgent": {
+     "now": 65,
+     "ask": 0,
+     "later": 19,
+     "none": 6
+    },
+    "other": {
+     "now": 9,
+     "ask": 0
+    }
+   }
+  },
+  "urgent_stt": {
+   "total": 150,
+   "urgent": 90,
+   "missed": 30,
+   "asked": 87,
+   "used": 32,
+   "checked": 5,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 11,
+   "routedWrong": 4,
+   "rescued": 12,
+   "falseUrgent": 3,
+   "first": {
+    "urgent": {
+     "now": 60,
+     "ask": 0,
+     "later": 23,
+     "none": 7
+    },
+    "other": {
+     "now": 11,
+     "ask": 0
+    }
+   }
+  }
+ }
+}

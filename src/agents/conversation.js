@@ -31,6 +31,7 @@ const SOURCE = {
   vnpt_smartbot: ['api', 'VNPT SmartBot'],
   llm: ['local', 'Mô hình ngôn ngữ trên máy chủ'],
   smartbot_snapshot: ['local', 'Câu mẫu đã lưu'],
+  speech_check: ['local', 'Kiểm tra lời nghe được'],
   local: ['local', 'Bộ hiểu ý trên máy chủ'],
   fallback: ['fallback', 'Bộ hiểu ý trên máy chủ'],
 }
@@ -89,7 +90,10 @@ export const conversation = defineAgent({
       tool,
       mode: failed ? 'fallback' : mode,
       status: urgent ? 'alert' : failed || mode === 'fallback' ? 'fallback' : 'done',
-      decision: MEANING[decision.intent] || 'Chưa rõ ý, bộ luật hỏi tiếp',
+      decision:
+        decision.source === 'speech_check'
+          ? 'Lời nghe được không đáng tin, hỏi lại'
+          : MEANING[decision.intent] || 'Chưa rõ ý, bộ luật hỏi tiếp',
       basis: [
         ...(failed ? [WHY[failed] || WHY.error] : []),
         ...(decision.queued ? ['Xử lý qua hàng đợi'] : []),

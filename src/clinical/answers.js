@@ -378,6 +378,8 @@ export function botAnswer(call, decision, text) {
   const kind = questionKind(call)
   const medicine = kind === 'medicine' || /uống thuốc/.test(last.asked || last.text || '')
   const intent = fitLabel(guess, text, medicine)
+  // Có dấu vết nặng: bỏ nhãn, để bộ luật báo bác sĩ rồi hỏi lại.
+  if (intent === 'unknown') return null
   if (intent === 'unclear') return asked ? null : make('unclear')
   // Câu hỏi lý do và chỉ dẫn của bác sĩ cần nguyên văn, không thu về “có” hay “không”.
   if (['reason', 'instruction'].includes(kind) && !['pause', 'unsure'].includes(intent)) return null
@@ -455,6 +457,7 @@ const WHERE_NOW = 'Dạ, cháu ghi nhận là bác chưa thấy đỡ. Bác th�
 const NO_RUSH = 'Dạ không sao ạ.'
 const NUMBERS = 'Dạ, bác đọc giúp cháu cả hai số trên máy đo ạ.'
 const NOT_GOT = 'Cháu chưa hiểu rõ ý bác, bác nói lại giúp cháu nhé.'
+const HEARD_BADLY = 'Cháu nghe chưa rõ, bác nói lại giúp cháu nhé.'
 const WAIT = 'Dạ, bác cứ từ từ ạ. Cháu chờ bác.'
 const UNCLEAR = 'Cháu nghe chưa rõ.'
 const ANY = 'Ý bác là có hay là không ạ?'
@@ -478,6 +481,7 @@ export const ANSWER_LINES = [
   NO_RUSH,
   NUMBERS,
   NOT_GOT,
+  HEARD_BADLY,
   HELP_NOW,
   ...Object.values(CHOICES),
   ...Object.values(CHECKS).flatMap((x) => Object.values(x)),
@@ -497,7 +501,7 @@ const keepAsking = (call, reply, extra = {}) => {
     reply,
     recall: reply,
     ...Object.fromEntries(
-      ['plan', 'memory', 'topic', 'protocol', 'suggestions']
+      ['plan', 'memory', 'topic', 'protocol', 'suggestions', 'probe']
         .filter((k) => last[k] !== undefined)
         .map((k) => [k, last[k]]),
     ),
@@ -510,13 +514,17 @@ const keepAsking = (call, reply, extra = {}) => {
 }
 // Bộ luật và SmartBot đều chưa hiểu: hỏi lại người bệnh đúng một lần. Lời kể vẫn được báo cho
 // bác sĩ ngay, nên người bệnh tắt máy giữa chừng cũng không mất.
-export function askAgain(call, next) {
+export function askAgain(call, next, garbled = false) {
   const last = call.turns.at(-1)
   if (call.phase !== 'ask' || next.phase !== 'case' || next.priority !== 1) return null
   if (next.issue !== 'Cần kiểm tra lời kể' || next.reported) return null
   if (last.choice || last.check || last.plan?.tries) return null
   const recall = askedPart(last.asked || last.text)
-  return keepAsking(call, `${NOT_GOT} ${recall}`, { recall, choice: true, report: next })
+  return keepAsking(call, garbled ? HEARD_BADLY : `${NOT_GOT} ${recall}`, {
+    recall,
+    choice: true,
+    report: next,
+  })
 }
 
 // Những lời đáp không trả lời câu hỏi: xin chờ, xin nhắc lại, hoặc nghe chưa rõ có hay không.

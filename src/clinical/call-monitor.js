@@ -88,6 +88,7 @@ export function callMonitor(db) {
     const c = call.phase === 'case' && caseOf(call.id)
     return c && c.priority === 0 && c.status !== 'closed' ? c : null
   }
+  const probing = (call) => call.phase === 'clarify' && Boolean(call.turns.at(-1)?.probe)
   // Ca nặng nhất đang mở của người này, vì mất liên lạc khi còn ca mở là chuyện đáng lo hơn.
   const worstCase = (person) =>
     one(
@@ -250,12 +251,23 @@ export function callMonitor(db) {
     return one('SELECT * FROM cases WHERE id=?', id)
   }
 
+  // Vừa hỏi người bệnh có đang cần giúp khẩn không mà không ai trả lời: nâng ca lên khẩn.
+  function unanswered(call, now) {
+    const open = probing(call) && caseOf(call.id)
+    if (!open || open.status === 'closed') return null
+    if (open.priority !== 0)
+      cases.raise(open, now, 'Mất phản hồi ngay sau khi hỏi có cần giúp khẩn cấp không.', {
+        callId: call.id,
+      })
+    return one('SELECT * FROM cases WHERE id=?', open.id)
+  }
+
   function interrupted(w, call, reason, now) {
     const held = heldCase(call)
     if (!held && !active.includes(call.phase)) return
     const cause = reason === 'silence' && micBroken(w.mic) ? 'mic' : reason
     const words = w.words || lastWords(call.turns)
-    let found = held || unconfirmed(call, now) || worstCase(call.person)
+    let found = held || unanswered(call, now) || unconfirmed(call, now) || worstCase(call.person)
     // Đang hỏi dở triệu chứng thì cần bác sĩ xem, không chỉ gọi lại.
     if (!found && call.phase === 'follow') {
       const { id } = cases.report({
@@ -329,6 +341,7 @@ export function callMonitor(db) {
       caseId: caseOf(id)?.id ?? null,
       sensitive: Boolean(
         held ||
+        probing(call) ||
         worstCase(call.person)?.priority === 0 ||
         ['act', 'urgent'].includes(
           one('SELECT level FROM risk_state WHERE person=?', call.person)?.level,

@@ -2,11 +2,14 @@
 // Ghi comparison.csv, confusion-matrix/ và REPORT.md. Không in câu nào của bộ kiểm tra.
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { measure } from '../ml/metrics.js'
-import { chat, urgentIntent } from '../src/assistant.js'
+import { conversation } from '../src/agents/conversation.js'
+import { botIntent, chat, urgentIntent } from '../src/assistant.js'
 import { SMARTBOT_LABELS } from '../ml/build-dataset.js'
 import { BOT_ANSWERS, botAnswer } from '../src/clinical/answers.js'
+import { normalizeSpeech } from '../src/clinical/speech-normalizer.js'
 import { screen } from '../src/dialogue.js'
-import { FRESH, INTENTS, METHODS, PLAIN, SETS, freshSamples, inputOfText, plainSamples, readResult, samples } from './lib.js' // prettier-ignore
+import { createStore } from '../src/store.js'
+import { FRESH, INTENTS, LOCKED, METHODS, PLAIN, SETS, freshSamples, inputOfText, lockedSamples, plainSamples, readResult, samples } from './lib.js' // prettier-ignore
 
 const SHORT = ['intent', 'field', 'field_stt']
 const quantile = (list, q) =>
@@ -70,11 +73,15 @@ export function assisted(rules, helper) {
 
 // Chạy đúng đường hiểu lời đáp của cuộc gọi khi không có GenAI, với nhãn SmartBot đã lưu.
 // engine cho phép chấm lại mã của bản trước bằng cùng cách đếm.
-export async function livePath(rows, result, engine = { chat, botAnswer, urgentIntent, screen }) {
+export async function livePath(
+  rows,
+  result,
+  engine = { chat, botAnswer, urgentIntent, screen, asksUrgent: true },
+) {
   const stored = new Map()
   for (const r of result.rows)
     if (!r.same && r.status !== 'blank') stored.set(r.input, r.raw || null)
-  const out = { total: rows.length, urgent: 0, missed: 0, asked: 0, used: 0, checked: 0, direct: 0, directWrong: 0, routed: 0, routedWrong: 0, rescued: 0, falseUrgent: 0 } // prettier-ignore
+  const out = { total: rows.length, urgent: 0, missed: 0, asked: 0, used: 0, checked: 0, direct: 0, directWrong: 0, routed: 0, routedWrong: 0, rescued: 0, falseUrgent: 0, doubted: 0, doubtedWrong: 0 } // prettier-ignore
   for (const r of rows) {
     const risk = r.answer ? engine.screen(r.answer) : 'other'
     const danger = r.intent === 'urgent'
@@ -97,7 +104,10 @@ export async function livePath(rows, result, engine = { chat, botAnswer, urgentI
     out.asked++
     if (decision?.source !== 'vnpt_smartbot') continue
     out.used++
-    if (engine.urgentIntent(decision.intent)) {
+    // Bản mới chỉ mở ca ưu tiên rồi hỏi lại, nên không tính là đã báo khẩn.
+    if (engine.urgentIntent(decision.intent) && engine.asksUrgent) {
+      out[danger ? 'doubted' : 'doubtedWrong']++
+    } else if (engine.urgentIntent(decision.intent)) {
       out[danger ? 'rescued' : 'falseUrgent']++
       if (danger) out.missed--
     }
@@ -111,6 +121,43 @@ export async function livePath(rows, result, engine = { chat, botAnswer, urgentI
       out.routed++
       if ((SMARTBOT_LABELS[decision.intent] || 'other') !== r.intent) out.routedWrong++
     }
+  }
+  return out
+}
+
+// Sau đúng một lượt nói, bác sĩ nhận được gì: ca khẩn, ca ưu tiên kèm câu hỏi lại, ca ưu tiên, hay
+// chưa có ca nào. Chạy trên kho thật, trong bộ nhớ. parts cho phép chấm một bản mã khác.
+export async function firstTurn(
+  rows,
+  result,
+  parts = { chat, conversation, createStore, screen, normalizeSpeech },
+) {
+  const stored = new Map(result.rows.map((r) => [r.input, r.raw || null]))
+  const out = { urgent: { now: 0, ask: 0, later: 0, none: 0 }, other: { now: 0, ask: 0 } }
+  for (const r of rows) {
+    const urgent = r.intent === 'urgent'
+    const group = out[urgent ? 'urgent' : 'other']
+    const risk = r.answer ? parts.screen(r.answer) : 'other'
+    // Luật đã báo khẩn thì không cần dựng cuộc gọi. Câu thường chỉ cần dựng khi có ai nghi là khẩn.
+    if (risk === 'urgent') {
+      group.now++
+      continue
+    }
+    const label = stored.get(inputOfText(parts.normalizeSpeech(r.answer || '').text))
+    if (!urgent && risk === 'other' && !urgentIntent(botIntent(label))) continue
+    const store = parts.createStore(':memory:', true, () => Date.UTC(2027, 0, 1, 2))
+    const person = store.profile(1)
+    let call = store.start(1)
+    call = store.respond(call.id, String(person.year), call.turns.length)
+    const converse = async ({ text }) => ({ intent: stored.get(inputOfText(text)) })
+    const bot = { configured: true, hasBotId: true, converse }
+    const decision = await parts.chat(call, person, r.answer, null, null, null, bot)
+    const next = store.respond(call.id, r.answer || 'à', call.turns.length, null, parts.conversation.accept(decision)) // prettier-ignore
+    const found = store.db.prepare('SELECT min(priority) AS p FROM cases WHERE callId=?').get(call.id) // prettier-ignore
+    store.db.close()
+    const kind =
+      found.p === 0 ? 'now' : found.p === null ? 'none' : next.phase === 'clarify' ? 'ask' : 'later'
+    if (kind in group) group[kind]++
   }
   return out
 }
@@ -194,7 +241,98 @@ function goals(live, old) {
   ]
 }
 
-export function markdown(all, at = new Date(), live = null, before = null, old = null) {
+// Mục tiêu giai đoạn 16.4 do nhóm đề xuất. Hai dòng đầu phụ thuộc lần huấn luyện lại SmartBot.
+export function goals164(bot, live, last) {
+  const stt = bot.sets.field_stt
+  const found = (x) => `${x.urgent - x.missed}/${x.urgent}`
+  const was = last?.sets
+  const rows = [
+    [
+      'Accuracy SmartBot, 300 câu qua Speech to Text',
+      pct(last?.smartbot.accuracy),
+      pct(stt.accuracy),
+      '≥ 80%',
+      stt.accuracy >= 0.8,
+    ],
+    [
+      'Macro F1 SmartBot, cùng bộ',
+      pct(last?.smartbot.macroF1),
+      pct(stt.macroF1),
+      '≥ 85%',
+      stt.macroF1 >= 0.85,
+    ],
+    [
+      'Nhận ra câu khẩn, 192 câu qua Speech to Text',
+      found(was.fresh_stt),
+      found(live.fresh_stt),
+      '≥ 97%',
+      1 - live.fresh_stt.missed / live.fresh_stt.urgent >= 0.97,
+    ],
+    [
+      'Dùng thẳng nhãn mà sai, cùng bộ',
+      was.fresh_stt.directWrong,
+      live.fresh_stt.directWrong,
+      '0',
+      live.fresh_stt.directWrong === 0,
+    ],
+    [
+      'Chuyển sai việc, cùng bộ',
+      was.fresh_stt.routedWrong,
+      live.fresh_stt.routedWrong,
+      '≤ 1',
+      live.fresh_stt.routedWrong <= 1,
+    ],
+    [
+      'P95 SmartBot',
+      ms(last?.smartbot.p95),
+      ms(stt.latency.p95),
+      '≤ 350 ms',
+      stt.latency.p95 <= 350,
+    ],
+  ]
+  return [
+    '## Mục tiêu giai đoạn 16.4',
+    'Cột trước là commit `d4b68b4`, chấm bằng cùng cách đếm.',
+    table(
+      ['Chỉ số', 'Trước', 'Sau', 'Mục tiêu', 'Kết quả'],
+      rows.map(([name, a, b, want, ok]) => [name, a, b, want, ok ? 'Đạt' : '**Chưa đạt**']),
+    ),
+    '192 câu này đã được mở ra để sửa luật, nên ba dòng giữa không còn là đánh giá độc lập. Bảng dưới dùng [150 câu mới](../datasets/urgent-150.js), viết và khóa trước khi sửa luật, chưa ai mở câu sai. Đây là con số nên tin:',
+    table(
+      [
+        '150 câu khóa',
+        'Câu chữ, trước',
+        'Câu chữ, sau',
+        'Qua Speech to Text, trước',
+        'Qua Speech to Text, sau',
+      ],
+      [
+        ['Câu khẩn: mở ca khẩn ngay', (x) => `${x.first.urgent.now}/${x.urgent}`],
+        ['Câu khẩn: mở ca ưu tiên và hỏi lại ngay', (x) => x.first.urgent.ask],
+        ['Câu khẩn: chỉ mở ca ưu tiên', (x) => x.first.urgent.later],
+        ['Câu khẩn: chưa có ca nào', (x) => x.first.urgent.none],
+        ['Câu thường: mở ca khẩn nhầm', (x) => `${x.first.other.now}/${x.total - x.urgent}`],
+        ['Câu thường: mở ca ưu tiên và hỏi lại', (x) => x.first.other.ask],
+        ['Dùng thẳng nhãn mà sai', (x) => x.directWrong],
+      ].map(([name, get]) => [
+        name,
+        get(was.urgent),
+        get(live.urgent),
+        get(was.urgent_stt),
+        get(live.urgent_stt),
+      ]),
+    ),
+  ]
+}
+
+export function markdown(
+  all,
+  at = new Date(),
+  live = null,
+  before = null,
+  old = null,
+  last = null,
+) {
   const ready = (m, set) => m.result && !m.sets[set].missing
   const day = (d) => new Date(d).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
   const out = [
@@ -206,46 +344,52 @@ export function markdown(all, at = new Date(), live = null, before = null, old =
     out.push(
       `**Chưa đủ số liệu:** ${todo.map((m) => METHODS[m.method]).join(', ')}. Các ô để trống là chưa đo, không phải bằng 0.`,
     )
+  if (live?.urgent_stt && last)
+    out.push(
+      ...goals164(
+        all.find((m) => m.method === 'smartbot'),
+        live,
+        last,
+      ),
+    )
   if (live?.fresh_stt) out.push(...goals(live, old))
-  if (before) {
+  if (before?.length) {
     const now = all.find((m) => m.method === 'smartbot')
-    const old = (set) => before.sets[set]
-    const none = (r) => {
-      const rows = r.rows.filter((x) => SHORT.includes(x.set))
+    const versions = [...before, { title: 'Giai đoạn 16.4', intents: 23, samples: 1754, ...now }]
+    const none = ({ result }) => {
+      const rows = result.rows.filter((x) => SHORT.includes(x.set))
       return rows.filter((x) => x.status === 'none').length + '/' + rows.length
     }
-    const change = (set, name, pick) => [name, pick(old(set)), pick(now.sets[set])]
-    const rows = (set) => [
-      change(set, 'Accuracy', (s) => pct(s.accuracy)),
-      change(set, 'Macro F1', (s) => pct(s.macroF1)),
-      change(set, 'Bỏ sót câu khẩn', (s) => `${s.missedUrgent.count}/${s.missedUrgent.of}`),
-      change(set, 'Báo khẩn nhầm', (s) => `${s.falseUrgent.count}/${s.falseUrgent.of}`),
-      change(set, 'Nhầm có với không', (s) => s.flips),
-      change(set, 'P95', (s) => ms(s.latency.p95)),
-    ]
+    const miss = (s) => `${s.missedUrgent.count}/${s.missedUrgent.of}`
+    const row = (set, name, pick) => [name, ...versions.map((v) => pick(v.sets[set]))]
+    const head = versions.map((v) => v.title)
     if (ready(now, 'field_stt'))
       out.push(
-        '## SmartBot trước và sau khi thêm 7 ý định',
-        'Ba dòng đầu là số trên console do nhóm cung cấp và số câu không có nhãn trên cả 930 câu. Các dòng sau đo trên 300 câu thực địa qua Speech to Text.',
+        '## SmartBot qua các lần huấn luyện',
+        'Ba dòng đầu là số ý định và câu mẫu trên console, và số câu không có nhãn trên cả 930 câu. Các dòng sau đo trên 300 câu thực địa qua Speech to Text.',
         table(
-          ['Chỉ số', 'Trước', 'Sau'],
+          ['Chỉ số', ...head],
           [
-            ['Ý định trên console', 16, 23],
-            ['Câu huấn luyện trên console', 344, 554],
-            ['Không trả về nhãn', none(before.result), none(now.result)],
-            ...rows('field_stt'),
+            ['Ý định trên console', ...versions.map((v) => v.intents)],
+            ['Câu huấn luyện trên console', ...versions.map((v) => v.samples)],
+            ['Không trả về nhãn', ...versions.map(none)],
+            row('field_stt', 'Accuracy', (s) => pct(s.accuracy)),
+            row('field_stt', 'Macro F1', (s) => pct(s.macroF1)),
+            row('field_stt', 'Bỏ sót câu khẩn', miss),
+            row('field_stt', 'Báo khẩn nhầm', (s) => `${s.falseUrgent.count}/${s.falseUrgent.of}`),
+            row('field_stt', 'Nhầm có với không', (s) => s.flips),
+            row('field_stt', 'P95', (s) => ms(s.latency.p95)),
           ],
         ),
         'Hai bộ còn lại:',
         table(
-          ['Bộ câu', 'Accuracy trước', 'Accuracy sau', 'Sót khẩn trước', 'Sót khẩn sau'],
-          ['intent', 'field'].map((set) => {
-            const [a, b] = [old(set), now.sets[set]]
-            const miss = (s) => `${s.missedUrgent.count}/${s.missedUrgent.of}`
-            return [SETS[set], pct(a.accuracy), pct(b.accuracy), miss(a), miss(b)]
-          }),
+          ['Bộ câu', ...head],
+          ['intent', 'field'].flatMap((set) => [
+            row(set, `${SETS[set]}, Accuracy`, (s) => pct(s.accuracy)),
+            row(set, `${SETS[set]}, sót khẩn`, miss),
+          ]),
         ),
-        '**SmartBot nhận ra ít câu khẩn hơn trước.** Cuộc gọi không mất cảnh báo vì luật khẩn chạy trước: câu luật đã nhận là khẩn thì không hỏi SmartBot, và SmartBot không gỡ được cảnh báo.',
+        'Luật khẩn chạy trước SmartBot: câu luật đã nhận là khẩn thì không hỏi SmartBot, và SmartBot không gỡ được cảnh báo.',
       )
   }
   for (const set of SHORT) {
@@ -321,8 +465,8 @@ export function markdown(all, at = new Date(), live = null, before = null, old =
       '## SmartBot trong cuộc gọi hiện tại',
       'Chạy đúng mã của cuộc gọi khi không có GenAI, dùng nhãn SmartBot đã lưu. Câu hỏi đi kèm được đưa vào dạng chữ, không có trí nhớ về người bệnh. Phần nhãn còn lại là ý định cũ như hỏi lịch khám, hoặc bị bỏ để bộ luật xử lý.',
       table(
-        ['Bộ câu', 'Số câu', 'Lượt hỏi SmartBot', 'Có nhãn', 'Hỏi người bệnh xác nhận', 'Dùng thẳng', 'Dùng thẳng mà sai ý', 'Câu khẩn cứu thêm', 'Khẩn nhầm thêm', 'Chuyển việc khác', 'Chuyển sai'], // prettier-ignore
-        Object.entries(live).map(([set, x]) => [SETS[set] || FRESH[set], x.total, x.asked, x.used, x.checked, x.direct, x.directWrong, x.rescued, x.falseUrgent, x.routed, x.routedWrong]), // prettier-ignore
+        ['Bộ câu', 'Số câu', 'Lượt hỏi SmartBot', 'Có nhãn', 'Hỏi người bệnh xác nhận', 'Dùng thẳng', 'Dùng thẳng mà sai ý', 'Nghi khẩn đúng, hỏi lại', 'Nghi khẩn nhầm, hỏi lại', 'Chuyển việc khác', 'Chuyển sai'], // prettier-ignore
+        Object.entries(live).map(([set, x]) => [SETS[set] || FRESH[set] || LOCKED[set], x.total, x.asked, x.used, x.checked, x.direct, x.directWrong, x.doubted, x.doubtedWrong, x.routed, x.routedWrong]), // prettier-ignore
       ),
     )
   out.push(
@@ -375,21 +519,41 @@ if (import.meta.main) {
         writeFileSync(at(`./confusion-matrix/${set}-${m.method}.csv`), matrix(m.sets[set]))
   writeFileSync(at('./comparison.csv'), csv(all))
   const bot = all.find((m) => m.method === 'smartbot')
-  // Kết quả đo trước khi thêm 7 ý định, chấm lại bằng đúng cách chấm hiện tại.
-  const before = compareAll((m) => (m === 'smartbot' ? readResult('smartbot-before') : null)).find(
-    (m) => m.method === 'smartbot' && m.result,
-  )
+  // Các bản SmartBot cũ, chấm lại bằng đúng cách chấm hiện tại.
+  const before = [
+    ['smartbot-before', { title: 'Trước 16.2', intents: 16, samples: 344 }],
+    ['smartbot-163', { title: 'Giai đoạn 16.3', intents: 23, samples: 554 }],
+  ].flatMap(([file, about]) => {
+    const old = readResult(file)
+    if (!old) return []
+    const scored = compareAll((m) => (m === 'smartbot' ? old : null))
+    return [{ ...about, ...scored.find((m) => m.method === 'smartbot') }]
+  })
   const full = bot.result && SHORT.every((s) => !bot.sets[s].missing)
   const live = full
     ? Object.fromEntries(
         await Promise.all(
-          Object.entries(Object.groupBy([...samples(), ...freshSamples()], (r) => r.set)).map(async ([s, rows]) => [s, await livePath(rows, bot.result)]), // prettier-ignore
+          Object.entries(Object.groupBy([...samples(), ...freshSamples(), ...lockedSamples()], (r) => r.set)).map(async ([s, rows]) => [s, await livePath(rows, bot.result)]), // prettier-ignore
         ),
       )
     : null
+  if (live)
+    await Promise.all(
+      [...freshSamples(), ...lockedSamples(), ...samples().filter((r) => r.set === 'field_stt')]
+        .reduce((m, r) => m.set(r.set, [...(m.get(r.set) || []), r]), new Map())
+        .entries()
+        .map(async ([set, rows]) => (live[set].first = await firstTurn(rows, bot.result))),
+    )
   writeFileSync(
     at('./REPORT.md'),
-    markdown(all, new Date(), live, before, readResult('live-before')?.sets),
+    markdown(
+      all,
+      new Date(),
+      live,
+      before,
+      readResult('live-before')?.sets,
+      readResult('live-163'),
+    ),
   )
   for (const set of SHORT) {
     console.log('\n' + SETS[set])

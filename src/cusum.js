@@ -11,9 +11,33 @@ export const DEFAULT_LIMITS = {
   urgentDia: [50, 120],
 }
 
+// “Một trăm chín mươi lăm trên tám mươi” thành “195 trên 80”. Chỉ đổi số từ một trăm và số sau “trên”.
+const UNIT = { một: 1, mốt: 1, hai: 2, ba: 3, bốn: 4, tư: 4, năm: 5, lăm: 5, nhăm: 5, sáu: 6, bảy: 7, bẩy: 7, tám: 8, chín: 9 } // prettier-ignore
+const U = Object.keys(UNIT).join('|')
+const TENS = `(?:mười(?: (?:${U}))?|(?:${U})(?: mươi)?(?: (?:${U}))?)`
+const HUNDRED = new RegExp(
+  `(?<!\\p{L})(một|hai|1|2) trăm(?: (?:(?:linh|lẻ) (${U}|mấy)|(${TENS})))?(?!\\p{L})`,
+  'gu',
+)
+const LOWER = new RegExp(`(?<=\\d (?:trên|phần) )(${TENS})(?!\\p{L})`, 'gu')
+function tens(words) {
+  const list = words.split(' ')
+  if (list[0] === 'mười') return 10 + (UNIT[list[1]] || 0)
+  return UNIT[list[0]] * 10 + (UNIT[list.at(-1)] && list.length > 1 ? UNIT[list.at(-1)] : 0)
+}
+function spokenDigits(text) {
+  return text
+    .replace(
+      HUNDRED,
+      (_, h, odd, rest) =>
+        (UNIT[h] || Number(h)) * 100 + (odd ? UNIT[odd] || 0 : rest ? tens(rest) : 0),
+    ) // prettier-ignore
+    .replace(LOWER, (words) => tens(words))
+}
+
 export function parseBloodPressure(text) {
   if (typeof text !== 'string') return null
-  const lower = text.toLowerCase()
+  const lower = spokenDigits(text.normalize('NFC').toLowerCase())
   const contextual = /(?:huyết áp|huyet ap|mmhg|tâm thu|tam thu|đo được|do duoc)/i.test(lower)
   const pattern = /\b(\d{2,3})\s*(?:\/|trên|tren)\s*(\d{2,3})\b/gi
   for (const m of lower.matchAll(pattern)) {

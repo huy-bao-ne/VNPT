@@ -1,5 +1,6 @@
 // Bộ câu mới giai đoạn 16.3: 192 câu viết và khóa trước khi sửa mã, để đo khách quan lớp chuẩn hóa
-// lời nói và cách dùng nhãn SmartBot. Không dùng để huấn luyện, sửa luật hay thêm câu mẫu console.
+// lời nói và cách dùng nhãn SmartBot. Không dùng để huấn luyện hay thêm câu mẫu console.
+// Giai đoạn 16.4 đã mở câu sai của bộ này để sửa luật, nên không còn là bộ đánh giá độc lập.
 // Nhãn đi cùng câu hỏi dễ nhầm: “uống sau” và “xin chờ” đều hỏi chuyện thuốc.
 // Tạo lại fresh-192.json: node datasets/fresh-192.js
 import { writeFileSync } from 'node:fs'

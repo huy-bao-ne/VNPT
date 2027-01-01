@@ -1,7 +1,7 @@
 // Những câu trợ lý hay nói, để chuẩn bị sẵn giọng đọc và phát ngay khi cần.
 // Danh sách này không có tên, bệnh, số đo hay lời kể của ai. Câu nào nằm ngoài danh sách được coi là
 // có thể chứa thông tin riêng: chỉ giữ trong bộ nhớ vài phút rồi bỏ, không ghi ra đĩa.
-import { greeting, question, callback } from './dialogue.js'
+import { CHECK_NOW, greeting, question, callback } from './dialogue.js'
 import { ADDRESSES, speakTo } from './clinical/memory.js'
 import { CHECK_PROMPT } from './clinical/call-monitor.js'
 import { DEFAULT_PROTOCOLS } from './clinical/governance.js'
@@ -81,7 +81,7 @@ const USUAL = [
 // Mọi câu dùng chung, câu báo khẩn đứng đầu để được chuẩn bị trước nhất.
 export function commonLines(address = 'bác') {
   const asked = DEFAULT_PROTOCOLS.flatMap((p) => p.questions)
-  const lines = [...URGENT, ...ANSWER_LINES, ...USUAL, ...asked].flatMap(sentences)
+  const lines = [...URGENT, CHECK_NOW, ...ANSWER_LINES, ...USUAL, ...asked].flatMap(sentences)
   // Sau lời đáp thì câu hỏi bỏ chữ “Dạ” ở đầu cho đỡ lặp.
   for (const s of [...lines]) if (/^Dạ, .*\?$/.test(s)) lines.push(up(s.replace(/^Dạ, /, '')))
   return [...new Set([...lines.map((s) => speakTo(s, address)), ...APPROVED_FILLERS])]

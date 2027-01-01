@@ -1,11 +1,12 @@
 import { educationalTurn } from './knowledge.js'
 import { followConversation, contextDetail } from './conversation.js'
-import { normalize, screen, feelsWell } from './dialogue.js'
+import { CHECK_NOW, normalize, screen, feelsWell } from './dialogue.js'
 import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
 import { BOT_ANSWERS, botMayAnswer, readAnswer } from './clinical/answers.js'
 import { fitLabel } from './clinical/bot-labels.js'
 import { normalizeSpeech } from './clinical/speech-normalizer.js'
+import { reliable } from './clinical/speech-trust.js'
 import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
@@ -107,8 +108,8 @@ export function backgroundCheck(call, person, text) {
 
 // Names from the team's SmartBot console. Keep the local training corpus separate.
 export const smartBotRoutes = Object.freeze({
-  emergency: 'Mở ca khẩn mô phỏng để người trực xác minh',
-  unresponsive: 'Chuyển khẩn cho người trực xác minh tình trạng không đáp ứng',
+  emergency: 'Mở ca ưu tiên, hỏi lại, xác nhận thì nâng lên khẩn',
+  unresponsive: 'Mở ca ưu tiên, hỏi lại, xác nhận thì nâng lên khẩn',
   worsening: 'Chuyển bác sĩ kiểm tra diễn biến xấu',
   headache: 'Ghi nhận đau đầu để bác sĩ kiểm tra',
   health_advice: 'Chuyển yêu cầu tư vấn cho nhân viên y tế',
@@ -199,6 +200,9 @@ export async function chat(
       : null
   // Câu đã có sẵn nghĩa thì trả lời ngay trên máy chủ, không chờ dịch vụ ngoài.
   if (understood(call, text) || understood(call, clean)) return offline ?? local
+  // Câu nghe ra rời rạc thì không gửi SmartBot đoán. Dấu hiệu khẩn đã được xét trước bước này.
+  if (local.intent === 'unknown' && !reliable(text))
+    return trend ? null : { ...local, source: 'speech_check' }
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
   if (trend && (!smartBot?.configured || !smartBot.hasBotId)) return null
   // SmartBot đứng trước GenAI. Không có GenAI thì cuộc gọi vẫn chạy đủ.
@@ -299,6 +303,27 @@ export function dialogueBranch(c, p, text, base, decision, consult = educational
     /\b(tro nang|nang (?:hon|dan|them)|chuyen nang|xau di|met hon|dau hon|te hon|cang .*cang|tang dan|yeu han|sung to hon)\b/.test(
       line,
     )
+  // Luật không thấy dấu hiệu nào mà chỉ SmartBot cho là khẩn: báo bác sĩ ngay ở mức ưu tiên rồi hỏi
+  // lại một câu. Người bệnh xác nhận, hoặc im lặng, thì ca được nâng lên khẩn.
+  if (urgentIntent(decision?.intent) && decision.source === 'vnpt_smartbot' && c.phase === 'ask')
+    return {
+      phase: 'clarify',
+      probe: true,
+      reply: CHECK_NOW,
+      report: {
+        priority: 1,
+        issue:
+          decision.intent === 'unresponsive'
+            ? 'Cần xác minh lời kể · SmartBot nghi không đáp ứng'
+            : 'Cần xác minh lời kể · SmartBot nghi khẩn',
+        detail: [
+          'Luật chưa thấy dấu hiệu khẩn. Đang hỏi lại người bệnh.',
+          base.phase === 'case' && base.issue !== 'Cần kiểm tra lời kể' ? base.issue : '',
+        ]
+          .filter(Boolean)
+          .join(' · '),
+      },
+    }
   if (urgentIntent(decision?.intent))
     return {
       phase: 'case',

@@ -85,7 +85,7 @@ const ANSWERS = [
 ]
 const DANGERS = [
   fix('(?:sùi|xùi|sụi|xúi|súi|xui|sui) (?:lơ|lờ|lở|lợ)', 'xụi lơ'),
-  fix('(?:mở|mổ|mữa|mưa|mỡ) ra máu', 'mửa ra máu'),
+  fix('(?:mở|mổ|mữa|mưa|mỡ|mọc)(?= ra (?:(?:cả|toàn|nhiều|1|một|ngụm|cục|búng) ){0,3}máu)', 'mửa'),
   fix('(?<=(?:đau|nhức) đầu như )(?:bố|bò|bổ|bộ|búa)(?! bổ)', 'búa bổ'),
   fix('(?<=(?:mới|vừa|sắp|muốn|suýt) )mất(?= (?:1|một) (?:cái|lúc)|$)', 'ngất'),
   fix('(?:đến|đỡ|đợ|đờ|đơ|đớ) (?:lưỡi|lưởi|lười)', 'đớ lưỡi'),
@@ -123,8 +123,8 @@ const NORTH = [
 // Đổi về tiếng phổ thông để SmartBot và người đọc dễ hiểu. Không đụng tới chữ phủ định.
 const PLAIN = [
   fix('(?<=(?:không|chưa|thấy|có|bị|còn|khác|nói|hỏi|làm)(?: \\p{L}+)? )chi(?! (?:tiết|phí|nhánh|trả|em|bộ))', 'gì'), // prettier-ignore
-  fix('(?<=(?:không|chưa)(?: \\p{L}+){0,3} )mô', 'đâu'),
   fix('khi mô', 'khi nào'),
+  fix('(?<=(?:không|chưa)(?: \\p{L}+){0,3} )mô', 'đâu'),
   fix('(?:bữa|hôm) ni', 'hôm nay'),
   fix('bữa (?:qua|hôm qua)', 'hôm qua'),
   fix('chừ', 'giờ'),

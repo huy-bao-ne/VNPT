@@ -25,6 +25,7 @@ import {
   compareAll,
   csv,
   interval,
+  firstTurn,
   livePath,
   markdown,
   scoreSet,
@@ -212,12 +213,16 @@ test('Đường gọi thật chỉ hỏi SmartBot khi luật không nhận ra g�
     { set: 'intent', id: 'c', question: '', answer: near, intent: 'urgent' },
   ]
   const of = (text) => ({ set: 'intent', input: inputOfText(text), raw: 'emergency' })
-  // Nhãn khẩn cho chuyện thường ngày thì hỏi lại, cho lời kêu thì báo khẩn.
+  // Nhãn khẩn cho chuyện thường ngày thì hỏi lại, cho lời kêu thì mở ca ưu tiên và hỏi lại.
   const out = await livePath(rows, { rows: [of(mew), of(near)] })
   assert.deepEqual(
-    [out.total, out.urgent, out.asked, out.checked, out.rescued, out.missed, out.falseUrgent],
-    [3, 2, 2, 1, 1, 0, 0],
+    [out.total, out.urgent, out.asked, out.checked, out.doubted, out.rescued, out.missed],
+    [3, 2, 2, 1, 1, 0, 1],
   )
+  // Sau một lượt nói, câu khẩn nào cũng đã có ca cho bác sĩ.
+  const first = await firstTurn(rows, { rows: [of(mew), of(near)] })
+  assert.deepEqual(first.urgent, { now: 1, ask: 1, later: 0, none: 0 })
+  assert.deepEqual(first.other, { now: 0, ask: 0 })
   // Câu chưa đo thì báo lỗi, không lặng lẽ tính là không có nhãn.
   await assert.rejects(livePath(rows, { rows: [] }), /Chưa đo SmartBot/)
 })
