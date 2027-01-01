@@ -49,6 +49,6 @@ test('Lượt gọi lại có thể thành công, thất bại hoặc đang gọ
   const v = createViews(db, () => now)
   const calls = (dashboard) =>
     v.state({ page: 'home', dashboard }).dashboard.rows.find((p) => p.id === 60).calls
-  assert.deepEqual(calls('day'), [1, 1, 1, 2])
-  assert.deepEqual(calls('month'), [2, 1, 1, 2])
+  assert.deepEqual(calls('day'), [1, 1, 1, 2, 0])
+  assert.deepEqual(calls('month'), [2, 1, 1, 2, 0])
 })

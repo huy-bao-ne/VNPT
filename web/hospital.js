@@ -41,22 +41,23 @@ function trend(series, starts, unit) {
    .join('')}</div>`
 }
 function phone(rows, icon) {
-  const [ok, fail, active, again] = [0, 1, 2, 3].map((i) =>
+  const [ok, fail, active, again, pending] = [0, 1, 2, 3, 4].map((i) =>
     rows.reduce((a, p) => a + p.calls[i], 0),
   )
-  const n = ok + fail + active
+  const n = ok + fail + active + pending
   return `<section class="hd-box"><h2>Thống kê cuộc gọi</h2>${
     !n
       ? '<p class="hd-none">Chưa có cuộc gọi trong kỳ.</p>'
       : `
- <div class="hd-summary"><div class="hd-ring" style="background:conic-gradient(#3968e8 ${(100 * ok) / n}%,#ef6376 0 ${(100 * (ok + fail)) / n}%,#a7b6ce 0)"><div><strong>${n}</strong>Cuộc gọi</div></div>
- <div>${[ok, fail, active].map((v, i) => `<div>${dot(['#3968e8', '#ef6376', '#a7b6ce'][i])}${['Thành công', 'Thất bại', 'Đang gọi'][i]}<b>${v}</b></div>`).join('')}</div></div>
+ <div class="hd-summary"><div class="hd-ring" style="background:conic-gradient(#3968e8 ${(100 * ok) / n}%,#ef6376 0 ${(100 * (ok + fail)) / n}%,#a7b6ce 0 ${(100 * (ok + fail + active)) / n}%,#e1a120 0)"><div><strong>${n}</strong>Cuộc gọi</div></div>
+ <div>${[ok, fail, active, pending].map((v, i) => `<div>${dot(['#3968e8', '#ef6376', '#a7b6ce', '#e1a120'][i])}${['Thành công', 'Thất bại', 'Đang gọi', 'Chờ hỗ trợ'][i]}<b>${v}</b></div>`).join('')}</div></div>
  <div class="hd-back">${icon('PhoneForwarded', 17)} Trong đó có <b>${again}</b> lượt gọi lại</div>`
   }</section>`
 }
 
 export function createDashboard({ icon, esc, refresh, open }) {
-  let unit = 'day',
+  let limit = 24,
+    unit = 'day',
     filters = {},
     expanded = false,
     list = '',
@@ -112,12 +113,12 @@ export function createDashboard({ icon, esc, refresh, open }) {
  )
    .map(([k, t]) => `<button data-hd="${k}" aria-pressed="${k === d.unit}">${t}</button>`)
    .join('')}</div></div>
- <div class="hd-charts"><section class="hd-box"><h2>Xu hướng sức khỏe</h2>${series.flat().some(Boolean) ? trend(series, starts, d.unit) : '<p class="hd-none">Chưa đủ dữ liệu phân mức.</p>'}</section>${phone(filtered, icon)}</div>
+ <div class="hd-charts"><section class="hd-box"><h2>Xu hướng sức khỏe</h2><small>Nhóm đang lọc · Số người từng mức cuối kỳ (giờ Việt Nam), loại hồ sơ chưa phân mức. Kỳ cuối tính đến hiện tại.</small>${series.flat().some(Boolean) ? trend(series, starts, d.unit) : '<p class="hd-none">Chưa đủ dữ liệu phân mức.</p>'}</section>${phone(filtered, icon)}</div>
  <section class="hd-box hd-table"><div class="hd-top"><h2>${list ? titles[levels.indexOf(list)] || 'Chưa đủ dữ liệu' : 'Người bệnh cần ưu tiên'} <sup>${queue.length}</sup></h2>${list ? action('priority', 'Về ưu tiên') : queue.length > 4 ? action('expand', expanded ? 'Thu gọn' : 'Xem tất cả ' + icon('ArrowRight', 15)) : ''}</div>
  ${
    queue.length
      ? `<div class="hd-row hd-label"><span>Người bệnh</span><span>Nguy cơ</span><span>Lý do</span><span>Bác sĩ</span></div>${queue
-         .slice(0, expanded ? queue.length : 4)
+         .slice(0, expanded ? limit : 4)
          .map(
            (p) =>
              `<button class="hd-row" data-hd="person-${p.id}"><span><u>${esc(
@@ -131,8 +132,8 @@ export function createDashboard({ icon, esc, refresh, open }) {
          )
          .join('')}`
      : '<div class="hd-none">Không có người bệnh trong nhóm này.</div>'
- }</section>
- <details><summary>Cách tính và phạm vi bộ lọc</summary>Nguy cơ hiện tại và ưu tiên lấy từ CareLoop. Tiêu chí bản nháp, chưa được chuyên gia y tế thẩm định. Bác sĩ là người nhận ca gần nhất còn đang xử lý. Biểu đồ tính lại mức cuối ngày, tuần (từ thứ Hai) hoặc tháng của nhóm đang chọn theo giờ Việt Nam, bỏ qua người chưa phân mức. Kỳ cuối tính đến hiện tại. Lịch sử ước tính từ dữ liệu còn lưu, tối đa 40 cuộc gọi gần nhất mỗi người ở chế độ ngày và 200 ở chế độ tuần hoặc tháng. Cuộc gọi thành công gồm hoàn tất, mở ca, xác nhận và phản hồi chưa được hỗ trợ. Thất bại gồm nhỡ máy, xác minh sai, gián đoạn hoặc dừng. Gọi lại có thể thuộc bất kỳ kết quả nào. Bộ lọc chỉ áp dụng cho phần tổng quan phía trên, không ẩn cảnh báo và hàng đợi trực.</details>`
+ }${expanded && queue.length > limit ? action('more', 'Xem thêm 24 hồ sơ') : ''}</section>
+ <details><summary>Cách tính và phạm vi bộ lọc</summary>Nguy cơ hiện tại và ưu tiên lấy từ CareLoop. Tiêu chí bản nháp, chưa được chuyên gia y tế thẩm định. Bác sĩ là người nhận ca gần nhất còn đang xử lý. Biểu đồ tính lại mức cuối ngày, tuần (từ thứ Hai) hoặc tháng của nhóm đang chọn theo giờ Việt Nam, bỏ qua người chưa phân mức. Kỳ cuối tính đến hiện tại. Lịch sử ước tính từ dữ liệu còn lưu, tối đa 40 cuộc gọi gần nhất mỗi người ở chế độ ngày và 200 ở chế độ tuần hoặc tháng. Cuộc gọi thành công gồm hoàn tất, mở ca, xác nhận. Chờ hỗ trợ được tính riêng. Thất bại gồm nhỡ máy, xác minh sai, gián đoạn hoặc dừng. Gọi lại có thể thuộc bất kỳ kết quả nào. Bộ lọc chỉ áp dụng cho phần tổng quan phía trên, không ẩn cảnh báo và hàng đợi trực.</details>`
  }
  </section>`
   }
@@ -180,7 +181,15 @@ export function createDashboard({ icon, esc, refresh, open }) {
       draw()
       if (snapshot.unit !== unit) return load()
     }
-    if (a === 'expand') expanded = !expanded
+    if (a === 'more') {
+      limit += 24
+      draw()
+      return
+    }
+    if (a === 'expand') {
+      limit = 24
+      expanded = !expanded
+    }
     if (a === 'priority') {
       list = ''
       expanded = false

@@ -31,12 +31,15 @@ export function hospital(all, board, now, unit) {
     starts[0],
     now,
   )) {
-    const a = counts.get(c.person) ?? [0, 0, 0, 0]
-    const k = ['done', 'case', 'confirmed', 'pending'].includes(c.phase)
-      ? 0
-      : ['missed', 'failed', 'dropped', 'ended'].includes(c.phase)
-        ? 1
-        : 2
+    const a = counts.get(c.person) ?? [0, 0, 0, 0, 0]
+    const k =
+      c.phase === 'pending'
+        ? 4
+        : ['done', 'case', 'confirmed'].includes(c.phase)
+          ? 0
+          : ['missed', 'failed', 'dropped', 'ended'].includes(c.phase)
+            ? 1
+            : 2
     a[k] += Number(c.n)
     if (Number(c.recalled)) a[3] += Number(c.n)
     counts.set(c.person, a)
@@ -54,9 +57,10 @@ export function hospital(all, board, now, unit) {
       reason: r.factors[0]?.text || '',
       caseId: r.openCase,
       order: order.get(id) ?? null,
-      calls: counts.get(id) ?? [0, 0, 0, 0],
+      calls: counts.get(id) ?? [0, 0, 0, 0, 0],
       history: starts.map((_, i) =>
-        i === starts.length - 1
+        i === starts.length - 1 ||
+        (!input.calls.length && !input.cases.length && !input.readings.length)
           ? r.level
           : classifyRisk({ ...input, now: starts[i + 1] - 1 }).level,
       ),
