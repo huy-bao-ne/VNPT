@@ -98,6 +98,8 @@ CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
 CREATE TABLE IF NOT EXISTS quality_runs(id TEXT PRIMARY KEY,at BIGINT NOT NULL,data TEXT NOT NULL);
 -- Phiên trải nghiệm thực địa. Chỉ có mã người tham gia, số đo và điểm chấm, không có tên hay lời nói
 CREATE TABLE IF NOT EXISTS field_trials(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,at BIGINT NOT NULL,data TEXT NOT NULL);
+-- Đối chiếu bộ luật với mô hình. Chỉ có câu đã che thông tin cá nhân, không có mã người bệnh hay cuộc gọi
+CREATE TABLE IF NOT EXISTS model_checks(id TEXT PRIMARY KEY,at BIGINT NOT NULL,label TEXT,data TEXT NOT NULL);
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(

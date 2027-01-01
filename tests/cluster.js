@@ -1,5 +1,6 @@
 // Requires local test PostgreSQL with CREATEDB and a dedicated local Redis. No live telephony.
 import { spawn } from 'node:child_process'
+import { createServer } from 'node:http'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -37,6 +38,24 @@ const env = {
   EXTERNAL_ALERTS: '1',
   INTERNAL_KEY: randomUUID(),
 }
+// Mô hình giả cho Shadow Mode, để thử bảng đối chiếu trên PostgreSQL.
+const guess = (version) => ({ version, ms: 50, intent: 'other', confidence: 0.9, urgent: 0.01 })
+const models = createServer((req, res) =>
+  req
+    .resume()
+    .on('end', () =>
+      res.end(
+        JSON.stringify({ models: { phobert: guess('phobert-thu'), xlmr: guess('xlmr-thu') } }),
+      ),
+    ),
+)
+await new Promise((done) => models.listen(0, '127.0.0.1', done))
+Object.assign(env, {
+  AI_SERVICE_URL: 'http://127.0.0.1:' + models.address().port,
+  AI_INFERENCE_ENABLED: 'true',
+  AI_SHADOW_MODE: 'true',
+  AI_TIMEOUT_MS: '500',
+})
 for (const key of Object.keys(env))
   if (
     key.startsWith('VNPT_') ||
@@ -380,6 +399,18 @@ try {
   await api(`field/${trial.id}/withdraw`, {})
   assert.equal((await api('field')).trials.length, 0)
   token = doctor
+  const { rows } = await api('models')
+  assert(rows.length > 1, 'Shadow Mode did not save to PostgreSQL')
+  assert(rows.some((x) => x.status === 'urgent'))
+  await api(`models/${rows[0].id}/label`, { label: 'other' })
+  await api(`models/${rows[1].id}/remove`, {})
+  const kept = (await api('models/export', {})).rows
+  assert.deepEqual([kept.length, kept[0].intent], [1, 'other'])
+  assert.equal((await api('models')).rows.length, rows.length - 1)
+  token = admin
+  assert.equal((await api('models')).rows, undefined)
+  token = doctor
+  console.log('Shadow Mode on PostgreSQL passed')
   // Stop the AI worker without stopping the gateway or the emergency service.
   const ai = children[2]
   const stopped = once(ai, 'exit')
@@ -400,6 +431,7 @@ try {
   console.log('Fallback with AI stopped passed')
   console.log('PostgreSQL, BullMQ, Redis, RBAC, roster, urgent escalation, mock campaign passed')
 } finally {
+  models.close()
   for (const proc of children) proc.kill()
   await Promise.all(
     children.map((p) => (p.exitCode === null && !p.signalCode ? once(p, 'exit') : null)),

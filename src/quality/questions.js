@@ -28,4 +28,11 @@ export const QUESTIONS = {
 const KIND = new Map(
   Object.entries(QUESTIONS).flatMap(([kind, list]) => list.map((q) => [q, kind])),
 )
-export const kindOf = (question) => KIND.get(question) || ''
+// Câu hỏi trong cuộc gọi thật có thể đổi cách xưng hô hoặc thời điểm, nên nhận thêm theo cụm từ.
+const LIKE = [
+  ['callback', /được (?:sự )?hỗ trợ/],
+  ['medicine', /uống thuốc/],
+  ['danger', /dấu hiệu nào vừa kể|tức ngực|hụt hơi/],
+]
+export const kindOf = (question) =>
+  KIND.get(question) || LIKE.find(([, words]) => words.test(question))?.[0] || ''

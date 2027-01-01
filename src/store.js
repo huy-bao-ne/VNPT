@@ -420,6 +420,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE TABLE IF NOT EXISTS quality_runs(id TEXT PRIMARY KEY,at BIGINT NOT NULL,data TEXT NOT NULL);
     -- Phiên trải nghiệm thực địa. Chỉ có mã người tham gia, số đo và điểm chấm, không có tên hay lời nói
     CREATE TABLE IF NOT EXISTS field_trials(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,at BIGINT NOT NULL,data TEXT NOT NULL);
+    -- Đối chiếu bộ luật với mô hình. Chỉ có câu đã che thông tin cá nhân, không có mã người bệnh hay cuộc gọi
+    CREATE TABLE IF NOT EXISTS model_checks(id TEXT PRIMARY KEY,at BIGINT NOT NULL,label TEXT,data TEXT NOT NULL);
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
@@ -1376,6 +1378,39 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       )
     })
   }
+  // Câu đối chiếu chưa ai xác nhận chỉ giữ 30 ngày. Câu bác sĩ đã gán nhãn được giữ để huấn luyện.
+  function saveModelCheck({ id, at, ...data }) {
+    return tx(() => {
+      run('INSERT INTO model_checks(id,at,data) VALUES(?,?,?)', id, at, JSON.stringify(data))
+      run('DELETE FROM model_checks WHERE label IS NULL AND at<?', clock() - 30 * dayMs)
+      run(
+        'DELETE FROM model_checks WHERE label IS NULL AND id NOT IN (SELECT id FROM model_checks ORDER BY at DESC,id LIMIT 5000)',
+      )
+    })
+  }
+  const auditCheck = (actor, action, target, detail) =>
+    audit(clock(), actor.sub, actor.role, 'clinical:review', action, target, detail)
+  function labelModelCheck(id, label, actor) {
+    return tx(() => {
+      expect(one('SELECT id FROM model_checks WHERE id=?', id), 'Không có câu này.', 404)
+      run('UPDATE model_checks SET label=? WHERE id=?', label, id)
+      auditCheck(actor, 'model_label', id.slice(0, 8), 'Xác nhận nhãn ' + label)
+    })
+  }
+  function removeModelCheck(id, actor) {
+    return tx(() => {
+      expect(one('SELECT id FROM model_checks WHERE id=?', id), 'Không có câu này.', 404)
+      run('DELETE FROM model_checks WHERE id=?', id)
+      auditCheck(actor, 'model_remove', id.slice(0, 8), 'Xóa câu khỏi dữ liệu đối chiếu')
+    })
+  }
+  function exportModelChecks(actor) {
+    return tx(() => {
+      const rows = all('SELECT * FROM model_checks WHERE label IS NOT NULL ORDER BY at,id')
+      auditCheck(actor, 'model_export', 'JSON', `Xuất ${rows.length} câu đã xác nhận`)
+      return rows.map(({ id, label, data }) => ({ id, label, ...JSON.parse(data) }))
+    })
+  }
   function removeQualityRun(id, actor) {
     return tx(() => {
       expect(one('SELECT id FROM quality_runs WHERE id=?', id), 'Không có lần chấm này.', 404)
@@ -2113,6 +2148,10 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     recordTimings,
     saveQualityRun,
     removeQualityRun,
+    saveModelCheck,
+    labelModelCheck,
+    removeModelCheck,
+    exportModelChecks,
     saveFieldTrial,
     removeFieldTrial,
     nextLines,

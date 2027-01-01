@@ -1,6 +1,6 @@
 # Mô hình phân loại ý định
 
-Thử xem một mô hình học máy có hiểu lời đáp của người bệnh tốt hơn bộ luật hiện tại không. **Chưa nối vào cuộc gọi**: trợ lý vẫn chạy bằng bộ luật cho tới khi có đủ kết quả để quyết định.
+Thử xem một mô hình học máy có hiểu lời đáp của người bệnh tốt hơn bộ luật hiện tại không. **Trợ lý vẫn trả lời bằng bộ luật.** PhoBERT và XLM-RoBERTa chỉ chạy song song để đối chiếu, xem [AI Service](../ai-service/README.md).
 
 ## Kết quả hiện có
 
@@ -27,6 +27,7 @@ Xem [results/REPORT.md](results/REPORT.md) để có Accuracy, Macro F1, Precisi
 
 - **PhoBERT là ứng viên cân bằng nhất** · Đúng nhiều nhất trên bộ kiểm tra mới và tập dò, ba lần huấn luyện cho điểm sát nhau (Macro F1 0,887 ± 0,003, XLM-RoBERTa là 0,878 ± 0,015). Nhưng không đứng đầu ở mọi bộ: với chữ VNPT nghe sai trên bộ thực địa, TF-IDF đúng hơn.
 - **Chưa mô hình nào đủ an toàn để dùng một mình** · Trên tập dò, cả ba đều nhầm “có” với “không”, còn bộ luật thì không. PhoBERT không sót câu khẩn trên tập dò nhưng vẫn sót 2/30 trên bộ kiểm tra mới.
+- **Bản int8 chưa dùng được** · Nhanh hơn khoảng hai lần nhưng đổi nhãn khoảng 9 đến 16% số câu khi thử trên máy. Mọi điểm trong bảng là của bản đầy đủ.
 - **Bộ luật hỏi lại nhiều hơn là hiểu sai** · Phần lớn câu còn lại trên bộ kiểm tra mới là câu bộ luật không hiểu và hỏi lại, chỉ hiểu sai 5,8%.
 - **Điểm trên bộ kiểm tra mới có thể cao giả** · Câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Với TF-IDF, bỏ các mẫu câu tự viết thì còn khoảng 62%. Chạy `node ml/check-leak.js` để xem lại. Chưa thử phép này với PhoBERT và XLM-RoBERTa.
 
@@ -39,17 +40,23 @@ Khi giữ bộ luật quyết định cảnh báo và chỉ dùng mô hình đ�
 | Luật + PhoBERT     |                   87,3% |     5,0% |               0 |                     2 |                     1,3% |
 | Luật + XLM-RoBERTa |                   89,0% |     6,0% |               0 |                     1 |                     3,3% |
 
-**Chưa nên nối vào cuộc gọi.** Mô hình giúp bớt phải hỏi lại và không bỏ qua câu khẩn nào ở hai bộ này, nhưng số câu hiểu sai đều tăng nhẹ trên bộ thực địa. Trên bộ kiểm tra mới, luật kết hợp PhoBERT vẫn bỏ qua 1/30 câu khẩn. Cần thêm câu của người thật và người thứ hai kiểm nhãn trước khi quyết định.
+**Chưa nên để mô hình quyết định câu trả lời.** Mô hình giúp bớt phải hỏi lại và không bỏ qua câu khẩn nào ở hai bộ này, nhưng số câu hiểu sai đều tăng nhẹ trên bộ thực địa. Trên bộ kiểm tra mới, luật kết hợp PhoBERT vẫn bỏ qua 1/30 câu khẩn. Cần thêm câu của người thật và người thứ hai kiểm nhãn trước khi quyết định.
 
 ## Huấn luyện PhoBERT và XLM-RoBERTa trên Kaggle
 
 1. Tạo một Kaggle Dataset **riêng tư** gồm `ml/train_transformer.py`, `ml/corpus/intent-train.json` và `ml/corpus/eval-sets.json`.
 2. Tải [careloop-intent.ipynb](careloop-intent.ipynb) lên Kaggle, gắn Dataset, chọn GPU T4, bật Internet rồi bấm **Run All**.
 3. PhoBERT cần quyền của VinAI: đăng nhập Hugging Face, đồng ý điều kiện ở trang `vinai/phobert-base`, tạo mã loại Read rồi lưu vào **Add-ons → Secrets** của notebook với tên `HF_TOKEN`.
-4. Tải `phobert.json` và `xlmr.json` ở mục Output về `ml/predictions/`.
+4. Tải `phobert.json` và `xlmr.json` ở mục Output về `ml/predictions/`, thư mục `models` về `ai-service/models/`.
 5. Chạy `npm run ml:compare`. Bảng so sánh tự thêm hai mô hình.
 
 Đổi dữ liệu thì chạy `npm run ml:data` và tải lại Dataset, nếu không lệnh so sánh sẽ báo thiếu câu.
+
+## Huấn luyện lại bằng câu bác sĩ đã xác nhận
+
+1. Ở cổng bác sĩ, mở **So sánh mô hình AI**, chọn nhãn đúng cho các câu bị lệch rồi bấm **Xuất**.
+2. Đọc lại tệp, xóa câu còn thông tin riêng, rồi lưu thành `ml/corpus/confirmed.json`. Tệp này không lên GitHub.
+3. Chạy `npm run ml:data`. Câu giống bộ kiểm tra vẫn bị loại. Sau đó tải lại Dataset lên Kaggle và huấn luyện.
 
 ## Dữ liệu
 

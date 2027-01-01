@@ -169,6 +169,16 @@ Mục này nằm trong cổng quản trị viên. Trang so điểm hiện tại 
 
 Các chỉ số này phục vụ đánh giá kỹ thuật, chưa thay thế việc thẩm định y tế.
 
+## So sánh mô hình AI với bộ luật
+
+Bật [AI Service](../ai-service/README.md) trước, đợi dòng trạng thái báo **Đang hoạt động**.
+
+1. Ở cổng bệnh nhân, gọi và trả lời vài câu, thử cả cách nói địa phương như “Tui chưa uống mô”.
+2. Ở cổng bác sĩ, mở **So sánh mô hình AI**. Mỗi câu có nhãn của bộ luật, PhoBERT và XLM-R, cùng đánh giá **Đồng thuận**, **Cần xem lại** hoặc **Ưu tiên xem xét**.
+3. Chọn nhãn đúng rồi bấm **Xác nhận**. Bấm **Xuất** để lấy các câu đã xác nhận cho lần huấn luyện sau.
+4. Ở cổng quản trị viên, mở **Đánh giá chất lượng AI → So sánh mô hình** để xem tỷ lệ đồng thuận và độ trễ. Vai này không thấy câu nói của người bệnh.
+5. Tắt AI Service rồi gọi lại với câu “đau ngực quá”. Cuộc gọi vẫn mở ca khẩn, trang báo **Mất kết nối**.
+
 ## Thử nghiệm thực địa với người thật
 
 Mục này nằm trong cổng quản trị viên, dành cho đợt thử 30 người, mỗi miền 10 người, ưu tiên người lớn tuổi. **Hiện chưa có người tham gia nào**, nên báo cáo ghi “Chưa có dữ liệu” ở từng dòng.

@@ -20,6 +20,7 @@ import {
   renderVnptPage,
 } from './portal-views.js'
 import { qualityView, renderQualityPage } from './quality.js'
+import { modelsView, renderModelsPage } from './models.js'
 import { fieldView, renderFieldPage } from './field.js'
 import { renderServicesPage } from './services.js'
 import { memoryCard, memoryForm, openSources } from './memory.js'
@@ -95,6 +96,7 @@ const ROLES = {
       ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
       ['rx', 'Pill', 'Đối chiếu đơn thuốc'],
       ['governance', 'Stethoscope', 'Phác đồ & Câu hỏi AI'],
+      ['models', 'ScanSearch', 'So sánh mô hình AI'],
     ],
   },
   admin: {
@@ -129,6 +131,7 @@ const SUBPAGES = [
   'governance',
   'roster',
   'quality',
+  'models',
   'field',
   'services',
   'vnpt',
@@ -549,7 +552,9 @@ function chrome() {
           ? ['schedule', 'history'].includes(page)
           : id === 'benchmark'
             ? ['benchmark', 'datasets'].includes(page)
-            : page === id
+            : id === 'quality'
+              ? ['quality', 'models'].includes(page)
+              : page === id
   const navBtn =
     (cls) =>
     ([id, i, label]) =>
@@ -1061,7 +1066,9 @@ function render() {
         ? 'Cuộc gọi AI'
         : ['benchmark', 'datasets'].includes(page)
           ? 'Dữ liệu & Đo kiểm'
-          : ROLES[session.role].nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
+          : page === 'models' && session.role === 'admin'
+            ? 'Đánh giá chất lượng AI'
+            : ROLES[session.role].nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
   const today = date(Date.now(), {
     weekday: 'long',
     day: '2-digit',
@@ -1082,7 +1089,12 @@ function render() {
           ${btn('go', 'Kho dữ liệu (19 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
           ${btn('monitor', 'Vận hành máy chủ', 'Activity', 'subtab')}
         </div>`
-      : ''
+      : session.role === 'admin' && ['quality', 'models'].includes(page)
+        ? `<div class="call-subtabs" role="tablist" aria-label="Đánh giá chất lượng AI">
+          ${btn('go', 'Bộ câu kiểm thử', 'ListChecks', 'subtab' + (page === 'quality' ? ' active' : ''), 'quality')}
+          ${btn('go', 'So sánh mô hình', 'ScanSearch', 'subtab' + (page === 'models' ? ' active' : ''), 'models')}
+        </div>`
+        : ''
 
   if (session.role === 'admin' && page === 'home') {
     $('main').innerHTML = headerHtml + metrics()
@@ -1110,13 +1122,15 @@ function render() {
                   ? renderPrescriptionPage(subViewData, viewHelpers)
                   : page === 'quality'
                     ? renderQualityPage(subViewData, viewHelpers)
-                    : page === 'field'
-                      ? renderFieldPage(subViewData, viewHelpers)
-                      : page === 'services'
-                        ? renderServicesPage(subViewData, viewHelpers)
-                        : page === 'vnpt'
-                          ? renderVnptPage(subViewData, viewHelpers)
-                          : renderBenchmarkPage(subViewData, viewHelpers)
+                    : page === 'models'
+                      ? renderModelsPage(subViewData, viewHelpers)
+                      : page === 'field'
+                        ? renderFieldPage(subViewData, viewHelpers)
+                        : page === 'services'
+                          ? renderServicesPage(subViewData, viewHelpers)
+                          : page === 'vnpt'
+                            ? renderVnptPage(subViewData, viewHelpers)
+                            : renderBenchmarkPage(subViewData, viewHelpers)
     const opened = $('.slow-turns')?.open
     $('main').innerHTML = headerHtml + callSubTabs + bodyHtml
     if (opened && $('.slow-turns')) $('.slow-turns').open = true
@@ -2753,6 +2767,39 @@ async function run(action, id) {
       toast('Đã xóa dữ liệu của ' + code + '.')
       break
     }
+    case 'model-more': {
+      modelsView.limit += 25
+      render()
+      break
+    }
+    case 'model-label': {
+      const label = $(`[data-check="${id}"] select`).value
+      if (!label) throw Error('Chọn nhãn đúng trước khi xác nhận.')
+      await api('models/' + id + '/label', { label })
+      delete modelsView.draft[id]
+      await refresh()
+      toast('Đã lưu nhãn. Câu này sẽ nằm trong tệp huấn luyện.')
+      break
+    }
+    case 'model-remove': {
+      if (!confirm('Xóa câu này khỏi dữ liệu đối chiếu? Không thể hoàn tác.')) break
+      await api('models/' + id + '/remove', {})
+      await refresh()
+      toast('Đã xóa câu.')
+      break
+    }
+    case 'model-export': {
+      const out = await api('models/export', {})
+      const link = document.createElement('a')
+      link.href = URL.createObjectURL(
+        new Blob([JSON.stringify(out.rows, null, 1)], { type: 'application/json' }),
+      )
+      link.download = 'confirmed.json'
+      link.click()
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+      toast('Đã xuất ' + out.rows.length + ' câu đã xác nhận.')
+      break
+    }
     case 'quality-more': {
       qualityView.limit += 25
       render()
@@ -3478,6 +3525,16 @@ document.addEventListener('change', (e) => {
   if (e.target.id === 'quality-run') {
     Object.assign(qualityView, { run: e.target.value, cause: '', region: '', noise: '', limit: 25 })
     return refresh().catch((err) => toast(err.message))
+  }
+  const checked = e.target.closest('[data-check]')
+  if (checked) {
+    modelsView.draft[checked.dataset.check] = e.target.value
+    return
+  }
+  if (e.target.id === 'model-show') {
+    Object.assign(modelsView, { show: e.target.value, limit: 25 })
+    render()
+    return $('#model-show')?.focus()
   }
   if (e.target.dataset.quality) {
     const key = e.target.dataset.quality

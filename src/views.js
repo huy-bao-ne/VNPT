@@ -946,6 +946,10 @@ export function createViews(db, clock = Date.now) {
     })
   const qualityRuns = () =>
     all('SELECT data FROM quality_runs ORDER BY at DESC,id').map((r) => JSON.parse(r.data))
+  const modelChecks = () =>
+    all('SELECT * FROM model_checks ORDER BY at DESC,id LIMIT 5000').map(
+      ({ id, at, label, data }) => ({ id, at, label, ...JSON.parse(data) }),
+    )
   return {
     ...scheduleReader(db, all, revision),
     state,
@@ -963,6 +967,7 @@ export function createViews(db, clock = Date.now) {
     vnptOverview,
     turnTimings,
     qualityRuns,
+    modelChecks,
     fieldTrials,
     trialCalls,
   }

@@ -907,6 +907,61 @@ paths:
       responses:
         '200': { description: Đã xóa }
         '404': { description: Không có lần chấm này }
+  /api/models:
+    get:
+      summary: Đối chiếu bộ luật với PhoBERT và XLM-R chạy ở Shadow Mode
+      description: >
+        Mô hình không ảnh hưởng câu trả lời hay cảnh báo khẩn. Quản trị viên chỉ nhận số tổng hợp.
+        Bác sĩ nhận thêm rows là từng câu đã che thông tin cá nhân.
+      security: [{ bearerAuth: ['system:read'] }, { bearerAuth: ['records:clinical'] }]
+      responses:
+        '200': { description: 'service, stats, target, summary và rows nếu là bác sĩ' }
+  /api/models/{id}/label:
+    post:
+      summary: Bác sĩ xác nhận nhãn đúng của một câu
+      security: [{ bearerAuth: ['clinical:review'] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label]
+              properties:
+                label:
+                  enum:
+                    [
+                      confirm,
+                      deny,
+                      not_done,
+                      better,
+                      same,
+                      worse,
+                      unsure,
+                      repeat,
+                      pause,
+                      urgent,
+                      other,
+                    ]
+      responses:
+        '200': { description: Đã lưu }
+        '400': { description: Nhãn không có trong danh sách }
+        '404': { description: Không có câu này }
+  /api/models/{id}/remove:
+    post:
+      summary: Xóa một câu khỏi dữ liệu đối chiếu
+      security: [{ bearerAuth: ['clinical:review'] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Đã xóa }
+  /api/models/export:
+    post:
+      summary: Xuất các câu đã xác nhận nhãn để huấn luyện lại
+      security: [{ bearerAuth: ['clinical:review'] }]
+      responses:
+        '200': { description: 'rows cùng dạng với ml/corpus/intent-train.json' }
   /api/field:
     get:
       summary: Báo cáo thực nghiệm và các phiên trải nghiệm của người tham gia

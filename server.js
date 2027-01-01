@@ -48,6 +48,7 @@ import {
 import { createVnptEcosystem } from './src/vnpt/ecosystem.js'
 import { createField } from './src/quality/field.js'
 import { createQuality } from './src/quality/index.js'
+import { createShadow } from './src/quality/shadow.js'
 import { createServiceMonitor, serviceList, tracedAi } from './src/observability/services.js'
 import { turnClock } from './src/observability/turns.js'
 
@@ -100,6 +101,7 @@ setInterval(() => {
 const emergencyVault = createEmergencyVault()
 const metrics = createMetricsRegistry()
 const quality = createQuality({ read, write })
+const shadow = createShadow({ env, read, write })
 const services = createServiceMonitor(serviceList({ voice, vnpt, jobs, read, write }))
 const askGenAi = vnpt.config.genAi
   ? (args) =>
@@ -310,6 +312,19 @@ function watchResponse(call) {
     }
   }, 45000).unref()
 }
+// Gửi lượt vừa xong cho mô hình đối chiếu, sau khi người bệnh đã nhận câu trả lời.
+function compareModels(id, version, text, turns, alarm, person) {
+  const asked = turns?.[version - 1]
+  if (asked?.by !== 'bot') return
+  setImmediate(() =>
+    shadow.observe({
+      asked: outsideText(asked),
+      text,
+      alarm,
+      person: person || (() => write('turnContext', [id]).then((c) => c.person)),
+    }),
+  )
+}
 async function processTurn(id, data) {
   const t0 = performance.now()
   const { version } = data
@@ -335,6 +350,7 @@ async function processTurn(id, data) {
     )
     clock.note(id, version, { db: performance.now() - t0, engine: 'rule' })
     if (wav) samples.delete(data.recording)
+    compareModels(id, version, text, res.turns, true, tokens.getCallSession(id)?.redactProfile)
     if (res.caseId) emergencyVault.promoteUrgent(id, res.caseId)
     tokens.closeCallSession(id)
     watchResponse(res)
@@ -390,6 +406,7 @@ async function processTurn(id, data) {
       engine: decision?.source || 'rule',
     })
   if (wav) samples.delete(data.recording)
+  compareModels(id, version, text, res.turns, res.priority === 0, redactTarget)
   if (res.priority === 0) emergencyVault.promoteUrgent(id, res.caseId)
   if (!active.includes(res.phase)) {
     emergencyVault.releaseCall(id)
@@ -452,6 +469,7 @@ for (const name of [
   'report.js',
   'services.js',
   'quality.js',
+  'models.js',
   'field.js',
   'style.css',
   'logo.svg',
@@ -656,6 +674,7 @@ const server = http.createServer(async (req, res) => {
         const { total } = await read('turnTimings', [])
         return send(200, { ...(await quality.page(params.run)), total }, url)
       }
+      if (url === '/api/models') return send(200, await shadow.page(actor.role === 'doctor'), url)
       if (url === '/api/field') return send(200, await field.page(), url)
       if (url === '/api/stream') return openStream(req, res)
       if (url === '/api/alerts') return send(200, await read('alerts', []), url)
@@ -1392,6 +1411,16 @@ const server = http.createServer(async (req, res) => {
       if (qualityRun)
         return send(200, await quality.remove(qualityRun[1], admin), '/api/quality/:id/remove')
 
+      if (url === '/api/models/export') return send(200, await shadow.export(admin), url)
+      const checkMatch = url.match(/^\/api\/models\/([\w-]{36})\/(label|remove)$/)
+      if (checkMatch) {
+        const [, check, step] = checkMatch
+        const out =
+          step === 'label'
+            ? await shadow.label(check, data.label, admin)
+            : await shadow.remove(check, admin)
+        return send(200, out, '/api/models/:id/' + step)
+      }
       if (url === '/api/field') return send(201, await field.create(data, admin), url)
       const fieldMatch = url.match(/^\/api\/field\/([\w-]{36})\/(start|finish|rate|withdraw)$/)
       if (fieldMatch) {

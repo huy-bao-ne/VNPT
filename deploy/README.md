@@ -61,6 +61,8 @@ docker compose --env-file data/cluster.env -f deploy/docker-compose.yml down
 
 Dòng cuối dùng để dừng sau khi thử. Nếu đã điền thông tin VNPT trong `.env`, thêm `--env-file .env` **trước** `--env-file data/cluster.env`. Bản Docker có volume riêng. Schema đang dùng là `deploy/sql/runtime.sql`. Không chạy `init-schemas.sql` của thiết kế cũ. Cấu hình Compose chưa được chạy trên máy kiểm thử Windows do thiếu Docker.
 
+Muốn chạy thêm PhoBERT và XLM-R để đối chiếu, chép trọng số theo [AI Service](../ai-service/README.md#trọng-số), đặt `AI_INFERENCE_ENABLED=true` rồi thêm `--profile models` ngay trước `up`.
+
 ## SQLite ngoại tuyến
 
 Mở **CareLoop.cmd** hoặc chạy `npm.cmd start`. Khi chạy ngoại tuyến và chưa bật mật khẩu, chọn cổng bác sĩ, quản trị viên hoặc bệnh nhân ở trang gốc là vào thẳng. Để bắt buộc đăng nhập, đặt `CARELOOP_SECURE=1` và mật khẩu riêng từng vai trò dài tối thiểu 12 ký tự trong `.env`. Bảng hồ sơ và cuộc gọi nằm ở `data/demo.sqlite`. Cụm PostgreSQL khởi tạo độc lập với 60 hồ sơ mẫu. Không tự nhập hồ sơ SQLite cũ.
@@ -96,10 +98,10 @@ npm.cmd run test:load
 
 Bài giao diện dùng Microsoft Edge. Để thử cụm, đặt `DATABASE_URL` và `REDIS_URL` trong môi trường tiến trình tới **hai dịch vụ thử riêng trên 127.0.0.1**. Tài khoản PostgreSQL cần quyền tạo database. Chạy `npm.cmd run test:cluster -- --load`. Bài này tạo database và tiền tố Redis ngẫu nhiên, dọn dữ liệu thử khi kết thúc, chạy bốn tiến trình và dừng AI để kiểm tra dự phòng.
 
-| Bài thử trên máy Windows | Kết quả một lần chạy |
-| --- | --- |
-| PostgreSQL 16 + Redis, 1.000 máy khách đồng thời | 1.800 yêu cầu thành công trong 3,178 giây. P95 phím 5 đạt 27 ms, tiếp nhận 38 ms, mở cuộc gọi 2.021 ms |
-| SQLite, 1.000 máy khách, 5 vòng | 10.000 yêu cầu thành công trong 8,304 giây, không thử lại. P95 phím 5 đạt 186 ms |
-| SmartVoice giả lập thêm 25 ms mỗi yêu cầu đến nhà cung cấp | 1.000 STT và 1.000 TTS thành công, tối đa 6 STT và 4 TTS đồng thời. P95 lần lượt 35 và 69 ms |
+| Bài thử trên máy Windows                                   | Kết quả một lần chạy                                                                                   |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| PostgreSQL 16 + Redis, 1.000 máy khách đồng thời           | 1.800 yêu cầu thành công trong 3,178 giây. P95 phím 5 đạt 27 ms, tiếp nhận 38 ms, mở cuộc gọi 2.021 ms |
+| SQLite, 1.000 máy khách, 5 vòng                            | 10.000 yêu cầu thành công trong 8,304 giây, không thử lại. P95 phím 5 đạt 186 ms                       |
+| SmartVoice giả lập thêm 25 ms mỗi yêu cầu đến nhà cung cấp | 1.000 STT và 1.000 TTS thành công, tối đa 6 STT và 4 TTS đồng thời. P95 lần lượt 35 và 69 ms           |
 
 Hai bài HTTP dùng khoảng 10.000 hồ sơ và 100.000 cuộc gọi lịch sử giả lập, cùng một phiên bác sĩ. P95 đo từng loại yêu cầu ở phía máy khách. Kết quả không đại diện cho 1.000 cuộc gọi thoại đồng thời, tải kéo dài, độ chính xác lâm sàng hoặc độ trễ dịch vụ VNPT thực tế.

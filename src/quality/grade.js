@@ -20,7 +20,7 @@ export const riskOf = (text) => ({ urgent: 'urgent', unclear: 'ask' })[screen(te
 export const flipped = (expect, got) =>
   Boolean(SIDE[expect] && SIDE[got] && SIDE[expect] !== SIDE[got])
 
-const words = (s) =>
+export const words = (s) =>
   String(s || '')
     .normalize('NFC')
     .toLowerCase()

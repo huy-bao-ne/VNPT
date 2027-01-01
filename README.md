@@ -181,7 +181,7 @@ Các dòng hiểu lời nói đo trên 300 câu thực địa ba miền, viết 
 
 ### Mô hình đang thử nghiệm
 
-Nhóm đã huấn luyện ba mô hình phân loại ý định và so với bộ luật. **Chưa mô hình nào được nối vào cuộc gọi.**
+Nhóm đã huấn luyện ba mô hình phân loại ý định và so với bộ luật. PhoBERT và XLM-RoBERTa đang chạy ở **Shadow Mode**: nghe cùng câu với bộ luật để đối chiếu, **không đổi câu trả lời và không hạ cảnh báo khẩn**.
 
 | Bộ câu                                | Bộ luật |    TF-IDF |   PhoBERT | XLM-RoBERTa |
 | ------------------------------------- | ------: | --------: | --------: | ----------: |
@@ -190,6 +190,18 @@ Nhóm đã huấn luyện ba mô hình phân loại ý định và so với bộ
 | Nhầm “có” với “không” trên 735 câu dò |   **0** |        34 |        19 |          22 |
 
 Mô hình hiểu nhiều cách nói hơn nhưng còn nhầm “có” với “không”, nên bộ luật vẫn giữ quyền cảnh báo. Điểm trên 330 câu mới có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. [Xem cách huấn luyện và so sánh đầy đủ](ml/README.md).
+
+```mermaid
+flowchart LR
+  A["Lời đáp đã<br/>chuẩn hóa"] --> B["Bộ luật"] --> C["Trả lời<br/>người bệnh"]
+  A -.->|"che tên, số điện thoại"| D["AI Service"]
+  D -.-> E["PhoBERT"] & F["XLM-R"]
+  B -.-> G["So sánh<br/>và lưu"]
+  E & F -.-> G
+  G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
+```
+
+Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 
 ## Mã nguồn
 
@@ -203,7 +215,7 @@ Mô hình hiểu nhiều cách nói hơn nhưng còn nhầm “có” với “k
 | Hội thoại  | [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                                                                      |
 | Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
 | Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                        |
-| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [Kiểm thử tự động](tests/)                                                                                                                                            |
+| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                                                                       |
 
 </details>
 
@@ -228,4 +240,5 @@ npm run test:e2e    # sáu kịch bản xuyên suốt ba cổng, VNPT giả
 | [Kho tri thức y tế](datasets/KNOWLEDGE.md) | Cách tra cứu, nguồn và giới hạn                            |
 | [Dữ liệu](datasets/README.md)              | Bộ câu thử, bộ kiểm tra độc lập, cách thu giọng            |
 | [Mô hình phân loại ý định](ml/README.md)   | Huấn luyện và so sánh với bộ luật                          |
+| [AI Service](ai-service/README.md)         | Chạy PhoBERT và XLM-R đối chiếu với bộ luật                |
 | [Đối chiếu đề án](CARELOOP-REVIEW.md)      | Phần đã làm, phần còn thiếu                                |

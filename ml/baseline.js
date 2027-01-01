@@ -1,6 +1,6 @@
 // Mô hình cơ sở: TF-IDF trên từ và cụm chữ cái, phân loại bằng Logistic Regression nhiều lớp.
 // Viết bằng JavaScript thuần nên chạy ngay trên máy, không cần cài thêm gì.
-import { kindOf } from './questions.js'
+import { kindOf } from '../src/quality/questions.js'
 import { clean, random } from './text.js'
 
 // Mỗi đặc trưng của câu trả lời, thêm bản ghép với loại câu hỏi để học được ngữ cảnh.

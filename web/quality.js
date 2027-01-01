@@ -1,5 +1,5 @@
 // Trang Đánh giá chất lượng AI của quản trị viên: điểm so với mục tiêu, từng lần chấm, từng câu sai.
-const INTENTS = {
+export const INTENTS = {
   confirm: 'Xác nhận',
   not_done: 'Chưa thực hiện',
   deny: 'Phủ định',

@@ -11,7 +11,7 @@ import { evalSets } from '../ml/eval-sets.js'
 import { readPredictions } from '../ml/evaluate.js'
 import { buildIntentTest } from '../ml/intent-test.js'
 import { measure } from '../ml/metrics.js'
-import { ruleIntent } from '../ml/rules.js'
+import { ruleIntent } from '../src/quality/rules.js'
 import { clean, similarTo } from '../ml/text.js'
 
 const file = (name) => readFileSync(new URL('../ml/' + name, import.meta.url), 'utf8')

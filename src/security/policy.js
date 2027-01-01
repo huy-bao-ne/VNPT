@@ -5,6 +5,9 @@ const RULES = [
   ['POST', /^\/api\/knowledge$/, CALL],
   ['GET', /^\/metrics$/, ['system:read']],
   ['GET', /^\/api\/(status|services|quality|field|datasets|benchmark|vault)$/, ['system:read']],
+  // Quản trị viên chỉ nhận số tổng hợp. Câu nói và việc gán nhãn dành cho bác sĩ.
+  ['GET', /^\/api\/models$/, ['system:read', 'records:clinical']],
+  ['POST', /^\/api\/models\/(export|[\w-]{36}\/(label|remove))$/, ['clinical:review']],
   ['POST', /^\/api\/services\/\w+\/test$/, ['system:manage']],
   ['POST', /^\/api\/quality(\/[\w-]+\/remove)?$/, ['system:manage']],
   ['POST', /^\/api\/field(\/[\w-]{36}\/(start|finish|rate|withdraw))?$/, ['system:manage']],

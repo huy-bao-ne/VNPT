@@ -4,7 +4,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { inspect } from '../src/dialogue.js'
-import { QUESTIONS } from './questions.js'
+import { QUESTIONS } from '../src/quality/questions.js'
 import { BY_QUESTION, TEMPLATES, WORDS } from './templates.js'
 import { clean, pick, random, similarTo } from './text.js'
 
@@ -66,6 +66,13 @@ function sources() {
       const intent = relabel(intentOf(r), r.text)
       add(source, `${source}-${i}`, r.region || '', intent, r.text, kindsFor(intent, r.text))
     })
+  // Câu bác sĩ đã xác nhận, xuất từ tab So sánh mô hình. Đứng đầu để nhãn bác sĩ được ưu tiên.
+  // Chưa có tệp thì dữ liệu giữ nguyên.
+  if (existsSync(here('./corpus/confirmed.json')))
+    for (const r of load('./corpus/confirmed.json')) {
+      add('confirmed', r.id, r.region || '', r.intent, r.answer, kindsFor(r.intent, r.answer))
+      rows.at(-1).asked = r.question
+    }
   const improve = load('../datasets/improve-500.json')
   from('improve', improve, (r) => r.expect)
   from('old-300', load('../datasets/voice-300.json'), (r) => r.expect)
@@ -118,9 +125,9 @@ export function buildDataset() {
   const dropped = { same_as_test: 0, close_to_test: 0, repeated: 0, conflict: 0 }
   const seen = new Map()
   const kept = []
-  for (const { kinds, ...r } of rows) {
+  for (const { kinds, asked, ...r } of rows) {
     const key = clean(r.answer)
-    const question = questionFor(kinds, r.answer, rand)
+    const question = asked || questionFor(kinds, r.answer, rand)
     if (exact.has(key)) {
       dropped.same_as_test++
       continue

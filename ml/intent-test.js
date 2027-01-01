@@ -6,7 +6,7 @@
 // Tạo lại intent-test.json: node ml/intent-test.js
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
-import { QUESTIONS } from './questions.js'
+import { QUESTIONS } from '../src/quality/questions.js'
 
 const KIND = {
   m: 'medicine',

@@ -10,7 +10,7 @@ import { decide } from './decide.js'
 import { SETS, evalSets } from './eval-sets.js'
 import { measure } from './metrics.js'
 import { markdown } from './report.js'
-import { ruleIntent } from './rules.js'
+import { ruleIntent } from '../src/quality/rules.js'
 
 const here = (name) => new URL(name, import.meta.url)
 const keyOf = (r) => r.set + '/' + r.id

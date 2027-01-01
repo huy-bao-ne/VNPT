@@ -37,6 +37,10 @@ test('Ba luồng bác sĩ, quản trị viên và người bệnh có quyền t�
     ['GET', '/api/quality', 0, 1, 0],
     ['POST', '/api/quality', 0, 1, 0],
     ['POST', '/api/quality/00000000-0000-4000-8000-000000000000/remove', 0, 1, 0],
+    ['GET', '/api/models', 1, 1, 0],
+    ['POST', '/api/models/export', 1, 0, 0],
+    ['POST', '/api/models/00000000-0000-4000-8000-000000000000/label', 1, 0, 0],
+    ['POST', '/api/models/00000000-0000-4000-8000-000000000000/remove', 1, 0, 0],
     ['GET', '/api/field', 0, 1, 0],
     ['POST', '/api/field', 0, 1, 0],
     ...['start', 'finish', 'rate', 'withdraw'].map((step) => [

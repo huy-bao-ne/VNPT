@@ -64,6 +64,10 @@ services:
       VNPT_SMARTBOT_TOKEN_ID: ${VNPT_SMARTBOT_TOKEN_ID:-}
       VNPT_SMARTBOT_TOKEN_KEY: ${VNPT_SMARTBOT_TOKEN_KEY:-}
       VNPT_SMARTBOT_ACCESS_TOKEN: ${VNPT_SMARTBOT_ACCESS_TOKEN:-}
+      AI_SERVICE_URL: http://models:8001
+      AI_INFERENCE_ENABLED: ${AI_INFERENCE_ENABLED:-false}
+      AI_SHADOW_MODE: ${AI_SHADOW_MODE:-true}
+      AI_TIMEOUT_MS: ${AI_TIMEOUT_MS:-500}
     depends_on:
       postgres: {condition: service_healthy}
       redis: {condition: service_healthy}
@@ -119,6 +123,18 @@ services:
       CARELOOP_CHAT_MODEL: ${CARELOOP_CHAT_MODEL:-}
     depends_on:
       gateway: {condition: service_healthy}
+  # Mô hình chạy đối chiếu. Chỉ bật khi thêm --profile models và đã có trọng số trong ai-service/models.
+  models:
+    profiles: [models]
+    build: ../ai-service
+    restart: unless-stopped
+    init: true
+    volumes: ["../ai-service/models:/app/models:ro"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u;u.urlopen('http://127.0.0.1:8001/health',timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
 volumes:
   pg04:
   queue:

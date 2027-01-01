@@ -14,3 +14,13 @@ CareLoop-Answers/
 note
 
 
+
+# Câu bác sĩ xác nhận lấy từ cuộc gọi, chỉ giữ trên máy.
+ml/corpus/confirmed.json
+
+# Trọng số mô hình và môi trường Python chỉ nằm trên máy.
+ai-service/.venv/
+ai-service/models/*/*
+!ai-service/models/*/.gitkeep
+__pycache__/
+*.safetensors
