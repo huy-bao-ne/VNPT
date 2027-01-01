@@ -191,6 +191,12 @@ export function interpret(item, text) {
       return { ...fact, status: 'open' }
     return null
   }
+  if (item.kind === 'reason') {
+    const fact = { kind: 'medicine', topic: 'adherence', status: 'open' }
+    if (/\b(?:quen|bo|ngung|nghi|so|ngai|chan|khong muon)\b/.test(line))
+      return { ...fact, text: 'Quên uống thuốc', missed: true }
+    return { ...fact, text: 'Chưa uống thuốc lúc được hỏi' }
+  }
   if (item.kind === 'medicine') {
     const fact = { kind: 'medicine', topic: 'adherence' }
     if (/\b(?:khong|chua)(?: bao gio| he| co)* (?:quen|bo)\b/.test(line))
@@ -223,7 +229,11 @@ export function interpret(item, text) {
       )
     )
       return { ...fact, text: 'Thuốc không đủ tới ngày tái khám', status: 'open', missed: true }
-    if (/\bdu\b|\bcon nhieu\b|\bkhong thieu\b|^(?:da|vang|co|u)(?: a| chau)*(?: ,|$)/.test(line))
+    // “Nhức dữ lắm” bỏ dấu cũng thành “du”, nên câu có dấu phải đúng chữ “đủ”.
+    const said = text.normalize('NFC').toLowerCase()
+    const enough =
+      normalize(said) === said ? /\bdu\b/.test(line) : /(?<!\p{L})đủ(?!\p{L})/u.test(said)
+    if (enough || /\bcon nhieu\b|\bkhong thieu\b|^(?:da|vang|co|u)(?: a| chau)*(?: ,|$)/.test(line))
       return { ...fact, text: 'Thuốc còn đủ tới ngày tái khám', status: 'resolved' }
   }
   return null
@@ -232,8 +242,15 @@ export function interpret(item, text) {
 const SUGGEST = {
   symptom: ['Đỡ nhiều rồi cháu.', 'Hết hẳn rồi cháu.', 'Vẫn còn cháu ạ.'],
   medicine: ['Bác uống rồi.', 'Sáng nay bác quên uống thuốc.', 'Bác chưa uống.'],
+  reason: ['Bác quên.', 'Lát ăn xong bác uống.', 'Uống vào bác thấy mệt.'],
   open: ['Không ạ.', 'Bác thấy chóng mặt.', 'Bác muốn gặp bác sĩ.'],
 }
+
+// Chưa uống thuốc thì hỏi vì sao, để bác sĩ biết là quên, hết thuốc hay thấy khó chịu.
+const WHY_SAY = 'Bác chưa uống là do quên, do hết thuốc hay do thấy khó chịu trong người ạ?'
+const REMAIN_SAY = 'Bác còn thấy khó chịu chỗ nào nữa không ạ?'
+const REMAIN = { kind: 'open', topic: 'remain', say: REMAIN_SAY, recall: REMAIN_SAY }
+const WHY_NOT = { kind: 'reason', topic: 'adherence', say: WHY_SAY, recall: WHY_SAY }
 
 export function memoryKeeper(db) {
   const run = (sql, ...args) => db.prepare(sql).run(...args).lastInsertRowid
@@ -550,7 +567,7 @@ export function memoryKeeper(db) {
 
   // Xét câu trả lời theo kế hoạch. “next” là kết quả của bộ luật chung, luôn được ưu tiên khi
   // có dấu hiệu khẩn, diễn biến nặng hơn, hoặc người bệnh chuyển sang việc khác.
-  function follow({ state, next, text, person, signal, unsure = false }) {
+  function follow({ state, next, text, person, signal, unsure = false, better = false }) {
     const item = state?.now
     if (!state || next.priority === 0) return next
     const running = ['clarify', 'count', 'follow'].includes(next.phase)
@@ -649,6 +666,7 @@ export function memoryKeeper(db) {
           'Bác hãy liên hệ ngay nhân viên y tế để được đánh giá. Nếu cần cấp cứu tại Việt Nam, hãy gọi 115. Ca ưu tiên trong ứng dụng chỉ là mô phỏng.',
         heard,
       }
+    if (item.kind === 'reason' && !heard) return go('Dạ, cháu ghi nhận ạ.')
     if (heard) {
       const bad = heard.status === 'open'
       const serious = item.kind === 'symptom' || heard.missed || item.again
@@ -667,8 +685,12 @@ export function memoryKeeper(db) {
               ? 'Người bệnh báo thuốc không đủ tới ngày tái khám.'
               : 'Người bệnh chưa uống thuốc theo đơn khi được hỏi.',
         )
+        if (item.kind === 'medicine' && heard.topic === 'adherence' && !heard.missed)
+          rest.items = [WHY_NOT, ...rest.items]
         return go('Dạ, cháu ghi nhận để bác sĩ theo dõi ạ.', { heard })
       }
+      if (bad && item.kind === 'medicine' && heard.topic === 'adherence')
+        rest.items = [WHY_NOT, ...rest.items]
       const ack = bad
         ? 'Dạ, cháu ghi nhận ạ.'
         : item.kind !== 'symptom'
@@ -677,6 +699,12 @@ export function memoryKeeper(db) {
             ? 'Dạ, cháu mừng vì bác đã đỡ.'
             : `Dạ, cháu ghi nhận là bác đã hết ${low(item.text)}.`
       return go(ack, { heard })
+    }
+    // “Đỡ hơn” chưa chắc là hết, nên hỏi thêm một lần xem còn khó chịu chỗ nào.
+    if (better && ['open', 'protocol'].includes(item.kind) && next.phase !== 'done') {
+      if (item.topic !== 'remain' && !rest.items.some((x) => x.kind === 'open'))
+        rest.items = [...rest.items, REMAIN]
+      return go('Dạ, cháu mừng vì bác thấy đỡ hơn.')
     }
     // Số đo và câu trả lời ổn cho câu hỏi theo bệnh nền thì hỏi tiếp, không kết thúc sớm.
     const bp = facts.find((f) => f.topic === 'bp')

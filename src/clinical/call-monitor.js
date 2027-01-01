@@ -227,12 +227,35 @@ export function callMonitor(db) {
   }
 
   // ── Mất liên lạc ──
+  // SmartBot đoán ý, trợ lý đang chờ người bệnh xác nhận mà cuộc gọi dừng: lời đó chưa ai hiểu chắc
+  // nên phải tới bác sĩ, không được mất theo cuộc gọi.
+  function unconfirmed(call, now) {
+    const last = call.turns.at(-1)
+    if (call.phase !== 'ask' || !(last.check || last.choice)) return null
+    const recent = call.turns.slice(-2 * (last.again || 1))
+    if (!recent.some((t) => t.decision?.source === 'vnpt_smartbot')) return null
+    const { id } = cases.report({
+      person: call.person,
+      callId: call.id,
+      now,
+      issue: 'Cần kiểm tra lời kể',
+      quote: recent
+        .filter((t) => t.by === 'user')
+        .map((t) => t.text)
+        .join(' · ')
+        .slice(0, 500),
+      priority: 1,
+      detail: 'Cuộc gọi dừng trước khi người bệnh xác nhận ý này.',
+    })
+    return one('SELECT * FROM cases WHERE id=?', id)
+  }
+
   function interrupted(w, call, reason, now) {
     const held = heldCase(call)
     if (!held && !active.includes(call.phase)) return
     const cause = reason === 'silence' && micBroken(w.mic) ? 'mic' : reason
     const words = w.words || lastWords(call.turns)
-    let found = held || worstCase(call.person)
+    let found = held || unconfirmed(call, now) || worstCase(call.person)
     // Đang hỏi dở triệu chứng thì cần bác sĩ xem, không chỉ gọi lại.
     if (!found && call.phase === 'follow') {
       const { id } = cases.report({
@@ -466,6 +489,7 @@ export function callMonitor(db) {
     if (c) retry(c, now, reason)
   }
   function hungUp(call, now) {
+    unconfirmed(call, now)
     const w = watchOf(call.id)
     if (w && w.status !== 'ended') {
       const found = worstCase(call.person)

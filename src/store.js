@@ -6,7 +6,15 @@ import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 import { dialogueBranch, urgentIntent } from './assistant.js'
 import { dialect, greeting, question, step, normalize } from './dialogue.js'
-import { plainAnswer, readAnswer, sideReply } from './clinical/answers.js'
+import {
+  askAgain,
+  botAnswer,
+  confirmed,
+  plainAnswer,
+  readAnswer,
+  sideReply,
+} from './clinical/answers.js'
+import { symptomsIn } from './clinical/risk.js'
 import { analyzeReadings, parseBloodPressure, estimateMedication } from './cusum.js'
 import { createAudioVault, synthesizeDemoWav } from './security/audio-vault.js'
 import { DEFAULT_PROTOCOLS, DEFAULT_ROSTER } from './clinical/governance.js'
@@ -1021,6 +1029,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     })
   }
 
+  // “Còn đủ”, “còn nhiều lắm”: lời đáp ngắn, không kèm triệu chứng.
+  const plainSupply = (text) => text.split(/\s+/).length <= 6 && !symptomsIn(text).length
+
   function respond(id, text, version, signal = null, decision = null, wav = null, heard = {}) {
     return tx(() => {
       const c = getCall(id)
@@ -1058,7 +1069,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       const medicineCallback = c.parent && getCase(c.parent)?.issue === 'Sắp hết thuốc'
       // Lời đáp ngắn được đổi sang câu chuẩn để xử lý, còn nguyên văn vẫn được lưu lại.
       const answer =
-        c.phase === 'verify' || signal || urgentIntent(decision?.intent) ? null : readAnswer(text)
+        c.phase === 'verify' || signal || urgentIntent(decision?.intent)
+          ? null
+          : confirmed(c, text) || readAnswer(text) || botAnswer(c, decision, text)
       const said = plainAnswer(c, answer, dialect(text))
       const aside = sideReply(c, answer, heard)
       const rules = () => step(c, p, said, signal, readingStatus, medicineCallback)
@@ -1085,19 +1098,33 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
                   person: p,
                   signal,
                   unsure: answer?.intent === 'unsure',
+                  better: answer?.intent === 'better',
                 }),
               ),
             { report: followed },
           ) || next
       // “Thuốc còn đủ không?” – “Không” là thiếu thuốc, không phải mọi việc đều ổn.
-      else if (next.phase === 'done' && c.turns.at(-1).protocol) {
-        const recall = c.turns.at(-1).text
-        if (interpret({ kind: 'protocol', topic: 'supply', recall }, said)?.missed)
+      else if (
+        c.turns.at(-1).protocol &&
+        (next.phase === 'done' ||
+          (next.issue === 'Cần kiểm tra lời kể' && (answer || plainSupply(text))))
+      ) {
+        const recall = c.turns.at(-1).asked || c.turns.at(-1).text
+        const supply = interpret({ kind: 'protocol', topic: 'supply', recall }, said)
+        if (supply && !supply.missed && next.phase === 'case')
+          next = {
+            phase: 'ask',
+            reply: 'Dạ, cháu ghi nhận là thuốc còn đủ. Hôm nay bác thấy trong người thế nào ạ?',
+            heard: supply,
+          }
+        if (supply?.missed)
           next = {
             phase: 'count',
             reply: 'Bác đếm lại và đọc giúp cháu tên trên vỉ cùng số viên còn lại nhé.',
           }
       }
+      // Đã nhận ra triệu chứng hay việc cụ thể thì báo bác sĩ luôn, không hỏi lại.
+      if (!factsIn(text, p).length && !symptomsIn(text).length) next = askAgain(c, next) || next
       // Không đọc được cách xưng hô đã chọn thì dùng cách mặc định, không được làm hỏng lượt khẩn.
       const chosen = guarded('đọc cách xưng hô', () => memory.addressChoice(p.id))
       const address = addressOf(p, now, chosen || '')
@@ -1158,7 +1185,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         {
           ...msg('user', verifying ? '[Đã ẩn câu trả lời xác minh]' : text),
           signal,
-          ...(answer ? { answer: answer.intent } : {}),
+          ...(answer ? { answer: answer.intent, ...(answer.check ? { guess: true } : {}) } : {}),
           ...(heard.interrupted ? { interrupted: true } : {}),
           ...(next.observation ? { observation: { ...next.observation, at: now } } : {}),
           ...(verifying ? { verified: ['ask', 'callback'].includes(next.phase) } : {}),
@@ -1175,7 +1202,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
           ...Object.fromEntries(
-            ['asked', 'about', 'again', 'choice', 'waiting']
+            ['asked', 'about', 'again', 'choice', 'waiting', 'check', 'followed']
               .filter((k) => next[k])
               .map((k) => [k, next[k]]),
           ),

@@ -16,6 +16,13 @@ export const SMARTBOT_LABELS = {
   unresponsive: 'urgent',
   worsening: 'worse',
   repeat: 'repeat',
+  confirm: 'confirm',
+  deny: 'deny',
+  not_done: 'not_done',
+  better: 'better',
+  same: 'same',
+  unsure: 'unsure',
+  pause: 'pause',
 }
 export const TOO_CLOSE = 0.6
 const KIND = { m: 'medicine', s: 'symptom', o: 'open', d: 'danger', t: 'trend', c: 'callback', h: 'help' } // prettier-ignore

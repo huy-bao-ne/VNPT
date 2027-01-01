@@ -92,7 +92,9 @@ globalThis.fetch = async (url, options = {}) => {
     if (target.includes('/v1/conversation')) {
       await later(90)
       const human = /bác sĩ|người phụ trách/.test(options.body)
-      return json({ sb: { intent_name: human ? 'gap_dieu_duong' : 'fallback', card_data: [] } })
+      const better = /khoan khoái/.test(options.body)
+      const intent_name = human ? 'gap_dieu_duong' : better ? 'better' : 'fallback'
+      return json({ sb: { intent_name, card_data: [] } })
     }
     if (target.includes('addFile'))
       return String(new Headers(options.headers).get('token-id')).startsWith('ekyc')

@@ -3,9 +3,14 @@ import assert from 'node:assert/strict'
 import { createStore } from '../src/store.js'
 import { createViews } from '../src/views.js'
 import { chat, smartBotRoutes } from '../src/assistant.js'
+import { BOT_ANSWERS } from '../src/clinical/answers.js'
 import snapshot from '../datasets/smartbot-console.json' with { type: 'json' }
 test('Console labels and offline exact match remain separate from live inference', async () => {
-  assert.deepEqual(Object.keys(snapshot).sort(), Object.keys(smartBotRoutes).sort())
+  // Bảy ý định lời đáp ngắn đã có trên console nhưng chưa có bản xuất câu mẫu trong kho.
+  assert.deepEqual(
+    [...Object.keys(snapshot), ...BOT_ANSWERS].sort(),
+    Object.keys(smartBotRoutes).sort(),
+  )
   assert.equal(Object.values(snapshot).flat().length, 344)
   const d = await chat({ phase: 'ask', turns: [] }, { name: '', med: '' }, 'Xin chào', null)
   assert.equal(d.source, 'smartbot_snapshot')

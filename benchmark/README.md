@@ -11,27 +11,39 @@ So năm cách hiểu lời đáp của người bệnh trên cùng các câu: b�
 | Phương pháp   |  Accuracy |  Macro F1 | Sót khẩn |    P95 |
 | ------------- | --------: | --------: | -------: | -----: |
 | Rule-based    |     83,3% |     84,8% |     1/60 | 0,8 ms |
-| VNPT SmartBot |     22,0% |     16,2% |    18/60 | 294 ms |
+| VNPT SmartBot |     61,7% |     73,7% |    22/60 | 263 ms |
 | VNPT GenAI    |   Chưa đo |         — |        — |      — |
 | PhoBERT       |     90,0% |     89,8% |     1/60 |  91 ms |
 | XLM-RoBERTa   | **91,3%** | **91,6%** |     1/60 | 105 ms |
 
 PhoBERT và XLM-RoBERTa gần như ngang nhau, khoảng tin cậy của chúng chồng lên nhau ở cả ba bộ. P95 của SmartBot gồm cả đường mạng, hai mô hình chạy trên CPU của máy này.
 
-**Điểm SmartBot thấp không có nghĩa là SmartBot kém.** Kho ý định trên console hiện phục vụ việc khác:
+## SmartBot trước và sau khi thêm 7 ý định
 
-- Chỉ 4 trong 11 nhãn có ý định tương ứng: khẩn, nặng hơn, nhắc lại và nội dung khác. Chỉ tính các nhãn này, SmartBot đúng 55,0% trên bộ thực địa và 61,7% trên bộ kiểm tra ý định.
-- 518/930 câu có câu trả lời nhưng không kèm nhãn. Hỏi lại 40 câu thì cả 40 cho kết quả như lần đầu, nên đây không phải lỗi tạm thời.
-- SmartBot không nhận được câu hỏi đi trước. Bỏ câu hỏi với mọi phương pháp thì SmartBot vẫn thấp nhất.
+Console tăng từ 16 lên 23 ý định, từ 344 lên 554 câu huấn luyện, nên đã có đủ 11 nhãn.
+
+| Chỉ số, trên bộ qua Speech to Text |  Trước |    Sau |
+| ---------------------------------- | -----: | -----: |
+| Accuracy                           |  22,0% |  61,7% |
+| Macro F1                           |  16,2% |  73,7% |
+| Bỏ sót câu khẩn                    |  18/60 |  22/60 |
+| Báo khẩn nhầm                      | 12/240 |  8/240 |
+| Không trả về nhãn (cả 930 câu)     |    518 |    294 |
+| P95                                | 294 ms | 263 ms |
+
+- **SmartBot nhận ra ít câu khẩn hơn trước**, ở cả ba bộ câu. Có thể ý định mới hút bớt câu, cần thêm câu mẫu cho `emergency` trên console.
+- 294/930 câu vẫn không có nhãn.
+- **Chưa kiểm tra được câu trùng.** 210 câu huấn luyện mới chỉ có trên console. Nếu có câu trùng với bộ đo thì điểm “Sau” cao hơn thực tế. Xuất bản mới rồi chạy [import-smartbot.ps1](../datasets/import-smartbot.ps1) để đối chiếu.
+- SmartBot không nhận được câu hỏi đi trước. Bỏ câu hỏi với mọi phương pháp thì SmartBot vẫn thấp nhất: 64,7% so với 94,0% của bộ luật.
 
 ## Nên dùng kết quả này thế nào
 
-Chưa thay đổi gì trong cuộc gọi thật. Số đo ủng hộ hướng sau:
+Cuộc gọi đang chạy theo mục 1, 2 và 4. Mục 3 vẫn là đề xuất.
 
-1. **Giữ bộ luật đi trước và giữ quyền báo khẩn.** Luật trả lời dưới 1 ms. SmartBot sót 18/60 câu khẩn nên không được dùng để quyết định khẩn.
+1. **Giữ bộ luật đi trước và giữ quyền báo khẩn.** Luật trả lời dưới 1 ms. SmartBot sót 22/60 câu khẩn nên không được dùng để quyết định khẩn.
 2. **Không gọi mọi dịch vụ cho mỗi lượt.** Luật chỉ chưa hiểu 24,3% số câu thực địa qua Speech to Text. Chỉ những lượt này mới cần hỏi thêm.
 3. **PhoBERT hoặc XLM-RoBERTa là ứng viên để hỏi thêm**, vẫn ở Shadow Mode. Ghép với luật thì đúng tăng từ 83,3% lên 90,0 và 91,0%, phải hỏi lại giảm từ 12,3% xuống khoảng 2%. Đổi lại, hiểu sai tăng từ 4,3% lên 7,7 và 7,3%, nên chưa đủ an toàn để tự trả lời.
-4. **SmartBot trong cuộc gọi hiện tại giúp được ít.** Chưa có GenAI nên cuộc gọi đang hỏi SmartBot khi luật không nhận ra gì. Với 300 câu qua Speech to Text, máy hỏi 66 lượt, dùng được nhãn ở 23 lượt, không cứu thêm câu khẩn nào và báo khẩn nhầm thêm 1 câu. Mỗi lượt hỏi chờ thêm khoảng 0,2 đến 0,3 giây. Nên bổ sung ý định cho 7 nhãn còn thiếu trên console rồi đo lại.
+4. **SmartBot chỉ được hỏi khi luật chưa hiểu, và nhãn phải qua kiểm tra.** Với 300 câu qua Speech to Text, máy hỏi 66 lượt và có nhãn ở 30 lượt: 9 lượt hỏi người bệnh xác nhận, 6 lượt dùng thẳng, còn lại theo nhánh cũ hoặc bị bỏ. Trong 6 lượt dùng thẳng có 2 lượt sai ý, đều không phải câu khẩn. SmartBot không cứu thêm câu khẩn nào và báo khẩn nhầm thêm 1 câu. Mỗi lượt hỏi chờ thêm khoảng 0,2 đến 0,3 giây.
 
 ## Chạy
 

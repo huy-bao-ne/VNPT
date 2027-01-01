@@ -1,4 +1,4 @@
-// Sáu kịch bản xuyên suốt: bác sĩ tạo hồ sơ, máy đổ chuông, người bệnh nói qua micro,
+// Bảy kịch bản xuyên suốt: bác sĩ tạo hồ sơ, máy đổ chuông, người bệnh nói qua micro,
 // VNPT nhận dạng, AI trả lời bằng giọng nói, phân loại nguy cơ, cảnh báo, bác sĩ tiếp nhận, báo cáo.
 //   npm run test:e2e        VNPT giả, chạy song song, không tốn hạn mức.
 //   npm run test:e2e:live   VNPT thật theo .env. Người bệnh giả nói bằng giọng đọc VNPT, in số đo độ trễ.
@@ -53,6 +53,9 @@ const SAY = PACE
       ask: 'Tăng huyết áp là gì',
       end: 'Không cần gì',
       unsure: 'Cho tôi nói chuyện với người phụ trách',
+      // Bộ luật không đọc được câu này, phải nhờ VNPT SmartBot.
+      lively: 'Trong người khoan khoái hơn hẳn mấy bữa trước',
+      yes: 'Đúng rồi cháu',
     }
 const pitch = (i) => 300 + 60 * i
 const doctor = { sub: 'Kiểm thử', role: 'doctor' }
@@ -80,6 +83,7 @@ for (const [key, name] of Object.entries({
   silent: 'Phạm Thị Cúc',
   missed: 'Hoàng Thị Dung',
   advice: 'Vũ Thị Hoa',
+  bot: 'Bùi Thị Lan',
   ...(PACE
     ? Object.fromEntries([1, 2, 3, 4].map((n) => ['pace' + n, 'Người Thử ' + 'ABCD'[n - 1]]))
     : {}),
@@ -497,6 +501,24 @@ try {
       await p.close()
       return 'Tư vấn: trả lời kèm nguồn ' + new URL(href).host
     },
+  }
+  // 7. Bộ luật chưa hiểu: VNPT SmartBot đọc lời đáp, trợ lý hỏi xác nhận rồi mới ghi nhận.
+  scenarios.bot = async () => {
+    const p = await ring(ids.bot)
+    await p.talk('lively')
+    await p.page.locator('.prompt-text', { hasText: 'Bác thấy đỡ hơn, đúng không ạ?' }).waitFor()
+    await shot(p.page, 'e2e-phone-smartbot')
+    await p.talk('yes')
+    await p.page.locator('.prompt-text', { hasText: 'mừng vì bác thấy đỡ hơn' }).waitFor()
+    const { calls } = await api('state?page=history&q=' + encodeURIComponent('Bùi Thị Lan'))
+    const { call } = await api('calls/' + calls[0].id)
+    assert.equal(
+      call.turns.find((t) => t.decision?.intent === 'better').decision.source,
+      'vnpt_smartbot',
+    )
+    assert.equal((await api('people/' + ids.bot)).cases.length, 0)
+    await p.close()
+    return 'Bộ luật chưa hiểu: SmartBot đọc là “đỡ hơn”, trợ lý hỏi xác nhận rồi hỏi tiếp'
   }
   // Mỗi máy gọi hai cuộc. Trong lúc đó bác sĩ liên tục tạo báo cáo để xem cuộc gọi có bị chậm không.
   const pace = (n) => async () => {

@@ -124,7 +124,8 @@ test('Cùng chữ “không” nhưng nghĩa theo câu hỏi, câu lẫn lộn t
   assert.match(last(unsure), /đã uống thuốc rồi hay là chưa uống/)
   const no = say(unsure, 'Chưa cháu ơi')
   assert.equal(no.phase, 'ask')
-  assert.match(last(no), /khó chịu gì khác|huyết áp/)
+  assert.match(last(no), /chưa uống là do quên/)
+  assert.match(last(say(no, 'Lát ăn xong bác uống')), /khó chịu gì khác|huyết áp/)
 })
 
 test('Không nhớ đã uống thuốc chưa thì báo bác sĩ và nhắc không uống thêm', (t) => {

@@ -17,9 +17,9 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm run test:agents`        | Mở trang Giám sát Multi-Agent với GenAI và mô hình giả: đèn trực tiếp, hết hạn mức, câu khẩn, phát lại, mất kết nối cơ sở dữ liệu rồi lưu lại, khổ điện thoại. |
 | `npm run test:memory`        | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                                                                                |
 | `npm run test:report`        | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu.                                                      |
-| `npm run test:e2e`           | Chạy sáu kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                                                                        |
-| `npm run test:e2e:repeat`    | Chạy sáu kịch bản 10 lần liên tiếp, dừng ở lần lỗi đầu tiên.                                                                                                   |
-| `npm run test:e2e:live`      | Chạy lại sáu kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                                                                              |
+| `npm run test:e2e`           | Chạy bảy kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                                                                        |
+| `npm run test:e2e:repeat`    | Chạy bảy kịch bản 10 lần liên tiếp, dừng ở lần lỗi đầu tiên.                                                                                                   |
+| `npm run test:e2e:live`      | Chạy lại bảy kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                                                                              |
 | `npm run test:pace`          | Bốn điện thoại gọi cùng lúc trong khi bác sĩ tạo báo cáo, rồi in độ trễ từng công đoạn.                                                                        |
 | `npm run test:pace:live`     | Đo lại như trên với VNPT thật. Có dùng hạn mức.                                                                                                                |
 | `npm run test:barge`         | Người bệnh nói chen khi trợ lý đang đọc, với sáu kiểu phòng và tiếng loa vọng vào micro. Thêm `:live` để dùng VNPT thật.                                       |
@@ -31,7 +31,7 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 
 ## Đọc kết quả đúng phạm vi
 
-- **Dữ liệu huấn luyện** · [Bộ cục bộ](../datasets/smartbot-intents.json) gồm 49 câu thuộc 7 ý định. [Bản xuất SmartBot](../datasets/smartbot-console.json) gồm 344 câu thuộc 16 ý định. Không dùng bộ nhỏ để ghi đè cấu hình trên console.
+- **Dữ liệu huấn luyện** · [Bộ cục bộ](../datasets/smartbot-intents.json) gồm 49 câu thuộc 7 ý định. [Bản xuất SmartBot](../datasets/smartbot-console.json) gồm 344 câu thuộc 16 ý định. Console hiện có 554 câu thuộc 23 ý định, bản xuất mới chưa được nhập vào kho. Không dùng bộ nhỏ để ghi đè cấu hình trên console.
 - **Nhận diện ý định** · Trong lần đo ghi tại [báo cáo đối chiếu](../CARELOOP-REVIEW.md), 12/16 câu chính trả đúng nhãn. Bốn câu thiếu nhãn được ghi riêng. Đây là kết quả trên bộ câu thử nhỏ, chưa đủ để suy rộng cho cuộc gọi thực tế.
 - **Độ trễ cuộc gọi với VNPT thật** · Đo ngày 01/01/2027 trên một máy, bốn cuộc gọi cùng lúc, 20 lượt nói, trong khi bác sĩ tạo 9 báo cáo. Người nói là giọng đọc VNPT. Cột cuối là lần đo trước khi tối ưu, chỉ có 5 lượt và dùng bộ câu khác, nên chỉ để tham khảo.
 

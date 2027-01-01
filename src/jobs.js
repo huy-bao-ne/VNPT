@@ -55,7 +55,12 @@ export function jobsClient(env) {
       const safe = {
         phase: call.phase,
         understood: understood(call, text),
-        turns: call.turns.slice(-5).map((t) => ({ by: t.by, text: redact(outsideText(t), p) })),
+        turns: call.turns.slice(-5).map((t) => ({
+          by: t.by,
+          text: redact(outsideText(t), p),
+          // Chỉ gửi loại câu đang hỏi, không gửi lời kể đã ghi nhớ.
+          ...(t.memory ? { memory: { field: t.memory.field } } : {}),
+        })),
       }
       const job = await bounded(
         turns.add(

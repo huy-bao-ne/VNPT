@@ -90,7 +90,7 @@ const RULES = [
   ['repeat', /^(hả|sao|gì)?( |, )?(con|cháu) (nói|hỏi) (gì|cái gì|sao)( .*)?$/],
   [
     'unsure',
-    /^(không|chưa|chả|quên)( (còn|dám))? ?(nhớ|biết|rõ|chắc)( (rõ|nữa|lắm|được|là|nổi|ra|đâu|sao|hay|gì|nhớ|rồi|mấy|cho lắm))*$/,
+    /^(không|chưa|chả|quên)( (còn|dám))? ?(nhớ|biết|rõ|chắc chắn|chắc|khẳng định)( (rõ|nữa|lắm|được|là|nổi|ra|đâu|sao|hay|gì|nhớ|rồi|mấy|cho lắm))*$/,
   ],
   ['unsure', /^chịu( thua| rồi)*$/],
   [
@@ -351,6 +351,46 @@ const MEANS = {
   protocol: { confirm: 'Có', deny: 'Không', not_done: 'Chưa' },
   open: { deny: 'Không' },
 }
+// SmartBot chỉ gửi tên nhãn, không kèm độ tin cậy, và có lúc gắn “đồng ý” cho câu phủ định.
+// Nhãn không ghi gì vào hồ sơ, hoặc nghiêng về phía thận trọng, thì dùng ngay. Nhãn có thể làm
+// bác sĩ yên tâm nhầm (đồng ý, không có, đỡ hơn) thì phải hỏi người bệnh xác nhận trước.
+export const BOT_ANSWERS = ['confirm', 'deny', 'not_done', 'better', 'same', 'unsure', 'pause']
+const NEGATIVE = /(?<!\p{L})(?:không|chưa|chẳng|quên|đâu|0)(?!\p{L})/u
+// Chỉ câu hỏi mà lời đáp ngắn có nghĩa. Câu xác minh dấu hiệu khẩn luôn do bộ luật quyết định.
+const asksPlain = (call) =>
+  call.phase === 'ask' || (call.phase === 'follow' && questionKind(call) === 'trend')
+export const botMayAnswer = asksPlain
+export function botAnswer(call, decision, text) {
+  const intent = decision?.intent
+  if (decision?.source !== 'vnpt_smartbot' || !BOT_ANSWERS.includes(intent)) return null
+  if (!asksPlain(call) || text.length > 120 || text.includes('?')) return null
+  // Câu có triệu chứng hoặc chuyện thuốc men phải được đọc nguyên văn.
+  if (inspect(text).risk !== 'other' || symptomsIn(text).some((id) => id !== 'worse')) return null
+  const kind = questionKind(call)
+  // Câu hỏi lý do và chỉ dẫn của bác sĩ cần nguyên văn, không thu về “có” hay “không”.
+  if (['reason', 'instruction'].includes(kind) && !['pause', 'unsure'].includes(intent)) return null
+  const last = call.turns.at(-1)
+  const negative = NEGATIVE.test(spelled(text.normalize('NFC').toLowerCase(), true).join(' '))
+  const against =
+    (['confirm', 'better'].includes(intent) && negative) ||
+    (['deny', 'not_done'].includes(intent) && !negative)
+  if (against) return last.choice || last.check ? null : make('unclear')
+  if (intent === 'better' && kind === 'medicine') return null
+  const check =
+    ['deny', 'better'].includes(intent) ||
+    (intent === 'confirm' && !['open', 'trend'].includes(kind))
+  if (!check) return make(intent)
+  // Đã hỏi lại một lần mà vẫn phải đoán thì để bộ luật chuyển người thật xem.
+  return last.choice || last.check ? null : { ...make(intent), check: true }
+}
+const YES_ONLY =
+  /^(?:(?:da|vang|u|uh|um|dung|phai|chinh xac|chuan)(?: (?:vay|roi|the|do|a|chau|con|oi|bac))*[,. !]*)+$/
+// Lời xác nhận cho câu “…, đúng không ạ?”. Chỉ nhận “đúng”, “phải”, “vâng”, vì “có”, “rồi” còn
+// có thể là trả lời thẳng câu hỏi ban đầu.
+export function confirmed(call, text) {
+  const { check } = call.turns.at(-1)
+  return check && YES_ONLY.test(normalize(text)) ? { ...make(check), sure: true } : null
+}
 export function plainAnswer(call, answer, text) {
   if (!answer) return text
   const kind = questionKind(call)
@@ -374,6 +414,32 @@ const CHOICES = {
   callback: 'Bác đã được hỗ trợ rồi hay là chưa ạ?',
   clarify: 'Chuyện đó đang xảy ra ngay lúc này, đúng hay không đúng ạ?',
 }
+const CHECKS = {
+  medicine: {
+    confirm: 'Bác đã uống thuốc rồi, đúng không ạ?',
+    deny: 'Bác chưa uống thuốc, đúng không ạ?',
+  },
+  open: { deny: 'Bác không thấy khó chịu gì, đúng không ạ?' },
+  any: {
+    confirm: 'Ý bác là có, đúng không ạ?',
+    deny: 'Ý bác là không, đúng không ạ?',
+    better: 'Bác thấy đỡ hơn, đúng không ạ?',
+  },
+}
+const checkLine = (kind, intent, last) => {
+  if (kind !== 'symptom') return CHECKS[kind]?.[intent] || CHECKS.any[intent]
+  const name = last.plan.now.text.toLowerCase()
+  return {
+    confirm: `Bác vẫn còn ${name}, đúng không ạ?`,
+    deny: `Bác hết ${name} rồi, đúng không ạ?`,
+    better: `Bác đã đỡ ${name}, đúng không ạ?`,
+  }[intent]
+}
+const REST = 'Dạ, cháu mừng vì bác thấy đỡ hơn. Bác còn thấy khó chịu chỗ nào nữa không ạ?'
+const WHERE_NOW = 'Dạ, cháu ghi nhận là bác chưa thấy đỡ. Bác thấy khó chịu nhất ở đâu ạ?'
+const NO_RUSH = 'Dạ không sao ạ.'
+const NUMBERS = 'Dạ, bác đọc giúp cháu cả hai số trên máy đo ạ.'
+const NOT_GOT = 'Cháu chưa hiểu rõ ý bác, bác nói lại giúp cháu nhé.'
 const WAIT = 'Dạ, bác cứ từ từ ạ. Cháu chờ bác.'
 const UNCLEAR = 'Cháu nghe chưa rõ.'
 const ANY = 'Ý bác là có hay là không ạ?'
@@ -392,7 +458,13 @@ export const ANSWER_LINES = [
   LATER,
   TIRED,
   FORGOT,
+  REST,
+  WHERE_NOW,
+  NO_RUSH,
+  NUMBERS,
+  NOT_GOT,
   ...Object.values(CHOICES),
+  ...Object.values(CHECKS).flatMap((x) => Object.values(x)),
 ]
 // Phần cần nhắc lại của một lượt: từ câu hỏi đầu tiên trở đi, bỏ lời đáp phía trước.
 function askedPart(text) {
@@ -401,6 +473,35 @@ function askedPart(text) {
   return parts.slice(Math.max(0, first)).join(' ')
 }
 const MAX_AGAIN = 3
+// Giữ nguyên câu hỏi đang dở cùng mọi trạng thái của nó.
+const keepAsking = (call, reply, extra = {}) => {
+  const last = call.turns.at(-1)
+  return {
+    phase: call.phase,
+    reply,
+    recall: reply,
+    ...Object.fromEntries(
+      ['plan', 'memory', 'topic', 'protocol', 'suggestions']
+        .filter((k) => last[k] !== undefined)
+        .map((k) => [k, last[k]]),
+    ),
+    asked: last.asked || last.text,
+    // Câu đã khiến trợ lý phải hỏi xác minh, để “đúng” vẫn nối về dấu hiệu khẩn vừa kể.
+    about: last.about ?? call.turns.at(-2)?.text ?? '',
+    again: (last.again || 0) + 1,
+    ...extra,
+  }
+}
+// Bộ luật và SmartBot đều chưa hiểu: hỏi lại người bệnh đúng một lần. Lời kể vẫn được báo cho
+// bác sĩ ngay, nên người bệnh tắt máy giữa chừng cũng không mất.
+export function askAgain(call, next) {
+  const last = call.turns.at(-1)
+  if (call.phase !== 'ask' || next.phase !== 'case' || next.priority !== 1) return null
+  if (next.issue !== 'Cần kiểm tra lời kể' || next.reported) return null
+  if (last.choice || last.check || last.plan?.tries) return null
+  const recall = askedPart(last.asked || last.text)
+  return keepAsking(call, `${NOT_GOT} ${recall}`, { recall, choice: true, report: next })
+}
 
 // Những lời đáp không trả lời câu hỏi: xin chờ, xin nhắc lại, hoặc nghe chưa rõ có hay không.
 // Câu hỏi đang dở được giữ nguyên cùng mọi trạng thái của nó.
@@ -411,21 +512,7 @@ export function sideReply(call, answer, { unheard = false } = {}) {
   const kind = questionKind(call)
   const asked = last.asked || last.text
   const times = last.again || 0
-  const keep = (reply, extra = {}) => ({
-    phase: call.phase,
-    reply,
-    recall: reply,
-    ...Object.fromEntries(
-      ['plan', 'memory', 'topic', 'protocol', 'suggestions']
-        .filter((k) => last[k] !== undefined)
-        .map((k) => [k, last[k]]),
-    ),
-    asked,
-    // Câu đã khiến trợ lý phải hỏi xác minh, để “đúng” vẫn nối về dấu hiệu khẩn vừa kể.
-    about: last.about ?? call.turns.at(-2)?.text ?? '',
-    again: times + 1,
-    ...extra,
-  })
+  const keep = (reply, extra) => keepAsking(call, reply, extra)
   const again = () => keep(`${AGAIN} ${askedPart(asked)}`, { recall: askedPart(asked) })
   const { intent } = answer
   if (times >= MAX_AGAIN && ['repeat', 'pause', 'unclear'].includes(intent))
@@ -443,6 +530,40 @@ export function sideReply(call, answer, { unheard = false } = {}) {
   const choice = symptom
     ? `Bác còn ${last.plan.now.text.toLowerCase()} hay là đã hết rồi ạ?`
     : CHOICES[kind] || ANY
+  if (answer.check) {
+    const line = checkLine(kind, intent, last)
+    return keep(line, { recall: line, check: intent })
+  }
+  // “Không” cho câu hỏi xác nhận chỉ cho biết máy hiểu sai, chưa biết ý đúng là gì.
+  if (last.check && !answer.sure && SIDE[intent] === -1) return keep(`${AGAIN} ${choice}`, { recall: choice, choice: true }) // prettier-ignore
+  const plain = ['open', 'protocol'].includes(kind)
+  const numbers = kind === 'protocol' && /huyết áp.*bao nhiêu/.test(asked)
+  if (plain && !answer.named && !last.followed) {
+    if (intent === 'better' && !last.plan) return { phase: 'ask', reply: REST, followed: true }
+    if (intent === 'same')
+      return {
+        phase: 'follow',
+        topic: 'symptom',
+        reply: WHERE_NOW,
+        ...(last.plan ? { plan: { ...last.plan, now: null } } : {}),
+        suggestions: ['Tôi hơi mệt', 'Tôi đau đầu', 'Bác khó ngủ'],
+        memory: {
+          start: call.turns.length,
+          round: 1,
+          name: '',
+          duration: '',
+          trend: 'chưa thấy đỡ',
+          field: 'symptom',
+        },
+      }
+  }
+  // Không nhớ số đo thì để lần sau đo. Còn lại hỏi thêm một lần, không đoán giúp.
+  if (plain && intent === 'unsure' && !last.choice) {
+    if (numbers && !last.plan) return { phase: 'ask', reply: LATER }
+    return keep(`${NO_RUSH} ${askedPart(asked)}`, { recall: askedPart(asked), choice: true })
+  }
+  if (numbers && intent === 'confirm' && !last.choice)
+    return keep(NUMBERS, { recall: NUMBERS, choice: true })
   const unsure =
     intent === 'unclear' ||
     (symptom && ['not_done', 'unsure'].includes(intent)) ||
@@ -450,7 +571,6 @@ export function sideReply(call, answer, { unheard = false } = {}) {
   if (unsure && !last.choice && !['count', 'duration', 'symptom-name'].includes(kind))
     return keep(`${UNCLEAR} ${choice}`, { recall: choice, choice: true })
   if (kind === 'open' && intent === 'confirm' && !last.choice) return keep(TELL, { choice: true })
-  if (kind === 'protocol' && /huyết áp.*bao nhiêu/.test(asked) && SIDE[intent] === -1 && !last.plan)
-    return { phase: 'ask', reply: LATER }
+  if (numbers && SIDE[intent] === -1 && !last.plan) return { phase: 'ask', reply: LATER }
   return null
 }

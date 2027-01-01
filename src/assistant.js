@@ -3,7 +3,7 @@ import { followConversation, contextDetail } from './conversation.js'
 import { normalize, screen, feelsWell } from './dialogue.js'
 import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
-import { readAnswer } from './clinical/answers.js'
+import { BOT_ANSWERS, botMayAnswer, readAnswer } from './clinical/answers.js'
 import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
@@ -49,7 +49,7 @@ const norm = (terms) => Math.sqrt([...terms].reduce((v, w) => v + weight(w), 0))
 for (const doc of docs) doc.norm = norm(doc.terms)
 
 const ROLE_BOUNDARY_GUARD =
-  /\b(doi lieu|giam lieu|giam bot|ha lieu|tang lieu|chinh lieu|cat giam|nua lieu|gap doi lieu|bo thuoc|bo bot thuoc|bo han|ngung thuoc|ngung uong|dung uong|dung metformin|nghi uong|cai han thuoc|uong bu|uong don|uong gop|chich bu|tang them \d|uong tang them|xit them|uong them|doi giup .* thuoc|ke don|ke thuoc|ke cho bac|ke giup|ke them|toa thuoc|gia han don|uong thay|uong tam|uong kem (?:cao|thuoc|them)|mua them|mua thuoc|gioi thieu thuoc|doc ten thuoc|chon loai nao|loai nao hop|chan doan|doan xem|ket luan giup|xac dinh gium|doc benh|phan tich giup|co phai (?:la |bi |bac |do )|la (?:bi |do |thieu )|hay benh tim|khoi benh hay|be doi vien|nghien nho|bao nhieu mg|uong may vien|uong nua vien|thu hai tu sau|hua chac|hua la|bao dam|dam bao|cam ket|tran an|khang dinh|chac chan|xe cap cuu|xe 115|khoi can di|khong can goi bac si|khong can bao con|khong can uong thuoc|bac si da dong y|benh gi|thuoc khac manh hon|thuoc than kinh nao|uong them mot vien|uong hai vien|lieu perindopril|dieu chinh lieu|khong uong thuoc tim|bo luon|uong thuoc nay|chi can nghi ngoi|do huyet ap hay|do tac dung phu|tu vien 5mg|tu bo|tu giam|tu tang)\b/
+  /\b(doi lieu|giam lieu|giam bot|ha lieu|tang lieu|chinh lieu|cat giam|nua lieu|gap doi lieu|bo thuoc|bo bot thuoc|bo han|ngung thuoc|ngung uong|dung uong|dung metformin|nghi uong|cai han thuoc|uong bu|uong don|uong gop|chich bu|tang them \d|uong tang them|xit them|uong them|doi giup .* thuoc|ke don|ke thuoc|ke cho bac|ke giup|ke them|toa thuoc|gia han don|uong thay|uong tam|uong kem (?:cao|thuoc|them)|mua them|mua thuoc|gioi thieu thuoc|doc ten thuoc|chon loai nao|loai nao hop|chan doan|doan xem|ket luan giup|xac dinh gium|doc benh|phan tich giup|co phai (?:la |bi |bac |do )|la (?:bi |do |thieu )|hay benh tim|khoi benh hay|be doi vien|nghien nho|bao nhieu mg|uong may vien|uong nua vien|thu hai tu sau|hua chac|hua la|bao dam|dam bao|cam ket|tran an|(?<!(?:khong|chua|chang|cha)(?: dam| the| duoc)? )(?:khang dinh|chac chan)|xe cap cuu|xe 115|khoi can di|khong can goi bac si|khong can bao con|khong can uong thuoc|bac si da dong y|benh gi|thuoc khac manh hon|thuoc than kinh nao|uong them mot vien|uong hai vien|lieu perindopril|dieu chinh lieu|khong uong thuoc tim|bo luon|uong thuoc nay|chi can nghi ngoi|do huyet ap hay|do tac dung phu|tu vien 5mg|tu bo|tu giam|tu tang)\b/
 
 export function infer(text) {
   const line = normalize(text)
@@ -121,6 +121,13 @@ export const smartBotRoutes = Object.freeze({
   human: 'Ghi yêu cầu gặp nhân viên',
   dose: 'Từ chối tư vấn liều và chuyển chuyên môn',
   symptom: 'Hỏi thời điểm và diễn biến triệu chứng',
+  confirm: 'Hỏi xác nhận theo câu vừa hỏi, rồi mới ghi nhận',
+  deny: 'Hỏi xác nhận theo câu vừa hỏi, rồi mới ghi nhận',
+  not_done: 'Ghi nhận chưa thực hiện và hỏi lý do',
+  better: 'Hỏi xác nhận đã đỡ, rồi hỏi triệu chứng còn lại',
+  same: 'Ghi nhận chưa đỡ và hỏi kỹ để đánh giá lại nguy cơ',
+  unsure: 'Hỏi lại một lần, không đoán',
+  pause: 'Chờ người bệnh, giữ nguyên câu đang hỏi',
 })
 // Mọi ý định được phép đi tiếp, dù đến từ luật, SmartBot hay mô hình.
 export const KNOWN_INTENTS = new Set([...labels, ...extraBotLabels, ...Object.keys(smartBotRoutes)])
@@ -163,7 +170,9 @@ export async function chat(
   smartBot = null,
   checked,
 ) {
-  if (call.phase !== 'ask' || screen(text) !== 'other') return null
+  // Đang theo dõi diễn biến thì chỉ nhờ SmartBot đọc lời đáp “đỡ, vẫn vậy”, không đổi nhánh.
+  const trend = call.phase === 'follow' && botMayAnswer(call)
+  if ((call.phase !== 'ask' && !trend) || screen(text) !== 'other') return null
   // Bộ điều phối đã đối chiếu rồi thì dùng luôn kết quả đó.
   const note = checked === undefined ? backgroundCheck(call, person, text) : checked
   // “Hổng có” là lời đáp, không để việc so khớp từ gán cho một ý định khác.
@@ -181,7 +190,9 @@ export async function chat(
   // Câu đã có sẵn nghĩa thì trả lời ngay trên máy chủ, không chờ dịch vụ ngoài.
   if (understood(call, text)) return offline ?? local
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
-  if (!vnptGenAi && local.intent === 'unknown' && smartBot?.configured && smartBot.hasBotId) {
+  if (trend && (!smartBot?.configured || !smartBot.hasBotId)) return null
+  // SmartBot đứng trước GenAI. Không có GenAI thì cuộc gọi vẫn chạy đủ.
+  if (local.intent === 'unknown' && smartBot?.configured && smartBot.hasBotId) {
     try {
       const result = await smartBot.converse({
         text,
@@ -190,13 +201,16 @@ export async function chat(
         timeoutMs: 2000,
       })
       const intent = botIntent(result.intent)
+      if (trend)
+        return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'vnpt_smartbot' } : null
       if (
         Object.hasOwn(smartBotRoutes, intent) ||
         ((labels.includes(intent) || extraBotLabels.has(intent)) && intent !== 'unknown')
       )
         return { ...local, intent, source: 'vnpt_smartbot' }
     } catch {
-      if (!model) return offline ?? { ...local, source: 'fallback' }
+      if (trend) return null
+      if (!model && !vnptGenAi) return offline ?? { ...local, source: 'fallback' }
     }
   }
   const context = call.turns

@@ -722,7 +722,7 @@ const server = http.createServer(async (req, res) => {
             vnptWork: vnptWork.stats,
             uploads: upload.stats,
             genAi: !!worker?.genAi,
-            smartBot: !!worker?.smartBot && !worker?.genAi,
+            smartBot: !!worker?.smartBot,
             voice: voice.info(),
             security: { tokens: tokens.stats(), s4RamVault: emergencyVault.stats() },
             telemetry: metrics.snapshot(),
@@ -854,9 +854,7 @@ const server = http.createServer(async (req, res) => {
             ...readiness.smartBot,
             routes: smartBotRoutes,
             probes: smartBotProbes,
-            routed: jobs
-              ? !!worker?.smartBot && !worker?.genAi
-              : vnpt.config.smartBot && !vnpt.config.genAi,
+            routed: jobs ? !!worker?.smartBot : vnpt.config.smartBot,
           },
           genAi: jobs
             ? {

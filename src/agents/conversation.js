@@ -17,6 +17,13 @@ const MEANING = {
   xin_chao: 'Chào hỏi',
   emergency: 'Nghi tình huống khẩn',
   unresponsive: 'Nghi người bệnh không đáp ứng',
+  confirm: 'Người bệnh đồng ý, hỏi xác nhận',
+  deny: 'Người bệnh phủ định, hỏi xác nhận',
+  not_done: 'Chưa thực hiện, hỏi lý do',
+  better: 'Thấy đỡ hơn, hỏi xác nhận',
+  same: 'Chưa thấy đỡ, hỏi kỹ thêm',
+  unsure: 'Chưa chắc, hỏi lại',
+  pause: 'Xin chờ, giữ nguyên câu hỏi',
 }
 const SOURCE = {
   vnpt_genai: ['api', 'VNPT GenAI'],

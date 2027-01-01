@@ -140,7 +140,8 @@ test('SmartBot và GenAI chỉ cho ra nhãn đã duyệt, không có kết quả
     ].map(labelOf),
     ['urgent', 'urgent', 'worse', 'repeat', 'other', 'repeat', null, null, null],
   )
-  assert.deepEqual(SUPPORTED.toSorted(), ['other', 'repeat', 'urgent', 'worse'])
+  // Console đã có đủ ý định cho cả 11 nhãn.
+  assert.deepEqual(SUPPORTED.toSorted(), INTENTS.toSorted())
   const bot = { converse: async ({ text }) => ({ intent: text === 'x' ? 'dose' : null }) }
   assert.deepEqual(await callSmartBot(bot)({ answer: 'x' }), { got: 'other', raw: 'dose' })
   assert.equal((await callSmartBot(bot)({ answer: 'y' })).got, null)
@@ -214,6 +215,9 @@ test('Đường gọi thật chỉ hỏi SmartBot khi luật không nhận ra g�
     total: 2,
     asked: 1,
     used: 1,
+    checked: 0,
+    direct: 0,
+    directWrong: 0,
     rescued: 0,
     falseUrgent: 1,
   })

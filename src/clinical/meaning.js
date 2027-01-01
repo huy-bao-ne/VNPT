@@ -28,10 +28,10 @@ const MEDICINE = set(
   'uống thuốc đo làm viên vỉ nước ấm cơm ăn bữa dậy ngủ kịp nhớ đàng hoàng đầy đủ cẩn thận một hai ba bốn năm sáu bảy tám chín mười phút dặn theo đơn',
 )
 const MIND = set(
-  'nhớ biết rõ chắc quên mất lẫn xộn lung tung chịu thua để ý già hay dám nói ai làm nổi trớt quớt lú trí não cái đó hình có lẽ',
+  'nhớ biết rõ chắc chắn khẳng lưỡng lự phân vân quên mất lẫn xộn lung tung chịu thua để ý già hay dám nói ai làm nổi trớt quớt lú trí não cái đó hình có lẽ',
 )
 const MOOD = set(
-  'một đỡ bớt giảm khá nhẹ dịu êm dễ khó chịu khỏe tốt tỉnh tệ nặng dữ yếu thêm hơn càng cũ nguyên y hệt giống xấu uống thuốc nhõm lui thuyên',
+  'một đỡ bớt giảm khá nhẹ dịu êm dễ khó chịu khỏe tốt tỉnh tệ nặng dữ yếu thêm hơn càng cũ nguyên y hệt giống xấu uống thuốc nhõm lui thuyên cải thiện tiến triển',
 )
 // Triệu chứng nhẹ có thể được nhắc lại trong lời đáp: “vẫn mệt như hôm qua”, “không còn chóng mặt”.
 const SYMPTOM = set(
@@ -41,7 +41,7 @@ const covered = (list, ...sets) => list.every((w) => FILLER.has(w) || sets.some(
 
 const NEG = '(?:không|chưa|đâu có|làm gì có)'
 const GOOD =
-  '(?:đỡ|bớt|giảm|khá|nhẹ|dịu|êm|dễ chịu|thuyên giảm|lui|(?:khỏe|tốt|ổn|tỉnh)(?: khỏe)? (?:hơn|lên|ra|lại)|khỏe khỏe)'
+  '(?:đỡ|bớt|giảm|khá|nhẹ|dịu|êm|dễ chịu|thuyên giảm|cải thiện|lui|(?:khỏe|tốt|ổn|tỉnh)(?: khỏe)? (?:hơn|lên|ra|lại)|khỏe khỏe)'
 const re = (s) => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'u')
 const AGAIN = [
   re('(?:không|chưa)(?: có)? (?:nghe|hiểu)'),
@@ -59,7 +59,8 @@ const WAIT = [
   /^(?:(?:khoan|ừ|dạ) )?để bác(?: \S+){1,7} (?:đã|cái|chút|xem|coi)(?: (?:đã|cái|chút|con|cháu|nha|xem|coi))*$/u,
 ]
 const DUNNO = [
-  re('(?:không|chưa)(?: \\S+){0,2} (?:nhớ|biết|rõ|chắc|để ý)'),
+  re('(?:không|chưa)(?: \\S+){0,2} (?:nhớ|biết|rõ|chắc|để ý|khẳng định)'),
+  re('lưỡng lự|phân vân'),
   re('nhớ(?: lại)? không(?: (?:ra|nổi|được))?'),
   re('quên(?! (?:chưa |không |mất )?(?:uống|đo|thuốc|làm|lấy))'),
   /(?:^| |,)chịu(?: (?:thua|thôi|rồi|con|cháu|,)|$)/u,
@@ -72,6 +73,8 @@ const WORSE = [
 ]
 const NOT_GOOD = re(`${NEG}(?: \\S+){0,3} ${GOOD}`)
 const STAY = [
+  // “Chẳng có gì biến chuyển” là chưa đỡ, không phải “không có gì”.
+  re('(?:không|chưa)(?: (?:có|thấy|hề|gì|mấy))* (?:thay đổi|chuyển biến|biến chuyển|tiến triển)'),
   re('không(?: \\S+)? (?:khác|thay đổi|chuyển biến|ăn thua)'),
   re('(?:chưa|có)(?: \\S+)? (?:khác|thay đổi|chuyển biến|ăn thua)(?: \\S+)? (?:gì|đâu)'),
   re(

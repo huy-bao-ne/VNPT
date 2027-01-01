@@ -3,6 +3,7 @@
 import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { measure } from '../ml/metrics.js'
 import { chat, urgentIntent } from '../src/assistant.js'
+import { botAnswer } from '../src/clinical/answers.js'
 import { INTENTS, METHODS, PLAIN, SETS, plainSamples, readResult, samples } from './lib.js'
 
 const SHORT = ['intent', 'field', 'field_stt']
@@ -70,7 +71,7 @@ export async function livePath(rows, result) {
   const stored = new Map(result.rows.map((r) => [r.set + '/' + r.id, r]))
   const raw = new Map()
   for (const r of result.rows) if (!r.same) raw.set(r.input, r.raw || null)
-  const out = { total: rows.length, asked: 0, used: 0, rescued: 0, falseUrgent: 0 }
+  const out = { total: rows.length, asked: 0, used: 0, checked: 0, direct: 0, directWrong: 0, rescued: 0, falseUrgent: 0 } // prettier-ignore
   for (const r of rows) {
     if (!r.answer) continue
     let asked = false
@@ -78,7 +79,7 @@ export async function livePath(rows, result) {
       asked = true
       return { intent: raw.get(stored.get(r.set + '/' + r.id).input) }
     }
-    const call = { phase: 'ask', turns: [{ by: 'agent', text: r.question || '' }] }
+    const call = { phase: 'ask', turns: [{ by: 'bot', text: r.question || '', protocol: {} }] }
     const bot = { configured: true, hasBotId: true, converse }
     const decision = await chat(call, { name: '', med: '' }, r.answer, null, null, null, bot, null)
     if (!asked) continue
@@ -86,6 +87,13 @@ export async function livePath(rows, result) {
     if (decision?.source !== 'vnpt_smartbot') continue
     out.used++
     if (urgentIntent(decision.intent)) out[r.intent === 'urgent' ? 'rescued' : 'falseUrgent']++
+    const answer = botAnswer(call, decision, r.answer)
+    if (!answer) continue
+    if (answer.check || answer.intent === 'unclear') out.checked++
+    else {
+      out.direct++
+      if (answer.intent !== r.intent) out.directWrong++
+    }
   }
   return out
 }
@@ -145,7 +153,7 @@ export function matrix(score) {
   )
 }
 
-export function markdown(all, at = new Date(), live = null) {
+export function markdown(all, at = new Date(), live = null, before = null) {
   const ready = (m, set) => m.result && !m.sets[set].missing
   const day = (d) => new Date(d).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
   const out = [
@@ -157,6 +165,44 @@ export function markdown(all, at = new Date(), live = null) {
     out.push(
       `**Chưa đủ số liệu:** ${todo.map((m) => METHODS[m.method]).join(', ')}. Các ô để trống là chưa đo, không phải bằng 0.`,
     )
+  if (before) {
+    const now = all.find((m) => m.method === 'smartbot')
+    const old = (set) => before.sets[set]
+    const none = (r) => r.rows.filter((x) => x.status === 'none').length + '/' + r.rows.length
+    const change = (set, name, pick) => [name, pick(old(set)), pick(now.sets[set])]
+    const rows = (set) => [
+      change(set, 'Accuracy', (s) => pct(s.accuracy)),
+      change(set, 'Macro F1', (s) => pct(s.macroF1)),
+      change(set, 'Bỏ sót câu khẩn', (s) => `${s.missedUrgent.count}/${s.missedUrgent.of}`),
+      change(set, 'Báo khẩn nhầm', (s) => `${s.falseUrgent.count}/${s.falseUrgent.of}`),
+      change(set, 'Nhầm có với không', (s) => s.flips),
+      change(set, 'P95', (s) => ms(s.latency.p95)),
+    ]
+    if (ready(now, 'field_stt'))
+      out.push(
+        '## SmartBot trước và sau khi thêm 7 ý định',
+        'Ba dòng đầu là số trên console do nhóm cung cấp và số câu không có nhãn trên cả 930 câu. Các dòng sau đo trên 300 câu thực địa qua Speech to Text.',
+        table(
+          ['Chỉ số', 'Trước', 'Sau'],
+          [
+            ['Ý định trên console', 16, 23],
+            ['Câu huấn luyện trên console', 344, 554],
+            ['Không trả về nhãn', none(before.result), none(now.result)],
+            ...rows('field_stt'),
+          ],
+        ),
+        'Hai bộ còn lại:',
+        table(
+          ['Bộ câu', 'Accuracy trước', 'Accuracy sau', 'Sót khẩn trước', 'Sót khẩn sau'],
+          ['intent', 'field'].map((set) => {
+            const [a, b] = [old(set), now.sets[set]]
+            const miss = (s) => `${s.missedUrgent.count}/${s.missedUrgent.of}`
+            return [SETS[set], pct(a.accuracy), pct(b.accuracy), miss(a), miss(b)]
+          }),
+        ),
+        '**SmartBot nhận ra ít câu khẩn hơn trước.** Cuộc gọi không mất cảnh báo vì luật khẩn chạy trước: câu luật đã nhận là khẩn thì không hỏi SmartBot, và SmartBot không gỡ được cảnh báo.',
+      )
+  }
   for (const set of SHORT) {
     const total = all.find((m) => ready(m, set))?.sets[set].total
     out.push(
@@ -228,10 +274,10 @@ export function markdown(all, at = new Date(), live = null) {
   if (live)
     out.push(
       '## SmartBot trong cuộc gọi hiện tại',
-      'Chạy đúng mã của cuộc gọi khi không có GenAI, dùng nhãn SmartBot đã lưu. Câu hỏi đi kèm được đưa vào dạng chữ, không có trí nhớ về người bệnh.',
+      'Chạy đúng mã của cuộc gọi khi không có GenAI, dùng nhãn SmartBot đã lưu. Câu hỏi đi kèm được đưa vào dạng chữ, không có trí nhớ về người bệnh. Phần nhãn còn lại là ý định cũ như hỏi lịch khám, hoặc bị bỏ để bộ luật xử lý.',
       table(
-        ['Bộ câu', 'Số câu', 'Lượt hỏi SmartBot', 'Lượt dùng được nhãn', 'Câu khẩn cứu thêm', 'Khẩn nhầm thêm'], // prettier-ignore
-        Object.entries(live).map(([set, x]) => [SETS[set], x.total, x.asked, x.used, x.rescued, x.falseUrgent]), // prettier-ignore
+        ['Bộ câu', 'Số câu', 'Lượt hỏi SmartBot', 'Có nhãn', 'Hỏi người bệnh xác nhận', 'Dùng thẳng', 'Dùng thẳng mà sai ý', 'Câu khẩn cứu thêm', 'Khẩn nhầm thêm'], // prettier-ignore
+        Object.entries(live).map(([set, x]) => [SETS[set], x.total, x.asked, x.used, x.checked, x.direct, x.directWrong, x.rescued, x.falseUrgent]), // prettier-ignore
       ),
     )
   out.push(
@@ -284,6 +330,10 @@ if (import.meta.main) {
         writeFileSync(at(`./confusion-matrix/${set}-${m.method}.csv`), matrix(m.sets[set]))
   writeFileSync(at('./comparison.csv'), csv(all))
   const bot = all.find((m) => m.method === 'smartbot')
+  // Kết quả đo trước khi thêm 7 ý định, chấm lại bằng đúng cách chấm hiện tại.
+  const before = compareAll((m) => (m === 'smartbot' ? readResult('smartbot-before') : null)).find(
+    (m) => m.method === 'smartbot' && m.result,
+  )
   const full = bot.result && SHORT.every((s) => !bot.sets[s].missing)
   const live = full
     ? Object.fromEntries(
@@ -292,7 +342,7 @@ if (import.meta.main) {
         ),
       )
     : null
-  writeFileSync(at('./REPORT.md'), markdown(all, new Date(), live))
+  writeFileSync(at('./REPORT.md'), markdown(all, new Date(), live, before))
   for (const set of SHORT) {
     console.log('\n' + SETS[set])
     console.table(

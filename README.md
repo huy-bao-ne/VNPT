@@ -96,6 +96,26 @@ flowchart LR
 
 Luật an toàn luôn chạy trước, kể cả khi chưa xác minh, và mô hình AI không được hạ mức cảnh báo mà luật đã đặt. Lời thoại trong cuộc gọi được soạn sẵn, AI không tự viết câu trả lời cho người bệnh.
 
+Khi hiểu lời đáp, mỗi lượt đi theo thứ tự này:
+
+```mermaid
+flowchart LR
+  S["SmartVoice STT"] --> U{"Khẩn cấp?"}
+  U -->|Khẩn cấp| O["🚨 Mở ca ngay"]
+  U -->|Thông thường| R["Bộ luật<br/>và ngữ cảnh"]
+  R -->|Đã hiểu| P["Chọn phản hồi"]
+  R -->|Chưa hiểu| B["VNPT SmartBot"]
+  B -->|Đủ tin cậy| P
+  B -->|Không chắc chắn| Q["Hỏi lại<br/>người bệnh"]
+  P --> T["SmartVoice TTS"]
+  Q --> T
+  R -.-> M["PhoBERT, XLM-R<br/>Shadow Mode"]
+  classDef urgent fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+  class O urgent
+```
+
+SmartBot không gửi kèm độ tin cậy, nên CareLoop tự đặt điều kiện. Nhãn có thể làm bác sĩ yên tâm nhầm (đồng ý, không có, đỡ hơn) phải được người bệnh xác nhận rồi mới ghi vào hồ sơ. Nhãn trái với chữ “không”, “chưa” trong câu thì bị bỏ.
+
 Mỗi lượt nói đi qua [mười Agent](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 
 | Mức nguy cơ        | Hệ thống tự làm                                         |
@@ -110,13 +130,13 @@ Tiêu chí bốn mức là bản nháp, [cần chuyên gia y tế thẩm định
 
 ### Dịch vụ VNPT
 
-| Dịch vụ            | Dùng để                                                                                    | Khi chưa có khóa hoặc bị lỗi          |
-| ------------------ | ------------------------------------------------------------------------------------------ | ------------------------------------- |
-| **SmartVoice STT** | Nghe lời người bệnh                                                                        | Nhận dạng của trình duyệt hoặc gõ chữ |
-| **SmartVoice TTS** | Đọc lời trợ lý bằng giọng ba miền                                                          | Giọng đọc của trình duyệt             |
-| **SmartBot**       | Nhận diện ý định khi luật chưa chắc và không dùng GenAI                                    | Bộ luật hỏi lại người bệnh            |
-| **GenAI**          | Nhận diện ý định khi luật chưa chắc, nối các nhận định có sẵn thành đoạn văn trong báo cáo | Bộ luật hỏi lại, báo cáo dùng câu mẫu |
-| **SmartReader**    | Đọc ảnh đơn thuốc mẫu                                                                      | Tesseract đọc ảnh ngay trên máy chủ   |
+| Dịch vụ            | Dùng để                                                                                            | Khi chưa có khóa hoặc bị lỗi          |
+| ------------------ | -------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| **SmartVoice STT** | Nghe lời người bệnh                                                                                | Nhận dạng của trình duyệt hoặc gõ chữ |
+| **SmartVoice TTS** | Đọc lời trợ lý bằng giọng ba miền                                                                  | Giọng đọc của trình duyệt             |
+| **SmartBot**       | Nhận diện ý định khi luật chưa hiểu                                                                | Bộ luật hỏi lại người bệnh            |
+| **GenAI**          | Nhận diện ý định khi SmartBot không có nhãn, nối các nhận định có sẵn thành đoạn văn trong báo cáo | Bộ luật hỏi lại, báo cáo dùng câu mẫu |
+| **SmartReader**    | Đọc ảnh đơn thuốc mẫu                                                                              | Tesseract đọc ảnh ngay trên máy chủ   |
 
 ## Chạy thử
 
@@ -205,7 +225,7 @@ flowchart LR
   G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
 ```
 
-[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 22,0% và sót 18/60 câu khẩn, chủ yếu vì kho ý định hiện tại chỉ phủ 4 trong 11 nhãn. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
+[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 61,7% sau khi kho ý định có đủ 11 nhãn, trước đó là 22,0%. SmartBot vẫn sót 22/60 câu khẩn nên không được quyết định khẩn. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
 
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 
@@ -228,7 +248,7 @@ Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop.
 ```sh
 npm test            # nghiệp vụ và tích hợp
 npm run test:ui     # giao diện trên trình duyệt
-npm run test:e2e    # sáu kịch bản xuyên suốt ba cổng, VNPT giả
+npm run test:e2e    # bảy kịch bản xuyên suốt ba cổng, VNPT giả
 ```
 
 [Tất cả lệnh kiểm thử](docs/RESULTS.md#lệnh-kiểm-thử)
