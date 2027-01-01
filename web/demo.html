@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>CareLoop · Phòng trình diễn</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/suite.css" />
+    <script type="module" src="/demo.js"></script>
+    <style>
+      body {
+        display: block;
+        padding: 3vw;
+        max-width: 1220px;
+        margin: auto;
+      }
+      #studio {
+        display: grid;
+        grid-template-columns: 32% 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+      #choices {
+        display: grid;
+        align-items: stretch;
+      }
+      #choices button {
+        text-align: left;
+      }
+      #studio h2 {
+        font-size: 24px;
+      }
+      blockquote {
+        margin: 18px 0;
+        background: #eef5ff;
+        border-left: 4px solid #215ac7;
+        padding: 18px;
+        font-size: 18px;
+      }
+      progress {
+        width: 100%;
+        accent-color: #098862;
+      }
+      #actual {
+        font-weight: 650;
+      }
+      @media (max-width: 760px) {
+        #studio {
+          grid-template-columns: 1fr;
+          gap: 0;
+        }
+        #choices {
+          max-height: 200px;
+          overflow: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a href="/doctor">Cổng bác sĩ</a>
+    <h1>CareLoop · Phòng trình diễn</h1>
+    <p>12 tình huống • SQLite riêng từng lượt • Không gọi điện hoặc dùng API AI bên ngoài</p>
+    <div id="studio">
+      <div id="choices" class="suite-tabs"></div>
+      <section class="suite">
+        <small id="profile"></small>
+        <h2></h2>
+        <p id="goal"></p>
+        <blockquote></blockquote>
+        <p id="expect"></p>
+        <div class="suite-tools">
+          <button id="run">Bắt đầu</button><button id="reset">Đặt lại</button>
+        </div>
+        <progress value="0" max="2"></progress>
+        <p id="actual" role="status"></p>
+        <ol></ol>
+      </section>
+    </div>
+  </body>
+</html>
