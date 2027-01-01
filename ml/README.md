@@ -6,24 +6,48 @@ Thử xem một mô hình học máy có hiểu lời đáp của người bện
 
 Xem [results/REPORT.md](results/REPORT.md) để có Accuracy, Macro F1, Precision và Recall từng nhãn, Confusion Matrix, điểm theo miền và thời gian trên CPU.
 
-| Mô hình                      | Trạng thái                                  |
-| ---------------------------- | ------------------------------------------- |
-| Bộ luật hiện tại             | Đã chấm                                     |
-| TF-IDF + Logistic Regression | Đã huấn luyện và chấm trên máy              |
-| PhoBERT-base                 | Đã viết script, **chưa chạy**, chưa có điểm |
-| XLM-RoBERTa-base             | Đã viết script, **chưa chạy**, chưa có điểm |
+| Mô hình                      | Trạng thái                                              |
+| ---------------------------- | ------------------------------------------------------- |
+| Bộ luật hiện tại             | Đã chấm                                                 |
+| TF-IDF + Logistic Regression | Đã huấn luyện và chấm trên máy                          |
+| PhoBERT-base                 | Đã huấn luyện trên Kaggle (GPU T4, 3 hạt giống) và chấm |
+| XLM-RoBERTa-base             | Đã huấn luyện trên Kaggle (GPU T4, 3 hạt giống) và chấm |
 
-- **Mô hình hiểu cách nói mới tốt hơn bộ luật** · Bộ kiểm tra mới: TF-IDF đúng 85,8%, bộ luật đúng 46,7%. Phần lớn câu còn lại bộ luật không hiểu và hỏi lại, chỉ hiểu sai 5,8%.
-- **Điểm 85,8% có thể cao giả** · Câu huấn luyện và bộ kiểm tra do cùng một nguồn viết. Bỏ các mẫu câu tự viết thì còn khoảng 62%. Chạy `node ml/check-leak.js` để xem lại.
-- **Mô hình chưa đủ an toàn để dùng một mình** · Trên tập dò gồm các kiểu câu chưa từng thấy, TF-IDF sót 20/135 câu khẩn và nhầm “có” với “không” 34 lần.
-- **Kết hợp hai bên** · Mô hình bổ sung cho bộ luật, không được hạ mức cảnh báo. Trên chữ VNPT nghe được của bộ thực địa, số câu đúng tăng từ 81,3% lên 86,0%, số câu khẩn bị bỏ qua giảm từ 1 xuống 0.
+| Chỉ số                                      |   Bộ luật |    TF-IDF |               PhoBERT |           XLM-RoBERTa |
+| ------------------------------------------- | --------: | --------: | --------------------: | --------------------: |
+| Bộ kiểm tra mới, Accuracy                   |     46,7% |     85,8% |             **91,5%** |                 90,6% |
+| Bộ kiểm tra mới, sót câu khẩn               |      2/30 |      2/30 |                  2/30 |              **0/30** |
+| Bộ thực địa qua VNPT, Accuracy              |     83,3% | **93,3%** |                 90,0% |                 91,3% |
+| Bộ thực địa qua VNPT, sót câu khẩn          |      1/60 |      4/60 |                  1/60 |                  1/60 |
+| Bộ thực địa qua VNPT, nhầm “có” với “không” |         1 |         1 |                     2 |                     1 |
+| Tập dò, kiểu câu chưa từng học, Accuracy    |     81,2% |     77,4% |             **90,3%** |                 89,0% |
+| Tập dò, sót câu khẩn                        | **0/135** |    20/135 |             **0/135** |                 6/135 |
+| Tập dò, nhầm “có” với “không”               |     **0** |        34 |                    19 |                    22 |
+| CPU, trung vị mỗi câu                       |    0,2 ms |   0,02 ms | 63 ms, bản int8 28 ms | 63 ms, bản int8 30 ms |
+
+- **PhoBERT là ứng viên cân bằng nhất** · Đúng nhiều nhất trên bộ kiểm tra mới và tập dò, ba lần huấn luyện cho điểm sát nhau (Macro F1 0,887 ± 0,003, XLM-RoBERTa là 0,878 ± 0,015). Nhưng không đứng đầu ở mọi bộ: với chữ VNPT nghe sai trên bộ thực địa, TF-IDF đúng hơn.
+- **Chưa mô hình nào đủ an toàn để dùng một mình** · Trên tập dò, cả ba đều nhầm “có” với “không”, còn bộ luật thì không. PhoBERT không sót câu khẩn trên tập dò nhưng vẫn sót 2/30 trên bộ kiểm tra mới.
+- **Bộ luật hỏi lại nhiều hơn là hiểu sai** · Phần lớn câu còn lại trên bộ kiểm tra mới là câu bộ luật không hiểu và hỏi lại, chỉ hiểu sai 5,8%.
+- **Điểm trên bộ kiểm tra mới có thể cao giả** · Câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Với TF-IDF, bỏ các mẫu câu tự viết thì còn khoảng 62%. Chạy `node ml/check-leak.js` để xem lại. Chưa thử phép này với PhoBERT và XLM-RoBERTa.
+
+Khi giữ bộ luật quyết định cảnh báo và chỉ dùng mô hình để hiểu thêm:
+
+| Cách dùng          | Thực địa qua VNPT: đúng | Hiểu sai | Bỏ qua câu khẩn | Nhầm “có” với “không” | Bộ cũ qua VNPT: hiểu sai |
+| ------------------ | ----------------------: | -------: | --------------: | --------------------: | -----------------------: |
+| Chỉ bộ luật        |                   81,3% |     4,3% |               1 |                     1 |                     1,3% |
+| Luật + TF-IDF      |                   86,0% |     4,7% |               0 |                     1 |                     1,3% |
+| Luật + PhoBERT     |                   87,3% |     5,0% |               0 |                     2 |                     1,3% |
+| Luật + XLM-RoBERTa |                   89,0% |     6,0% |               0 |                     1 |                     3,3% |
+
+**Chưa nên nối vào cuộc gọi.** Mô hình giúp bớt phải hỏi lại và không bỏ qua câu khẩn nào ở hai bộ này, nhưng số câu hiểu sai đều tăng nhẹ trên bộ thực địa. Trên bộ kiểm tra mới, luật kết hợp PhoBERT vẫn bỏ qua 1/30 câu khẩn. Cần thêm câu của người thật và người thứ hai kiểm nhãn trước khi quyết định.
 
 ## Huấn luyện PhoBERT và XLM-RoBERTa trên Kaggle
 
 1. Tạo một Kaggle Dataset **riêng tư** gồm `ml/train_transformer.py`, `ml/corpus/intent-train.json` và `ml/corpus/eval-sets.json`.
 2. Tải [careloop-intent.ipynb](careloop-intent.ipynb) lên Kaggle, gắn Dataset, chọn GPU T4, bật Internet rồi bấm **Run All**.
-3. Tải `phobert.json` và `xlmr.json` ở mục Output về `ml/predictions/`.
-4. Chạy `npm run ml:compare`. Bảng so sánh tự thêm hai mô hình.
+3. PhoBERT cần quyền của VinAI: đăng nhập Hugging Face, đồng ý điều kiện ở trang `vinai/phobert-base`, tạo mã loại Read rồi lưu vào **Add-ons → Secrets** của notebook với tên `HF_TOKEN`.
+4. Tải `phobert.json` và `xlmr.json` ở mục Output về `ml/predictions/`.
+5. Chạy `npm run ml:compare`. Bảng so sánh tự thêm hai mô hình.
 
 Đổi dữ liệu thì chạy `npm run ml:data` và tải lại Dataset, nếu không lệnh so sánh sẽ báo thiếu câu.
 

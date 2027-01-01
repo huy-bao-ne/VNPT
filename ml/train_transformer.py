@@ -129,9 +129,14 @@ def cpu_latency(torch, model, tokenizer, segment, rows, pad):
     """Thời gian một câu trên CPU, tính cả tách từ. Đo bản thường và bản nén int8."""
     torch.set_num_threads(2)
     model = model.to("cpu").float().eval()
-    small = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
+    nets = [("", model)]
+    try:
+        quantize = torch.ao.quantization.quantize_dynamic
+        nets.append(("_int8", quantize(model, {torch.nn.Linear}, dtype=torch.qint8)))
+    except Exception as error:  # Bản PyTorch mới có thể bỏ cách nén này, không được làm mất kết quả.
+        print("Không đo được bản int8:", error, flush=True)
     out = {}
-    for key, net in (("", model), ("_int8", small)):
+    for key, net in nets:
         times = []
         for r in rows[:220]:
             start = time.perf_counter()
