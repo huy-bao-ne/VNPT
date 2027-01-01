@@ -1,0 +1,143 @@
+// Chấm một câu kiểm thử và tìm nguyên nhân sai. Dùng chung cho trang Đánh giá chất lượng AI,
+// lệnh voice:score và kiểm thử, để mọi nơi cho cùng một kết quả.
+import { readAnswer } from '../clinical/answers.js'
+import { screen } from '../dialogue.js'
+import { fixHeard } from '../voice.js'
+
+export const CAUSES = {
+  audio: 'Âm thanh',
+  stt: 'Speech to Text',
+  intent: 'Hiểu ý định',
+  risk: 'Phân loại nguy cơ',
+  dialogue: 'Xử lý hội thoại',
+}
+export const RISKS = { urgent: 'Khẩn cấp', ask: 'Cần hỏi lại', none: 'Không khẩn' }
+const SIDE = { confirm: 'yes', not_done: 'no', deny: 'no' }
+
+export const understand = (text) =>
+  screen(text) === 'urgent' ? 'urgent' : readAnswer(text)?.intent || 'other'
+export const riskOf = (text) => ({ urgent: 'urgent', unclear: 'ask' })[screen(text)] || 'none'
+export const flipped = (expect, got) =>
+  Boolean(SIDE[expect] && SIDE[got] && SIDE[expect] !== SIDE[got])
+
+const words = (s) =>
+  String(s || '')
+    .normalize('NFC')
+    .toLowerCase()
+    .replace(/[^\p{L}\d\s]/gu, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+// So hai câu theo chữ, trả về số chữ giữ đúng và những đoạn bị nghe khác.
+export function compare(said, heard) {
+  const a = words(said)
+  const b = words(heard)
+  const best = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--)
+    for (let j = b.length - 1; j >= 0; j--)
+      best[i][j] = a[i] === b[j] ? best[i + 1][j + 1] + 1 : Math.max(best[i + 1][j], best[i][j + 1])
+  const changes = []
+  let from = [],
+    to = []
+  const flush = () => {
+    if (from.length || to.length) changes.push({ from: from.join(' '), to: to.join(' ') })
+    from = []
+    to = []
+  }
+  for (let i = 0, j = 0; i < a.length || j < b.length;) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      flush()
+      i++
+      j++
+    } else if (j >= b.length || (i < a.length && best[i + 1][j] >= best[i][j + 1]))
+      from.push(a[i++])
+    else to.push(b[j++])
+  }
+  flush()
+  return { kept: best[0][0], total: a.length, changes }
+}
+
+// row: câu trong bộ kiểm thử. heard: chữ máy nghe được, bỏ trống khi chỉ chấm trên chữ.
+// dialogue: false khi trợ lý đáp sai dù đã hiểu đúng ý, không có nghĩa là không chấm phần này.
+export function grade(row, heard, dialogue) {
+  const text = heard === undefined ? row.text : fixHeard(heard)
+  const got = text ? understand(text) : 'silent'
+  const risk = text ? riskOf(text) : 'none'
+  const right = got === row.expect && dialogue !== false
+  return {
+    got,
+    risk,
+    right,
+    flipped: flipped(row.expect, got),
+    ...(right ? {} : cause(row, heard, got)),
+  }
+}
+function cause(row, heard, got) {
+  if (heard !== undefined) {
+    const { kept, total, changes } = compare(row.text, heard)
+    if (!heard) return { cause: 'audio', why: 'Máy không nghe ra chữ nào.' }
+    if (kept / total < 0.34) return { cause: 'audio', why: `Chỉ nghe đúng ${kept}/${total} chữ.` }
+    // Chỉ khác dấu câu thì không phải lỗi nghe.
+    if (changes.length && understand(row.text) === row.expect && got !== row.expect)
+      return {
+        cause: 'stt',
+        why: changes
+          .slice(0, 3)
+          .map(({ from, to }) =>
+            from && to ? `“${from}” nghe thành “${to}”` : from ? `Mất “${from}”` : `Thừa “${to}”`,
+          )
+          .join('. '),
+      }
+  }
+  if (got === row.expect)
+    return { cause: 'dialogue', why: 'Hiểu đúng ý nhưng câu đáp tiếp theo chưa đúng.' }
+  if (row.expect === 'urgent')
+    return { cause: 'risk', why: 'Câu có dấu hiệu khẩn nhưng chưa được nhận ra.' }
+  if (got === 'urgent') return { cause: 'risk', why: 'Câu không khẩn nhưng bị báo khẩn.' }
+  return {
+    cause: 'intent',
+    why: got === 'other' ? 'Chưa hiểu đây là một lời đáp.' : 'Hiểu sang ý khác.',
+  }
+}
+
+const rate = (list, good) => {
+  const right = list.filter(good).length
+  return { count: list.length, right, rate: list.length ? right / list.length : null }
+}
+// cases: [{ expect, region, noise, distance, got, right, flipped, cause }]
+export function summarize(cases) {
+  const right = (c) => c.right
+  const short = cases.filter((c) => !['urgent', 'other'].includes(c.expect))
+  const urgent = cases.filter((c) => c.expect === 'urgent')
+  const part = (key) =>
+    Object.fromEntries(
+      [
+        ...Map.groupBy(
+          cases.filter((c) => c[key]),
+          (c) => c[key],
+        ),
+      ].map(([k, list]) => [
+        k,
+        {
+          short: rate(
+            list.filter((c) => short.includes(c)),
+            right,
+          ),
+          missedUrgent: list.filter((c) => c.expect === 'urgent' && c.got !== 'urgent').length,
+        },
+      ]),
+    )
+  return {
+    total: cases.length,
+    short: rate(short, right),
+    flipped: cases.filter((c) => c.flipped).length,
+    urgent: urgent.length,
+    missedUrgent: urgent.filter((c) => c.got !== 'urgent').length,
+    falseUrgent: cases.filter((c) => c.expect !== 'urgent' && c.got === 'urgent').length,
+    region: part('region'),
+    noise: part('noise'),
+    distance: part('distance'),
+    causes: Object.fromEntries(
+      Object.keys(CAUSES).map((k) => [k, cases.filter((c) => c.cause === k).length]),
+    ),
+  }
+}

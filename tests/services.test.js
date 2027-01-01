@@ -55,21 +55,24 @@ test('Phân biệt khóa sai, khóa hết hạn, hết hạn mức và quá th�
 
 test('Kênh nhận dạng báo UNAVAILABLE thì chỉ thử lại đúng một lần', async () => {
   let calls = 0
-  const good = JSON.stringify({ message: 'IDG-00000000', object: { transcript: 'tôi vẫn khỏe' } })
+  const good = JSON.stringify({
+    message: 'IDG-00000000',
+    object: { transcript: 'cháu ơi bác trả lời là tôi vẫn khỏe' },
+  })
   const voice = smartVoice(env, async () =>
-    ++calls === 1
+    ++calls <= 2
       ? new Response('UNAVAILABLE: io exception', { status: 400 })
       : new Response(good, { status: 200 }),
   )
-  assert.equal((await voice.transcribe(wav)).transcript, 'tôi vẫn khỏe')
-  assert.equal(calls, 2)
+  assert.equal((await voice.transcribe(wav)).transcript, 'Tôi vẫn khỏe')
+  assert.equal(calls, 4, 'Hai cách nghe, mỗi cách thử lại một lần')
   calls = 0
   const dead = smartVoice(env, async () => {
     calls++
     return new Response('UNAVAILABLE', { status: 400 })
   })
   await assert.rejects(dead.transcribe(wav))
-  assert.equal(calls, 2)
+  assert.equal(calls, 4)
 })
 
 test('Thêm khoảng lặng hai đầu mà không vượt giới hạn, và sửa cụm VNPT hay nghe nhầm', () => {
@@ -97,8 +100,8 @@ test('Thêm khoảng lặng hai đầu mà không vượt giới hạn, và sử
     assert.equal(fixHeard(t), t)
 })
 
-test('Câu một tiếng: thử lại với câu dẫn, chỉ nhận câu trả lời ngắn đã biết', async () => {
-  const lead = 'Xin chào bác sỹ tôi nói là '
+test('Lời đáp ngắn được nghe hai cách cùng lúc rồi đối chiếu, trái nghĩa thì hỏi lại', async () => {
+  const lead = 'Cháu ơi bác trả lời là '
   assert.equal(shortAnswer(lead + '0'), 'Không')
   assert.equal(shortAnswer(lead + 'có'), 'Có')
   assert.equal(shortAnswer(lead + '0 có'), 'Không có')
@@ -121,23 +124,37 @@ test('Câu một tiếng: thử lại với câu dẫn, chỉ nhận câu trả 
     })
     return { sizes, voice }
   }
-  const a = setup(['', lead + '0'])
-  assert.deepEqual(await a.voice.transcribe(one), { transcript: 'Không' })
-  assert(a.sizes[1] > a.sizes[0])
-  // Nghe được ngay thì không gọi thêm. Câu dài mà rỗng thì cũng không ghép câu dẫn.
-  const b = setup(['Tôi khỏe'])
-  await b.voice.transcribe(one)
-  assert.equal(b.sizes.length, 1)
-  // Mất tiếng đầu câu thì nghe lại kèm câu dẫn. Lần hai cũng không ra ý thì giữ lời nghe lần đầu.
-  const d = setup(['Cháu ạ', lead + 'chưa cháu ạ'])
-  assert.deepEqual(await d.voice.transcribe(one), { transcript: 'Chưa cháu ạ' })
-  const pain = setup(['Khoan tôi đang đáo ngược', lead + 'khoan tôi đang đau ngực'])
-  assert.deepEqual(await pain.voice.transcribe(one), { transcript: 'Khoan tôi đang đau ngực' })
-  const e = setup(['Hải quan', lead + 'hải con'])
-  assert.deepEqual(await e.voice.transcribe(one), { transcript: 'Hải quan' })
-  const c = setup(['', ''])
-  await assert.rejects(c.voice.transcribe(wav), { code: 'unclear' })
-  assert.equal(c.sizes.length, 1)
+  const hear = async (answers, clip = one) => {
+    const x = setup(answers)
+    return { ...(await x.voice.transcribe(clip)), calls: x.sizes.length }
+  }
+  const both = async (led, plain) => (await hear([led && lead + led, plain])).transcript
+  // Lần nghe thường mất tiếng đầu câu thì lấy lần nghe kèm câu dẫn, và ngược lại.
+  assert.equal(await both('chưa cháu ạ', 'Cháu ạ'), 'Chưa cháu ạ')
+  assert.equal(await both('hải con', 'Chưa con ơi'), 'Chưa con ơi')
+  assert.equal(await both('hải con', 'Hải quan'), 'Hải quan')
+  // Một lần nghe ra dấu hiệu khẩn là đủ.
+  assert.equal(await both('ho ra máu rồi con ơi', 'Ra rồi con ơi'), 'Ho ra máu rồi con ơi')
+  assert.equal(await both('bác vẫn khỏe', 'Bác đau ngực'), 'Bác đau ngực')
+  // “Chưa” với “rồi”, “có” với “không”, “đỡ” với “chưa đỡ”: không đoán bên nào đúng.
+  for (const [led, plain] of [
+    ['bác uống rồi', 'Bác chưa uống'],
+    ['không có', 'Có'],
+    ['thấy đỡ hơn', 'Chưa thấy đỡ hơn'],
+  ])
+    await assert.rejects(both(led, plain), { code: 'unclear' })
+  // Mất câu dẫn thì không tin lần nghe đó.
+  assert.deepEqual(await hear(['có', 'Tôi khỏe']), { transcript: 'Tôi khỏe', calls: 2 })
+  // Chỉ có tiếng ồn: lần nghe thường rỗng nên lời lạ không được nhận.
+  assert.equal(await both('0', ''), 'Không')
+  await assert.rejects(both('chùa', ''), { code: 'unclear' })
+  await assert.rejects(both('', ''), { code: 'unclear' })
+  // Câu dài nghe thẳng, không ghép câu dẫn.
+  const long = Buffer.concat([wav.subarray(0, 44), wav.subarray(44), wav.subarray(44)])
+  long.writeUInt32LE(long.length - 8, 4)
+  long.writeUInt32LE(long.length - 44, 40)
+  assert(long.length > 44 + 32000 * 4)
+  assert.deepEqual(await hear(['Tôi khỏe'], long), { transcript: 'Tôi khỏe', calls: 1 })
 })
 
 test('Trang trạng thái phân biệt chưa kiểm tra, thành công, lỗi và dự phòng, không lộ khóa', async () => {

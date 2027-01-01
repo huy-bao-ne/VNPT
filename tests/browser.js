@@ -263,6 +263,13 @@ try {
   await page.waitForFunction(
     () => document.querySelectorAll('.load-summary-row b')[1]?.textContent === '5 ca',
   )
+  const snapshotQuality = async () => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    if (process.env.SHOTS)
+      await page.screenshot({ path: 'test-results/quality-mobile.png', fullPage: true })
+    await page.setViewportSize({ width: 1280, height: 800 })
+  }
   await click('Chi tiết kỹ thuật')
   await check('Vận hành hệ thống')
   await click('Đóng')
@@ -283,9 +290,59 @@ try {
   await check('Dịch vụ và dữ liệu sử dụng')
   await click('Đồng bộ lịch hẹn từ VNPT HIS')
   await check('Chưa cấu hình HIS. Không thay đổi hồ sơ.')
+  // Đánh giá chất lượng AI: điểm so mục tiêu, lọc từng câu, tải kết quả bản thu rồi xóa.
+  await click('Đánh giá chất lượng AI')
+  await page.locator('.goal-table tbody tr').nth(7).waitFor({ timeout: 20000 })
+  assert.match(await page.locator('.quality-page').innerText(), /Chưa có giọng người thật/)
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (process.env.SHOTS) await page.screenshot({ path: 'test-results/quality.png', fullPage: true })
+  await page.locator('[data-quality=region]').selectOption('central')
+  await page.locator('[data-quality=show]').selectOption('all')
+  const places = await page.locator('.quality-place').allTextContents()
+  assert(places.length && places.every((t) => t.includes('Miền Trung')))
+  const upload = (rows) =>
+    page.locator('#quality-file').setInputFiles({
+      name: 'careloop-quality.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(
+        JSON.stringify({ format: 'careloop-quality/1', set: 'test', source: 'people', rows }),
+      ),
+    })
+  await upload([{ id: 'LA-001', speakerId: 'B01', heard: 'x' }])
+  await check('Tệp có mã câu không thuộc bộ này.')
+  await upload([{ id: 'KT-001', speakerId: 'B01', heard: '<b>Chưa</b>', ageGroup: '70-79' }])
+  await check('Đã thêm 1 câu vào trang đánh giá.')
+  assert.equal(await page.locator('.quality-words b').count(), 0, 'Chữ nghe được phải được thoát')
+  assert.match(await page.locator('.quality-page').innerText(), /giọng người thật, chấm/)
+  page.once('dialog', (d) => d.accept())
+  await click('Xóa lần chấm này')
+  await check('Đã xóa lần chấm.')
+  await snapshotQuality()
   await click('Dữ liệu & Đo kiểm')
   await check('Ma trận 27 thành phần chức năng (4 khối chạy MVP)')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  // Thu giọng thật: phải có thư mục, đồng ý, nhóm tuổi và thiết bị thì mới ghi âm được.
+  await click('Kho dữ liệu (18 bộ)')
+  await page.evaluate(() => {
+    window.showDirectoryPicker = () => navigator.storage.getDirectory()
+  })
+  await click('Thu 300 câu trả lời')
+  assert.match(await page.locator('#line option').first().textContent(), /KT-\d{3}/)
+  const canRecord = () => page.locator('#listen-line').isEnabled()
+  await page.locator('#choose-folder').click()
+  await page.getByText('0/300 lượt · Bộ câu trả lời').waitFor()
+  for (const [id, value] of [
+    ['#consent', 'signed'],
+    ['#age-group', '80+'],
+    ['#device', 'phone'],
+  ]) {
+    assert.equal(await canRecord(), false, 'Chưa chọn ' + id)
+    await page.locator(id).selectOption(value)
+  }
+  assert.equal(await canRecord(), true)
+  assert.equal(await page.locator('#to-vnpt').isChecked(), false)
+  if (process.env.SHOTS) await page.screenshot({ path: 'test-results/record.png' })
+  await page.keyboard.press('Escape')
   // Hai cổng mở cùng lúc, đăng xuất cổng này không ảnh hưởng cổng kia.
   const download = await page.evaluate(
     async () => (await fetch('/api/datasets?portal=admin&name=sentences_450')).status,

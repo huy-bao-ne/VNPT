@@ -1,69 +1,29 @@
-// Chấm khả năng nghe hiểu trên bộ 300 câu.
+// Chấm khả năng nghe hiểu bằng bản thu hoặc giọng máy.
 //   npm run voice:score -- "D:/ban-thu/CareLoop-Answers"   giọng người thật đã thu trong Kho dữ liệu
 //   npm run voice:score -- --synthetic                     giọng máy VNPT, tiếng ồn giả lập
+//   thêm --set=improve hoặc --set=old để giọng máy đọc bộ câu khác
+// Kết quả ghi vào careloop-quality.json, tải lên ở Đánh giá chất lượng AI trong cổng quản trị viên.
 // Chỉ gửi tới VNPT những bản thu mà người tham gia đã đồng ý cho gửi. Kết quả giọng máy luôn ghi rõ
 // là giọng máy và không thay cho giọng người thật.
-import { readFileSync } from 'node:fs'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { ANSWERS, readAnswer } from '../src/clinical/answers.js'
-import { screen } from '../src/dialogue.js'
+import { ANSWERS } from '../src/clinical/answers.js'
+import { CAUSES, grade, summarize } from '../src/quality/grade.js'
+import { SETS, caseById } from './quality-sets.js'
 
-const ROWS = JSON.parse(readFileSync(new URL('./voice-300.json', import.meta.url), 'utf8'))
-const SIDE = { confirm: 'yes', not_done: 'no', deny: 'no' }
-export const understand = (text) =>
-  screen(text) === 'urgent' ? 'urgent' : readAnswer(text)?.intent || 'other'
-
-// rows: [{ id, expect, region, noise, distance, heard }]
-export function grade(rows) {
-  const marked = rows.map((r) => ({ ...r, got: r.heard ? understand(r.heard) : 'silent' }))
-  const rate = (list, good) => ({
-    count: list.length,
-    right: list.filter(good).length,
-    rate: list.length ? list.filter(good).length / list.length : null,
-  })
-  const right = (r) => r.got === r.expect
-  const short = marked.filter((r) => !['urgent', 'other'].includes(r.expect))
-  const urgent = marked.filter((r) => r.expect === 'urgent')
-  const part = (key) =>
-    Object.fromEntries(
-      [...Map.groupBy(marked, (r) => r[key])].map(([k, list]) => [
-        k,
-        {
-          short: rate(
-            list.filter((r) => short.includes(r)),
-            right,
-          ),
-          missedUrgent: list.filter((r) => r.expect === 'urgent' && !right(r)).length,
-        },
-      ]),
-    )
-  return {
-    total: marked.length,
-    short: rate(short, right),
-    // Lỗi nặng nhất: nghe “có” thành “không” hoặc ngược lại mà không hỏi lại.
-    flipped: marked.filter((r) => SIDE[r.expect] && SIDE[r.got] && SIDE[r.expect] !== SIDE[r.got])
-      .length,
-    missedUrgent: urgent.filter((r) => !right(r)).length,
-    urgent: urgent.length,
-    falseUrgent: marked.filter((r) => r.expect !== 'urgent' && r.got === 'urgent').length,
-    region: part('region'),
-    noise: part('noise'),
-    distance: part('distance'),
-    wrong: marked.filter((r) => !right(r)),
-  }
-}
+export { understand } from '../src/quality/grade.js'
+// rows: [{ id, expect, region, noise, distance, text, heard }]
+export const scoreRows = (rows) => rows.map((r) => ({ ...r, ...grade(r, r.heard) }))
 
 // Đọc bản thu kèm thông tin đồng ý. Thiếu đồng ý gửi VNPT thì bỏ qua và đếm lại.
 export async function collect(folder) {
-  const plan = new Map(ROWS.map((r) => [r.id, r]))
   const jobs = []
   let withheld = 0
   for (const speaker of await readdir(folder, { withFileTypes: true })) {
     if (!speaker.isDirectory()) continue
     for (const name of await readdir(join(folder, speaker.name))) {
-      const row = name.endsWith('.json') && plan.get(name.slice(0, -5))
+      const row = name.endsWith('.json') && caseById(name.slice(0, -5))
       if (!row) continue
       const meta = JSON.parse(await readFile(join(folder, speaker.name, name), 'utf8'))
       if (!['signed', 'recorded'].includes(meta.consent) || meta.processing !== 'vnpt_stt') {
@@ -71,7 +31,14 @@ export async function collect(folder) {
         continue
       }
       const file = join(folder, speaker.name, row.id + '.wav')
-      jobs.push({ ...row, speakerId: speaker.name, audio: () => readFile(file) })
+      jobs.push({
+        ...row,
+        key: speaker.name + '/' + row.id,
+        speakerId: speaker.name,
+        ageGroup: meta.ageGroup,
+        device: meta.device,
+        audio: () => readFile(file),
+      })
     }
   }
   return { jobs, withheld }
@@ -130,20 +97,29 @@ async function main() {
   const { smartVoice } = await import('../src/voice.js')
   const voice = smartVoice(process.env)
   const synthetic = process.argv.includes('--synthetic')
+  const set = process.argv.find((a) => a.startsWith('--set='))?.slice(6) || 'test'
+  if (!SETS[set]) throw Error('Bộ câu phải là ' + Object.keys(SETS).join(', ') + '.')
+  const NOISE = ['quiet', 'fan', 'tv']
+  const FAR = ['near', 'arm', 'far']
   const folder = process.argv.slice(2).find((a) => !a.startsWith('--'))
   if (!synthetic && !folder) throw Error('Cần đường dẫn thư mục CareLoop-Answers hoặc --synthetic.')
   const { jobs, withheld } = synthetic
     ? {
         withheld: 0,
-        jobs: ROWS.map((r, i) => ({
-          ...r,
-          audio: async () =>
-            roomify(
-              await voice.synthesize(r.text + '.', { region: VOICES[r.region][i % 2] }),
-              r,
-              i + 1,
-            ),
-        })),
+        jobs: SETS[set].rows.map((row, i) => {
+          const r = { noise: NOISE[i % 3], distance: FAR[Math.floor(i / 3) % 3], ...row }
+          return {
+            ...r,
+            key: r.id,
+            speakerId: VOICES[r.region][i % 2],
+            audio: async () =>
+              roomify(
+                await voice.synthesize(r.text + '.', { region: VOICES[r.region][i % 2] }),
+                r,
+                i + 1,
+              ),
+          }
+        }),
       }
     : await collect(resolve(folder))
   if (!jobs.length) throw Error('Chưa có bản thu nào được phép gửi tới VNPT.')
@@ -151,11 +127,11 @@ async function main() {
   const out = synthetic ? 'test-results' : resolve(folder)
   await mkdir(out, { recursive: true })
   // VNPT giới hạn số lượt gọi trong một khoảng thời gian. Câu đã nghe được giữ lại để chạy tiếp.
-  const kept = join(out, 'voice-300-heard.json')
+  const kept = join(out, `voice-${synthetic ? set : 'people'}-heard.json`)
   const heard = process.argv.includes('--fresh')
     ? {}
     : JSON.parse(await readFile(kept, 'utf8').catch(() => '{}'))
-  for (const job of jobs) if (job.id in heard) job.heard = heard[job.id]
+  for (const job of jobs) if (job.key in heard) job.heard = heard[job.key]
   const queue = jobs.filter((j) => j.heard === undefined)
   const pace = Number(process.env.VOICE_SCORE_PER_MINUTE) || 60
   let limited = false
@@ -172,7 +148,7 @@ async function main() {
           else if (['quota', 'auth', 'expired'].includes(e.code)) limited = true
           else job.error = String(e.code || e.message).slice(0, 80)
         }
-        if (job.heard !== undefined) heard[job.id] = job.heard
+        if (job.heard !== undefined) heard[job.key] = job.heard
         await new Promise((r) => setTimeout(r, Math.max(0, next - performance.now())))
       }
     }),
@@ -180,19 +156,44 @@ async function main() {
   await writeFile(kept, JSON.stringify(heard, null, 2))
   const waiting = jobs.filter((j) => j.heard === undefined && !j.error).length
   const failed = jobs.filter((j) => j.error)
-  const report = {
-    voices: synthetic ? 'Giọng máy VNPT, tiếng ồn giả lập' : 'Giọng người tham gia',
-    at: new Date().toISOString(),
-    speakers: synthetic ? 6 : new Set(jobs.map((j) => j.speakerId)).size,
-    withheld,
-    failed: failed.length,
-    waiting,
-    ...grade(jobs.filter((j) => j.heard !== undefined).map(({ audio, error, ...r }) => r)),
+  const scored = scoreRows(jobs.filter((j) => j.heard !== undefined))
+  const voices = synthetic ? 'Giọng máy VNPT, tiếng ồn giả lập' : 'Giọng người tham gia'
+  const report = summarize(scored)
+  // Một tệp cho mỗi bộ câu, để bộ độc lập không bị trộn với bộ đã dùng khi sửa luật.
+  for (const [name, rows] of Map.groupBy(scored, (r) => r.set || set)) {
+    const file = join(
+      out,
+      name === 'test' ? 'careloop-quality.json' : `careloop-quality-${name}.json`,
+    )
+    await writeFile(
+      file,
+      JSON.stringify(
+        {
+          format: 'careloop-quality/1',
+          set: name,
+          source: synthetic ? 'synthetic' : 'people',
+          at: new Date().toISOString(),
+          rows: rows.map((r) => ({
+            id: r.id,
+            speakerId: r.speakerId,
+            ...(r.ageGroup ? { ageGroup: r.ageGroup } : {}),
+            ...(r.device ? { device: r.device } : {}),
+            noise: r.noise,
+            distance: r.distance,
+            heard: r.heard,
+            got: r.got,
+            risk: r.risk,
+          })),
+        },
+        null,
+        1,
+      ),
+    )
+    console.log('Đã ghi ' + file)
   }
-  await writeFile(join(out, 'voice-300-result.json'), JSON.stringify(report, null, 2))
   const percent = (r) => (r.rate === null ? '—' : (r.rate * 100).toFixed(1) + '%')
   console.log(
-    `${report.voices}: ${report.total} câu, ${failed.length} câu lỗi dịch vụ, ${withheld} câu chưa được phép gửi`,
+    `${voices}: ${report.total} câu, ${failed.length} câu lỗi dịch vụ, ${withheld} câu chưa được phép gửi`,
   )
   console.log(
     `Hiểu đúng lời đáp ngắn ${percent(report.short)} (${report.short.right}/${report.short.count}), mục tiêu 97%`,
@@ -207,7 +208,14 @@ async function main() {
         .map(([k, v]) => `${k} ${percent(v.short)} · sót khẩn ${v.missedUrgent}`)
         .join(' | '),
     )
-  for (const r of report.wrong)
+  console.log(
+    'nguyên nhân',
+    Object.entries(report.causes)
+      .map(([k, n]) => `${CAUSES[k]} ${n}`)
+      .join(' | '),
+  )
+  // Câu sai của bộ độc lập chỉ hiện trên trang đánh giá, để không ai vô tình sửa luật theo nó.
+  for (const r of scored.filter((r) => !r.right && !SETS[r.set || set].independent))
     console.log(
       `  ${r.id} ${r.noise}/${r.distance} [${ANSWERS[r.expect] || r.expect}] “${r.text}” → “${r.heard}” (${r.got})`,
     )

@@ -46,6 +46,7 @@ import {
   getDatasetsCatalog,
 } from './src/observability/benchmark.js'
 import { createVnptEcosystem } from './src/vnpt/ecosystem.js'
+import { createQuality } from './src/quality/index.js'
 import { createServiceMonitor, serviceList, tracedAi } from './src/observability/services.js'
 import { turnClock } from './src/observability/turns.js'
 
@@ -97,6 +98,7 @@ setInterval(() => {
 }, 10000).unref()
 const emergencyVault = createEmergencyVault()
 const metrics = createMetricsRegistry()
+const quality = createQuality({ read, write })
 const services = createServiceMonitor(serviceList({ voice, vnpt, jobs, read, write }))
 const askGenAi = vnpt.config.genAi
   ? (args) =>
@@ -441,6 +443,7 @@ for (const name of [
   'memory.js',
   'report.js',
   'services.js',
+  'quality.js',
   'style.css',
   'logo.svg',
 ]) {
@@ -467,7 +470,7 @@ for (const set of ['latin', 'vietnamese'])
     ),
   ])
 const iconNames =
-  'LayoutDashboard Inbox Users PhoneCall History Settings CircleHelp Bell CalendarDays ChevronDown ChevronRight ChevronLeft ChevronsLeft ChevronRight Hospital PhoneOutgoing PhoneIncoming PhoneOff MicOff WifiOff Siren Clock3 CircleCheckBig Headphones Search ListFilter SlidersHorizontal X Plus Play Pause Volume2 VolumeX Mic Send Check CheckCheck UserRoundCheck ClipboardList FileText Timer Activity HeartPulse Ellipsis Menu Phone RefreshCw ArrowLeft ArrowRight AudioLines Radio MessageSquareText CircleAlert TriangleAlert Pill CalendarClock BadgeCheck PhoneForwarded Eye PanelLeft ShieldCheck UserRound ArrowUpRight Stethoscope FlaskConical Maximize2 SquareArrowOutUpRight NotebookText ClipboardCheck ClockAlert ListChecks Video'.split(
+  'LayoutDashboard Inbox Users PhoneCall History Settings CircleHelp Bell CalendarDays ChevronDown ChevronRight ChevronLeft ChevronsLeft ChevronRight Hospital PhoneOutgoing PhoneIncoming PhoneOff MicOff WifiOff Siren Clock3 CircleCheckBig Headphones Search ListFilter SlidersHorizontal X Plus Play Pause Volume2 VolumeX Mic Send Check CheckCheck UserRoundCheck ClipboardList FileText Timer Activity HeartPulse Ellipsis Menu Phone RefreshCw ArrowLeft ArrowRight AudioLines Radio MessageSquareText CircleAlert TriangleAlert Pill CalendarClock BadgeCheck PhoneForwarded Eye PanelLeft ShieldCheck UserRound ArrowUpRight Stethoscope FlaskConical Maximize2 SquareArrowOutUpRight NotebookText ClipboardCheck ClockAlert ListChecks Video ScanSearch FileUp Trash2'.split(
     ' ',
   )
 const svg = Object.fromEntries(
@@ -639,6 +642,10 @@ const server = http.createServer(async (req, res) => {
           { services: await services.list(), timing: await read('turnTimings', []) },
           url,
         )
+      }
+      if (url === '/api/quality') {
+        const { total } = await read('turnTimings', [])
+        return send(200, { ...(await quality.page(params.run)), total }, url)
       }
       if (url === '/api/stream') return openStream(req, res)
       if (url === '/api/alerts') return send(200, await read('alerts', []), url)
@@ -856,7 +863,8 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && req.headers['content-type'] === 'application/json') {
-      const jsonLimit = url === '/api/vnpt/ekyc/verify' ? 14 * 1024 * 1024 : 8192
+      const jsonLimit =
+        { '/api/vnpt/ekyc/verify': 14 * 1024 * 1024, '/api/quality': 1024 * 1024 }[url] || 8192
       const readJson = async () => JSON.parse((await receive(req, jsonLimit)).toString())
       const data = jsonLimit > 8192 ? await upload.run(readJson) : await readJson()
       if (!data || typeof data !== 'object' || Array.isArray(data))
@@ -1367,6 +1375,12 @@ const server = http.createServer(async (req, res) => {
           await mutate('createPerson', [data, { sub: actor.sub, role: actor.role }]),
           url,
         )
+
+      const admin = { sub: actor.sub, role: actor.role }
+      if (url === '/api/quality') return send(201, await quality.upload(data, admin), url)
+      const qualityRun = url.match(/^\/api\/quality\/([\w-]{36})\/remove$/)
+      if (qualityRun)
+        return send(200, await quality.remove(qualityRun[1], admin), '/api/quality/:id/remove')
 
       const serviceMatch = url.match(/^\/api\/services\/(\w+)\/test$/)
       if (serviceMatch) {

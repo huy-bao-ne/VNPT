@@ -89,9 +89,9 @@ export const DISTANCES = {
 export const READERS = 5
 const CODE = { north: 'B', central: 'T', south: 'N' }
 
-export function buildVoice300() {
+export function buildRows(sentences, prefix) {
   const rows = []
-  for (const [region, groups] of Object.entries(SENTENCES)) {
+  for (const [region, groups] of Object.entries(sentences)) {
     let n = 0
     for (const [label, text] of Object.entries(groups))
       for (const sentence of lines(text)) {
@@ -99,7 +99,7 @@ export function buildVoice300() {
         const noise = Object.keys(NOISES)[n % 3]
         const distance = Object.keys(DISTANCES)[Math.floor(n / 3) % 3]
         rows.push({
-          id: 'GT-' + String(rows.length + 1).padStart(3, '0'),
+          id: prefix + String(rows.length + 1).padStart(3, '0'),
           speakerId: CODE[region] + '0' + ((n % READERS) + 1),
           region,
           expect: label,
@@ -114,6 +114,7 @@ export function buildVoice300() {
   }
   return rows
 }
+export const buildVoice300 = () => buildRows(SENTENCES, 'GT-')
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href)
   writeFileSync(
     new URL('./voice-300.json', import.meta.url),

@@ -6,7 +6,8 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { isCommon } from './speech.js'
-import { readAnswer } from './clinical/answers.js'
+import { contradicts, readAnswer } from './clinical/answers.js'
+import { symptomsIn } from './clinical/risk.js'
 import { feelsWell, screen } from './dialogue.js'
 import { tokenDays } from './vnpt/token-info.js'
 // Mã lỗi cho biết vì sao dịch vụ ngoài không dùng được: auth, expired, quota, timeout hoặc error.
@@ -91,13 +92,15 @@ export const fixHeard = (text) =>
       /(?<![\d.,/:]\s*|\p{L})0(?=\s*$|\s+(?!viên|vỉ|gói|ống|ngày|giờ|phút|độ|phẩy|phần|trên|mg|ml)\p{L})/giu,
       (_, at, all) => (all.slice(0, at).trim() ? 'không' : 'Không'),
     )
+    // “Rồi con”, “chưa con” bị nghe thành “rồi 0”, “chưa 0”.
+    .replace(/(?<=(?:rồi|chưa|ạ|ơi) )(?:không|0)(?=\s*$)/giu, 'con')
     .replace(/(?<![\d.,/])1(?= (?:chút|tí|xíu|lát|lúc|mình)(?!\p{L}))/giu, 'một')
-// VNPT trả rỗng cho câu một tiếng như “Có” hay “Không”. Ghép câu dẫn “Xin chào bác sĩ, tôi nói là”
-// phía trước thì nghe được. Chỉ nhận những câu trả lời ngắn đã biết, còn lại vẫn coi là chưa nghe rõ.
+// VNPT trả rỗng cho câu một tiếng như “Có”, và hay nghe nhầm lời đáp ngắn của miền Trung.
+// Ghép câu dẫn “Dạ cháu ơi, bác trả lời là” phía trước thì giữ được tiếng đầu câu: “Ra rồi con ơi”
+// trở lại thành “Ho ra máu rồi con ơi”.
 const LEAD = readFileSync(new URL('../datasets/voice-lead.wav', import.meta.url)).subarray(44)
-const LEAD_RE = /^xin chào bác s[ĩỹ],? tôi nói là\s*/i
-const SHORT_MAX = 44 + 16000 * 2 * 2.5
-const AGAIN_MAX = 44 + 16000 * 2 * 4
+const LEAD_RE = /^(?:dạ )?(?:cháu |chào )?ơi,? (?:bác|bà|bạn|các) trả lời là,?\s*/i
+const LEAD_MAX = 44 + 16000 * 2 * 4
 const SHORT = new Set(
   'có,không,rồi,chưa,dạ,vâng,ừ,đau,mệt,đỡ,có ạ,không ạ,dạ có,dạ không,vâng ạ,rồi ạ,chưa ạ,không có,không đau,đỡ rồi,vẫn vậy,vẫn đau,uống rồi'.split(
     ',',
@@ -125,7 +128,24 @@ export function shortAnswer(transcript) {
 const makesSense = (text) =>
   screen(text) === 'urgent' ||
   feelsWell(text) ||
+  symptomsIn(text).length > 0 ||
   !['unclear', undefined].includes(readAnswer(text)?.intent)
+const unclear = () => fault(422, 'Không nghe rõ hoặc lời quá dài. Vui lòng nói lại.', 'unclear')
+// Chọn giữa lần nghe kèm câu dẫn và lần nghe thường. Trả null khi phải hỏi lại.
+export function agree(led, plain) {
+  const said = led && afterLead(led)
+  // Chỉ nghe ra khi có câu dẫn thì chỉ nhận lời đáp đã biết, để tiếng ồn không thành lời.
+  if (!plain) return said && (shortAnswer(led) || makesSense(said)) ? said : null
+  if (!said) return plain
+  // Một trong hai lần nghe ra dấu hiệu khẩn thì không bỏ qua.
+  for (const text of [said, plain]) if (screen(text) === 'urgent') return text
+  // Hai lần nghe trái nghĩa nhau, thường vì một lần mất chữ “không”, “chưa”: không đoán.
+  if (contradicts(readAnswer(said)?.intent, readAnswer(plain)?.intent)) return null
+  if (makesSense(said)) return said
+  if (makesSense(plain)) return plain
+  // Cả hai đều chưa ra ý: lấy lần có vẻ nhắc tới chỗ đau để trợ lý hỏi lại cho chắc.
+  return screen(said) === 'unclear' || readAnswer(said) ? said : plain
+}
 export async function bytes(r, max) {
   const chunks = []
   let size = 0
@@ -306,24 +326,17 @@ export function smartVoice(env, request = fetch) {
   function transcribe(b) {
     validateWav(b)
     return recognition.run(async () => {
-      let first, failed
-      try {
-        first = await listen(padWav(b))
-      } catch (e) {
-        if (e.code !== 'unclear') throw e
-        failed = e
-      }
-      // Câu ngắn hay bị mất tiếng đầu: “Chưa cháu ạ” còn “Cháu ạ”, “Tui thở không nổi” còn “Tôi thở 0”.
-      // Nghe chưa ra ý thì nghe lại kèm câu dẫn, tốn thêm khoảng 0,2 giây.
-      if (b.length > (first ? AGAIN_MAX : SHORT_MAX) || (first && makesSense(first.transcript))) {
-        if (first) return first
-        throw failed
-      }
-      const second = (await listen(padWav(withLead(b))).catch(() => null))?.transcript
-      const transcript = second && (first ? afterLead(second) : shortAnswer(second))
-      if (transcript && (!first || makesSense(transcript))) return { transcript }
-      if (first) return first
-      throw failed
+      if (b.length > LEAD_MAX) return listen(padWav(b))
+      // Lời đáp ngắn được nghe hai lần cùng lúc, một lần kèm câu dẫn, nên không chậm hơn nghe một lần.
+      const [led, plain] = await Promise.allSettled([
+        listen(padWav(withLead(b))),
+        listen(padWav(b)),
+      ])
+      const broken = [led, plain].filter((r) => r.reason && r.reason.code !== 'unclear')
+      if (broken.length === 2) throw broken[1].reason
+      const transcript = agree(led.value?.transcript, plain.value?.transcript)
+      if (!transcript) throw broken[0]?.reason || plain.reason || unclear()
+      return { transcript }
     })
   }
   function listen(b) {
@@ -340,8 +353,7 @@ export function smartVoice(env, request = fetch) {
                 .filter(Boolean)
                 .join(' ')
             : ''
-          if (!transcript || transcript.length > 500)
-            throw fault(422, 'Không nghe rõ hoặc lời quá dài. Vui lòng nói lại.', 'unclear')
+          if (!transcript || transcript.length > 500) throw unclear()
           return { transcript: fixHeard(transcript) }
         })
       })
@@ -359,8 +371,7 @@ export function smartVoice(env, request = fetch) {
         b,
         (obj) => {
           const transcript = obj.transcript?.trim()
-          if (!transcript || transcript.length > 500)
-            throw fault(422, 'Không nghe rõ hoặc lời quá dài. Vui lòng nói lại.', 'unclear')
+          if (!transcript || transcript.length > 500) throw unclear()
           return { transcript: fixHeard(transcript) }
         },
       ),

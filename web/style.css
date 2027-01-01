@@ -6660,3 +6660,126 @@ details.briefing .brief-reasons {
     grid-template-columns: 1fr;
   }
 }
+
+/* Trang Đánh giá chất lượng AI */
+.quality-page {
+  display: grid;
+  gap: var(--gap);
+}
+.quality-page .hint svg {
+  vertical-align: -3px;
+}
+.quality-from {
+  margin: 0 0 14px;
+  color: #52657e;
+  line-height: 1.55;
+}
+.quality-from b {
+  color: var(--ink);
+}
+.goal-table + .hint {
+  margin-top: 14px;
+}
+.file-btn {
+  cursor: pointer;
+}
+.file-btn input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.file-btn:focus-within {
+  outline: 3px solid #9cc2ff;
+  outline-offset: 2px;
+}
+.quality-pick,
+.quality-filters label {
+  display: grid;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.quality-pick {
+  max-width: 620px;
+  margin-bottom: 12px;
+}
+.quality-pick select,
+.quality-filters select {
+  width: 100%;
+  min-height: 42px;
+}
+.quality-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 40px;
+  align-items: start;
+  margin-bottom: 14px;
+}
+.quality-split th small {
+  display: block;
+  margin-top: 2px;
+  color: #52657e;
+  font-weight: 400;
+}
+.quality-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.quality-case {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(0, 2.2fr);
+  gap: 12px 28px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+}
+.quality-words p {
+  margin: 0 0 8px;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.quality-words p small {
+  display: block;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.quality-place {
+  color: #52657e;
+}
+.quality-case dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px 20px;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.quality-case dt {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.quality-case dd {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}
+.quality-case dd b {
+  font-weight: 600;
+}
+.quality-list + .btn {
+  margin-top: 14px;
+}
+@media (max-width: 1100px) {
+  .quality-split,
+  .quality-case {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .quality-case dl {
+    grid-template-columns: 1fr 1fr;
+  }
+}

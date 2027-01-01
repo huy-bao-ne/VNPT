@@ -6,6 +6,20 @@ const MODES = {
   answers: { folder: 'CareLoop-Answers', title: 'Thu 300 câu trả lời' },
 }
 const NOISES = { quiet: 'phòng yên tĩnh', fan: 'bật quạt', tv: 'bật tivi' }
+const AGES = { '60-69': '60 đến 69 tuổi', '70-79': '70 đến 79 tuổi', '80+': 'Từ 80 tuổi' }
+const DEVICES = {
+  phone: 'Micro điện thoại',
+  speaker: 'Điện thoại bật loa ngoài',
+  headset: 'Tai nghe có micro',
+  computer: 'Micro máy tính',
+}
+const choice = (id, label, options, picked) =>
+  `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${Object.entries(
+    options,
+  )
+    .map(([k, name]) => `<option value="${k}" ${k === picked ? 'selected' : ''}>${name}</option>`)
+    .join('')}</select>`
+let about = { ageGroup: '', device: '' }
 const DISTANCES = { near: '20 cm', arm: '60 cm', far: '2 m' }
 function chooseMode(next) {
   if (next === mode) return
@@ -145,7 +159,7 @@ async function write(folder, name, value) {
 export async function capture({ api, modal, esc }, nextMode) {
   if (!corpora) {
     const [a, b, c, d] = await Promise.all(
-      ['voice_plan', 'speaker_plan', 'sentences_450', 'voice_300'].map((name) =>
+      ['voice_plan', 'speaker_plan', 'sentences_450', 'voice_test'].map((name) =>
         api('datasets?name=' + name),
       ),
     )
@@ -216,6 +230,11 @@ export async function capture({ api, modal, esc }, nextMode) {
  ${answers ? `<p><b>Chuẩn bị:</b> ${NOISES[turn.noise]}, micro cách miệng ${DISTANCES[turn.distance]}</p>` : ''}<p>${esc(turn.question)}</p><h3>${esc(turn.text)}</h3></div>
  <label class="consent-box">Người tham gia từ 60 tuổi đã đồng ý và có thể dừng bất kỳ lúc nào.
  <select id="consent" aria-label="Hình thức đồng ý"><option value="">Chưa xác nhận</option><option value="signed">Đã có phiếu ký</option><option value="recorded">Đã có bản ghi đồng ý</option></select></label>
+ ${
+   answers
+     ? `<div class="data-search">${choice('age-group', 'Nhóm tuổi người đọc', AGES, about.ageGroup)}${choice('device', 'Thiết bị thu', DEVICES, about.device)}</div>`
+     : ''
+ }
  ${answers ? '<label class="consent-check"><input type="checkbox" id="to-vnpt"><span>Người tham gia đồng ý cho gửi bản thu tới VNPT Speech to Text để chấm khả năng nghe. Không đánh dấu thì bản thu chỉ nằm trên máy này.</span></label>' : ''}
  <audio id="audition" controls hidden></audio>
  <p class="record-status" role="status"></p>
@@ -227,17 +246,24 @@ export async function capture({ api, modal, esc }, nextMode) {
       audio = $('#audition')
     const share = $('#to-vnpt')
     consent.value = validated || ''
+    for (const [id, key] of [
+      ['#age-group', 'ageGroup'],
+      ['#device', 'device'],
+    ])
+      if ($(id)) $(id).onchange = (e) => ((about[key] = e.target.value), update())
     if (share) {
       share.checked = toVnpt
       share.onchange = () => (toVnpt = share.checked)
     }
     const controls = ['#slot', '#line', '#choose-folder', '#consent', '#withdraw', '#remove-line']
+    if (answers) controls.push('#age-group', '#device')
     function lock(on) {
       for (const k of controls) $(k).disabled = on
       if (share) share.disabled = on
     }
     function update() {
-      rec.disabled = !directory || !validated || present.has(turn.id)
+      const known = !answers || (about.ageGroup && about.device)
+      rec.disabled = !directory || !validated || !known || present.has(turn.id)
       save.disabled = !preview || !validated
       $('#remove-line').disabled = !present.has(turn.id)
       $('#withdraw').disabled = !done
@@ -265,6 +291,7 @@ export async function capture({ api, modal, esc }, nextMode) {
       turnId = ''
       validated = null
       toVnpt = false
+      about = { ageGroup: '', device: about.device }
       draw()
     }
     $('#line').onchange = (e) => {
@@ -333,6 +360,8 @@ export async function capture({ api, modal, esc }, nextMode) {
                 expect: turn.expect,
                 noise: turn.noise,
                 distance: turn.distance,
+                ageGroup: about.ageGroup,
+                device: about.device,
                 processing: toVnpt ? 'vnpt_stt' : 'local',
               }
             : {}),

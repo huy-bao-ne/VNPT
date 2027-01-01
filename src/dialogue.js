@@ -1,4 +1,6 @@
 import { parseBloodPressure } from './cusum.js'
+import { dangers } from './clinical/danger.js'
+import { rehearDanger } from './clinical/hearing.js'
 
 // Các mẫu câu cho buổi diễn thử, chưa được thẩm định lâm sàng.
 export const greeting =
@@ -89,9 +91,19 @@ const warning = new RegExp(
 const uncertain =
   /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|nam kia|truoc day|hoi xua|da het|(?<!meo )het roi|het (?:han )?(?:bi )?(?:dau|kho tho|tuc|ngat)|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
 
+// “Từ hôm qua tới giờ”, “giờ vẫn đau”: bắt đầu từ trước nhưng đang còn.
+const STILL =
+  /\b(?:toi|den) (?:gio|nay|chu|bay gio)\b|\b(?:van|dang) (?:con )?(?:dau|kho|tuc|nhoi)\b/
+
+const VAGUE = {
+  test: (line) =>
+    (uncertain.test(line) || /\b(?:doi khi|thinh thoang|lau lau)\b/.test(line)) &&
+    !STILL.test(line),
+}
+
 // “Đau quá con ơi” mà chưa nói đau ở đâu, hoặc Speech to Text làm rơi mất chữ “ngực”.
 const PAIN =
-  /^(?:(?:bac|toi|tui|me|co|chu|ong|ba|con|chau|minh|oi|troi|khoan|da|dang|bi|thay|nay|gio|tu nhien|u|a|ui|cu|van)[, ]+)*dau (?:qua|lam|du|ghe|khung khiep|khong chiu|chiu khong)(?:[, ]+(?:qua|lam|du|troi|noi|duoc|khong|chiu|bac|toi|tui|co|con|chau|oi|a|roi|di|luon|ne|day|mat))*[.! ]*$/
+  /^(?:(?:bac|toi|tui|me|co|chu|ong|ba|con|chau|minh|oi|troi|khoan|da|dang|bi|thay|nay|gio|tu nhien|u|a|ui|cu|van)[, ]+)*(?:dau|tuc) (?:qua|lam|du|ghe|khung khiep|khong chiu|chiu khong)(?:[, ]+(?:qua|lam|du|troi|noi|duoc|khong|chiu|bac|toi|tui|co|con|chau|oi|a|roi|di|luon|ne|day|mat))*[.! ]*$/
 const WHERE = 'Bác đau ở đâu ạ? Có phải bác đang đau ngực hay khó thở không ạ?'
 
 const CHEST = /\bnguc\b/
@@ -101,7 +113,11 @@ const CALM =
 export function inspect(text) {
   const line = normalize(text)
   if (PAIN.test(line)) return { risk: 'unclear', symptoms: [] }
-  const found = detect(text, line)
+  let found = detect(text, line)
+  if (found.risk === 'other') {
+    const again = rehearDanger(text)
+    if (again) found = detect(again, normalize(again))
+  }
   // Nhắc tới ngực mà chưa rõ chuyện gì, có thể do nghe nhầm: hỏi lại chứ không bỏ qua.
   return found.risk === 'other' && CHEST.test(line) && !CALM.test(line) && !/đỡ/i.test(text)
     ? { risk: 'unclear', symptoms: [] }
@@ -175,6 +191,14 @@ function detect(text, line) {
         symptoms.push(m[0])
       }
     }
+  }
+  // Câu kể khác mẫu có sẵn: ghép bộ phận với bất thường để không bỏ sót.
+  if (!symptoms.length && result !== 'negative') {
+    const more = dangers(dialect(text))
+    // Người nhà gọi không tỉnh thì khẩn dù chuyện xảy ra với ai.
+    if (more.includes('bat tinh') || (more.length && result === 'other' && !VAGUE.test(line)))
+      return { risk: 'urgent', symptoms: more, bp }
+    if (more.length) return { risk: 'unclear', symptoms: [], bp }
   }
   return { risk: symptoms.length ? 'urgent' : result, symptoms, bp }
 }

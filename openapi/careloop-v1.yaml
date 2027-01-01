@@ -882,6 +882,31 @@ paths:
         '200': { description: Trạng thái và độ trễ sau khi kiểm tra }
         '404': { description: Không có dịch vụ này }
 
+  /api/quality:
+    get:
+      summary: Kết quả chấm khả năng nghe hiểu, điểm lúc chấm và điểm của bộ luật đang chạy
+      description: >
+        Chỉ có câu trong bộ kiểm thử, mã người đọc và chữ máy nghe được. Không có lời nói của người bệnh.
+      security: [{ bearerAuth: ['system:read'] }]
+      parameters:
+        - { name: run, in: query, schema: { type: string } }
+      responses:
+        '200': { description: 'runs là các lần chấm, cases là từng câu của lần đang mở' }
+    post:
+      summary: Tải lên tệp careloop-quality.json do lệnh voice:score tạo ra, tối đa 2.000 câu
+      security: [{ bearerAuth: ['system:manage'] }]
+      responses:
+        '201': { description: Đã lưu. Câu gốc, ý đúng và điểm do máy chủ tự điền }
+        '400': { description: Tệp sai định dạng hoặc có mã câu lạ }
+  /api/quality/{id}/remove:
+    post:
+      summary: Xóa một lần chấm đã tải lên
+      security: [{ bearerAuth: ['system:manage'] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Đã xóa }
+        '404': { description: Không có lần chấm này }
   /api/prescriptions/image/{personId}:
     get:
       summary: Đọc ảnh PNG của đơn mẫu giả lập

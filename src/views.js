@@ -919,6 +919,8 @@ export function createViews(db, clock = Date.now) {
         Date.now() - 7 * 86400000,
       ),
     )
+  const qualityRuns = () =>
+    all('SELECT data FROM quality_runs ORDER BY at DESC,id').map((r) => JSON.parse(r.data))
   return {
     ...scheduleReader(db, all, revision),
     state,
@@ -935,5 +937,6 @@ export function createViews(db, clock = Date.now) {
     vault,
     vnptOverview,
     turnTimings,
+    qualityRuns,
   }
 }

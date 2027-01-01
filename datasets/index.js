@@ -15,6 +15,8 @@ export const SUMMARIES_60 = load('summaries-60.json')
 export const SPEAKER_PLAN = load('speaker-plan-10.json')
 export const VOICE_PLAN = load('voice-plan-200.json')
 export const VOICE_300 = load('voice-300.json')
+export const VOICE_TEST = load('voice-test-300.json')
+export const IMPROVE_500 = load('improve-500.json')
 export const SHORT_ANSWERS = Object.entries(load('short-answers.json')).flatMap(([expect, list]) =>
   list.map((text, i) => ({ id: expect + '-' + (i + 1), expect, text })),
 )

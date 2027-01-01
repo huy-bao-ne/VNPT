@@ -416,6 +416,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     );
     CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
 
+    -- Kết quả chấm khả năng nghe hiểu. Chỉ có mã câu, mã người đọc và chữ máy nghe được
+    CREATE TABLE IF NOT EXISTS quality_runs(id TEXT PRIMARY KEY,at BIGINT NOT NULL,data TEXT NOT NULL);
+
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
       id INTEGER PRIMARY KEY,name TEXT,year INTEGER,sex TEXT,med TEXT,daily INTEGER,days INTEGER,
@@ -1295,6 +1298,45 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     })
   }
 
+  function saveQualityRun(data, actor) {
+    return tx(() => {
+      run(
+        'INSERT INTO quality_runs(id,at,data) VALUES(?,?,?)',
+        data.id,
+        data.at,
+        JSON.stringify(data),
+      )
+      // Giữ 20 lần chấm gần nhất.
+      run(
+        'DELETE FROM quality_runs WHERE id NOT IN (SELECT id FROM quality_runs ORDER BY at DESC,id LIMIT 20)',
+      )
+      audit(
+        data.at,
+        actor.sub,
+        actor.role,
+        'system:manage',
+        'quality_import',
+        data.id.slice(0, 8),
+        `Tải kết quả chấm ${data.rows.length} câu`,
+      )
+    })
+  }
+  function removeQualityRun(id, actor) {
+    return tx(() => {
+      expect(one('SELECT id FROM quality_runs WHERE id=?', id), 'Không có lần chấm này.', 404)
+      run('DELETE FROM quality_runs WHERE id=?', id)
+      audit(
+        clock(),
+        actor.sub,
+        actor.role,
+        'system:manage',
+        'quality_remove',
+        id.slice(0, 8),
+        'Xóa kết quả chấm',
+      )
+    })
+  }
+
   // Những câu trợ lý có khả năng nói ngay sau đây, để tạo giọng đọc trong lúc người bệnh còn nghe.
   // Chỉ lấy từ kế hoạch hỏi của chính cuộc gọi, không đoán ý người bệnh.
   function nextLines(id) {
@@ -2014,6 +2056,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     start,
     respond,
     recordTimings,
+    saveQualityRun,
+    removeQualityRun,
     nextLines,
     createPerson,
     noAnswer,

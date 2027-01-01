@@ -3,6 +3,8 @@
 // Nghe lẫn “có” và “không”, hoặc nghe dễ nhầm, thì hỏi lại chứ không đoán.
 import { inspect, normalize } from '../dialogue.js'
 import { symptomsIn } from './risk.js'
+import { rehearAnswer } from './hearing.js'
+import { emphatic, meaning, namesSymptom } from './meaning.js'
 
 export const ANSWERS = {
   confirm: 'Xác nhận',
@@ -215,7 +217,32 @@ const MISHEARD = [
   [/(?<=(?:^|\s)(?:vẫn|cũng|y|như) )(?:rửa|rữa|rủa|hứa)(?=\s|$)/u, 'rứa'],
   [/^(vẫn|cũng) ý (?=rứa|chang|như)/u, '$1 y '],
 ]
+// Hai lời đáp trái nghĩa nhau: đã uống với chưa uống, có với không, đỡ với chưa đỡ.
+const AGAINST = { confirm: ['deny', 'not_done'], better: ['same', 'worse'] }
+export const contradicts = (a, b) => Boolean(AGAINST[a]?.includes(b) || AGAINST[b]?.includes(a))
 export function readAnswer(text) {
+  const first = heardAs(text)
+  if (first || !text || text.length > 80 || inspect(text).risk !== 'other') return first
+  const again = rehearAnswer(text)
+  return again && heardAs(again)
+}
+function heardAs(text) {
+  if (!/[\p{L}\d]/u.test(text || '')) return null
+  const strong = inspect(text).risk === 'other' && emphatic(text)
+  if (strong) return make(strong)
+  const known = byRule(text)
+  if (known) return known
+  if (inspect(text).risk !== 'other' || text.length > 80) return null
+  const line = text.normalize('NFC').toLowerCase()
+  const guess = normalize(line) === line ? null : meaning(line)
+  if (!guess) return null
+  // “Mệt chút thôi, không sao” là một lời kể, không phải câu phủ định.
+  const told = symptomsIn(text).some((id) => id !== 'worse')
+  if (told && (SIDE[guess] || ['pause', 'repeat', 'unsure'].includes(guess))) return null
+  // “Không còn mệt” khi đang hỏi chóng mặt: để bộ luật chung đọc nguyên văn, không gán nhầm.
+  return { ...make(guess), ...(namesSymptom(text) ? { named: true } : {}) }
+}
+function byRule(text) {
   let line = String(text || '')
     .normalize('NFC')
     .toLowerCase()
@@ -313,6 +340,10 @@ const MEANS = {
 export function plainAnswer(call, answer, text) {
   if (!answer) return text
   const kind = questionKind(call)
+  const asked = kind === 'symptom' && call.turns.at(-1).plan.now.text.toLowerCase()
+  if (answer.named && !(asked && text.toLowerCase().includes(asked))) return text
+  // “Hết rồi” khi đang hỏi chuyện thuốc có thể là hết thuốc, không đổi thành “chưa uống”.
+  if (kind === 'medicine' && answer.intent === 'deny' && /hết|khỏi/i.test(text)) return text
   if (kind === 'callback') {
     const medicine = /thuốc/.test(call.turns.at(-1).text)
     if (answer.intent === 'confirm') return medicine ? 'Đã nhận được thuốc' : 'Có rồi'

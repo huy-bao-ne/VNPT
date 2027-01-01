@@ -19,6 +19,7 @@ import {
   renderBenchmarkPage,
   renderVnptPage,
 } from './portal-views.js'
+import { qualityView, renderQualityPage } from './quality.js'
 import { renderServicesPage } from './services.js'
 import { memoryCard, memoryForm, openSources } from './memory.js'
 import {
@@ -107,6 +108,7 @@ const ROLES = {
     nav: [
       ['home', 'Activity', 'Giám sát'],
       ['roster', 'Users', 'Ca trực & Đầu số'],
+      ['quality', 'ScanSearch', 'Đánh giá chất lượng AI'],
       ['services', 'HeartPulse', 'Trạng thái dịch vụ'],
       ['vnpt', 'Radio', 'Dịch vụ VNPT AI'],
       ['vault', 'ShieldCheck', 'Bảo mật & Ghi âm'],
@@ -124,6 +126,7 @@ const SUBPAGES = [
   'rx',
   'governance',
   'roster',
+  'quality',
   'services',
   'vnpt',
   'vault',
@@ -1073,7 +1076,7 @@ function render() {
     : ['benchmark', 'datasets'].includes(page)
       ? `<div class="call-subtabs" role="tablist" aria-label="Công cụ dữ liệu và đo kiểm">
           ${btn('go', 'Đo kiểm độ chính xác', 'ListChecks', 'subtab' + (page === 'benchmark' ? ' active' : ''), 'benchmark')}
-          ${btn('go', 'Kho dữ liệu (16 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
+          ${btn('go', 'Kho dữ liệu (18 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
           ${btn('monitor', 'Vận hành máy chủ', 'Activity', 'subtab')}
         </div>`
       : ''
@@ -1102,11 +1105,13 @@ function render() {
                 ? renderRosterPage(subViewData, viewHelpers)
                 : page === 'rx'
                   ? renderPrescriptionPage(subViewData, viewHelpers)
-                  : page === 'services'
-                    ? renderServicesPage(subViewData, viewHelpers)
-                    : page === 'vnpt'
-                      ? renderVnptPage(subViewData, viewHelpers)
-                      : renderBenchmarkPage(subViewData, viewHelpers)
+                  : page === 'quality'
+                    ? renderQualityPage(subViewData, viewHelpers)
+                    : page === 'services'
+                      ? renderServicesPage(subViewData, viewHelpers)
+                      : page === 'vnpt'
+                        ? renderVnptPage(subViewData, viewHelpers)
+                        : renderBenchmarkPage(subViewData, viewHelpers)
     const opened = $('.slow-turns')?.open
     $('main').innerHTML = headerHtml + callSubTabs + bodyHtml
     if (opened && $('.slow-turns')) $('.slow-turns').open = true
@@ -2264,7 +2269,9 @@ async function refresh(partial = false) {
                 personId: schedulePersonId || '',
                 q: scheduleQuery,
               })
-          : { rx: 'vnpt', roster: 'governance' }[page] || page,
+          : page === 'quality' && qualityView.run
+            ? 'quality?run=' + encodeURIComponent(qualityView.run)
+            : { rx: 'vnpt', roster: 'governance' }[page] || page,
       ),
     )
   } else if (page === 'patient-profile' && profileView.id) {
@@ -2687,6 +2694,19 @@ async function run(action, id) {
           esc(out.summary) +
           '</p>',
       )
+      break
+    }
+    case 'quality-more': {
+      qualityView.limit += 25
+      render()
+      break
+    }
+    case 'quality-remove': {
+      if (!confirm('Xóa lần chấm này? Bản thu trên máy của bạn không bị ảnh hưởng.')) break
+      await api('quality/' + id + '/remove', {})
+      qualityView.run = ''
+      await refresh()
+      toast('Đã xóa lần chấm.')
       break
     }
     case 'service-test': {
@@ -3373,7 +3393,41 @@ document.addEventListener('keydown', (e) => {
       $('.queue .chosen')?.focus()
   }
 })
+async function uploadQuality(input) {
+  const [file] = input.files
+  input.value = ''
+  if (!file) return
+  try {
+    if (file.size > 1024 * 1024) throw Error('Tệp lớn hơn 1 MB.')
+    let body
+    try {
+      body = JSON.parse(await file.text())
+    } catch {
+      throw Error('Tệp không phải JSON. Hãy chọn careloop-quality.json.')
+    }
+    toast('Đang chấm, mất vài giây…')
+    const out = await api('quality', body)
+    Object.assign(qualityView, { run: out.id, limit: 25 })
+    await refresh()
+    toast('Đã thêm ' + out.count + ' câu vào trang đánh giá.')
+  } catch (err) {
+    toast(err.message)
+  }
+}
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'quality-file') return uploadQuality(e.target)
+  if (e.target.id === 'quality-run') {
+    Object.assign(qualityView, { run: e.target.value, cause: '', region: '', noise: '', limit: 25 })
+    return refresh().catch((err) => toast(err.message))
+  }
+  if (e.target.dataset.quality) {
+    const key = e.target.dataset.quality
+    Object.assign(qualityView, { [key]: e.target.value, limit: 25 })
+    render()
+    // Vẽ lại làm mất tiêu điểm, trả về đúng ô vừa chọn để dùng tiếp bằng bàn phím.
+    $(`[data-quality="${key}"]`)?.focus()
+    return
+  }
   if (e.target.id === 'smartbot-probe') {
     e.target.form.elements.namedItem('text').value =
       subViewData?.setup?.smartBot?.probes?.[e.target.value] || ''

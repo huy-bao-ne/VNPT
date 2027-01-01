@@ -148,6 +148,7 @@ const server = spawn(
   },
 )
 let browser
+const phones = []
 const shot = async (page, name) =>
   process.env.SHOTS && page.screenshot({ path: `test-results/${name}.png`, fullPage: true })
 const say = (text) => console.log((LIVE ? new Date().toTimeString().slice(0, 8) + ' ' : '') + text)
@@ -263,10 +264,22 @@ try {
     })
     // Câu máy chủ thật sự nghe được, để biết lỗi nằm ở nhận dạng hay ở hội thoại.
     let heard = ''
+    const notes = []
     page.on('response', async (r) => {
       if (!r.url().includes('/api/voice/stt')) return
       const out = await r.json().catch(() => ({}))
       heard = out.transcript || out.error || ''
+      notes.push('máy nghe “' + heard + '”')
+    })
+    // Khi kịch bản lỗi thì in lại toàn bộ hội thoại, để biết lỗi nằm ở nghe, hiểu hay hiển thị.
+    phones.push(async () => {
+      if (page.isClosed()) return
+      const log = await page.locator('.mini-log > *').allTextContents()
+      console.log(
+        ['', 'Điện thoại ' + person, ...notes, '-- màn hình --', ...log]
+          .concat(await page.locator('.prompt-text, .status-line').allInnerTexts())
+          .join('\n  '),
+      )
     })
     return {
       page,
@@ -295,6 +308,7 @@ try {
           LIVE ? voices[key] : pitch(Object.keys(SAY).indexOf(key)),
         )
         turn++
+        notes.push('nói “' + SAY[key] + '”')
         await page
           .waitForFunction(
             (n) =>
@@ -593,6 +607,9 @@ try {
   ])
   assert.deepEqual(errors, [])
   console.log('\nE2E passed' + (LIVE ? ' (VNPT thật)' : ''))
+} catch (e) {
+  for (const show of phones) await show().catch(() => {})
+  throw e
 } finally {
   await browser?.close()
   server.kill()

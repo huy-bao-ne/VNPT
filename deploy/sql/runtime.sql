@@ -94,6 +94,9 @@ CREATE TABLE IF NOT EXISTS turn_timing(
 ALTER TABLE turn_timing ADD COLUMN IF NOT EXISTS cut REAL;
 CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
 
+-- Kết quả chấm khả năng nghe hiểu. Chỉ có mã câu, mã người đọc và chữ máy nghe được
+CREATE TABLE IF NOT EXISTS quality_runs(id TEXT PRIMARY KEY,at BIGINT NOT NULL,data TEXT NOT NULL);
+
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
       id BIGSERIAL PRIMARY KEY,name TEXT,year BIGINT,sex TEXT,med TEXT,daily BIGINT,days BIGINT,

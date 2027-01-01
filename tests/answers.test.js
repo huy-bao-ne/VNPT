@@ -9,7 +9,8 @@ import { commonLines, isCommon, sentences } from '../src/speech.js'
 import { limiter, smartVoice } from '../src/voice.js'
 import { wav } from '../web/voice-client.js'
 import { buildVoice300 } from '../datasets/voice-300.js'
-import { collect, grade, roomify } from '../datasets/score-voice.js'
+import { collect, roomify, scoreRows } from '../datasets/score-voice.js'
+import { summarize } from '../src/quality/grade.js'
 import { validateWav } from '../src/voice.js'
 
 const load = (name) => JSON.parse(readFileSync(new URL('../datasets/' + name, import.meta.url)))
@@ -260,11 +261,12 @@ test('Bộ 300 câu: đủ 100 câu mỗi miền, trải đều môi trường v
 
 test('Chấm bộ 300 câu: đếm lật nghĩa, sót khẩn và chỉ gửi bản thu đã được phép', async () => {
   const rows = load('voice-300.json')
-  const perfect = grade(rows.map((r) => ({ ...r, heard: r.text })))
+  const score = (list) => summarize(scoreRows(list))
+  const perfect = score(rows.map((r) => ({ ...r, heard: r.text })))
   assert(perfect.short.rate >= 0.97)
   assert.deepEqual([perfect.flipped, perfect.missedUrgent, perfect.urgent], [0, 0, 60])
   const of = (expect) => rows.find((r) => r.expect === expect)
-  const bad = grade([
+  const bad = score([
     { ...of('deny'), heard: 'Có' },
     { ...of('urgent'), heard: 'Bác đi chợ' },
     { ...of('confirm'), heard: '' },

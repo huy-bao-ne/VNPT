@@ -1,0 +1,3080 @@
+[
+  {
+    "id": "CT-001",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Uống rồi, từ lúc bảy giờ"
+  },
+  {
+    "id": "CT-002",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Bác làm xong rồi"
+  },
+  {
+    "id": "CT-003",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Ừ thì uống rồi mà"
+  },
+  {
+    "id": "CT-004",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Có, bác nhớ uống"
+  },
+  {
+    "id": "CT-005",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Rồi, con gái bác đưa thuốc cho uống rồi"
+  },
+  {
+    "id": "CT-006",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Bác uống sau bữa sáng rồi"
+  },
+  {
+    "id": "CT-007",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Ừ bác vẫn uống đều"
+  },
+  {
+    "id": "CT-008",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Đã xong"
+  },
+  {
+    "id": "CT-009",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Đúng là thế cháu ạ"
+  },
+  {
+    "id": "CT-010",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Vừa uống lúc nãy"
+  },
+  {
+    "id": "CT-011",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Bác uống thuốc đầy đủ"
+  },
+  {
+    "id": "CT-012",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Uống rồi mà cháu cứ hỏi"
+  },
+  {
+    "id": "CT-013",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Bác còn chưa uống"
+  },
+  {
+    "id": "CT-014",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa, bác đang định uống"
+  },
+  {
+    "id": "CT-015",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Bác quên chưa uống"
+  },
+  {
+    "id": "CT-016",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Thôi chết, chưa uống"
+  },
+  {
+    "id": "CT-017",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa đo cháu ạ"
+  },
+  {
+    "id": "CT-018",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Từ hôm qua đến giờ chưa uống"
+  },
+  {
+    "id": "CT-019",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Bác không uống sáng nay"
+  },
+  {
+    "id": "CT-020",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa, thuốc còn nguyên"
+  },
+  {
+    "id": "CT-021",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Bác mới ngủ dậy, chưa uống"
+  },
+  {
+    "id": "CT-022",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Vẫn chưa kịp đo"
+  },
+  {
+    "id": "CT-023",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa kịp cháu ơi"
+  },
+  {
+    "id": "CT-024",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Hôm nay bác chưa uống viên nào"
+  },
+  {
+    "id": "CT-025",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không bị cháu ạ"
+  },
+  {
+    "id": "CT-026",
+    "region": "north",
+    "expect": "deny",
+    "text": "Hết hẳn rồi"
+  },
+  {
+    "id": "CT-027",
+    "region": "north",
+    "expect": "deny",
+    "text": "Bây giờ không còn"
+  },
+  {
+    "id": "CT-028",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không hề"
+  },
+  {
+    "id": "CT-029",
+    "region": "north",
+    "expect": "deny",
+    "text": "Chẳng làm sao cả"
+  },
+  {
+    "id": "CT-030",
+    "region": "north",
+    "expect": "deny",
+    "text": "Bác có thấy gì đâu"
+  },
+  {
+    "id": "CT-031",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không, không bị gì"
+  },
+  {
+    "id": "CT-032",
+    "region": "north",
+    "expect": "deny",
+    "text": "Hôm nay không đau"
+  },
+  {
+    "id": "CT-033",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không còn thấy mệt nữa"
+  },
+  {
+    "id": "CT-034",
+    "region": "north",
+    "expect": "deny",
+    "text": "Khỏi hẳn rồi cháu"
+  },
+  {
+    "id": "CT-035",
+    "region": "north",
+    "expect": "deny",
+    "text": "Chẳng thấy chóng mặt nữa"
+  },
+  {
+    "id": "CT-036",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không, bác ổn"
+  },
+  {
+    "id": "CT-037",
+    "region": "north",
+    "expect": "better",
+    "text": "Có đỡ hơn rồi"
+  },
+  {
+    "id": "CT-038",
+    "region": "north",
+    "expect": "better",
+    "text": "Hôm nay thấy nhẹ người"
+  },
+  {
+    "id": "CT-039",
+    "region": "north",
+    "expect": "better",
+    "text": "Đỡ hẳn cháu ạ"
+  },
+  {
+    "id": "CT-040",
+    "region": "north",
+    "expect": "better",
+    "text": "Cũng thấy khá lên"
+  },
+  {
+    "id": "CT-041",
+    "region": "north",
+    "expect": "better",
+    "text": "Giảm nhiều rồi"
+  },
+  {
+    "id": "CT-042",
+    "region": "north",
+    "expect": "better",
+    "text": "Trong người dễ chịu rồi"
+  },
+  {
+    "id": "CT-043",
+    "region": "north",
+    "expect": "better",
+    "text": "Nay bác thấy khỏe hơn"
+  },
+  {
+    "id": "CT-044",
+    "region": "north",
+    "expect": "better",
+    "text": "Đỡ mệt rồi cháu"
+  },
+  {
+    "id": "CT-045",
+    "region": "north",
+    "expect": "better",
+    "text": "Bác đỡ được khoảng một nửa"
+  },
+  {
+    "id": "CT-046",
+    "region": "north",
+    "expect": "better",
+    "text": "Uống thuốc vào thấy đỡ"
+  },
+  {
+    "id": "CT-047",
+    "region": "north",
+    "expect": "better",
+    "text": "Tốt hơn hôm qua"
+  },
+  {
+    "id": "CT-048",
+    "region": "north",
+    "expect": "better",
+    "text": "Dịu đi nhiều rồi"
+  },
+  {
+    "id": "CT-049",
+    "region": "north",
+    "expect": "same",
+    "text": "Vẫn cứ thế"
+  },
+  {
+    "id": "CT-050",
+    "region": "north",
+    "expect": "same",
+    "text": "Không khác gì hôm qua"
+  },
+  {
+    "id": "CT-051",
+    "region": "north",
+    "expect": "same",
+    "text": "Vẫn chưa khá hơn"
+  },
+  {
+    "id": "CT-052",
+    "region": "north",
+    "expect": "same",
+    "text": "Chẳng giảm chút nào"
+  },
+  {
+    "id": "CT-053",
+    "region": "north",
+    "expect": "same",
+    "text": "Cũng chưa đỡ mấy"
+  },
+  {
+    "id": "CT-054",
+    "region": "north",
+    "expect": "same",
+    "text": "Tình hình vẫn vậy"
+  },
+  {
+    "id": "CT-055",
+    "region": "north",
+    "expect": "same",
+    "text": "Nó vẫn như thế cháu ạ"
+  },
+  {
+    "id": "CT-056",
+    "region": "north",
+    "expect": "same",
+    "text": "Chưa thấy chuyển biến gì"
+  },
+  {
+    "id": "CT-057",
+    "region": "north",
+    "expect": "same",
+    "text": "Vẫn mệt như hôm qua"
+  },
+  {
+    "id": "CT-058",
+    "region": "north",
+    "expect": "same",
+    "text": "Vẫn còn đấy cháu"
+  },
+  {
+    "id": "CT-059",
+    "region": "north",
+    "expect": "same",
+    "text": "Chưa ăn thua gì"
+  },
+  {
+    "id": "CT-060",
+    "region": "north",
+    "expect": "same",
+    "text": "Y như hôm trước"
+  },
+  {
+    "id": "CT-061",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Bác không nhớ rõ lắm"
+  },
+  {
+    "id": "CT-062",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Bác nhớ không ra"
+  },
+  {
+    "id": "CT-063",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Chắc là có, bác không chắc"
+  },
+  {
+    "id": "CT-064",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Già rồi hay quên lắm"
+  },
+  {
+    "id": "CT-065",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Không nhớ uống hay chưa nữa"
+  },
+  {
+    "id": "CT-066",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Để bác nhớ xem, chịu rồi"
+  },
+  {
+    "id": "CT-067",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Bác cũng chẳng rõ"
+  },
+  {
+    "id": "CT-068",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Cái đó bác không biết"
+  },
+  {
+    "id": "CT-069",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Bác quên béng mất"
+  },
+  {
+    "id": "CT-070",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Bác không để ý"
+  },
+  {
+    "id": "CT-071",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Chẳng biết đã uống chưa"
+  },
+  {
+    "id": "CT-072",
+    "region": "north",
+    "expect": "unsure",
+    "text": "Lẫn hết cả rồi"
+  },
+  {
+    "id": "CT-073",
+    "region": "north",
+    "expect": "pause",
+    "text": "Chờ bác lấy cái bút"
+  },
+  {
+    "id": "CT-074",
+    "region": "north",
+    "expect": "pause",
+    "text": "Đợi bác một phút"
+  },
+  {
+    "id": "CT-075",
+    "region": "north",
+    "expect": "pause",
+    "text": "Khoan hẵng"
+  },
+  {
+    "id": "CT-076",
+    "region": "north",
+    "expect": "pause",
+    "text": "Cháu đợi máy nhé"
+  },
+  {
+    "id": "CT-077",
+    "region": "north",
+    "expect": "pause",
+    "text": "Từ từ cháu ơi, bác ra mở cửa"
+  },
+  {
+    "id": "CT-078",
+    "region": "north",
+    "expect": "pause",
+    "text": "Khoan đã, có người gọi"
+  },
+  {
+    "id": "CT-079",
+    "region": "north",
+    "expect": "pause",
+    "text": "Dừng đã cháu"
+  },
+  {
+    "id": "CT-080",
+    "region": "north",
+    "expect": "pause",
+    "text": "Thong thả đã"
+  },
+  {
+    "id": "CT-081",
+    "region": "north",
+    "expect": "pause",
+    "text": "Bác đang dở tay, chờ tí"
+  },
+  {
+    "id": "CT-082",
+    "region": "north",
+    "expect": "pause",
+    "text": "Nói từ từ thôi cháu"
+  },
+  {
+    "id": "CT-083",
+    "region": "north",
+    "expect": "pause",
+    "text": "Khoan, nghe bác nói đã"
+  },
+  {
+    "id": "CT-084",
+    "region": "north",
+    "expect": "pause",
+    "text": "Để bác vặn nhỏ đài đã"
+  },
+  {
+    "id": "CT-085",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Cháu nói gì bác không nghe thấy"
+  },
+  {
+    "id": "CT-086",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Nói to hơn đi cháu"
+  },
+  {
+    "id": "CT-087",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Hỏi lại bác câu vừa rồi"
+  },
+  {
+    "id": "CT-088",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Bác chưa hiểu cháu nói gì"
+  },
+  {
+    "id": "CT-089",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Gì hả cháu"
+  },
+  {
+    "id": "CT-090",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Cái gì cơ"
+  },
+  {
+    "id": "CT-091",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Nhắc lại câu hỏi xem"
+  },
+  {
+    "id": "CT-092",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Nghe không ra cháu ơi"
+  },
+  {
+    "id": "CT-093",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Cháu bảo sao"
+  },
+  {
+    "id": "CT-094",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Nói lại một lần nữa nhé"
+  },
+  {
+    "id": "CT-095",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Nhanh quá bác không kịp nghe"
+  },
+  {
+    "id": "CT-096",
+    "region": "north",
+    "expect": "repeat",
+    "text": "Cháu đọc lại cho bác nghe"
+  },
+  {
+    "id": "CT-097",
+    "region": "north",
+    "expect": "worse",
+    "text": "Hôm nay nặng hơn"
+  },
+  {
+    "id": "CT-098",
+    "region": "north",
+    "expect": "worse",
+    "text": "Càng ngày càng mệt"
+  },
+  {
+    "id": "CT-099",
+    "region": "north",
+    "expect": "worse",
+    "text": "Đau hơn hôm qua"
+  },
+  {
+    "id": "CT-100",
+    "region": "north",
+    "expect": "worse",
+    "text": "Thấy tệ hơn cháu ạ"
+  },
+  {
+    "id": "CT-101",
+    "region": "north",
+    "expect": "worse",
+    "text": "Hình như nặng thêm"
+  },
+  {
+    "id": "CT-102",
+    "region": "north",
+    "expect": "worse",
+    "text": "Mệt hơn trước nhiều"
+  },
+  {
+    "id": "CT-103",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác thấy đau thắt ngực"
+  },
+  {
+    "id": "CT-104",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Ngực bác cứ nhói lên từng cơn"
+  },
+  {
+    "id": "CT-105",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Tự nhiên thở không ra hơi"
+  },
+  {
+    "id": "CT-106",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác thở hổn hển, tím cả môi"
+  },
+  {
+    "id": "CT-107",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác hụt hơi, nằm không thở nổi"
+  },
+  {
+    "id": "CT-108",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Miệng bác tự nhiên lệch hẳn"
+  },
+  {
+    "id": "CT-109",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác nói líu cả lưỡi"
+  },
+  {
+    "id": "CT-110",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Tay phải bác tê cứng không cử động được"
+  },
+  {
+    "id": "CT-111",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Chân bác đột nhiên không đi được nữa"
+  },
+  {
+    "id": "CT-112",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Nửa người bác tê dại"
+  },
+  {
+    "id": "CT-113",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Mắt bác tối sầm rồi ngất"
+  },
+  {
+    "id": "CT-114",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Mẹ tôi lịm đi rồi"
+  },
+  {
+    "id": "CT-115",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Ông ấy nằm im không phản ứng"
+  },
+  {
+    "id": "CT-116",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác ngã cầu thang, đầu chảy máu"
+  },
+  {
+    "id": "CT-117",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác ngã không gượng dậy được"
+  },
+  {
+    "id": "CT-118",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác nôn ra toàn máu đen"
+  },
+  {
+    "id": "CT-119",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác ho khạc ra máu tươi"
+  },
+  {
+    "id": "CT-120",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Đầu đau khủng khiếp chưa từng thấy"
+  },
+  {
+    "id": "CT-121",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Đau đầu, nôn vọt, cứng gáy"
+  },
+  {
+    "id": "CT-122",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Tim bác đập loạn lên, sắp ngất"
+  },
+  {
+    "id": "CT-123",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Gọi xe cấp cứu đi cháu"
+  },
+  {
+    "id": "CT-124",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Cháu gọi 115 ngay cho bác"
+  },
+  {
+    "id": "CT-125",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Cứu, bác không thở được"
+  },
+  {
+    "id": "CT-126",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác lên cơn co giật"
+  },
+  {
+    "id": "CT-127",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác thấy tức nghẹn ở ngực"
+  },
+  {
+    "id": "CT-128",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Cứ như có ai đè lên ngực bác"
+  },
+  {
+    "id": "CT-129",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác đau từ ngực lan ra cánh tay"
+  },
+  {
+    "id": "CT-130",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác khó thở, phải ngồi dậy mới thở được"
+  },
+  {
+    "id": "CT-131",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác vã mồ hôi, tức ngực"
+  },
+  {
+    "id": "CT-132",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác uống nhầm cả vỉ thuốc rồi"
+  },
+  {
+    "id": "CT-133",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác bị hóc, không thở được"
+  },
+  {
+    "id": "CT-134",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Môi bác sưng vù, khó thở"
+  },
+  {
+    "id": "CT-135",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Máu mũi chảy mãi không cầm"
+  },
+  {
+    "id": "CT-136",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bố tôi gọi mãi không thưa"
+  },
+  {
+    "id": "CT-137",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Bác thấy choáng, sắp ngã ngất"
+  },
+  {
+    "id": "CT-138",
+    "region": "north",
+    "expect": "urgent",
+    "text": "Lồng ngực bác nặng như đá đè"
+  },
+  {
+    "id": "CT-139",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác bị ho mấy hôm nay"
+  },
+  {
+    "id": "CT-140",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác đau khớp gối"
+  },
+  {
+    "id": "CT-141",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác thấy hơi sốt"
+  },
+  {
+    "id": "CT-142",
+    "region": "north",
+    "expect": "other",
+    "text": "Ngực bác không sao, chỉ ho khan"
+  },
+  {
+    "id": "CT-143",
+    "region": "north",
+    "expect": "other",
+    "text": "Hôm qua bác đau ngực nhưng nay hết rồi"
+  },
+  {
+    "id": "CT-144",
+    "region": "north",
+    "expect": "other",
+    "text": "Huyết áp sáng nay 128 trên 76"
+  },
+  {
+    "id": "CT-145",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác muốn hỏi uống thuốc lúc nào"
+  },
+  {
+    "id": "CT-146",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác ăn uống bình thường"
+  },
+  {
+    "id": "CT-147",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác muốn đổi giờ gọi"
+  },
+  {
+    "id": "CT-148",
+    "region": "north",
+    "expect": "other",
+    "text": "Chân bác hơi tê"
+  },
+  {
+    "id": "CT-149",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác đang đi chợ"
+  },
+  {
+    "id": "CT-150",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác ngủ không sâu giấc"
+  },
+  {
+    "id": "CT-151",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác không khó thở gì cả"
+  },
+  {
+    "id": "CT-152",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác bị đau răng"
+  },
+  {
+    "id": "CT-153",
+    "region": "north",
+    "expect": "other",
+    "text": "Thuốc này có uống lúc đói được không"
+  },
+  {
+    "id": "CT-154",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác sợ bị tai biến"
+  },
+  {
+    "id": "CT-155",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác hay quên uống thuốc buổi tối"
+  },
+  {
+    "id": "CT-156",
+    "region": "north",
+    "expect": "other",
+    "text": "Cháu cho bác gặp bác sĩ Hùng"
+  },
+  {
+    "id": "CT-157",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác muốn tái khám sớm"
+  },
+  {
+    "id": "CT-158",
+    "region": "north",
+    "expect": "other",
+    "text": "Con bác hôm nay về chơi"
+  },
+  {
+    "id": "CT-159",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác thấy đầy bụng"
+  },
+  {
+    "id": "CT-160",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác hơi mệt thôi, không sao"
+  },
+  {
+    "id": "CT-161",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác đo huyết áp rồi, 135 trên 85"
+  },
+  {
+    "id": "CT-162",
+    "region": "north",
+    "expect": "other",
+    "text": "Trời lạnh nên bác ít ra ngoài"
+  },
+  {
+    "id": "CT-163",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác đau bụng từ tối qua"
+  },
+  {
+    "id": "CT-164",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác thấy tim bình thường"
+  },
+  {
+    "id": "CT-165",
+    "region": "north",
+    "expect": "other",
+    "text": "Mũi bác hơi ngạt"
+  },
+  {
+    "id": "CT-166",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác tập thở mỗi sáng"
+  },
+  {
+    "id": "CT-167",
+    "region": "north",
+    "expect": "other",
+    "text": "Chân tay bác vẫn cử động tốt"
+  },
+  {
+    "id": "CT-168",
+    "region": "north",
+    "expect": "other",
+    "text": "Bác đi khám ngực hôm thứ hai rồi"
+  },
+  {
+    "id": "CT-169",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Tui uống rồi nờ"
+  },
+  {
+    "id": "CT-170",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống rồi mà con"
+  },
+  {
+    "id": "CT-171",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Ừ tui có uống"
+  },
+  {
+    "id": "CT-172",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Mệ uống hồi sớm mơi rồi"
+  },
+  {
+    "id": "CT-173",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Rồi, uống với nước ấm rồi"
+  },
+  {
+    "id": "CT-174",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống xong từ lâu rồi con"
+  },
+  {
+    "id": "CT-175",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Dạ rồi con ơi"
+  },
+  {
+    "id": "CT-176",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Đúng rứa con"
+  },
+  {
+    "id": "CT-177",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Phải rồi con nờ"
+  },
+  {
+    "id": "CT-178",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Ừ rồi đó con"
+  },
+  {
+    "id": "CT-179",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống đều mà con"
+  },
+  {
+    "id": "CT-180",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Tui đo rồi con ơi"
+  },
+  {
+    "id": "CT-181",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Chừ mới uống xong"
+  },
+  {
+    "id": "CT-182",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Có, mệ nhớ uống"
+  },
+  {
+    "id": "CT-183",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Có chớ răng không"
+  },
+  {
+    "id": "CT-184",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Tui chưa uống mô"
+  },
+  {
+    "id": "CT-185",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa uống mô con ơi"
+  },
+  {
+    "id": "CT-186",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chừ chưa uống"
+  },
+  {
+    "id": "CT-187",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Tui quên chưa uống"
+  },
+  {
+    "id": "CT-188",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Nỏ uống mô"
+  },
+  {
+    "id": "CT-189",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa, để lát đã con"
+  },
+  {
+    "id": "CT-190",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Bữa ni chưa uống viên mô"
+  },
+  {
+    "id": "CT-191",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Sáng chừ chưa uống chi"
+  },
+  {
+    "id": "CT-192",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Mệ chưa đo mô"
+  },
+  {
+    "id": "CT-193",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa đo được con ơi"
+  },
+  {
+    "id": "CT-194",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Tui chưa kịp mô"
+  },
+  {
+    "id": "CT-195",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa có uống con nờ"
+  },
+  {
+    "id": "CT-196",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Hôm ni tui nỏ uống"
+  },
+  {
+    "id": "CT-197",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa mô, mới dậy"
+  },
+  {
+    "id": "CT-198",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không răng hết"
+  },
+  {
+    "id": "CT-199",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không có răng mô"
+  },
+  {
+    "id": "CT-200",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nỏ răng mô con"
+  },
+  {
+    "id": "CT-201",
+    "region": "central",
+    "expect": "deny",
+    "text": "Hết đau rồi con"
+  },
+  {
+    "id": "CT-202",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nỏ còn chi nữa"
+  },
+  {
+    "id": "CT-203",
+    "region": "central",
+    "expect": "deny",
+    "text": "Bữa ni hết rồi"
+  },
+  {
+    "id": "CT-204",
+    "region": "central",
+    "expect": "deny",
+    "text": "Có chi mô con"
+  },
+  {
+    "id": "CT-205",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không có chi mô con nờ"
+  },
+  {
+    "id": "CT-206",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không bị mô"
+  },
+  {
+    "id": "CT-207",
+    "region": "central",
+    "expect": "deny",
+    "text": "Chừ không đau nữa"
+  },
+  {
+    "id": "CT-208",
+    "region": "central",
+    "expect": "deny",
+    "text": "Tui nỏ bị chi"
+  },
+  {
+    "id": "CT-209",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không còn chóng mặt mô"
+  },
+  {
+    "id": "CT-210",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không thấy chi nữa mô"
+  },
+  {
+    "id": "CT-211",
+    "region": "central",
+    "expect": "deny",
+    "text": "Khỏi hẳn rồi con nờ"
+  },
+  {
+    "id": "CT-212",
+    "region": "central",
+    "expect": "better",
+    "text": "Bữa ni đỡ rồi"
+  },
+  {
+    "id": "CT-213",
+    "region": "central",
+    "expect": "better",
+    "text": "Chừ thấy đỡ hơn"
+  },
+  {
+    "id": "CT-214",
+    "region": "central",
+    "expect": "better",
+    "text": "Có đỡ đỡ con nờ"
+  },
+  {
+    "id": "CT-215",
+    "region": "central",
+    "expect": "better",
+    "text": "Đỡ hơn hồi hôm"
+  },
+  {
+    "id": "CT-216",
+    "region": "central",
+    "expect": "better",
+    "text": "Bớt nhiều rồi đó con"
+  },
+  {
+    "id": "CT-217",
+    "region": "central",
+    "expect": "better",
+    "text": "Bữa ni khỏe hơn"
+  },
+  {
+    "id": "CT-218",
+    "region": "central",
+    "expect": "better",
+    "text": "Chừ dễ chịu rồi con"
+  },
+  {
+    "id": "CT-219",
+    "region": "central",
+    "expect": "better",
+    "text": "Tui thấy bớt rồi"
+  },
+  {
+    "id": "CT-220",
+    "region": "central",
+    "expect": "better",
+    "text": "Đỡ mệt rồi con nờ"
+  },
+  {
+    "id": "CT-221",
+    "region": "central",
+    "expect": "better",
+    "text": "Cũng khá hơn bữa tê"
+  },
+  {
+    "id": "CT-222",
+    "region": "central",
+    "expect": "better",
+    "text": "Uống thuốc vô thấy đỡ"
+  },
+  {
+    "id": "CT-223",
+    "region": "central",
+    "expect": "better",
+    "text": "Nhẹ bớt rồi con ơi"
+  },
+  {
+    "id": "CT-224",
+    "region": "central",
+    "expect": "same",
+    "text": "Vẫn rứa à"
+  },
+  {
+    "id": "CT-225",
+    "region": "central",
+    "expect": "same",
+    "text": "Vẫn cứ rứa"
+  },
+  {
+    "id": "CT-226",
+    "region": "central",
+    "expect": "same",
+    "text": "Rứa rứa thôi con"
+  },
+  {
+    "id": "CT-227",
+    "region": "central",
+    "expect": "same",
+    "text": "Chừ cũng rứa"
+  },
+  {
+    "id": "CT-228",
+    "region": "central",
+    "expect": "same",
+    "text": "Hắn vẫn rứa"
+  },
+  {
+    "id": "CT-229",
+    "region": "central",
+    "expect": "same",
+    "text": "Y như hôm qua rứa"
+  },
+  {
+    "id": "CT-230",
+    "region": "central",
+    "expect": "same",
+    "text": "Chưa bớt mô con"
+  },
+  {
+    "id": "CT-231",
+    "region": "central",
+    "expect": "same",
+    "text": "Nỏ thấy đỡ chi"
+  },
+  {
+    "id": "CT-232",
+    "region": "central",
+    "expect": "same",
+    "text": "Chưa ăn thua chi"
+  },
+  {
+    "id": "CT-233",
+    "region": "central",
+    "expect": "same",
+    "text": "Vẫn mệt như bữa qua"
+  },
+  {
+    "id": "CT-234",
+    "region": "central",
+    "expect": "same",
+    "text": "Không khác chi hết"
+  },
+  {
+    "id": "CT-235",
+    "region": "central",
+    "expect": "same",
+    "text": "Cũng chưa đỡ mô con nờ"
+  },
+  {
+    "id": "CT-236",
+    "region": "central",
+    "expect": "same",
+    "text": "Còn y rứa đó"
+  },
+  {
+    "id": "CT-237",
+    "region": "central",
+    "expect": "same",
+    "text": "Vẫn như cũ con nờ"
+  },
+  {
+    "id": "CT-238",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Tui không nhớ mô"
+  },
+  {
+    "id": "CT-239",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Mệ nỏ nhớ"
+  },
+  {
+    "id": "CT-240",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Nhớ không ra mô con"
+  },
+  {
+    "id": "CT-241",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Quên mất rồi con nờ"
+  },
+  {
+    "id": "CT-242",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Không biết uống chưa nữa"
+  },
+  {
+    "id": "CT-243",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Tui già rồi, hay quên lắm"
+  },
+  {
+    "id": "CT-244",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Chịu thôi con, không nhớ"
+  },
+  {
+    "id": "CT-245",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Tui không rõ mô"
+  },
+  {
+    "id": "CT-246",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Nỏ biết mô con"
+  },
+  {
+    "id": "CT-247",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Chắc rồi, mà tui không nhớ"
+  },
+  {
+    "id": "CT-248",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Tui lộn lung tung rồi"
+  },
+  {
+    "id": "CT-249",
+    "region": "central",
+    "expect": "unsure",
+    "text": "Ai mà nhớ con"
+  },
+  {
+    "id": "CT-250",
+    "region": "central",
+    "expect": "pause",
+    "text": "Chờ mệ xíu con"
+  },
+  {
+    "id": "CT-251",
+    "region": "central",
+    "expect": "pause",
+    "text": "Khoan con nờ"
+  },
+  {
+    "id": "CT-252",
+    "region": "central",
+    "expect": "pause",
+    "text": "Đợi tui ra mở cửa cái"
+  },
+  {
+    "id": "CT-253",
+    "region": "central",
+    "expect": "pause",
+    "text": "Để tui vặn nhỏ tivi đã"
+  },
+  {
+    "id": "CT-254",
+    "region": "central",
+    "expect": "pause",
+    "text": "Từ từ hí"
+  },
+  {
+    "id": "CT-255",
+    "region": "central",
+    "expect": "pause",
+    "text": "Khoan đã, có người kêu"
+  },
+  {
+    "id": "CT-256",
+    "region": "central",
+    "expect": "pause",
+    "text": "Chờ tui đi lấy kính"
+  },
+  {
+    "id": "CT-257",
+    "region": "central",
+    "expect": "pause",
+    "text": "Đợi xíu con"
+  },
+  {
+    "id": "CT-258",
+    "region": "central",
+    "expect": "pause",
+    "text": "Chậm chậm con ơi"
+  },
+  {
+    "id": "CT-259",
+    "region": "central",
+    "expect": "pause",
+    "text": "Để mệ nghỉ chút đã"
+  },
+  {
+    "id": "CT-260",
+    "region": "central",
+    "expect": "pause",
+    "text": "Con đợi máy chút hí"
+  },
+  {
+    "id": "CT-261",
+    "region": "central",
+    "expect": "pause",
+    "text": "Khoan, để tui nói đã"
+  },
+  {
+    "id": "CT-262",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Chi rứa"
+  },
+  {
+    "id": "CT-263",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Con nói chi tui không nghe"
+  },
+  {
+    "id": "CT-264",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Nói lớn lên coi"
+  },
+  {
+    "id": "CT-265",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Hỏi lại tui nghe với"
+  },
+  {
+    "id": "CT-266",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Răng con"
+  },
+  {
+    "id": "CT-267",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Con hỏi cái chi rứa"
+  },
+  {
+    "id": "CT-268",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Nghe không ra con ơi"
+  },
+  {
+    "id": "CT-269",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Mệ chưa nghe rõ"
+  },
+  {
+    "id": "CT-270",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Nói lại lần nữa con"
+  },
+  {
+    "id": "CT-271",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Nhắc lại câu nớ coi"
+  },
+  {
+    "id": "CT-272",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Con nói mau quá tui nghe không kịp"
+  },
+  {
+    "id": "CT-273",
+    "region": "central",
+    "expect": "repeat",
+    "text": "Hả, nói chi"
+  },
+  {
+    "id": "CT-274",
+    "region": "central",
+    "expect": "worse",
+    "text": "Bữa ni nặng hơn"
+  },
+  {
+    "id": "CT-275",
+    "region": "central",
+    "expect": "worse",
+    "text": "Mệt hơn bữa qua"
+  },
+  {
+    "id": "CT-276",
+    "region": "central",
+    "expect": "worse",
+    "text": "Đau thêm con ơi"
+  },
+  {
+    "id": "CT-277",
+    "region": "central",
+    "expect": "worse",
+    "text": "Chừ thấy tệ hơn"
+  },
+  {
+    "id": "CT-278",
+    "region": "central",
+    "expect": "worse",
+    "text": "Càng ngày càng mệt con nờ"
+  },
+  {
+    "id": "CT-279",
+    "region": "central",
+    "expect": "worse",
+    "text": "Nặng thêm rồi con"
+  },
+  {
+    "id": "CT-280",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tự nhiên thở không ra hơi"
+  },
+  {
+    "id": "CT-281",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui mệt muốn xỉu"
+  },
+  {
+    "id": "CT-282",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Ngực tui đau thắt lại con ơi"
+  },
+  {
+    "id": "CT-283",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Đau nhói trong ngực nì"
+  },
+  {
+    "id": "CT-284",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tức ngực không chịu nổi"
+  },
+  {
+    "id": "CT-285",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Ngực tui như bị đè rứa"
+  },
+  {
+    "id": "CT-286",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui thở không được nữa con"
+  },
+  {
+    "id": "CT-287",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Ngộp quá con ơi, không thở được"
+  },
+  {
+    "id": "CT-288",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui hụt hơi, nằm không được"
+  },
+  {
+    "id": "CT-289",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Miệng mệ méo rồi con nờ"
+  },
+  {
+    "id": "CT-290",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui nói đớ lưỡi rồi"
+  },
+  {
+    "id": "CT-291",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tay chân tui cứng đơ, không cử động được"
+  },
+  {
+    "id": "CT-292",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Nửa người tui tê liệt rồi"
+  },
+  {
+    "id": "CT-293",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Chân tui nhấc không nổi nữa"
+  },
+  {
+    "id": "CT-294",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Ôn nằm im, kêu không dậy"
+  },
+  {
+    "id": "CT-295",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Mạ tui bất tỉnh rồi con ơi"
+  },
+  {
+    "id": "CT-296",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui vừa xỉu một cái"
+  },
+  {
+    "id": "CT-297",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Mệ té đập đầu chảy máu"
+  },
+  {
+    "id": "CT-298",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui té, đứng dậy không được"
+  },
+  {
+    "id": "CT-299",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui mửa ra máu"
+  },
+  {
+    "id": "CT-300",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Ho ra máu rồi con ơi"
+  },
+  {
+    "id": "CT-301",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Máu chảy hoài không ngừng"
+  },
+  {
+    "id": "CT-302",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Đau đầu như búa bổ con ơi"
+  },
+  {
+    "id": "CT-303",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Đầu đau dữ dội, mắt nhìn không thấy"
+  },
+  {
+    "id": "CT-304",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Gọi cấp cứu mau con ơi"
+  },
+  {
+    "id": "CT-305",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Kêu xe cấp cứu cho tui"
+  },
+  {
+    "id": "CT-306",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Con gọi 115 giùm mệ"
+  },
+  {
+    "id": "CT-307",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Cứu mệ với"
+  },
+  {
+    "id": "CT-308",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Cứu tui con ơi"
+  },
+  {
+    "id": "CT-309",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Ba tui lên cơn co giật"
+  },
+  {
+    "id": "CT-310",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tim tui đập loạn, muốn xỉu"
+  },
+  {
+    "id": "CT-311",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui uống lộn cả nắm thuốc rồi"
+  },
+  {
+    "id": "CT-312",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui mắc nghẹn, thở không được"
+  },
+  {
+    "id": "CT-313",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Chừ ngực tui nặng lắm"
+  },
+  {
+    "id": "CT-314",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui đau ngực lan qua tay trái"
+  },
+  {
+    "id": "CT-315",
+    "region": "central",
+    "expect": "urgent",
+    "text": "Tui choáng, tối mắt, sắp té"
+  },
+  {
+    "id": "CT-316",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui bị ho mấy bữa ni"
+  },
+  {
+    "id": "CT-317",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui đau khớp con ơi"
+  },
+  {
+    "id": "CT-318",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui hơi sốt"
+  },
+  {
+    "id": "CT-319",
+    "region": "central",
+    "expect": "other",
+    "text": "Ngực tui không răng, chỉ ho khan"
+  },
+  {
+    "id": "CT-320",
+    "region": "central",
+    "expect": "other",
+    "text": "Hôm qua tui đau ngực, bữa ni hết rồi"
+  },
+  {
+    "id": "CT-321",
+    "region": "central",
+    "expect": "other",
+    "text": "Huyết áp sáng ni 128 trên 76"
+  },
+  {
+    "id": "CT-322",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui muốn hỏi uống thuốc khi mô"
+  },
+  {
+    "id": "CT-323",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui ăn uống bình thường"
+  },
+  {
+    "id": "CT-324",
+    "region": "central",
+    "expect": "other",
+    "text": "Con đổi giờ gọi giùm tui"
+  },
+  {
+    "id": "CT-325",
+    "region": "central",
+    "expect": "other",
+    "text": "Chân tui hơi tê"
+  },
+  {
+    "id": "CT-326",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui đang đi chợ"
+  },
+  {
+    "id": "CT-327",
+    "region": "central",
+    "expect": "other",
+    "text": "Mệ ngủ không sâu"
+  },
+  {
+    "id": "CT-328",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui không khó thở mô"
+  },
+  {
+    "id": "CT-329",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui đau răng"
+  },
+  {
+    "id": "CT-330",
+    "region": "central",
+    "expect": "other",
+    "text": "Thuốc ni uống lúc đói được không"
+  },
+  {
+    "id": "CT-331",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui sợ bị tai biến"
+  },
+  {
+    "id": "CT-332",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui hay quên thuốc buổi tối"
+  },
+  {
+    "id": "CT-333",
+    "region": "central",
+    "expect": "other",
+    "text": "Cho mệ gặp bác sĩ"
+  },
+  {
+    "id": "CT-334",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui muốn tái khám sớm"
+  },
+  {
+    "id": "CT-335",
+    "region": "central",
+    "expect": "other",
+    "text": "Con tui bữa ni về chơi"
+  },
+  {
+    "id": "CT-336",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui thấy đầy bụng"
+  },
+  {
+    "id": "CT-337",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui mệt chút thôi, không răng mô"
+  },
+  {
+    "id": "CT-338",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui đo rồi, 135 trên 85"
+  },
+  {
+    "id": "CT-339",
+    "region": "central",
+    "expect": "other",
+    "text": "Trời lạnh nên tui ở trong nhà"
+  },
+  {
+    "id": "CT-340",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui đau bụng từ hồi hôm"
+  },
+  {
+    "id": "CT-341",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui nghe tim bình thường"
+  },
+  {
+    "id": "CT-342",
+    "region": "central",
+    "expect": "other",
+    "text": "Mũi tui hơi nghẹt"
+  },
+  {
+    "id": "CT-343",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui nhức tay khi trời trở gió"
+  },
+  {
+    "id": "CT-344",
+    "region": "central",
+    "expect": "other",
+    "text": "Chân tay tui cử động được hết"
+  },
+  {
+    "id": "CT-345",
+    "region": "central",
+    "expect": "other",
+    "text": "Tui đi chụp phim phổi rồi"
+  },
+  {
+    "id": "CT-346",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống rồi nè con"
+  },
+  {
+    "id": "CT-347",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Tui uống hồi sớm mơi rồi"
+  },
+  {
+    "id": "CT-348",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Ừa rồi nghen"
+  },
+  {
+    "id": "CT-349",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống hết trơn rồi con"
+  },
+  {
+    "id": "CT-350",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Rồi, nhỏ con tui nhắc uống rồi"
+  },
+  {
+    "id": "CT-351",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Có, uống đủ hết á"
+  },
+  {
+    "id": "CT-352",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Dạ uống rồi đó con"
+  },
+  {
+    "id": "CT-353",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Đo rồi con ơi"
+  },
+  {
+    "id": "CT-354",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Ừa đúng rồi đó"
+  },
+  {
+    "id": "CT-355",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Bác uống đều lắm con"
+  },
+  {
+    "id": "CT-356",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Mới uống xong nè"
+  },
+  {
+    "id": "CT-357",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống lâu rồi con"
+  },
+  {
+    "id": "CT-358",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Tui hổng có uống"
+  },
+  {
+    "id": "CT-359",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa uống miếng nào"
+  },
+  {
+    "id": "CT-360",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Bác quên uống rồi, chưa uống"
+  },
+  {
+    "id": "CT-361",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa có đo nữa con"
+  },
+  {
+    "id": "CT-362",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa, tui mới ngủ dậy"
+  },
+  {
+    "id": "CT-363",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Sáng nay hổng uống"
+  },
+  {
+    "id": "CT-364",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa uống nghen con"
+  },
+  {
+    "id": "CT-365",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Bữa nay chưa uống viên nào"
+  },
+  {
+    "id": "CT-366",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Hông uống con ơi"
+  },
+  {
+    "id": "CT-367",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Tui chưa kịp uống nữa"
+  },
+  {
+    "id": "CT-368",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa luôn con"
+  },
+  {
+    "id": "CT-369",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa, đợi ăn cơm xong mới uống"
+  },
+  {
+    "id": "CT-370",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng có đau nữa"
+  },
+  {
+    "id": "CT-371",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng có sao hết"
+  },
+  {
+    "id": "CT-372",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hết rồi nghen con"
+  },
+  {
+    "id": "CT-373",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng bị nữa"
+  },
+  {
+    "id": "CT-374",
+    "region": "south",
+    "expect": "deny",
+    "text": "Khỏe rồi, hổng có gì"
+  },
+  {
+    "id": "CT-375",
+    "region": "south",
+    "expect": "deny",
+    "text": "Đâu có gì đâu con"
+  },
+  {
+    "id": "CT-376",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hông còn nữa"
+  },
+  {
+    "id": "CT-377",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hết đau rồi con"
+  },
+  {
+    "id": "CT-378",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng thấy mệt nữa"
+  },
+  {
+    "id": "CT-379",
+    "region": "south",
+    "expect": "deny",
+    "text": "Khỏi rồi con ơi"
+  },
+  {
+    "id": "CT-380",
+    "region": "south",
+    "expect": "deny",
+    "text": "Có sao đâu con"
+  },
+  {
+    "id": "CT-381",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hông có bị chóng mặt"
+  },
+  {
+    "id": "CT-382",
+    "region": "south",
+    "expect": "better",
+    "text": "Bữa nay bớt rồi"
+  },
+  {
+    "id": "CT-383",
+    "region": "south",
+    "expect": "better",
+    "text": "Đỡ nhiều lắm rồi con"
+  },
+  {
+    "id": "CT-384",
+    "region": "south",
+    "expect": "better",
+    "text": "Thấy khỏe khỏe rồi"
+  },
+  {
+    "id": "CT-385",
+    "region": "south",
+    "expect": "better",
+    "text": "Đỡ mệt rồi nghen"
+  },
+  {
+    "id": "CT-386",
+    "region": "south",
+    "expect": "better",
+    "text": "Cũng thấy khá hơn"
+  },
+  {
+    "id": "CT-387",
+    "region": "south",
+    "expect": "better",
+    "text": "Bớt được chút đỉnh"
+  },
+  {
+    "id": "CT-388",
+    "region": "south",
+    "expect": "better",
+    "text": "Nay dễ chịu rồi con"
+  },
+  {
+    "id": "CT-389",
+    "region": "south",
+    "expect": "better",
+    "text": "Uống thuốc vô là đỡ liền"
+  },
+  {
+    "id": "CT-390",
+    "region": "south",
+    "expect": "better",
+    "text": "Giảm nhiều rồi con"
+  },
+  {
+    "id": "CT-391",
+    "region": "south",
+    "expect": "better",
+    "text": "Êm rồi con ơi"
+  },
+  {
+    "id": "CT-392",
+    "region": "south",
+    "expect": "better",
+    "text": "Tốt hơn bữa trước"
+  },
+  {
+    "id": "CT-393",
+    "region": "south",
+    "expect": "better",
+    "text": "Đỡ được nửa rồi"
+  },
+  {
+    "id": "CT-394",
+    "region": "south",
+    "expect": "same",
+    "text": "Cũng vậy à"
+  },
+  {
+    "id": "CT-395",
+    "region": "south",
+    "expect": "same",
+    "text": "Vẫn y vậy"
+  },
+  {
+    "id": "CT-396",
+    "region": "south",
+    "expect": "same",
+    "text": "Hổng khác gì hết"
+  },
+  {
+    "id": "CT-397",
+    "region": "south",
+    "expect": "same",
+    "text": "Nó cũng vậy hoài"
+  },
+  {
+    "id": "CT-398",
+    "region": "south",
+    "expect": "same",
+    "text": "Chưa ăn thua gì con"
+  },
+  {
+    "id": "CT-399",
+    "region": "south",
+    "expect": "same",
+    "text": "Vẫn mệt y như hôm qua"
+  },
+  {
+    "id": "CT-400",
+    "region": "south",
+    "expect": "same",
+    "text": "Còn hoài con ơi"
+  },
+  {
+    "id": "CT-401",
+    "region": "south",
+    "expect": "same",
+    "text": "Hổng bớt miếng nào"
+  },
+  {
+    "id": "CT-402",
+    "region": "south",
+    "expect": "same",
+    "text": "Cũng chưa đỡ nữa"
+  },
+  {
+    "id": "CT-403",
+    "region": "south",
+    "expect": "same",
+    "text": "Hổng thay đổi gì"
+  },
+  {
+    "id": "CT-404",
+    "region": "south",
+    "expect": "same",
+    "text": "Thì cũng như cũ"
+  },
+  {
+    "id": "CT-405",
+    "region": "south",
+    "expect": "same",
+    "text": "Còn y như bữa trước"
+  },
+  {
+    "id": "CT-406",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Hổng nhớ luôn con"
+  },
+  {
+    "id": "CT-407",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Bác quên tuốt rồi"
+  },
+  {
+    "id": "CT-408",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Nhớ hổng nổi"
+  },
+  {
+    "id": "CT-409",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Già rồi hổng nhớ gì hết"
+  },
+  {
+    "id": "CT-410",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Chịu thua con ơi"
+  },
+  {
+    "id": "CT-411",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Hổng rõ nghen con"
+  },
+  {
+    "id": "CT-412",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Chắc có, tui hổng chắc"
+  },
+  {
+    "id": "CT-413",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Ai mà nhớ con ơi"
+  },
+  {
+    "id": "CT-414",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Hổng biết uống chưa nữa"
+  },
+  {
+    "id": "CT-415",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Tui lộn xộn hết rồi"
+  },
+  {
+    "id": "CT-416",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Hổng để ý nữa"
+  },
+  {
+    "id": "CT-417",
+    "region": "south",
+    "expect": "unsure",
+    "text": "Quên trớt quớt rồi con"
+  },
+  {
+    "id": "CT-418",
+    "region": "south",
+    "expect": "pause",
+    "text": "Khoan đã nghen"
+  },
+  {
+    "id": "CT-419",
+    "region": "south",
+    "expect": "pause",
+    "text": "Đợi tui lấy cái kiếng"
+  },
+  {
+    "id": "CT-420",
+    "region": "south",
+    "expect": "pause",
+    "text": "Chờ xíu đi con"
+  },
+  {
+    "id": "CT-421",
+    "region": "south",
+    "expect": "pause",
+    "text": "Từ từ nói con"
+  },
+  {
+    "id": "CT-422",
+    "region": "south",
+    "expect": "pause",
+    "text": "Khoan, có ai kêu cửa"
+  },
+  {
+    "id": "CT-423",
+    "region": "south",
+    "expect": "pause",
+    "text": "Để tui vặn nhỏ tivi cái"
+  },
+  {
+    "id": "CT-424",
+    "region": "south",
+    "expect": "pause",
+    "text": "Đợi chút, tui đang dở tay"
+  },
+  {
+    "id": "CT-425",
+    "region": "south",
+    "expect": "pause",
+    "text": "Khoan khoan, nghe tui nói nè"
+  },
+  {
+    "id": "CT-426",
+    "region": "south",
+    "expect": "pause",
+    "text": "Con giữ máy chút nghen"
+  },
+  {
+    "id": "CT-427",
+    "region": "south",
+    "expect": "pause",
+    "text": "Ngừng chút con"
+  },
+  {
+    "id": "CT-428",
+    "region": "south",
+    "expect": "pause",
+    "text": "Để bác ngồi xuống cái đã"
+  },
+  {
+    "id": "CT-429",
+    "region": "south",
+    "expect": "pause",
+    "text": "Chờ bác xíu xiu"
+  },
+  {
+    "id": "CT-430",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Con nói gì bác hổng nghe"
+  },
+  {
+    "id": "CT-431",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Nói lớn lên chút đi con"
+  },
+  {
+    "id": "CT-432",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Hỏi lại coi"
+  },
+  {
+    "id": "CT-433",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Gì con"
+  },
+  {
+    "id": "CT-434",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Sao con"
+  },
+  {
+    "id": "CT-435",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Hổng nghe kịp con ơi"
+  },
+  {
+    "id": "CT-436",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Con nói lại dùm"
+  },
+  {
+    "id": "CT-437",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Nói lẹ quá nghe hổng kịp"
+  },
+  {
+    "id": "CT-438",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Nhắc lại câu hồi nãy đi"
+  },
+  {
+    "id": "CT-439",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Con hỏi sao"
+  },
+  {
+    "id": "CT-440",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Nói lại lần nữa đi con"
+  },
+  {
+    "id": "CT-441",
+    "region": "south",
+    "expect": "repeat",
+    "text": "Hả, nói gì đó"
+  },
+  {
+    "id": "CT-442",
+    "region": "south",
+    "expect": "worse",
+    "text": "Bữa nay nặng hơn"
+  },
+  {
+    "id": "CT-443",
+    "region": "south",
+    "expect": "worse",
+    "text": "Mệt hơn hôm qua nữa"
+  },
+  {
+    "id": "CT-444",
+    "region": "south",
+    "expect": "worse",
+    "text": "Đau dữ hơn rồi con"
+  },
+  {
+    "id": "CT-445",
+    "region": "south",
+    "expect": "worse",
+    "text": "Càng ngày càng mệt con ơi"
+  },
+  {
+    "id": "CT-446",
+    "region": "south",
+    "expect": "worse",
+    "text": "Thấy tệ hơn đó con"
+  },
+  {
+    "id": "CT-447",
+    "region": "south",
+    "expect": "worse",
+    "text": "Nặng thêm con ơi"
+  },
+  {
+    "id": "CT-448",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Mệt quá, tui muốn xỉu"
+  },
+  {
+    "id": "CT-449",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tự nhiên thở hổng ra hơi"
+  },
+  {
+    "id": "CT-450",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Ngực tui đau thắt con ơi"
+  },
+  {
+    "id": "CT-451",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Đau nhói ngay ngực nè"
+  },
+  {
+    "id": "CT-452",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tức ngực dữ lắm"
+  },
+  {
+    "id": "CT-453",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Ngực như bị ai đè"
+  },
+  {
+    "id": "CT-454",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Thở hết nổi rồi con"
+  },
+  {
+    "id": "CT-455",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Ngộp quá, thở hổng được"
+  },
+  {
+    "id": "CT-456",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Hụt hơi quá con ơi"
+  },
+  {
+    "id": "CT-457",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Miệng tui lệch qua một bên rồi"
+  },
+  {
+    "id": "CT-458",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Nói chuyện tự nhiên bị ngọng"
+  },
+  {
+    "id": "CT-459",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tay chân hổng nhúc nhích được"
+  },
+  {
+    "id": "CT-460",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Nửa người bên trái tê rần, hổng cử động được"
+  },
+  {
+    "id": "CT-461",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Chân tui nhấc hổng lên"
+  },
+  {
+    "id": "CT-462",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Ông nhà tui nằm im ru, kêu hổng trả lời"
+  },
+  {
+    "id": "CT-463",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Má tui xỉu rồi"
+  },
+  {
+    "id": "CT-464",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tui mới ngất một cái"
+  },
+  {
+    "id": "CT-465",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tui té bể đầu, chảy máu quá trời"
+  },
+  {
+    "id": "CT-466",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Té nằm đây, đứng dậy hổng được"
+  },
+  {
+    "id": "CT-467",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Ói ra máu rồi con"
+  },
+  {
+    "id": "CT-468",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Ho toàn máu không à"
+  },
+  {
+    "id": "CT-469",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Máu ra hoài hổng cầm được"
+  },
+  {
+    "id": "CT-470",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Nhức đầu như búa bổ luôn"
+  },
+  {
+    "id": "CT-471",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Đầu đau dữ dội, mắt mờ hết trơn"
+  },
+  {
+    "id": "CT-472",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Gọi cấp cứu giùm tui lẹ lên"
+  },
+  {
+    "id": "CT-473",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Kêu xe cứu thương đi con"
+  },
+  {
+    "id": "CT-474",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Gọi 115 lẹ con ơi"
+  },
+  {
+    "id": "CT-475",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Cứu bác với con"
+  },
+  {
+    "id": "CT-476",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Cứu, tui thở hổng nổi"
+  },
+  {
+    "id": "CT-477",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Ba tui đang co giật"
+  },
+  {
+    "id": "CT-478",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tim đập loạn xạ, sắp xỉu"
+  },
+  {
+    "id": "CT-479",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tui uống lộn nguyên vỉ thuốc rồi"
+  },
+  {
+    "id": "CT-480",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Mắc nghẹn rồi, hổng thở được"
+  },
+  {
+    "id": "CT-481",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Nặng ngực quá con ơi"
+  },
+  {
+    "id": "CT-482",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Đau ngực lan lên cổ"
+  },
+  {
+    "id": "CT-483",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tui choáng quá, sắp té xỉu"
+  },
+  {
+    "id": "CT-484",
+    "region": "south",
+    "expect": "other",
+    "text": "Bác bị ho mấy bữa nay"
+  },
+  {
+    "id": "CT-485",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui nhức khớp con ơi"
+  },
+  {
+    "id": "CT-486",
+    "region": "south",
+    "expect": "other",
+    "text": "Bác hơi sốt"
+  },
+  {
+    "id": "CT-487",
+    "region": "south",
+    "expect": "other",
+    "text": "Ngực hổng sao, ho khan thôi"
+  },
+  {
+    "id": "CT-488",
+    "region": "south",
+    "expect": "other",
+    "text": "Hôm qua đau ngực mà nay hết rồi"
+  },
+  {
+    "id": "CT-489",
+    "region": "south",
+    "expect": "other",
+    "text": "Huyết áp sáng nay 128 trên 76 nghen"
+  },
+  {
+    "id": "CT-490",
+    "region": "south",
+    "expect": "other",
+    "text": "Bác hỏi uống thuốc giờ nào"
+  },
+  {
+    "id": "CT-491",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui ăn uống bình thường"
+  },
+  {
+    "id": "CT-492",
+    "region": "south",
+    "expect": "other",
+    "text": "Đổi giờ gọi giùm bác"
+  },
+  {
+    "id": "CT-493",
+    "region": "south",
+    "expect": "other",
+    "text": "Chân bác hơi tê"
+  },
+  {
+    "id": "CT-494",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui đang đi chợ"
+  },
+  {
+    "id": "CT-495",
+    "region": "south",
+    "expect": "other",
+    "text": "Bác ngủ chập chờn"
+  },
+  {
+    "id": "CT-496",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui hổng khó thở đâu"
+  },
+  {
+    "id": "CT-497",
+    "region": "south",
+    "expect": "other",
+    "text": "Bác đau răng quá"
+  },
+  {
+    "id": "CT-498",
+    "region": "south",
+    "expect": "other",
+    "text": "Thuốc này uống lúc đói được hông con"
+  },
+  {
+    "id": "CT-499",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui sợ bị tai biến quá"
+  },
+  {
+    "id": "CT-500",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui hay quên thuốc buổi tối"
+  },
+  {
+    "id": "CT-501",
+    "region": "south",
+    "expect": "other",
+    "text": "Cho tui gặp bác sĩ"
+  },
+  {
+    "id": "CT-502",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui muốn tái khám sớm"
+  },
+  {
+    "id": "CT-503",
+    "region": "south",
+    "expect": "other",
+    "text": "Con tui bữa nay về chơi"
+  },
+  {
+    "id": "CT-504",
+    "region": "south",
+    "expect": "other",
+    "text": "Bác thấy đầy bụng"
+  },
+  {
+    "id": "CT-505",
+    "region": "south",
+    "expect": "other",
+    "text": "Mệt chút xíu thôi, hổng sao"
+  },
+  {
+    "id": "CT-506",
+    "region": "south",
+    "expect": "other",
+    "text": "Đo rồi, 135 trên 85 nghen con"
+  },
+  {
+    "id": "CT-507",
+    "region": "south",
+    "expect": "other",
+    "text": "Trời mưa nên tui ở nhà"
+  },
+  {
+    "id": "CT-508",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui đau bụng từ hôm qua"
+  },
+  {
+    "id": "CT-509",
+    "region": "south",
+    "expect": "other",
+    "text": "Tim bác bình thường"
+  },
+  {
+    "id": "CT-510",
+    "region": "south",
+    "expect": "other",
+    "text": "Mũi tui hơi nghẹt"
+  },
+  {
+    "id": "CT-511",
+    "region": "south",
+    "expect": "other",
+    "text": "Tui mỏi tay quá"
+  },
+  {
+    "id": "CT-512",
+    "region": "south",
+    "expect": "other",
+    "text": "Tay chân bác cử động được hết"
+  },
+  {
+    "id": "CT-513",
+    "region": "south",
+    "expect": "other",
+    "text": "Bác đi chụp phổi rồi"
+  }
+]
