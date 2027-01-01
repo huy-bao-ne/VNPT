@@ -1,0 +1,129 @@
+.comfort {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px;
+  flex-wrap: wrap;
+  color: #10325d;
+  background: #f4f8ff;
+}
+.comfort button,
+.comfort-info button {
+  padding: 10px 14px;
+  border-radius: 13px;
+  border: 1px solid #b0c8e6;
+  color: #123c76;
+  background: white;
+  font: inherit;
+  font-weight: 650;
+}
+.comfort [aria-pressed='true'],
+.comfort-info button {
+  background: #124da9;
+  color: white;
+}
+.comfort strong {
+  flex-basis: 100%;
+  text-align: center;
+}
+.comfort strong:empty {
+  display: none;
+}
+.comfort-info {
+  width: min(94vw, 530px);
+  border: 0;
+  border-radius: 20px;
+  font-size: 18px;
+  line-height: 1.6;
+  color: #122f54;
+  padding: 22px;
+  max-height: 86dvh;
+  overflow-wrap: anywhere;
+}
+.comfort-info::backdrop {
+  background: #09214290;
+}
+body button,
+body .top-btn {
+  min-height: 46px;
+  min-width: 46px;
+  white-space: normal;
+}
+body .big-btn {
+  min-height: 60px;
+  font-size: 19px;
+}
+body :focus-visible {
+  outline: 4px solid #d48900 !important;
+  outline-offset: 2px;
+}
+body.care-large
+  :is(
+    button,
+    p,
+    li,
+    input,
+    textarea,
+    small,
+    .screen-body,
+    .screen-body div,
+    .screen-body span,
+    .comfort,
+    .comfort-info
+  ) {
+  font-size: 21px !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere;
+}
+body.care-large .phone-screen {
+  height: auto;
+  max-height: none;
+}
+body.care-contrast,
+body.care-contrast
+  :is(main, header, div, section, aside, p, span, strong, small, h1, h2, h3, b, label, dialog) {
+  color: #fff !important;
+  background: #081525 !important;
+}
+body.care-contrast :is(button, a, input, textarea, select) {
+  background: #fff !important;
+  color: #081525 !important;
+  border: 2px solid #ffdb54 !important;
+}
+body.care-contrast :is(button, a) * {
+  color: inherit !important;
+  background: transparent !important;
+}
+body.care-contrast button[aria-pressed='true'] {
+  background: #ffdb54 !important;
+}
+@media (max-width: 600px) {
+  .comfort button {
+    flex: 1 1 110px;
+    padding: 6px;
+    font-size: 16px;
+  }
+  .topbar,
+  .topbar-actions {
+    flex-wrap: wrap;
+    height: auto;
+    max-width: 100%;
+  }
+  .phone-shell,
+  .screen-body,
+  .phone-screen,
+  .stage {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .care-large .screen-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .care-large .phone-screen * {
+    min-width: 0;
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+}
