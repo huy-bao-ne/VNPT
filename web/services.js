@@ -40,6 +40,12 @@ function serviceRow(s, { esc, btn, when }) {
     <div><span class="state ${toneOf(s.state)}"><i></i>${esc(s.label)}</span>
       ${s.detail ? `<small>${esc(s.detail)}</small>` : ''}
       ${s.fallback ? `<small><b>Đang thay bằng:</b> ${esc(s.fallback)}</small>` : ''}
+      ${
+        s.guard && s.guard.state !== 'closed'
+          ? `<small class="late"><b>${s.guard.state === 'open' ? `Tạm ngừng gọi, thử lại sau ${s.guard.retryInSec} giây` : 'Sẽ thử lại ở lượt kế tiếp'}.</b> Cảnh báo khẩn vẫn chạy vì dùng bộ luật trên máy chủ.</small>`
+          : ''
+      }
+      ${s.guard?.retried ? `<small>Đã tự thử lại ${s.guard.retried} lần</small>` : ''}
       ${s.days != null ? `<small>Khóa còn ${s.days} ngày</small>` : ''}</div>
     <div class="service-ms"><b>${formatMs(s.ms)}</b>
       ${slow ? `<small class="late">Chậm hơn mục tiêu ${formatMs(s.target)}</small>` : ''}

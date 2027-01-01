@@ -31,6 +31,13 @@ const CAUSE_HINTS = {
 const RISKS = { urgent: 'Khẩn cấp', ask: 'Cần hỏi lại', none: 'Không khẩn' }
 const REGIONS = { north: 'Miền Bắc', central: 'Miền Trung', south: 'Miền Nam' }
 const NOISES = { quiet: 'Phòng yên tĩnh', fan: 'Có tiếng quạt', tv: 'Có tiếng tivi' }
+const MANNERS = {
+  natural: 'nói tự nhiên',
+  fast: 'nói nhanh',
+  slow: 'nói chậm',
+  pause: 'nói ngập ngừng',
+  quiet: 'nói nhỏ',
+}
 const DISTANCES = { near: 'micro 20 cm', arm: 'micro 60 cm', far: 'micro 2 m' }
 const DEVICES = {
   phone: 'điện thoại',
@@ -152,6 +159,9 @@ function runCard({ runs }, run, { esc, when, btn }) {
     ...Object.entries(REGIONS)
       .filter(([k]) => run.before.region[k])
       .map(([k, name]) => [name, (s) => percent(s.region[k]?.short)]),
+    ['Hiểu đúng ý, mọi câu', (s) => percent(s.all)],
+    ['Chữ nghe sai (WER)', (s) => percent({ rate: s.hearing?.wer })],
+    ['Ký tự nghe sai (CER)', (s) => percent({ rate: s.hearing?.cer })],
     ['Nhầm “có” với “không”', (s) => s.flipped],
     ['Bỏ sót dấu hiệu khẩn', (s) => `${s.missedUrgent}/${s.urgent}`],
     ['Báo khẩn nhầm', (s) => s.falseUrgent],
@@ -225,6 +235,7 @@ function casesCard({ cases }, run, { esc, icon, btn }) {
       REGIONS[c.region],
       NOISES[c.noise]?.toLowerCase(),
       DISTANCES[c.distance],
+      MANNERS[c.manner],
       DEVICES[c.device],
       c.ageGroup && c.ageGroup + ' tuổi',
       run.source === 'people' && 'người đọc ' + c.speakerId,

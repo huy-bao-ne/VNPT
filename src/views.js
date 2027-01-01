@@ -1,6 +1,7 @@
 import { analytics } from './analytics.js'
 import { doctors, journal } from './case-work.js'
 import { hospital } from './hospital.js'
+import { readBoard, sharedMemory } from './clinical/board.js'
 import { readMemory } from './clinical/memory.js'
 import { wellnessView } from './clinical/wellness.js'
 import {
@@ -30,6 +31,9 @@ import { summarizeTurns } from './observability/turns.js'
 import { buildBriefing, readReport, startOfDay } from './clinical/report.js'
 
 // Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
+import { POLICY } from './security/retention.js'
+
+const RETENTION = POLICY.map(({ sql, ...rule }) => rule)
 const CLINICAL_AUDITS = new Set([
   'close_case',
   'ingest_vitals',
@@ -119,9 +123,16 @@ export function createViews(db, clock = Date.now) {
     }
   }
 
-  function profile(id, offset = 0) {
+  function openPerson(id) {
     const person = getPerson(id)
     if (!person) throw Object.assign(Error('Không tìm thấy hồ sơ'), { status: 404 })
+    if (person.mode === 'erased')
+      throw Object.assign(Error('Hồ sơ này đã xóa theo yêu cầu của người bệnh.'), { status: 410 })
+    return person
+  }
+
+  function profile(id, offset = 0) {
+    const person = openPerson(id)
     const d1 = one('SELECT * FROM d1_identity WHERE id=?', id)
     const d2 = person.pseudoId
       ? one('SELECT * FROM d2_clinical WHERE pseudoId=?', person.pseudoId)
@@ -248,6 +259,7 @@ export function createViews(db, clock = Date.now) {
       }),
       risk: personRisk(enrichedPerson),
       memory: readMemory(all, id),
+      board: readBoard({ one, all }, person, clock()),
       report: report(id),
       missedStreak,
       cases: personCases,
@@ -579,7 +591,7 @@ export function createViews(db, clock = Date.now) {
       notifications: count('notifications'),
       audits: count('audit_log'),
     }
-    return { clips, audits, outboxStats, storeCounts }
+    return { clips, audits, outboxStats, storeCounts, retention: RETENTION }
   }
 
   function vnptOverview() {
@@ -653,7 +665,7 @@ export function createViews(db, clock = Date.now) {
       q = normalize((params.q || '').slice(0, 80))
     // Điện thoại chỉ cần hồ sơ mẫu và phiên đang hoạt động của người đang chọn.
     if (page === 'phone') {
-      const people = all('SELECT id,name,year FROM people ORDER BY id')
+      const people = all("SELECT id,name,year FROM people WHERE mode!='erased' ORDER BY id")
       const person = people.find((p) => p.id === Number(params.person)) || people[0]
       const calls = person
         ? all(
@@ -736,6 +748,7 @@ export function createViews(db, clock = Date.now) {
         }
       }
     }
+    if (table === 'people') where.push("mode!='erased'")
     const from = table + (where.length ? ' WHERE ' + where.join(' AND ') : '')
     const total = count(from, ...args),
       limit = 20
@@ -751,7 +764,10 @@ export function createViews(db, clock = Date.now) {
     )
     const cases = table === 'cases' ? list.map(attachSummary) : [],
       calls = table === 'calls' ? list : []
-    const roster = table === 'people' ? list : all('SELECT * FROM people ORDER BY id LIMIT 20')
+    const roster =
+      table === 'people'
+        ? list
+        : all("SELECT * FROM people WHERE mode!='erased' ORDER BY id LIMIT 20")
     const peopleMap = new Map(roster.map((p) => [p.id, p]))
     for (const c of [...cases, ...calls])
       if (!peopleMap.has(c.person)) peopleMap.set(c.person, getPerson(c.person))
@@ -1001,6 +1017,7 @@ export function createViews(db, clock = Date.now) {
     revision,
     timeline,
     profile,
+    sharedMemory: (id) => sharedMemory({ one, all }, openPerson(id), clock()),
     governance,
     vault,
     vnptOverview,

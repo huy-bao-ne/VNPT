@@ -1,12 +1,13 @@
 import { educationalTurn } from './knowledge.js'
 import { followConversation, contextDetail } from './conversation.js'
-import { CHECK_NOW, normalize, screen, feelsWell } from './dialogue.js'
+import { CHECK_NOW, contextOf, feelsWell, normalize, nothingNow, screen } from './dialogue.js'
+import { isActive } from './clinical/subject.js'
 import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
 import { BOT_ANSWERS, botMayAnswer, readAnswer } from './clinical/answers.js'
 import { fitLabel } from './clinical/bot-labels.js'
 import { normalizeSpeech } from './clinical/speech-normalizer.js'
-import { reliable } from './clinical/speech-trust.js'
+import { speechIssues } from './clinical/speech-trust.js'
 import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
@@ -89,7 +90,11 @@ export function backgroundCheck(call, person, text) {
     .filter((t) => t.by === 'user' && !t.text.includes('[Đã ẩn'))
     .map((t) => normalize(t.text))
   const saidFine = userTurns.some((t) => /\b(van khoe|binh thuong|khong sao)\b/.test(t))
-  const hasSymptomNow = /\b(met|choang|chong mat|sung|dau|kho ngu|an uong kem)\b/.test(line)
+  // “Hết chóng mặt rồi”, “vợ bác đau lưng” không phải triệu chứng mới của người bệnh.
+  const mine = contextOf(text).mentions.filter((m) => m.subject === 'self')
+  const hasSymptomNow =
+    /\b(met|choang|chong mat|sung|dau|kho ngu|an uong kem)\b/.test(line) &&
+    (!mine.length ? !contextOf(text).mentions.length : mine.some(isActive))
   if (saidFine && hasSymptomNow) {
     return 'A5: Lượt trước báo khỏe nhưng lượt này nêu triệu chứng mới.'
   }
@@ -201,7 +206,7 @@ export async function chat(
   // Câu đã có sẵn nghĩa thì trả lời ngay trên máy chủ, không chờ dịch vụ ngoài.
   if (understood(call, text) || understood(call, clean)) return offline ?? local
   // Câu nghe ra rời rạc thì không gửi SmartBot đoán. Dấu hiệu khẩn đã được xét trước bước này.
-  if (local.intent === 'unknown' && !reliable(text))
+  if (local.intent === 'unknown' && speechIssues(text).length)
     return trend ? null : { ...local, source: 'speech_check' }
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
   if (trend && (!smartBot?.configured || !smartBot.hasBotId)) return null
@@ -216,7 +221,10 @@ export async function chat(
       })
       const label = botIntent(result.intent)
       // Bảy nhãn lời đáp ngắn được kiểm cùng câu hỏi trong botAnswer.
-      const intent = BOT_ANSWERS.includes(label) ? label : fitLabel(label, text)
+      const fitted = BOT_ANSWERS.includes(label) ? label : fitLabel(label, text)
+      // SmartBot nghe thấy từ nguy hiểm trong chuyện cũ hay lời phủ định: hỏi thẳng, chưa mở ca.
+      const intent =
+        urgentIntent(fitted) && nothingNow(contextOf(text)) ? 'check_emergency' : fitted
       if (trend)
         return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'vnpt_smartbot' } : null
       if (

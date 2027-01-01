@@ -37,6 +37,7 @@ export async function collect(folder) {
         speakerId: speaker.name,
         ageGroup: meta.ageGroup,
         device: meta.device,
+        manner: meta.manner,
         audio: () => readFile(file),
       })
     }
@@ -141,7 +142,10 @@ async function main() {
       for (let job; !limited && (job = queue.shift());) {
         const next = performance.now() + (3 * 60000) / pace
         try {
-          job.heard = (await voice.transcribe(await job.audio())).transcript
+          const audio = await job.audio()
+          const from = performance.now()
+          job.heard = (await voice.transcribe(audio)).transcript
+          job.ms = Math.round(performance.now() - from)
         } catch (e) {
           // Nghe không ra chữ nào cũng là một kết quả, khác với lỗi của dịch vụ.
           if (e.code === 'unclear') job.heard = ''
@@ -180,6 +184,7 @@ async function main() {
             ...(r.device ? { device: r.device } : {}),
             noise: r.noise,
             distance: r.distance,
+            ...(r.manner ? { manner: r.manner } : {}),
             heard: r.heard,
             got: r.got,
             risk: r.risk,
@@ -191,6 +196,7 @@ async function main() {
     )
     console.log('Đã ghi ' + file)
   }
+  const share = (x) => (x === null ? '—' : (x * 100).toFixed(1) + '%')
   const percent = (r) => (r.rate === null ? '—' : (r.rate * 100).toFixed(1) + '%')
   console.log(
     `${voices}: ${report.total} câu, ${failed.length} câu lỗi dịch vụ, ${withheld} câu chưa được phép gửi`,
@@ -201,7 +207,15 @@ async function main() {
   console.log(
     `Lật nghĩa có/không ${report.flipped} · Sót dấu hiệu khẩn ${report.missedUrgent}/${report.urgent} · Báo khẩn nhầm ${report.falseUrgent}`,
   )
-  for (const key of ['region', 'ageGroup', 'device', 'noise', 'distance'].filter(
+  const times = jobs.flatMap((j) => j.ms ?? []).sort((a, b) => a - b)
+  const at = (q) => times[Math.floor((times.length - 1) * q)]
+  console.log(
+    `Nghe đúng chữ: WER ${share(report.hearing.wer)}, CER ${share(report.hearing.cer)} · Hiểu đúng ý ${percent(report.all)} · Nhận ra câu khẩn ${report.urgent - report.missedUrgent}/${report.urgent}` +
+      (times.length ? ` · Độ trễ Speech to Text trung vị ${at(0.5)} ms, P95 ${at(0.95)} ms` : ''),
+  )
+  for (const [k, v] of Object.entries(report.region))
+    console.log(`  ${k}: ${v.hearing.count} câu, WER ${share(v.hearing.wer)}, CER ${share(v.hearing.cer)}, hiểu đúng ${percent(v.all)}, nhận khẩn ${v.urgent - v.missedUrgent}/${v.urgent}`) // prettier-ignore
+  for (const key of ['region', 'ageGroup', 'device', 'noise', 'distance', 'manner'].filter(
     (k) => Object.keys(report[k]).length,
   ))
     console.log(

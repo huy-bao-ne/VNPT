@@ -160,7 +160,7 @@ test('JWT phân quyền cổng G2, gói phiên RAM R1 và kho liên hệ khẩn 
   assert.equal(tm.verifyJwt(docJwt, 'system:manage').ok, false)
   assert.equal(tm.verifyJwt(adminJwt, 'cases:write').ok, false)
   assert.equal(tm.verifyJwt(adminJwt, ['cases:write', 'system:manage']).ok, true)
-  assert.throws(() => tm.issueRoleToken('Minh Anh', 'nurse'), /Vai trò/)
+  assert.throws(() => tm.issueRoleToken('Minh Anh', 'dieu-duong'), /Vai trò/)
 
   let now = 1700000000000
   const s4 = createEmergencyVault(() => now)

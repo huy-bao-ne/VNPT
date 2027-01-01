@@ -58,13 +58,16 @@ Thu giọng qua micro không tái tạo đường truyền điện thoại, khô
 
 Bộ [field-300.json](field-300.json) kiểm tra trợ lý có hiểu đúng lời đáp của người lớn tuổi ba miền hay không. Mỗi miền 10 người, mỗi người 10 câu. Mỗi miền có 20 câu khẩn: 14 câu người bệnh đang bị, 6 câu người khác đang bị. Mã người đọc là `B01` đến `B10`, `T01` đến `T10`, `N01` đến `N10`, dùng chung với phiên trải nghiệm.
 
-| Điều kiện         | Cách thu                                                            |
-| ----------------- | ------------------------------------------------------------------- |
-| Môi trường        | Phòng yên tĩnh, bật quạt, bật tivi. Mỗi loại khoảng một phần ba     |
-| Khoảng cách micro | 20 cm, 60 cm hoặc 2 m. Mỗi người giữ một khoảng cách                |
-| Thiết bị          | Điện thoại, loa ngoài, tai nghe, máy tính xách tay, máy tính để bàn |
-| Nhóm tuổi         | Dưới 60, 60 đến 69, 70 đến 79, từ 80. Ưu tiên từ 60                 |
-| Người đọc         | Từ 18 tuổi, sống lâu năm ở đúng miền, có cả nam và nữ               |
+| Điều kiện         | Cách thu                                                               |
+| ----------------- | ---------------------------------------------------------------------- |
+| Môi trường        | Phòng yên tĩnh, bật quạt, bật tivi. Mỗi loại khoảng một phần ba        |
+| Khoảng cách micro | 20 cm, 60 cm hoặc 2 m. Mỗi người giữ một khoảng cách                   |
+| Cách nói          | Tự nhiên, nhanh, chậm, ngập ngừng, nói nhỏ. Mỗi người hai câu mỗi kiểu |
+| Thiết bị          | Điện thoại, loa ngoài, tai nghe, máy tính xách tay, máy tính để bàn    |
+| Nhóm tuổi         | Dưới 60, 60 đến 69, 70 đến 79, từ 80. Ưu tiên từ 60                    |
+| Người đọc         | Từ 18 tuổi, sống lâu năm ở đúng miền, có cả nam và nữ                  |
+
+Trang thu tự ghi cách nói cần đọc cho từng câu, mỗi cách nói có 60 câu. Trước buổi thu, in [phiếu đồng ý](forms/phieu-dong-y.md) và đọc cho người tham gia nghe.
 
 1. Xin đồng ý trước khi thu. Nói rõ bản thu dùng để làm gì, lưu ở đâu, ai được nghe, khi nào xóa và người tham gia có thể rút lại bất cứ lúc nào.
 2. Hỏi riêng việc gửi bản thu tới VNPT Speech to Text. Chỉ đánh dấu ô này khi người tham gia đồng ý.

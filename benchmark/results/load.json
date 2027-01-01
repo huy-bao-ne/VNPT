@@ -1,0 +1,291 @@
+{
+  "at": "2027-01-01T17:20:19.354Z",
+  "simulated": true,
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "cores": 12,
+    "ramGb": 8
+  },
+  "rows": [
+    {
+      "users": 10,
+      "seconds": 12,
+      "requests": 122,
+      "errors": 1,
+      "busy": 0,
+      "calls": 6,
+      "turns": 26,
+      "repeats": 3,
+      "resumed": 1,
+      "errorRate": 0.00819672131147541,
+      "ms": {
+        "stt": {
+          "n": 26,
+          "p50": 635,
+          "p95": 726,
+          "max": 735
+        },
+        "turn": {
+          "n": 31,
+          "p50": 36,
+          "p95": 333,
+          "max": 364
+        },
+        "tts": {
+          "n": 26,
+          "p50": 7,
+          "p95": 523,
+          "max": 540
+        },
+        "total": {
+          "n": 26,
+          "p50": 989,
+          "p95": 1476,
+          "max": 1513
+        },
+        "urgent": {
+          "n": 1,
+          "p50": 752,
+          "p95": 752,
+          "max": 752
+        }
+      },
+      "cpu": {
+        "p50": 5,
+        "max": 25
+      },
+      "ramMb": {
+        "first": 265,
+        "last": 265,
+        "max": 276
+      },
+      "lagMs": {
+        "p95": 94
+      },
+      "checked": {
+        "calls": 16,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 1,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {
+        "calls/:id/turn 409 Cuộc gọi đã thay đổi. Mở lại từ lịch sử gọi.": 1
+      },
+      "complaints": 0,
+      "firstComplaints": []
+    },
+    {
+      "users": 25,
+      "seconds": 12,
+      "requests": 309,
+      "errors": 1,
+      "busy": 0,
+      "calls": 16,
+      "turns": 66,
+      "repeats": 5,
+      "resumed": 2,
+      "errorRate": 0.003236245954692557,
+      "ms": {
+        "stt": {
+          "n": 67,
+          "p50": 637,
+          "p95": 723,
+          "max": 733
+        },
+        "turn": {
+          "n": 81,
+          "p50": 17,
+          "p95": 327,
+          "max": 388
+        },
+        "tts": {
+          "n": 66,
+          "p50": 3,
+          "p95": 467,
+          "max": 489
+        },
+        "total": {
+          "n": 66,
+          "p50": 879,
+          "p95": 1326,
+          "max": 1556
+        },
+        "urgent": {
+          "n": 3,
+          "p50": 596,
+          "p95": 711,
+          "max": 711
+        }
+      },
+      "cpu": {
+        "p50": 20,
+        "max": 46
+      },
+      "ramMb": {
+        "first": 277,
+        "last": 278,
+        "max": 286
+      },
+      "lagMs": {
+        "p95": 159
+      },
+      "checked": {
+        "calls": 41,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 4,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {
+        "calls/:id/turn 409 Cuộc gọi đã thay đổi. Mở lại từ lịch sử gọi.": 1
+      },
+      "complaints": 0,
+      "firstComplaints": []
+    },
+    {
+      "users": 50,
+      "seconds": 12,
+      "requests": 634,
+      "errors": 2,
+      "busy": 0,
+      "calls": 33,
+      "turns": 136,
+      "repeats": 7,
+      "resumed": 4,
+      "errorRate": 0.0031545741324921135,
+      "ms": {
+        "stt": {
+          "n": 137,
+          "p50": 622,
+          "p95": 712,
+          "max": 723
+        },
+        "turn": {
+          "n": 167,
+          "p50": 20,
+          "p95": 327,
+          "max": 365
+        },
+        "tts": {
+          "n": 136,
+          "p50": 4,
+          "p95": 437,
+          "max": 538
+        },
+        "total": {
+          "n": 136,
+          "p50": 763,
+          "p95": 1151,
+          "max": 1426
+        },
+        "urgent": {
+          "n": 5,
+          "p50": 628,
+          "p95": 723,
+          "max": 723
+        }
+      },
+      "cpu": {
+        "p50": 39,
+        "max": 62
+      },
+      "ramMb": {
+        "first": 269,
+        "last": 269,
+        "max": 285
+      },
+      "lagMs": {
+        "p95": 70
+      },
+      "checked": {
+        "calls": 83,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 7,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {
+        "calls/:id/turn 409 Cuộc gọi đã thay đổi. Mở lại từ lịch sử gọi.": 2
+      },
+      "complaints": 0,
+      "firstComplaints": []
+    },
+    {
+      "users": 100,
+      "seconds": 12,
+      "requests": 1269,
+      "errors": 4,
+      "busy": 0,
+      "calls": 62,
+      "turns": 273,
+      "repeats": 17,
+      "resumed": 10,
+      "errorRate": 0.0031520882584712374,
+      "ms": {
+        "stt": {
+          "n": 273,
+          "p50": 625,
+          "p95": 804,
+          "max": 868
+        },
+        "turn": {
+          "n": 331,
+          "p50": 36,
+          "p95": 350,
+          "max": 466
+        },
+        "tts": {
+          "n": 273,
+          "p50": 10,
+          "p95": 389,
+          "max": 529
+        },
+        "total": {
+          "n": 273,
+          "p50": 767,
+          "p95": 1160,
+          "max": 1427
+        },
+        "urgent": {
+          "n": 16,
+          "p50": 638,
+          "p95": 762,
+          "max": 762
+        }
+      },
+      "cpu": {
+        "p50": 75,
+        "max": 131
+      },
+      "ramMb": {
+        "first": 297,
+        "last": 297,
+        "max": 344
+      },
+      "lagMs": {
+        "p95": 72
+      },
+      "checked": {
+        "calls": 162,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 20,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {
+        "calls/:id/turn 409 Cuộc gọi đã thay đổi. Mở lại từ lịch sử gọi.": 4
+      },
+      "complaints": 0,
+      "firstComplaints": []
+    }
+  ]
+}

@@ -11,6 +11,7 @@ export const risk = defineAgent({
   input: ['Lời kể, số đo, thuốc và lịch sử liên lạc'],
   output: ['Mức nguy cơ', 'Việc cần làm theo mức'],
   tools: ['Bộ phân loại nguy cơ'],
+  when: 'Cuộc gọi kết thúc hoặc vừa mở ca khẩn',
   timeoutMs: 300,
   fallback: 'Giữ mức cũ, lượt rà soát sau tính lại',
   access: {

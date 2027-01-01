@@ -16,6 +16,7 @@ export const SOURCES = {
 }
 const NOISE = ['quiet', 'fan', 'tv']
 const DISTANCE = ['near', 'arm', 'far']
+const MANNER = ['natural', 'fast', 'slow', 'pause', 'quiet']
 const MAX_ROWS = 2000
 
 // Chấm một lượt tốn vài giây nên chạy ở luồng riêng, không làm chậm cuộc gọi.
@@ -56,6 +57,7 @@ export function readUpload(body) {
     for (const [name, list] of Object.entries({
       noise: NOISE,
       distance: DISTANCE,
+      manner: MANNER,
       ageGroup: AGES,
       device: DEVICES,
     })) {

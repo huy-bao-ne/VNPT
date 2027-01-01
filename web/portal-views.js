@@ -291,7 +291,13 @@ export function renderVaultPage(ctx, helpers) {
           </div>
         </div>
       </section>
-    </div>`
+    </div>
+    <section class="card retention">
+      <div class="panel-title"><h2>Chính sách lưu trữ và xóa dữ liệu</h2><span class="count">Tự quét mỗi giờ</span></div>
+      <div class="agents-scroll"><table class="agents-table"><thead><tr><th>Dữ liệu</th><th>Thời hạn</th><th>Khi hết hạn</th></tr></thead>
+      <tbody>${ctx.retention.map((r) => `<tr><th scope="row">${esc(r.name)}</th><td>${r.days ? r.days + ' ngày' : 'Không tự xóa'}</td><td>${esc(r.how)}</td></tr>`).join('')}</tbody></table></div>
+      <p class="hint">Bác sĩ xóa dữ liệu của một người bệnh ngay trong hồ sơ khi người đó rút đồng ý. Mỗi lần xóa được ghi vào nhật ký kiểm toán bằng mã ẩn danh.</p>
+    </section>`
 }
 
 export function renderGovernancePage(ctx, helpers) {

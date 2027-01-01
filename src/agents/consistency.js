@@ -11,6 +11,7 @@ export const consistency = defineAgent({
   input: ['Lời đáp', 'Các lượt trước', 'Lượng thuốc đã cấp'],
   output: ['Ghi chú mâu thuẫn cho bác sĩ'],
   tools: ['Luật đối chiếu'],
+  when: 'Đang hỏi thăm sức khỏe',
   timeoutMs: 50,
   fallback: 'Bỏ qua bước đối chiếu',
   access: {

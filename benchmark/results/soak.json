@@ -1,0 +1,79 @@
+{
+  "at": "2027-01-01T17:53:17.297Z",
+  "simulated": true,
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "cores": 12,
+    "ramGb": 8
+  },
+  "rows": [
+    {
+      "users": 50,
+      "seconds": 1800,
+      "requests": 98917,
+      "errors": 0,
+      "busy": 0,
+      "calls": 7225,
+      "turns": 20605,
+      "repeats": 1378,
+      "resumed": 649,
+      "errorRate": 0,
+      "ms": {
+        "stt": {
+          "n": 20606,
+          "p50": 619,
+          "p95": 717,
+          "max": 2233
+        },
+        "turn": {
+          "n": 27830,
+          "p50": 20,
+          "p95": 364,
+          "max": 7604
+        },
+        "tts": {
+          "n": 20605,
+          "p50": 3,
+          "p95": 151,
+          "max": 4037
+        },
+        "total": {
+          "n": 20605,
+          "p50": 710,
+          "p95": 1145,
+          "max": 10152
+        },
+        "urgent": {
+          "n": 1072,
+          "p50": 626,
+          "p95": 734,
+          "max": 2925
+        }
+      },
+      "cpu": {
+        "p50": 41,
+        "max": 130
+      },
+      "ramMb": {
+        "first": 290,
+        "last": 297,
+        "max": 354
+      },
+      "lagMs": {
+        "p95": 95
+      },
+      "checked": {
+        "calls": 7275,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 1075,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {},
+      "complaints": 0,
+      "firstComplaints": []
+    }
+  ]
+}

@@ -342,3 +342,22 @@ test('Hiểu câu trả lời ngắn theo đúng câu vừa hỏi', () => {
   assert.deepEqual(pills('Còn hai viên amlodipin'), [['Còn 2 viên thuốc, chưa rõ tên', 'open']])
   assert.deepEqual(pills('Còn tám viên Losartan'), [['Còn 8 viên Losartan', 'resolved']])
 })
+
+test('Câu hỏi xen ngang rồi đáp “Vẫn vậy” hai lần: lượt nói không bị lỗi', () => {
+  const clock = { now: +new Date('2027-01-02T00:01:40+07:00') }
+  const s = createStore(':memory:', true, () => clock.now)
+  const call = (...lines) => {
+    clock.now += 60000
+    let c = s.start(12)
+    for (const text of [String(s.profile(12).year), ...lines])
+      if (!['done', 'case'].includes(c.phase)) c = s.respond(c.id, text, c.turns.length)
+    return c
+  }
+  call('Bác hơi mệt', 'Từ hôm qua', 'Vẫn vậy')
+  clock.now += 86400000
+  call('Hết rồi.', 'Bác uống rồi.', 'Còn đủ.', 'Không ạ.')
+  clock.now += 86400000
+  const c = call('Bác ho nhiều', 'Từ sáng nay', 'Vẫn vậy', 'Vẫn vậy', 'Vẫn vậy')
+  assert.notEqual(c.phase, 'verify')
+  assert.ok(c.turns.length >= 10)
+})

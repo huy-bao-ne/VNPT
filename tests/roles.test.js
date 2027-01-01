@@ -68,7 +68,6 @@ test('Ba luồng bác sĩ, quản trị viên và người bệnh có quyền t�
       method + ' ' + url,
     )
   assert.equal(allowed('device_gateway', 'POST', '/api/devices/readings'), true)
-  assert.equal(ROLE_SCOPES.nurse, undefined)
 })
 
 test('Ba cổng giữ ba phiên riêng trên cùng một trình duyệt', () => {

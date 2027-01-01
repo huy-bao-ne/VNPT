@@ -302,14 +302,14 @@ test('Báo cáo đầu ngày: đúng số người cần ưu tiên, lý do, và 
   )
 })
 
-test('Chỉ bác sĩ được xem báo cáo cá nhân và danh sách ưu tiên', async (t) => {
-  for (const [method, url, scope] of [
-    ['GET', '/api/briefing', 'records:clinical'],
-    ['GET', '/api/people/12/reports/3', 'records:clinical'],
+test('Bác sĩ và điều dưỡng xem báo cáo, chỉ bác sĩ được tạo và kiểm định', async (t) => {
+  for (const [method, url, ...scopes] of [
+    ['GET', '/api/briefing', 'records:clinical', 'records:read'],
+    ['GET', '/api/people/12/reports/3', 'records:clinical', 'records:read'],
     ['POST', '/api/people/12/report', 'records:clinical'],
     ['POST', '/api/people/12/report/review', 'clinical:review'],
   ])
-    assert.deepEqual(requiredScopes(method, url), [scope])
+    assert.deepEqual(requiredScopes(method, url), scopes)
   const { s, clock, views } = await setup(t)
   const { id } = await saveNow(s, clock)
   assert.throws(() => views().reportVersion(9, id), { status: 404 })

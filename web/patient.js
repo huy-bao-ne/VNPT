@@ -144,6 +144,8 @@ function syncMonitor() {
     busy: state.busy,
     handsFree: Boolean(handsFree),
     voice: voiceActive || (state.listening && !handsFree),
+    // Người bệnh vừa xin chờ một chút thì đừng hỏi dồn.
+    waiting: Boolean(state.call.turns?.at(-1)?.waiting),
     mic: state.mic,
   })
   monitor.watch(state.call.id, isHeld(state.call))

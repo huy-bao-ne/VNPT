@@ -84,7 +84,7 @@ try {
   await page.goto(base + '/admin')
   await page.locator('nav').getByText('Giám sát Multi-Agent').click()
   await page.getByText('Chưa có phiên nào.').waitFor()
-  assert.equal(await page.locator('#agent-rows tr').count(), 12)
+  assert.equal(await page.locator('#agent-rows tr').count(), 14)
   await shot('empty')
 
   // Đèn phải sáng trong lúc lượt nói còn đang chạy, không phải chờ trang tải lại.
@@ -113,7 +113,7 @@ try {
 
   if (!['case', 'done'].includes(call.phase)) await post(`calls/${call.id}/end`, {})
 
-  // Câu khẩn: A3 báo ngay, A10 mở ca, A1/A2/A5 không chen vào.
+  // Câu khẩn: A3 báo ngay, A0 chọn báo khẩn, A11 mở ca, A2/A5 không chen vào.
   call = await post('calls', { person: 9 })
   call = await post(`calls/${call.id}/turn`, { text: '1957', version: call.turns.length })
   call = await post(`calls/${call.id}/turn`, { text: 'Tự nhiên đau ngực quá', version: call.turns.length }) // prettier-ignore
@@ -121,7 +121,12 @@ try {
   await page.locator('#agent-now', { hasText: 'Mở ca khẩn' }).waitFor()
   assert.equal(await node('safety').getAttribute('data-status'), 'alert')
   assert.equal(await node('risk').getAttribute('data-status'), 'alert')
-  assert.equal(await node('followup').getAttribute('data-status'), 'pending')
+  assert.equal(await node('emergency').getAttribute('data-status'), 'pending')
+  assert.equal(await node('orchestrator').getAttribute('data-status'), 'alert')
+  // Khung giải thích: ai báo động, quyết định, quy tắc và bằng chứng. Ghi sau khi đã trả lời.
+  const why = page.locator('.agent-why')
+  await why.getByText('Lời đáp 5 chữ').waitFor()
+  assert.match(await why.innerText(), /A3 Safety[\s\S]*Báo khẩn[\s\S]*Quy tắc ưu tiên 1\//)
   assert.equal(await node('conversation').getAttribute('data-status'), 'skipped')
   await page.locator('#agent-knowledge summary').click()
   await shot('urgent')
@@ -135,7 +140,7 @@ try {
   assert.equal(await page.locator('#agent-map').innerHTML(), still)
   await page.getByRole('button', { name: 'Phát tiếp' }).click()
   await page.locator('#agent-now', { hasText: 'Đang phát lại: lượt 2' }).waitFor()
-  await lit('followup', 'running').waitFor()
+  await lit('emergency', 'running').waitFor()
   await page.getByRole('button', { name: 'Phát lại phiên' }).waitFor({ timeout: 15000 })
   await page.getByRole('button', { name: 'Lượt trước' }).click()
   await page.locator('.agent-runs .active', { hasText: 'Lượt 1' }).waitFor()

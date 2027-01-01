@@ -15,6 +15,9 @@ export const ROLE_SCOPES = {
     'clinical:review',
     'governance:write',
   ],
+  // Điều dưỡng: xem hồ sơ, nhận ca, gọi lại và ghi hỗ trợ. Không đóng ca bằng tay, không nghe ghi âm,
+  // không duyệt đơn thuốc, phác đồ hay nhận định của AI.
+  nurse: ['cases:read', 'cases:write', 'records:read', 'identity:read', 'schedule:manage'],
   // Quản trị viên: giám sát và vận hành, không đọc hồ sơ hay xử lý ca.
   admin: ['system:read', 'system:manage'],
   // Người bệnh: chỉ các thao tác trên màn hình điện thoại.

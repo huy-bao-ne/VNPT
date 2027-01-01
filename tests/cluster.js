@@ -104,7 +104,7 @@ try {
   await api('state', null, 401)
   await api('auth/token', { role: 'doctor' }, 401)
   await api('auth/token', { role: 'admin', password }, 401)
-  await api('auth/token', { role: 'nurse', password }, 403)
+  await api('auth/token', { role: 'nurse', password }, 401)
   const doctor = (await api('auth/token', { role: 'doctor', password })).token
   const admin = (await api('auth/token', { role: 'admin', password: adminPassword })).token
   token = admin

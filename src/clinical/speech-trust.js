@@ -19,6 +19,25 @@ export const syllables = (text) =>
     .toLowerCase()
     .replace(/(?<!\p{L})tui(?!\p{L})/gu, 'tôi')
     .match(/[\p{L}\d]+/gu) || []
+// Câu dừng ở chữ chưa thể kết thúc: “bác đang”, “uống thuốc nhưng mà”. “Với”, “mà” đứng riêng ở cuối là
+// tiếng đệm bình thường nên không tính.
+const HANGING =
+  /(?<!\p{L})(?:nhưng(?: mà)?|thì|hoặc|bởi|tại vì|bởi vì|vì|nếu|đang|cái|những|các|rất|của|(?:đau|nhức|tê|sưng|mỏi) ở|(?<!(?:không|chưa|chẳng|chả|hết|khỏi|nỏ|hổng)(?: (?:có|còn|hề))? )bị)[\s.…]*$/iu
+// “Bác thấy gì cả”, “có uống chút nào”: đuôi chỉ đi với lời phủ định mà câu không có chữ phủ định nào,
+// nên rất có thể Speech to Text làm rơi chữ “không”, “chưa”, “chẳng”.
+const NEEDS_NO = /(?<!\p{L})(?:(?:gì|chi) (?:cả|hết(?: trơn)?|ráo)|(?:chút|tí|xíu|tẹo) nào|(?:viên|lần|bữa) nào (?:cả|hết))(?!\p{L})/iu // prettier-ignore
+const HAS_NO =
+  /(?<!\p{L})(?:không|hông|hổng|chưa|chẳng|chả|nỏ|đâu|mô|khỏi|đừng|hết (?!trơn)|làm gì|có gì|ai)(?!\p{L})/iu
+// Dấu hiệu nghe chưa trọn của một câu. Chỉ dẫn tới hỏi lại, không đụng tới cảnh báo.
+export function speechIssues(text) {
+  if (isPlainAscii(text)) return []
+  const line = normalizeSpeech(text).text.normalize('NFC')
+  return [
+    HANGING.test(line) && 'cut',
+    NEEDS_NO.test(line) && !HAS_NO.test(line.replace(NEEDS_NO, ' ')) && 'lost_negation',
+    !reliable(text) && 'garbled',
+  ].filter(Boolean)
+}
 export function reliable(text) {
   // Chữ gõ không dấu không phải lời Speech to Text nghe được.
   if (isPlainAscii(text)) return true

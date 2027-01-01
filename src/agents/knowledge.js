@@ -11,6 +11,7 @@ export const knowledge = defineAgent({
   input: ['Câu hỏi của người bệnh'],
   output: ['Đoạn tài liệu kèm nguồn'],
   tools: ['Medical RAG'],
+  when: 'Câu nói không có dấu hiệu khẩn và có thể là câu hỏi kiến thức',
   timeoutMs: 150,
   fallback: 'Không trả lời kiến thức, chuyển câu hỏi cho bác sĩ',
   access: {

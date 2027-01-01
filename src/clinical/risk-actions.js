@@ -248,7 +248,7 @@ export function riskActions(db) {
   function due(now, limit = 50) {
     const fresh = all(
       `SELECT p.id FROM people p LEFT JOIN risk_state s ON s.person=p.id
-       WHERE s.person IS NULL ORDER BY p.id LIMIT ${limit}`,
+       WHERE s.person IS NULL AND p.mode!='erased' ORDER BY p.id LIMIT ${limit}`,
     ).map((r) => r.id)
     if (fresh.length) return fresh
     return all(

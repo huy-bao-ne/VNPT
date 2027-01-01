@@ -39,6 +39,8 @@ import { commonLines, sentences } from './src/speech.js'
 import { CHECK_PROMPT, onlyPresence } from './src/clinical/call-monitor.js'
 import { redact } from './src/safety.js'
 
+import { ROLE_SCOPES } from './src/security/tokens.js'
+import { guardConsole } from './src/security/log.js'
 import { createEmergencyVault } from './src/security/emergency-vault.js'
 import { createMetricsRegistry, APPROVED_FILLERS } from './src/observability/metrics.js'
 import {
@@ -58,6 +60,7 @@ import { context } from './src/agents/context.js'
 import { safety, screened } from './src/agents/safety.js'
 import { summary } from './src/agents/summary.js'
 import { monitoring, signalled } from './src/agents/monitoring.js'
+import { keepConnections } from './src/vnpt/guard.js'
 import { followup, missed } from './src/agents/followup.js'
 import { turnClock } from './src/observability/turns.js'
 
@@ -78,11 +81,13 @@ if (process.env.CARELOOP_TEST !== '1')
   env.CARELOOP_VOICE_CACHE ||= fileURLToPath(new URL('voice-cache', pathToFileURL(path)))
 const model = env.CARELOOP_MODEL,
   chatModel = env.CARELOOP_CHAT_MODEL
+guardConsole()
 const { write, read, stats } = await database(path, env.DATABASE_URL)
 const jobs = jobsClient(env)
 const voice = voiceClient(env),
   vnpt = createVnptEcosystem(env),
-  upload = limiter(8),
+  // Gồm cả thời gian chờ VNPT nhận dạng, nên rộng hơn số lượt nhận dạng cùng lúc.
+  upload = limiter(64),
   ai = limiter(jobs ? maxPendingTurns : 4)
 const { tokens, authorize, secure, localDemo, login, checkPortal, setCookie } = access(env)
 const ocr = limiter(1)
@@ -98,10 +103,27 @@ async function campaignMode() {
   if (!worker) throw fault(503, 'Tiến trình xử lý lịch gọi chưa sẵn sàng.')
   return worker.vnCallbot === true
 }
+// Nhật ký xem hồ sơ. Trang tự tải lại mỗi vài giây nên mỗi người xem một mục chỉ ghi lại sau 10 phút.
+// Ghi sau khi đã trả dữ liệu: nhật ký lỗi không được chặn bác sĩ mở hồ sơ lúc khẩn.
+const views = new Map()
+function seen(kind, id, actor, outcome = 'view') {
+  if (actor.role === 'patient' && outcome === 'view') return
+  const key = [outcome, actor.role, kind, id].join(':')
+  if (views.get(key) > Date.now()) return
+  views.set(key, Date.now() + 600000)
+  write('recordAccess', [
+    { kind, id, outcome },
+    { sub: actor.sub, role: actor.role },
+  ]).catch((e) => {
+    views.delete(key)
+    console.error('Chưa ghi được nhật ký truy cập:', e.message)
+  })
+}
 const reviews = new Map()
 setInterval(() => {
   for (const [id, plan] of campaignPlans) if (plan.expires <= Date.now()) campaignPlans.delete(id)
   for (const [id, r] of reviews) if (r.expires < Date.now()) reviews.delete(id)
+  for (const [key, until] of views) if (until < Date.now()) views.delete(key)
 }, 30000).unref()
 const samples = new Map()
 setInterval(() => {
@@ -181,6 +203,7 @@ async function prepareNext(callId, options) {
   warmVoice(options, address)
   prepareLoop()
 }
+await keepConnections()
 const voiceOf = (data) => ({
   region: resolveVoiceRegion(data.region, env.VNPT_TTS_REGION),
   speed: resolveVoiceSpeed(data.speed),
@@ -392,13 +415,33 @@ function compareModels(id, version, text, turns, alarm, person, flow) {
   )
 }
 // Việc còn lại của một lượt, làm sau khi người bệnh đã nhận câu trả lời.
-function closeTurn(flow, res) {
+function closeTurn(flow, res, text, person) {
   setImmediate(() => {
+    flow.saw(text, person)
     flow.finish(res)
     if (!active.includes(res.phase)) flow.run(summary, res)
   })
 }
-async function processTurn(id, data) {
+// Mạng chập chờn làm trang gửi lại đúng lượt vừa gửi. Lượt lặp nhận lại kết quả của lượt đầu, không
+// thành hai lượt nói, hai ca hay hai lần gọi SmartBot.
+const sending = new Map()
+function processTurn(id, data) {
+  const key = JSON.stringify([id, data.version, data.text, data.draft])
+  if (!sending.has(key))
+    sending.set(
+      key,
+      takeTurn(id, data)
+        .catch(async (e) => {
+          const earlier =
+            e.status === 409 && (await write('sentTurn', [id, data.version, data.text]))
+          if (!earlier) throw e
+          return earlier
+        })
+        .finally(() => sending.delete(key)),
+    )
+  return sending.get(key)
+}
+async function takeTurn(id, data) {
   const t0 = performance.now()
   const { version } = data
   let { text } = data
@@ -436,10 +479,11 @@ async function processTurn(id, data) {
       flow,
     )
     if (res.caseId) emergencyVault.promoteUrgent(id, res.caseId)
+    const hidden = tokens.getCallSession(id)?.redactProfile
     tokens.closeCallSession(id)
     watchResponse(res)
     metrics.recordTurn(performance.now() - t0, { urgent: true })
-    closeTurn(flow, res)
+    closeTurn(flow, res, text, hidden)
     return res
   }
   const { call, person, asking } = await flow.ask(context, () => write('turnContext', [id]))
@@ -454,7 +498,11 @@ async function processTurn(id, data) {
   const ramPkg = tokens.getCallSession(id)
   const redactTarget = ramPkg?.redactProfile || person
   const readMs = performance.now() - t0
-  const { signal, decision } = await orchestrator.decide(flow, call, redactTarget, text)
+  const {
+    signal,
+    decision,
+    botMs = null,
+  } = await orchestrator.decide(flow, call, redactTarget, text)
   const decidedMs = performance.now() - t0
   const { ragMs, ...res } = await mutate(
     'respond',
@@ -464,7 +512,8 @@ async function processTurn(id, data) {
   )
   if (call.phase !== 'verify')
     clock.note(id, version, {
-      ai: decidedMs - readMs,
+      bot: botMs,
+      ai: Math.max(0, decidedMs - readMs - (botMs || 0)),
       rag: ragMs,
       db: performance.now() - t0 - decidedMs + readMs - (ragMs || 0),
       engine: decision?.source || 'rule',
@@ -484,7 +533,7 @@ async function processTurn(id, data) {
   }
   if (res.caseId) metrics.incAudioSeal()
   metrics.recordTurn(performance.now() - t0, turnMeta)
-  closeTurn(flow, res)
+  closeTurn(flow, res, text, redactTarget)
   return res
 }
 
@@ -540,6 +589,7 @@ for (const name of [
   'wellness.js',
   'voice-client.js',
   'barge-in.js',
+  'vad.js',
   'call-monitor.js',
   'memory.js',
   'report.js',
@@ -548,6 +598,7 @@ for (const name of [
   'models.js',
   'agents.js',
   'field.js',
+  'frame.js',
   'style.css',
   'logo.svg',
 ]) {
@@ -639,7 +690,12 @@ const server = http.createServer(async (req, res) => {
     }
     let actor
     if ((url.startsWith('/api/') && url !== '/api/auth/token') || url === '/metrics')
-      actor = caller = authorize(req, requiredScopes(req.method, url))
+      try {
+        actor = caller = authorize(req, requiredScopes(req.method, url))
+      } catch (e) {
+        if (e.status === 403) seen(url.replace(/\d+/g, ':id'), 0, authorize(req), 'denied')
+        throw e
+      }
 
     if (req.method === 'POST' && url === '/api/prescriptions/ocr') {
       if (req.headers['content-type'] !== 'image/png') throw fault(415, 'Cần gửi ảnh PNG.')
@@ -674,9 +730,12 @@ const server = http.createServer(async (req, res) => {
           const buffer = await receive(req, maxWav)
           validateWav(buffer)
           const from = performance.now()
+          // Người bệnh nói tiếp thì trang gọi bỏ bản nhận dạng sớm, máy chủ cũng ngừng gọi VNPT.
+          const gone = new AbortController()
+          res.on('close', () => res.writableFinished || gone.abort())
           const result = local
             ? { transcript: '' }
-            : await services.observe('stt', () => voice.transcribe(buffer))
+            : await services.observe('stt', () => voice.transcribe(buffer, { signal: gone.signal }))
           if (!local) result.turn = turnState(result.transcript)
           if (!local)
             clock.note(Number(params.id), Number(params.version), { stt: performance.now() - from })
@@ -951,12 +1010,19 @@ const server = http.createServer(async (req, res) => {
           await read('reportVersion', [Number(version[1]), Number(version[2])]),
           '/api/people/:id/reports/:id',
         )
+      const shared = url.match(/^\/api\/people\/(\d+)\/memory$/)
+      if (shared) {
+        const memory = await read('sharedMemory', [Number(shared[1])])
+        seen('people', Number(shared[1]), actor)
+        return send(200, memory, '/api/people/:id/memory')
+      }
       const target = url.match(/^\/api\/(calls|cases|people)\/(\d+)$/)
       if (target) {
         const id = Number(target[2])
         const patient = actor.role === 'patient'
         if (target[1] === 'calls') {
           const ctx = await write('context', [id])
+          seen('calls', id, actor)
           if (!patient) return send(200, ctx, '/api/calls/:id')
           const { id: personId, name, year, med } = ctx.person
           const { summary, summaryVerified, ...call } = ctx.call
@@ -964,16 +1030,15 @@ const server = http.createServer(async (req, res) => {
         }
         if (target[1] === 'cases') {
           const tl = await read('timeline', [id])
+          seen('cases', id, actor)
           if (!patient) return send(200, tl, '/api/cases/:id')
           // Màn hình người bệnh chỉ cần biết ca đã được nhận hay chưa.
           const { status, priority, resolution } = tl.item
           return send(200, { item: { id, status, priority, resolution } }, '/api/cases/:id')
         }
-        return send(
-          200,
-          await read('profile', [id, Math.max(0, parseInt(params.offset) || 0)]),
-          '/api/people/:id',
-        )
+        const profile = await read('profile', [id, Math.max(0, parseInt(params.offset) || 0)])
+        seen('people', id, actor)
+        return send(200, profile, '/api/people/:id')
       }
     }
 
@@ -992,8 +1057,20 @@ const server = http.createServer(async (req, res) => {
         return send(200, await generateAnswer(data.text.trim(), generate), url)
       }
       if (url === '/api/auth/token') {
-        const credentials = login(data, req.socket.remoteAddress)
-        checkPortal(req, credentials.role)
+        const note = (outcome) =>
+          write('recordAccess', [
+            { kind: 'session', outcome },
+            { role: Object.hasOwn(ROLE_SCOPES, data.role) ? data.role : '' },
+          ]).catch((e) => console.error('Chưa ghi được nhật ký đăng nhập:', e.message))
+        let credentials
+        try {
+          credentials = login(data, req.socket.remoteAddress)
+          checkPortal(req, credentials.role)
+        } catch (e) {
+          note('login_failed')
+          throw e
+        }
+        note('login')
         res.setHeader('Set-Cookie', setCookie(req, credentials.token))
         return send(200, credentials, '/api/auth/token')
       }
@@ -1559,6 +1636,14 @@ const server = http.createServer(async (req, res) => {
         return send(200, out, '/api/people/:id/memory')
       }
 
+      const eraseMatch = url.match(/^\/api\/people\/(\d+)\/erase$/)
+      if (eraseMatch) {
+        const doctor = { sub: actor.sub, role: actor.role }
+        const out = await mutate('erasePerson', [Number(eraseMatch[1]), data.name, doctor])
+        for (let i = 0; i < out.clips; i++) metrics.incAudioShred()
+        return send(200, out, '/api/people/:id/erase')
+      }
+
       if (url === '/api/devices/readings') {
         const out = await mutate('ingestDeviceReading', [data, actor])
         metrics.incDevice()
@@ -1583,7 +1668,7 @@ const server = http.createServer(async (req, res) => {
             data.missedId,
             data.advice,
             // Bác sĩ gọi tới điện thoại người bệnh: máy đổ chuông và tự tính là nhỡ nếu không ai nghe.
-            data.ring === true && actor.role === 'doctor',
+            data.ring === true && actor.role !== 'patient',
           ),
           '/api/calls',
         )
@@ -1691,7 +1776,8 @@ server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '12
       .then((r) => {
         for (let i = 0; i < (r?.purged || 0); i++) metrics.incAudioShred()
       })
-      .catch(() => {})
+      .then(() => write('applyRetention', []))
+      .catch((e) => console.error('Chưa quét được dữ liệu hết hạn:', e.message))
   runRetention()
   setInterval(runRetention, 3600000).unref()
   setTimeout(morningBriefing, 2000).unref()

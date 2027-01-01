@@ -1,0 +1,113 @@
+{
+  "before": 1754,
+  "added": 1000,
+  "total": 2754,
+  "intents": 22,
+  "exactDuplicates": 0,
+  "foldedDuplicates": 0,
+  "newFoldedDuplicates": 0,
+  "intentConflicts": [],
+  "leaks": {
+    "intent": {
+      "rows": 330,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "field": {
+      "rows": 300,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "field_stt": {
+      "rows": 299,
+      "same": 2,
+      "sameNoTone": 2,
+      "sameFromNew": 2,
+      "sameNoToneFromNew": 2
+    },
+    "fresh-192": {
+      "rows": 192,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "fresh-192-stt": {
+      "rows": 192,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "urgent-150": {
+      "rows": 150,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "urgent-150-stt": {
+      "rows": 150,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "context-120": {
+      "rows": 120,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "context-120-stt": {
+      "rows": 120,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "holdout-300": {
+      "rows": 300,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    },
+    "holdout-300-stt": {
+      "rows": 217,
+      "same": 0,
+      "sameNoTone": 0,
+      "sameFromNew": 0,
+      "sameNoToneFromNew": 0
+    }
+  },
+  "digest": {
+    "appointment": "20:85b068c9bf5c",
+    "better": "126:bac44f60e9c8",
+    "confirm": "211:7bf8b6555974",
+    "deny": "309:2dd817538a09",
+    "dose": "20:495d539954c5",
+    "emergency": "434:9633eb5c10d4",
+    "headache": "45:7f053121f6fe",
+    "health_advice": "160:de409056421e",
+    "human": "20:5a717631f88a",
+    "identity": "20:df327ba702af",
+    "medicine": "50:4d596c9f94b4",
+    "missed_call": "40:d7079a59eb7b",
+    "not_done": "160:a88d040b5e89",
+    "pause": "90:280ef3db0857",
+    "repeat": "50:ca474a39ac29",
+    "same": "115:9ddcf3aea966",
+    "stable": "149:62c44ed78655",
+    "symptom": "286:fc1ba9af5919",
+    "unresponsive": "90:524a9640092e",
+    "unsure": "175:9b425acac492",
+    "worsening": "180:3c93c83bdfdd",
+    "xin_chao": "4:9e2f2378453e"
+  }
+}

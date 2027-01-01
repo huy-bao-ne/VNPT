@@ -57,7 +57,7 @@ test('Mỗi Agent khai báo đủ tên, nhiệm vụ, giới hạn và phương 
   const list = describeAgents()
   assert.deepEqual(
     list.map((a) => a.code),
-    Array.from({ length: 10 }, (_, i) => 'A' + (i + 1)),
+    Array.from({ length: 12 }, (_, i) => 'A' + i),
   )
   for (const a of list) {
     assert(a.timeoutMs > 0 && a.fallback && a.task && a.access.sends && a.version, a.key)
@@ -188,7 +188,10 @@ test('Ca khẩn vẫn mở khi phần tính nguy cơ và trí nhớ hỏng', () 
   const out = store.respond(call.id, 'Tự nhiên đau ngực quá', call.turns.length)
   assert.deepEqual([out.phase, out.priority], ['case', 0])
   const steps = store.trace.take()
-  assert.equal(steps.find((s) => s.key === 'followup').decision, 'Mở ca khẩn, chờ bác sĩ tiếp nhận')
+  assert.equal(
+    steps.find((s) => s.key === 'emergency').decision,
+    'Mở ca khẩn, chờ bác sĩ tiếp nhận',
+  )
   assert.equal(steps.find((s) => s.key === 'risk').mode, 'fallback')
 })
 
@@ -224,7 +227,11 @@ test('Vết lưu lại không có lời nói, tên, thuốc hay mã người b�
   assert.deepEqual([shadow.mode, shadow.decision], ['shadow', 'Khác nhãn bộ luật'])
 
   // Bước đến muộn được ghi thêm vào đúng lượt cũ.
-  flow.add(AGENTS[3], 0, { count: 2, valid: true })
+  flow.add(
+    AGENTS.find((a) => a.key === 'summary'),
+    0,
+    { count: 2, valid: true },
+  )
   assert.equal((await agents.page(page.session)).runs[0].steps.at(-1).key, 'summary')
   // Mã phiên lạ hoặc sai kiểu chỉ trả về phiên mới nhất.
   assert.equal((await agents.page("x' OR 1=1")).session, page.session)

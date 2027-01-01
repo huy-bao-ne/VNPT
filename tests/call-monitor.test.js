@@ -447,3 +447,26 @@ test('Mất mạng lâu giữa lúc chờ trả lời: có mạng lại thì h�
   await run(1)
   assert.equal(status(), 'lost')
 })
+
+test('Đang hỏi lại điều đáng lo mà cuộc gọi dừng thì vẫn có ca cho bác sĩ', (t) => {
+  for (const stop of ['hangup', 'lost']) {
+    const { s, all, open, wait } = setup(t)
+    const c = open(9, 'Ngực bác nó sao sao ấy')
+    assert.equal(c.phase, 'clarify')
+    assert.equal(all('SELECT id FROM cases WHERE callId=?', c.id).length, 0)
+    s.signal(c.id, { kind: 'beat' })
+    if (stop === 'hangup') s.end(c.id)
+    else {
+      s.signal(c.id, { kind: 'ask', mic: 'on' })
+      wait(8, c.id)
+      s.signal(c.id, { kind: 'lost', mic: 'on' })
+    }
+    const found = all('SELECT priority,issue,quote FROM cases WHERE callId=?', c.id)
+    assert.deepEqual(
+      found.map((x) => [x.priority, x.issue]),
+      [[1, 'Cần kiểm tra lời kể']],
+      stop,
+    )
+    assert.match(found[0].quote, /Ngực bác/)
+  }
+})

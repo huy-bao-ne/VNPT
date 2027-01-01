@@ -46,6 +46,33 @@ export function lockedSamples() {
   const { heard } = data('urgent-150-heard.json')
   return [...rows, ...rows.map((r) => ({ ...r, set: 'urgent_stt', answer: heard[r.id] || '' }))]
 }
+// Bộ ngữ cảnh giai đoạn 16.5, khóa trước khi sửa mã: phủ định, chuyện cũ, người khác, giả định.
+// Đáp án chỉ có khẩn hay không khẩn, nên chỉ dùng để đếm sót và báo nhầm.
+export const CONTEXT = {
+  context: 'Ngữ cảnh 16.5, câu chữ',
+  context_stt: 'Ngữ cảnh 16.5, qua VNPT Speech to Text',
+}
+export function contextSamples() {
+  const rows = data('context-120.json').map(({ id, question, text, expect, region }) => ({ set: 'context', id, question, answer: text, intent: expect, region })) // prettier-ignore
+  const { heard } = data('context-120-heard.json')
+  return [...rows, ...rows.map((r) => ({ ...r, set: 'context_stt', answer: heard[r.id] || '' }))]
+}
+// Bộ đánh giá độc lập 300 câu, viết và khóa sau khi huấn luyện xong bản 2.754 câu. Câu VNPT chưa nghe
+// vì hết hạn mức thì chưa có trong bộ qua Speech to Text, không tính là sai.
+export const HOLDOUT = {
+  holdout: 'Độc lập 300 câu, câu chữ',
+  holdout_stt: 'Độc lập 300 câu, qua VNPT Speech to Text',
+}
+export function holdoutSamples() {
+  const rows = data('holdout-300.json').map(({ id, question, text, expect, region }) => ({ set: 'holdout', id, question, answer: text, intent: expect, region })) // prettier-ignore
+  const { heard } = data('holdout-300-heard.json')
+  return [
+    ...rows,
+    ...rows
+      .filter((r) => r.id in heard)
+      .map((r) => ({ ...r, set: 'holdout_stt', answer: heard[r.id] })),
+  ]
+}
 // SmartBot trong cuộc gọi nhận câu đã chuẩn hóa, nên các câu bị đổi phải được đo riêng.
 export const CLEAN = '_clean'
 export const cleanSamples = (rows) =>
@@ -59,7 +86,13 @@ export const cleanSamples = (rows) =>
     .filter((r) => r.answer !== r.raw)
     .map(({ raw, ...r }) => r)
 export const botSamples = () => {
-  const rows = [...samples(), ...freshSamples(), ...lockedSamples()]
+  const rows = [
+    ...samples(),
+    ...freshSamples(),
+    ...lockedSamples(),
+    ...contextSamples(),
+    ...holdoutSamples(),
+  ]
   return [...rows, ...cleanSamples(rows)]
 }
 

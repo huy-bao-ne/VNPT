@@ -89,9 +89,10 @@ CREATE TABLE IF NOT EXISTS daily_briefings(day BIGINT PRIMARY KEY,at BIGINT NOT 
 -- Thời gian từng công đoạn của mỗi lượt nói, chỉ có mã cuộc gọi và mili giây
 CREATE TABLE IF NOT EXISTS turn_timing(
   callId BIGINT NOT NULL,turn BIGINT NOT NULL,at BIGINT NOT NULL,pause REAL,stt REAL,ai REAL,rag REAL,db REAL,tts REAL,total REAL,
-  engine TEXT,cut REAL,PRIMARY KEY(callId,turn)
+  engine TEXT,cut REAL,bot REAL,PRIMARY KEY(callId,turn)
 );
 ALTER TABLE turn_timing ADD COLUMN IF NOT EXISTS cut REAL;
+ALTER TABLE turn_timing ADD COLUMN IF NOT EXISTS bot REAL;
 CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
 
 -- Kết quả chấm khả năng nghe hiểu. Chỉ có mã câu, mã người đọc và chữ máy nghe được
@@ -221,3 +222,14 @@ BEGIN
  END LOOP;
 END $$;
 COMMIT;
+
+-- Nhật ký kiểm toán chỉ thêm, chưa quá hạn lưu một năm thì không xóa được. Riêng phần mô tả được
+-- xóa trắng khi người bệnh yêu cầu xóa dữ liệu
+CREATE OR REPLACE FUNCTION keep_audit() RETURNS trigger LANGUAGE plpgsql AS $$
+ BEGIN
+  IF TG_OP='DELETE' AND OLD.at<=(SELECT max(at) FROM audit_log)-31536000000 THEN RETURN OLD; END IF;
+  IF TG_OP='UPDATE' AND NEW.detail='[đã xóa]' AND (NEW.id,NEW.at,NEW.actor,NEW.role,NEW.scope,NEW.action,NEW.target)
+   IS NOT DISTINCT FROM (OLD.id,OLD.at,OLD.actor,OLD.role,OLD.scope,OLD.action,OLD.target) THEN RETURN NEW; END IF;
+  RAISE EXCEPTION 'audit_log chỉ được thêm';
+ END $$;
+CREATE OR REPLACE TRIGGER audit_kept BEFORE UPDATE OR DELETE ON audit_log FOR EACH ROW EXECUTE FUNCTION keep_audit();

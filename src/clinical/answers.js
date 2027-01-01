@@ -5,6 +5,7 @@ import { EMERGENCY, inspect, normalize } from '../dialogue.js'
 import { symptomsIn } from './risk.js'
 import { fitLabel } from './bot-labels.js'
 import { normalizeSpeech, rehearAnswer } from './speech-normalizer.js'
+import { speechIssues } from './speech-trust.js'
 import { emphatic, meaning, namesSymptom, tidy } from './meaning.js'
 import { withoutSoothing } from './polarity.js'
 
@@ -223,7 +224,29 @@ const MISHEARD = [
 // Hai lời đáp trái nghĩa nhau: đã uống với chưa uống, có với không, đỡ với chưa đỡ.
 const AGAINST = { confirm: ['deny', 'not_done'], better: ['same', 'worse'] }
 export const contradicts = (a, b) => Boolean(AGAINST[a]?.includes(b) || AGAINST[b]?.includes(a))
+// Người bệnh tự sửa lời: “uống rồi, à không, chưa uống”. Ý cuối mới là ý đúng.
+export const REPAIR =
+  /(?<!\p{L})(?:(?:à|á|ơ|ờ|ấy|í|ủa|ý)[, ]+(?:không(?: phải)?|nhầm|lộn|quên|khoan|đâu)|(?:nói |nhớ )?(?:nhầm|lộn)(?: rồi| mất)?(?= *[,.])|xin lỗi)(?!\p{L})[, .]*/iu
+function corrected(text) {
+  const line = text.normalize('NFC')
+  const at = line.match(REPAIR)
+  if (!at?.index) return null
+  const first = heardAs(line.slice(0, at.index))
+  const last = heardAs(line.slice(at.index + at[0].length))
+  if (!last || !SIDE[last.intent] || !SIDE[first?.intent] || SIDE[first.intent] === SIDE[last.intent]) return null // prettier-ignore
+  // Sửa thành “chưa” thì ghi ngay. Sửa thành “rồi” có thể làm bác sĩ yên tâm nhầm nên hỏi lại một câu.
+  return last.intent === 'confirm' ? { ...last, check: true } : last
+}
 export function readAnswer(text) {
+  const fixed = text && text.length <= 120 && inspect(text).risk === 'other' && corrected(text)
+  if (fixed) return fixed
+  const found = readPlain(text)
+  // Rơi mất chữ “không” thì không ghi ngay là “không có”, mà hỏi lại cho chắc.
+  return found?.intent === 'deny' && speechIssues(text).includes('lost_negation')
+    ? { ...found, check: true }
+    : found
+}
+function readPlain(text) {
   const first = heardAs(text)
   if (first || !text || text.length > 80 || inspect(text).risk !== 'other') return first
   const again = rehearAnswer(text)
@@ -341,10 +364,10 @@ export function turnState(text) {
 export function questionKind(call) {
   const last = call.turns.at(-1)
   if (['callback', 'clarify', 'count'].includes(call.phase)) return call.phase
+  // Hỏi kỹ thêm một triệu chứng mới là câu hỏi mở. Loại 'symptom' chỉ dành cho câu hỏi theo kế hoạch.
   if (call.phase === 'follow') {
-    // Hỏi triệu chứng tự do chưa có tên triệu chứng trong kế hoạch.
-    const field = last.memory?.field
-    return field === 'symptom' ? 'free' : field || 'free'
+    const field = last.memory?.field || 'free'
+    return field === 'symptom' && !last.plan?.now ? 'free' : field
   }
   if (call.phase !== 'ask') return ''
   if (last.plan?.now) return last.plan.now.kind
@@ -413,7 +436,8 @@ export function confirmed(call, text) {
 export function plainAnswer(call, answer, text) {
   if (!answer) return text
   const kind = questionKind(call)
-  const asked = kind === 'symptom' && call.turns.at(-1).plan.now.text.toLowerCase()
+  // Câu hỏi xen ngang về triệu chứng mới thì kế hoạch đang tạm dừng, không có câu nào đang hỏi dở.
+  const asked = kind === 'symptom' && call.turns.at(-1).plan?.now?.text?.toLowerCase()
   if (answer.named && !(asked && text.toLowerCase().includes(asked))) return text
   // “Hết rồi” khi đang hỏi chuyện thuốc có thể là hết thuốc, không đổi thành “chưa uống”.
   if (kind === 'medicine' && answer.intent === 'deny' && /hết|khỏi/i.test(text)) return text
@@ -461,6 +485,8 @@ const WHERE_NOW = 'Dạ, cháu ghi nhận là bác chưa thấy đỡ. Bác th�
 const NO_RUSH = 'Dạ không sao ạ.'
 const NUMBERS = 'Dạ, bác đọc giúp cháu cả hai số trên máy đo ạ.'
 const NOT_GOT = 'Cháu chưa hiểu rõ ý bác, bác nói lại giúp cháu nhé.'
+// Câu dừng giữa chừng: mời nói tiếp, không đoán phần còn thiếu.
+const GO_ON = 'Dạ, cháu đang nghe đây. Bác nói tiếp giúp cháu với ạ.'
 const HEARD_BADLY = 'Cháu nghe chưa rõ, bác nói lại giúp cháu nhé.'
 const WAIT = 'Dạ, bác cứ từ từ ạ. Cháu chờ bác.'
 const UNCLEAR = 'Cháu nghe chưa rõ.'
@@ -486,6 +512,7 @@ export const ANSWER_LINES = [
   NUMBERS,
   NOT_GOT,
   HEARD_BADLY,
+  GO_ON,
   HELP_NOW,
   ...Object.values(CHOICES),
   ...Object.values(CHECKS).flatMap((x) => Object.values(x)),
@@ -505,7 +532,7 @@ const keepAsking = (call, reply, extra = {}) => {
     reply,
     recall: reply,
     ...Object.fromEntries(
-      ['plan', 'memory', 'topic', 'protocol', 'suggestions', 'probe']
+      ['plan', 'memory', 'topic', 'protocol', 'suggestions', 'probe', 'calm']
         .filter((k) => last[k] !== undefined)
         .map((k) => [k, last[k]]),
     ),
@@ -518,13 +545,14 @@ const keepAsking = (call, reply, extra = {}) => {
 }
 // Bộ luật và SmartBot đều chưa hiểu: hỏi lại người bệnh đúng một lần. Lời kể vẫn được báo cho
 // bác sĩ ngay, nên người bệnh tắt máy giữa chừng cũng không mất.
-export function askAgain(call, next, garbled = false) {
+export function askAgain(call, next, issues = []) {
   const last = call.turns.at(-1)
   if (call.phase !== 'ask' || next.phase !== 'case' || next.priority !== 1) return null
   if (next.issue !== 'Cần kiểm tra lời kể' || next.reported) return null
   if (last.choice || last.check || last.plan?.tries) return null
   const recall = askedPart(last.asked || last.text)
-  return keepAsking(call, garbled ? HEARD_BADLY : `${NOT_GOT} ${recall}`, {
+  const line = issues.includes('cut') ? GO_ON : issues.length ? HEARD_BADLY : `${NOT_GOT} ${recall}`
+  return keepAsking(call, line, {
     recall,
     choice: true,
     report: next,

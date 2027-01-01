@@ -217,6 +217,22 @@ paths:
           }
 
   /api/people/{id}/memory:
+    get:
+      summary: Trí nhớ chung của các Agent về một người bệnh, đọc thẳng từ hồ sơ và cuộc gọi
+      security: [{ bearerAuth: ['records:clinical'] }]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        '200':
+          description: >
+            patientId, sessionId, conversationId, medicalHistory, medications, currentSymptoms,
+            previousSymptoms, riskLevel, riskHistory, confirmedFacts, uncertainFacts, pendingQuestions,
+            completedQuestions, pendingActions, lastInteraction, version
+        '403': { description: Không đủ quyền đọc hồ sơ }
+        '410': { description: Hồ sơ đã được xóa theo yêu cầu }
     post:
       summary: Bác sĩ thêm, sửa, bỏ điều AI ghi nhớ hoặc chọn cách xưng hô. Bản cũ được giữ trong lịch sử
       security: [{ bearerAuth: ['records:clinical'] }]
@@ -977,7 +993,10 @@ paths:
             schema: { type: string, format: uuid },
           }
       responses:
-        '200': { description: 'agents, sessions, session, runs, shadow và sync là trạng thái đồng bộ lịch sử' }
+        '200':
+          {
+            description: 'agents, sessions, session, runs, shadow và sync là trạng thái đồng bộ lịch sử',
+          }
   /api/agents/sync:
     post:
       summary: Thử ghi lại ngay các lượt Agent chưa lưu được

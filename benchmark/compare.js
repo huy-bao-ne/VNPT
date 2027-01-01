@@ -9,7 +9,7 @@ import { BOT_ANSWERS, botAnswer } from '../src/clinical/answers.js'
 import { normalizeSpeech } from '../src/clinical/speech-normalizer.js'
 import { screen } from '../src/dialogue.js'
 import { createStore } from '../src/store.js'
-import { FRESH, INTENTS, LOCKED, METHODS, PLAIN, SETS, freshSamples, inputOfText, lockedSamples, plainSamples, readResult, samples } from './lib.js' // prettier-ignore
+import { CONTEXT, FRESH, HOLDOUT, INTENTS, LOCKED, METHODS, PLAIN, SETS, contextSamples, freshSamples, holdoutSamples, inputOfText, lockedSamples, plainSamples, readResult, samples } from './lib.js' // prettier-ignore
 
 const SHORT = ['intent', 'field', 'field_stt']
 const quantile = (list, q) =>
@@ -133,7 +133,10 @@ export async function firstTurn(
   parts = { chat, conversation, createStore, screen, normalizeSpeech },
 ) {
   const stored = new Map(result.rows.map((r) => [r.input, r.raw || null]))
-  const out = { urgent: { now: 0, ask: 0, later: 0, none: 0 }, other: { now: 0, ask: 0 } }
+  const out = {
+    urgent: { now: 0, ask: 0, later: 0, asking: 0, none: 0 },
+    other: { now: 0, ask: 0 },
+  }
   for (const r of rows) {
     const urgent = r.intent === 'urgent'
     const group = out[urgent ? 'urgent' : 'other']
@@ -155,8 +158,18 @@ export async function firstTurn(
     const next = store.respond(call.id, r.answer || 'à', call.turns.length, null, parts.conversation.accept(decision)) // prettier-ignore
     const found = store.db.prepare('SELECT min(priority) AS p FROM cases WHERE callId=?').get(call.id) // prettier-ignore
     store.db.close()
+    // Đã hỏi thẳng có đang nguy hiểm không, và cuộc gọi dừng ở đây thì hệ thống tự mở ca.
+    const asking = next.phase === 'clarify' || next.turns.at(-1).check === 'urgent'
     const kind =
-      found.p === 0 ? 'now' : found.p === null ? 'none' : next.phase === 'clarify' ? 'ask' : 'later'
+      found.p === 0
+        ? 'now'
+        : found.p === null
+          ? asking
+            ? 'asking'
+            : 'none'
+          : next.phase === 'clarify'
+            ? 'ask'
+            : 'later'
     if (kind in group) group[kind]++
   }
   return out
@@ -325,6 +338,60 @@ export function goals164(bot, live, last) {
   ]
 }
 
+// Mục tiêu giai đoạn 16.5: huấn luyện thêm 1.000 câu ngữ cảnh. Cột trước là bản 1.754 câu, commit
+// b900891, chấm lại bằng cùng cách đếm.
+export function goals165(bot, live, last) {
+  const s = bot.sets.field_stt
+  const was = last.smartbot
+  const row = (name, before, now, want, ok) => [
+    name,
+    before,
+    now,
+    want,
+    ok ? 'Đạt' : '**Chưa đạt**',
+  ]
+  const of = (x) => `${x.count}/${x.of}`
+  const wrong = (x) => x.fresh_stt.routedWrong
+  const first = [
+    ['Câu khẩn: mở ca khẩn ngay', (x) => `${x.first.urgent.now}/${x.urgent}`],
+    ['Câu khẩn: mở ca ưu tiên và hỏi lại ngay', (x) => x.first.urgent.ask],
+    ['Câu khẩn: chỉ mở ca ưu tiên', (x) => x.first.urgent.later],
+    ['Câu khẩn: chưa có ca, đang hỏi lại', (x) => x.first.urgent.asking ?? '—'],
+    ['Câu khẩn: bỏ qua hẳn', (x) => x.first.urgent.none],
+    ['Câu thường: mở ca khẩn nhầm', (x) => `${x.first.other.now}/${x.total - x.urgent}`],
+    ['Câu thường: mở ca ưu tiên và hỏi lại', (x) => x.first.other.ask],
+  ]
+  return [
+    '## Mục tiêu giai đoạn 16.5',
+    'SmartBot huấn luyện thêm 1.000 câu đối chứng ngữ cảnh. Sáu dòng này đo trên các bộ kiểm thử không dùng để huấn luyện. Cột trước là bản 1.754 câu.',
+    table(
+      ['Chỉ số', 'Bản 1.754 câu', 'Bản 2.754 câu', 'Mục tiêu', 'Kết quả'],
+      [
+        row('Accuracy SmartBot, 300 câu qua Speech to Text', pct(was.accuracy), pct(s.accuracy), '≥ 80%', s.accuracy >= 0.8), // prettier-ignore
+        row('Macro F1 SmartBot, cùng bộ', pct(was.macroF1), pct(s.macroF1), '≥ 85%', s.macroF1 >= 0.85), // prettier-ignore
+        row('SmartBot báo khẩn nhầm, cùng bộ', of(was.falseUrgent), of(s.falseUrgent), '≤ 7/240', s.falseUrgent.count <= 7), // prettier-ignore
+        row('SmartBot bỏ sót khẩn, cùng bộ', of(was.missed), of(s.missedUrgent), '≤ 5/60', s.missedUrgent.count <= 5), // prettier-ignore
+        row('Chuyển sai việc, 192 câu qua Speech to Text', wrong(last.sets), wrong(live), '≤ 1', wrong(live) <= 1), // prettier-ignore
+        row('P95 SmartBot', ms(was.p95), ms(s.latency.p95), '≤ 350 ms', s.latency.p95 <= 350),
+      ],
+    ),
+    'Cả hệ thống sau đúng một lượt nói, trên [120 câu ngữ cảnh](../datasets/context-120.js) viết và khóa trước khi sửa mã: phủ định, chuyện cũ, người khác, giả định. Chưa ai mở câu sai:',
+    table(
+      ['120 câu khóa', 'Câu chữ, trước', 'Câu chữ, sau', 'Qua Speech to Text, trước', 'Qua Speech to Text, sau'], // prettier-ignore
+      first.map(([name, get]) => [name, get(last.sets.context), get(live.context), get(last.sets.context_stt), get(live.context_stt)]), // prettier-ignore
+    ),
+    ...(live.holdout
+      ? [
+          '[300 câu độc lập](../datasets/holdout-300.js) viết và khóa sau khi huấn luyện xong, chưa ai mở câu sai. Các bản cũ không đo được trên bộ này vì SmartBot đã được huấn luyện lại. Chi tiết trong [ANALYSIS.md](ANALYSIS.md).',
+          table(
+            ['300 câu độc lập', 'Câu chữ', 'Qua Speech to Text'],
+            first.map(([name, get]) => [name, get(live.holdout), get(live.holdout_stt)]),
+          ),
+        ]
+      : []),
+  ]
+}
+
 export function markdown(
   all,
   at = new Date(),
@@ -332,6 +399,7 @@ export function markdown(
   before = null,
   old = null,
   last = null,
+  last164 = null,
 ) {
   const ready = (m, set) => m.result && !m.sets[set].missing
   const day = (d) => new Date(d).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
@@ -344,6 +412,14 @@ export function markdown(
     out.push(
       `**Chưa đủ số liệu:** ${todo.map((m) => METHODS[m.method]).join(', ')}. Các ô để trống là chưa đo, không phải bằng 0.`,
     )
+  if (live?.context_stt && last164)
+    out.push(
+      ...goals165(
+        all.find((m) => m.method === 'smartbot'),
+        live,
+        last164,
+      ),
+    )
   if (live?.urgent_stt && last)
     out.push(
       ...goals164(
@@ -355,7 +431,7 @@ export function markdown(
   if (live?.fresh_stt) out.push(...goals(live, old))
   if (before?.length) {
     const now = all.find((m) => m.method === 'smartbot')
-    const versions = [...before, { title: 'Giai đoạn 16.4', intents: 23, samples: 1754, ...now }]
+    const versions = [...before, { title: 'Giai đoạn 16.5', intents: 23, samples: 2754, ...now }]
     const none = ({ result }) => {
       const rows = result.rows.filter((x) => SHORT.includes(x.set))
       return rows.filter((x) => x.status === 'none').length + '/' + rows.length
@@ -366,7 +442,7 @@ export function markdown(
     if (ready(now, 'field_stt'))
       out.push(
         '## SmartBot qua các lần huấn luyện',
-        'Ba dòng đầu là số ý định và câu mẫu trên console, và số câu không có nhãn trên cả 930 câu. Các dòng sau đo trên 300 câu thực địa qua Speech to Text.',
+        'Ba dòng đầu là số ý định và câu mẫu trên console, và số câu không có nhãn. Các dòng sau đo trên 300 câu thực địa qua Speech to Text.',
         table(
           ['Chỉ số', ...head],
           [
@@ -466,7 +542,7 @@ export function markdown(
       'Chạy đúng mã của cuộc gọi khi không có GenAI, dùng nhãn SmartBot đã lưu. Câu hỏi đi kèm được đưa vào dạng chữ, không có trí nhớ về người bệnh. Phần nhãn còn lại là ý định cũ như hỏi lịch khám, hoặc bị bỏ để bộ luật xử lý.',
       table(
         ['Bộ câu', 'Số câu', 'Lượt hỏi SmartBot', 'Có nhãn', 'Hỏi người bệnh xác nhận', 'Dùng thẳng', 'Dùng thẳng mà sai ý', 'Nghi khẩn đúng, hỏi lại', 'Nghi khẩn nhầm, hỏi lại', 'Chuyển việc khác', 'Chuyển sai'], // prettier-ignore
-        Object.entries(live).map(([set, x]) => [SETS[set] || FRESH[set] || LOCKED[set], x.total, x.asked, x.used, x.checked, x.direct, x.directWrong, x.doubted, x.doubtedWrong, x.routed, x.routedWrong]), // prettier-ignore
+        Object.entries(live).map(([set, x]) => [SETS[set] || FRESH[set] || LOCKED[set] || CONTEXT[set] || HOLDOUT[set], x.total, x.asked, x.used, x.checked, x.direct, x.directWrong, x.doubted, x.doubtedWrong, x.routed, x.routedWrong]), // prettier-ignore
       ),
     )
   out.push(
@@ -523,6 +599,7 @@ if (import.meta.main) {
   const before = [
     ['smartbot-before', { title: 'Trước 16.2', intents: 16, samples: 344 }],
     ['smartbot-163', { title: 'Giai đoạn 16.3', intents: 23, samples: 554 }],
+    ['smartbot-164', { title: 'Giai đoạn 16.4', intents: 23, samples: 1754 }],
   ].flatMap(([file, about]) => {
     const old = readResult(file)
     if (!old) return []
@@ -533,13 +610,19 @@ if (import.meta.main) {
   const live = full
     ? Object.fromEntries(
         await Promise.all(
-          Object.entries(Object.groupBy([...samples(), ...freshSamples(), ...lockedSamples()], (r) => r.set)).map(async ([s, rows]) => [s, await livePath(rows, bot.result)]), // prettier-ignore
+          Object.entries(Object.groupBy([...samples(), ...freshSamples(), ...lockedSamples(), ...contextSamples(), ...holdoutSamples()], (r) => r.set)).map(async ([s, rows]) => [s, await livePath(rows, bot.result)]), // prettier-ignore
         ),
       )
     : null
   if (live)
     await Promise.all(
-      [...freshSamples(), ...lockedSamples(), ...samples().filter((r) => r.set === 'field_stt')]
+      [
+        ...freshSamples(),
+        ...lockedSamples(),
+        ...contextSamples(),
+        ...holdoutSamples(),
+        ...samples().filter((r) => r.set === 'field_stt'),
+      ]
         .reduce((m, r) => m.set(r.set, [...(m.get(r.set) || []), r]), new Map())
         .entries()
         .map(async ([set, rows]) => (live[set].first = await firstTurn(rows, bot.result))),
@@ -553,6 +636,7 @@ if (import.meta.main) {
       before,
       readResult('live-before')?.sets,
       readResult('live-163'),
+      readResult('live-164'),
     ),
   )
   for (const set of SHORT) {
@@ -577,6 +661,7 @@ if (import.meta.main) {
       ),
     )
   }
+  if (live) console.log(goals165(bot, live, readResult('live-164')).join('\n\n'))
   if (live) {
     console.log('\nMục tiêu 16.3, bộ thực địa qua Speech to Text')
     console.table(

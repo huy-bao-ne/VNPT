@@ -118,7 +118,21 @@ try {
         hiss.loop = true
         hiss.connect(out)
         hiss.start()
-        navigator.mediaDevices.getUserMedia = async () => out.stream
+        // Mỗi lần mở micro là một luồng riêng như máy thật, để đếm được luồng nào quên tắt.
+        window.mics = []
+        navigator.mediaDevices.getUserMedia = async () => {
+          const mic = out.stream.clone()
+          window.mics.push(mic)
+          return mic
+        }
+        window.contexts = []
+        const Native = window.AudioContext
+        window.AudioContext = class extends Native {
+          constructor(...args) {
+            super(...args)
+            window.contexts.push(this)
+          }
+        }
         window.playSound = async (sound) => {
           const source = ctx.createBufferSource()
           if (typeof sound === 'number') {
@@ -278,6 +292,36 @@ try {
     await p.close()
     return null
   }
+  // Gác máy thì micro, bộ xử lý âm thanh và tiếng đọc phải tắt hẳn, cả khi vừa có nói chen.
+  async function hangup(person, room) {
+    const p = await phone(person, room)
+    await p.reading()
+    await p.page.waitForTimeout(900)
+    await p.say('wait')
+    await p.page.waitForFunction(
+      (n) => document.querySelectorAll('.mini-log .user').length > n,
+      p.start,
+    )
+    const during = await p.page.evaluate(() => ({
+      mics: window.mics.filter((m) => m.getTracks().some((t) => t.readyState === 'live')).length,
+      contexts: window.contexts.filter((c) => c.state !== 'closed').length,
+    }))
+    await p.page.locator('[data-act=hangup]').first().click()
+    await p.page.waitForTimeout(1500)
+    const plays = await p.page.evaluate(() => window.sounds.play.length)
+    await p.page.waitForTimeout(1000)
+    const after = await p.page.evaluate(() => ({
+      mics: window.mics.filter((m) => m.getTracks().some((t) => t.readyState === 'live')).length,
+      contexts: window.contexts.filter((c) => c.state !== 'closed').length,
+      plays: window.sounds.play.length,
+    }))
+    await p.close()
+    assert.ok(during.mics <= 1, `Có ${during.mics} micro mở cùng lúc`)
+    assert.equal(after.mics, 0, 'Micro còn mở sau khi gác máy')
+    assert.ok(after.contexts <= 1, `Còn ${after.contexts} AudioContext mở sau khi gác máy`)
+    assert.equal(after.plays, plays, 'Còn tiếng đọc sau khi gác máy')
+    return { hangup: true, during, after }
+  }
   const urgent = async (p) => {
     await p.page.getByText(/115/).first().waitFor()
     await p.page.locator('.hold-line').waitFor()
@@ -295,6 +339,7 @@ try {
     () => interrupt('breath', 24, rooms[4], urgent),
     () => interrupt('wait', 25, rooms[0], kept),
     () => cough(27, rooms[1]),
+    () => hangup(28, rooms[1]),
   ]
   // Bốn điện thoại một lúc: nhiều hơn thì máy yếu làm âm thanh giả bị ngắt quãng.
   const results = []
@@ -304,7 +349,7 @@ try {
     for (let job; (job = jobs.shift());) results.push(await job())
   }
   await Promise.all([next(), next(), next(), next()])
-  const quiet = results.filter((r) => r && !r.key)
+  const quiet = results.filter((r) => r && !r.key && !r.hangup)
   const cuts = results.filter((r) => r?.key)
   console.log('Không ai nói, chỉ có tiếng loa (phải không có lượt nào)')
   for (const r of quiet)
@@ -315,6 +360,10 @@ try {
   for (const r of cuts)
     console.log(
       `  “${SAY[r.key]}” · ${r.room}: im sau ${r.cut} ms, có câu trả lời sau ${r.took} ms, nghe “${r.heard}”`,
+    )
+  for (const r of results.filter((r) => r?.hangup))
+    console.log(
+      `Gác máy: lúc gọi có ${r.during.mics} micro, ${r.during.contexts} AudioContext; sau khi gác còn ${r.after.mics} micro, ${r.after.contexts} AudioContext`,
     )
   const slow = cuts.filter((r) => r.cut > STOP_MS)
   assert.equal(slow.length, 0, `Có ${slow.length} lần im chậm hơn ${STOP_MS} ms`)

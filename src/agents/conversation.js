@@ -54,6 +54,7 @@ export const conversation = defineAgent({
   input: ['Lời đáp đã che thông tin cá nhân', 'Tối đa 5 lượt gần nhất'],
   output: ['Một ý định trong danh sách đã duyệt'],
   tools: ['VNPT GenAI', 'VNPT SmartBot', 'Bộ hiểu ý trên máy chủ'],
+  when: 'Câu không khẩn và chưa phải lời đáp ngắn quen thuộc',
   timeoutMs: 4000,
   cutoff: true,
   fallback: 'Dùng bộ hiểu ý trên máy chủ',

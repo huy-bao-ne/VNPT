@@ -19,19 +19,19 @@ export function readRiskInputs(all, ids = null, now = Date.now(), back = 7) {
     ]),
   )
   const inputs = new Map(
-    all('SELECT id,name,condition,protocol,followTier FROM people WHERE 1=1' + mine('id')).map(
-      (person) => [
-        person.id,
-        {
-          person,
-          calls: [],
-          cases: [],
-          readings: [],
-          limits: limits.get(person.protocol || 'THA-v2.1'),
-          now,
-        },
-      ],
-    ),
+    all(
+      "SELECT id,name,condition,protocol,followTier FROM people WHERE mode!='erased'" + mine('id'),
+    ).map((person) => [
+      person.id,
+      {
+        person,
+        calls: [],
+        cases: [],
+        readings: [],
+        limits: limits.get(person.protocol || 'THA-v2.1'),
+        now,
+      },
+    ]),
   )
   const share = (key, rows) => {
     for (const row of rows) inputs.get(row.person)?.[key].push(row)

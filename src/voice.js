@@ -9,6 +9,7 @@ import { isCommon } from './speech.js'
 import { contradicts, readAnswer } from './clinical/answers.js'
 import { symptomsIn } from './clinical/risk.js'
 import { feelsWell, screen } from './dialogue.js'
+import { POLICY, cancelled, createGuard, deadline } from './vnpt/guard.js'
 import { tokenDays } from './vnpt/token-info.js'
 // Mã lỗi cho biết vì sao dịch vụ ngoài không dùng được: auth, expired, quota, timeout hoặc error.
 export const fault = (status, message, code) =>
@@ -16,21 +17,38 @@ export const fault = (status, message, code) =>
 
 // Bộ giới hạn số luồng đồng thời để bảo vệ kênh SmartVoice và AI khi tải cao.
 // Có chỗ chờ thì việc đến sau xếp hàng ngắn, vì một câu trả lời cần đọc nhiều câu liền nhau.
-export function limiter(limit, room = 0) {
+// limit: số việc chạy cùng lúc. room: số việc được xếp hàng. patience: chờ quá lâu thì báo bận, vì
+// người bệnh đang đợi câu trả lời, trả lời quá muộn cũng như không.
+export function limiter(limit, room = 0, patience = 0) {
   const stats = { active: 0, limit, rejected: 0, errors: 0, completed: 0 }
+  const busy = () => {
+    stats.rejected++
+    return fault(429, 'Kênh đang bận. Vui lòng thử lại hoặc nhập bằng chữ.')
+  }
   const waiting = []
   return {
     stats,
-    async run(fn) {
+    async run(fn, signal) {
       if (stats.active >= limit) {
-        if (waiting.length >= room) {
-          stats.rejected++
-          throw fault(429, 'Kênh đang bận. Vui lòng thử lại hoặc nhập bằng chữ.')
-        }
+        if (waiting.length >= room) throw busy()
         // Người nhường chỗ giữ nguyên số đang chạy, nên không ai chen vào giữa.
-        await new Promise((resolve) => waiting.push(resolve))
+        await new Promise((resolve, reject) => {
+          const turn = () => {
+            clearTimeout(timer)
+            resolve()
+          }
+          const timer =
+            patience &&
+            setTimeout(() => {
+              waiting.splice(waiting.indexOf(turn), 1)
+              reject(busy())
+            }, patience)
+          waiting.push(turn)
+        })
       } else stats.active++
       try {
+        // Chờ tới lượt thì người gọi đã bỏ đi: không tốn lượt gọi VNPT nữa.
+        if (signal?.aborted) throw cancelled()
         const value = await fn()
         stats.completed++
         return value
@@ -262,6 +280,9 @@ function speechStore(dir) {
   }
 }
 
+// Số lượt gọi VNPT cùng lúc. Trước đây là 6 và 4, quá số đó thì người bệnh bị báo bận ngay.
+export const STT_AT_ONCE = 16,
+  TTS_AT_ONCE = 12
 export function smartVoice(env, request = fetch) {
   const missing = {}
   function credentials(kind) {
@@ -280,13 +301,24 @@ export function smartVoice(env, request = fetch) {
     tts = credentials('TTS'),
     track1 = env.VNPT_STT_MODE === 'track1',
     summaries = limiter(2),
-    recognition = limiter(6),
-    speech = limiter(4, 24)
+    recognition = limiter(STT_AT_ONCE, 48, 4000),
+    speech = limiter(TTS_AT_ONCE, 48, 6000)
   const store = speechStore(env.CARELOOP_VOICE_CACHE || ''),
     inFlight = new Map()
-  async function run(token, route, headers, body, transform) {
+  const guards = {
+    stt: createGuard('stt'),
+    tts: createGuard('tts'),
+    summary: createGuard('summary'),
+  }
+  const run = (kind, token, route, headers, body, transform, { signal, force } = {}) => {
     if (!token) throw fault(503, 'Chưa cấu hình token VNPT SmartVoice.')
-    const signal = AbortSignal.timeout(10000)
+    return guards[kind].call(() => once(kind, token, route, headers, body, transform, signal), {
+      signal,
+      force,
+    })
+  }
+  async function once(kind, token, route, headers, body, transform, stop) {
+    const signal = deadline(POLICY[kind].timeout, stop)
     try {
       const response = await request('https://api.idg.vnpt.vn/' + route, {
         method: 'POST',
@@ -308,23 +340,25 @@ export function smartVoice(env, request = fetch) {
       return await transform(json.object, signal)
     } catch (e) {
       if (e.status) throw e
-      throw fault(
-        signal.aborted ? 504 : 502,
-        signal.aborted
-          ? 'SmartVoice quá thời gian chờ.'
-          : 'Không nhận được kết quả hợp lệ từ SmartVoice.',
-        signal.aborted ? 'timeout' : 'error',
+      if (stop?.aborted) throw cancelled()
+      throw Object.assign(
+        fault(
+          signal.aborted ? 504 : 502,
+          signal.aborted
+            ? 'SmartVoice quá thời gian chờ.'
+            : 'Không nhận được kết quả hợp lệ từ SmartVoice.',
+          signal.aborted ? 'timeout' : 'error',
+        ),
+        // Đứt đường truyền thì được gọi lại một lần.
+        { network: e instanceof TypeError },
       )
     }
   }
-  // Kênh nhận dạng của VNPT đôi khi báo UNAVAILABLE ở lần gọi đầu rồi chạy lại bình thường.
-  const again = (work) =>
-    work().catch((e) => {
-      if (e.code !== 'unavailable') throw e
-      return work()
-    })
-  function transcribe(b) {
+  // Kênh nhận dạng của VNPT đôi khi báo UNAVAILABLE ở lần gọi đầu rồi chạy lại bình thường, lớp bảo vệ
+  // sẽ gọi lại một lần. signal: trang gọi đã bỏ bản nhận dạng này thì ngừng luôn.
+  function transcribe(b, { signal, force } = {}) {
     validateWav(b)
+    const listen = (x) => hear(x, { signal, force })
     return recognition.run(async () => {
       if (b.length > LEAD_MAX) return listen(padWav(b))
       // Lời đáp ngắn được nghe hai lần cùng lúc, một lần kèm câu dẫn, nên không chậm hơn nghe một lần.
@@ -337,15 +371,20 @@ export function smartVoice(env, request = fetch) {
       const transcript = agree(led.value?.transcript, plain.value?.transcript)
       if (!transcript) throw broken[0]?.reason || plain.reason || unclear()
       return { transcript }
-    })
+    }, signal)
   }
-  function listen(b) {
-    if (track1)
-      return again(() => {
-        const form = new FormData()
-        form.append('audioFile', new Blob([b], { type: 'audio/wav' }), 'voice.wav')
-        form.append('clientSession', crypto.randomUUID())
-        return run(stt, 'stt-service/v1/grpc/standard', {}, form, (obj) => {
+  async function hear(b, options) {
+    if (track1) {
+      const form = new FormData()
+      form.append('audioFile', new Blob([b], { type: 'audio/wav' }), 'voice.wav')
+      form.append('clientSession', crypto.randomUUID())
+      return run(
+        'stt',
+        stt,
+        'stt-service/v1/grpc/standard',
+        {},
+        form,
+        (obj) => {
           const rows = obj.results ?? obj.result
           const transcript = Array.isArray(rows)
             ? rows
@@ -355,26 +394,28 @@ export function smartVoice(env, request = fetch) {
             : ''
           if (!transcript || transcript.length > 500) throw unclear()
           return { transcript: fixHeard(transcript) }
-        })
-      })
-    return again(() =>
-      run(
-        stt,
-        'stt-service/v3/standard',
-        {
-          'Content-Type': 'audio/wav',
-          'Sample-Rate': '16000',
-          'bit-per-rate': '16',
-          'save-log': 'false',
-          domain: 'general',
         },
-        b,
-        (obj) => {
-          const transcript = obj.transcript?.trim()
-          if (!transcript || transcript.length > 500) throw unclear()
-          return { transcript: fixHeard(transcript) }
-        },
-      ),
+        options,
+      )
+    }
+    return run(
+      'stt',
+      stt,
+      'stt-service/v3/standard',
+      {
+        'Content-Type': 'audio/wav',
+        'Sample-Rate': '16000',
+        'bit-per-rate': '16',
+        'save-log': 'false',
+        domain: 'general',
+      },
+      b,
+      (obj) => {
+        const transcript = obj.transcript?.trim()
+        if (!transcript || transcript.length > 500) throw unclear()
+        return { transcript: fixHeard(transcript) }
+      },
+      options,
     )
   }
   function summarize(text) {
@@ -382,6 +423,7 @@ export function smartVoice(env, request = fetch) {
       throw fault(422, 'Độ dài cuộc thoại không phù hợp.')
     return summaries.run(() =>
       run(
+        'summary',
         stt,
         'eval-emotion-service/v1/conversation/summary',
         { 'Content-Type': 'application/json' },
@@ -410,6 +452,7 @@ export function smartVoice(env, request = fetch) {
     }
     const promise = speech.run(() =>
       run(
+        'tts',
         tts,
         'tts-service/v2/standard',
         { 'Content-Type': 'application/json' },
@@ -438,6 +481,7 @@ export function smartVoice(env, request = fetch) {
           store.put(cacheKey, shared, audio)
           return audio
         },
+        { force: options.fresh === true },
       ),
     )
     inFlight.set(cacheKey, promise)
@@ -462,6 +506,7 @@ export function smartVoice(env, request = fetch) {
       recognition: recognition.stats,
       speech: speech.stats,
       cached: store.count,
+      guards: Object.fromEntries(Object.entries(guards).map(([k, g]) => [k, g.info()])),
     }),
   }
 }

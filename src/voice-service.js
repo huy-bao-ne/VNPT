@@ -1,5 +1,15 @@
 import http from 'node:http'
-import { smartVoice, maxWav, fault, limiter, TTS_VOICES, resolveVoiceRegion } from './voice.js'
+import { deadline, keepConnections } from './vnpt/guard.js'
+import {
+  smartVoice,
+  maxWav,
+  fault,
+  limiter,
+  STT_AT_ONCE,
+  TTS_AT_ONCE,
+  TTS_VOICES,
+  resolveVoiceRegion,
+} from './voice.js'
 export function voiceClient(env) {
   if (!env.VOICE_URL) return smartVoice(env)
   if (!env.INTERNAL_KEY) throw Error('Missing INTERNAL_KEY')
@@ -9,16 +19,16 @@ export function voiceClient(env) {
     defaultRegion: resolveVoiceRegion(env.VNPT_TTS_REGION),
     voices: TTS_VOICES,
   }
-  const stt = limiter(6),
-    tts = limiter(4, 24)
-  async function request(path, body, contentType) {
+  const stt = limiter(STT_AT_ONCE, 48, 4000),
+    tts = limiter(TTS_AT_ONCE, 48, 6000)
+  async function request(path, body, contentType, signal) {
     const headers = { authorization: 'Bearer ' + env.INTERNAL_KEY }
     if (contentType) headers['content-type'] = contentType
     const r = await fetch(env.VOICE_URL + path, {
       method: body ? 'POST' : 'GET',
       headers,
       redirect: 'error',
-      signal: AbortSignal.timeout(11500),
+      signal: deadline(11500, signal),
       body,
     })
     if (!r.ok)
@@ -44,6 +54,7 @@ export function voiceClient(env) {
           ),
           defaultRegion: resolveVoiceRegion(value.defaultRegion, env.VNPT_TTS_REGION),
           voices: TTS_VOICES,
+          guards: value.guards,
           missing: Object.fromEntries(
             ['stt', 'tts'].map((k) => [
               k,
@@ -66,7 +77,8 @@ export function voiceClient(env) {
   setInterval(update, 10000).unref()
   return {
     summarize: (text) => request('/summary', text, 'text/plain'),
-    transcribe: (b) => stt.run(() => request('/stt', b)),
+    transcribe: (b, { signal, force } = {}) =>
+      stt.run(() => request(force ? '/stt?force' : '/stt', b, undefined, signal), signal),
     synthesize: (t, options = {}) =>
       tts.run(() =>
         options && (options.region || options.speed || options.fresh)
@@ -78,6 +90,7 @@ export function voiceClient(env) {
 }
 export function serveVoice(env) {
   if (!env.INTERNAL_KEY || env.INTERNAL_KEY.length < 24) throw Error('Configure INTERNAL_KEY')
+  keepConnections()
   const voice = smartVoice(env)
   const server = http.createServer(async (req, res) => {
     if (req.headers.authorization !== 'Bearer ' + env.INTERNAL_KEY) {
@@ -85,9 +98,12 @@ export function serveVoice(env) {
       res.end()
       return
     }
+    // Trang gọi bỏ bản nhận dạng giữa chừng thì ngừng gọi VNPT.
+    const gone = new AbortController()
+    res.on('close', () => res.writableFinished || gone.abort())
     try {
       if (req.url === '/ready') return res.end(JSON.stringify(voice.info()))
-      if (req.method !== 'POST' || !['/stt', '/tts', '/summary'].includes(req.url))
+      if (req.method !== 'POST' || !['/stt', '/stt?force', '/tts', '/summary'].includes(req.url))
         throw fault(404, 'route')
       let size = 0
       const chunks = []
@@ -97,8 +113,10 @@ export function serveVoice(env) {
         chunks.push(b)
       }
       const body = Buffer.concat(chunks)
-      if (req.url === '/stt') res.end(JSON.stringify(await voice.transcribe(body)))
-      else if (req.url === '/summary')
+      if (req.url.startsWith('/stt')) {
+        const force = req.url.endsWith('force')
+        res.end(JSON.stringify(await voice.transcribe(body, { signal: gone.signal, force })))
+      } else if (req.url === '/summary')
         res.end(JSON.stringify(await voice.summarize(body.toString())))
       else if (req.headers['content-type'] === 'application/json') {
         const parsed = JSON.parse(body.toString())

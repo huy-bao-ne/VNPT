@@ -13,6 +13,24 @@ export const DEVICES = {
   laptop: 'Máy tính xách tay',
   computer: 'Máy tính để bàn, micro rời',
 }
+// Cách nói cần thu. Máy hay nghe sai khi người già nói nhỏ, nói chậm hoặc ngập ngừng.
+export const MANNERS = {
+  natural: 'Nói tự nhiên',
+  fast: 'Nói nhanh',
+  slow: 'Nói chậm',
+  pause: 'Nói ngập ngừng, có lúc dừng để nhớ',
+  quiet: 'Nói nhỏ',
+}
+// Mỗi người đọc 10 câu thì mỗi cách nói đúng hai câu. Xoay theo người để câu khẩn có đủ các cách nói.
+export function withManners(rows) {
+  const keys = Object.keys(MANNERS)
+  const seen = new Map()
+  return rows.map((r) => {
+    const i = seen.get(r.speakerId) ?? Number(r.speakerId.slice(1))
+    seen.set(r.speakerId, i + 1)
+    return { ...r, manner: keys[i % keys.length] }
+  })
+}
 const NOISES = { quiet: 'Phòng yên tĩnh', fan: 'Có tiếng quạt', tv: 'Có tiếng tivi' }
 const TASKS = {
   auto: [
@@ -92,6 +110,7 @@ function reportCard(r, { icon, btn }) {
           v
             ? `<tr class="sum"><th scope="row">Tất cả ${v.total} câu</th><td data-label="Hiểu đúng">${part(v.all)}</td><td data-label="Sót câu khẩn">${v.urgent ? part(missed) : '—'}</td><td data-label="Báo khẩn nhầm">${v.calm ? part(wrong) : '—'}</td></tr>` +
               groupRows('Theo vùng miền', REGIONS, v.region) +
+              groupRows('Theo cách nói', MANNERS, v.manner || {}) +
               groupRows('Theo nhóm tuổi', AGES, v.ageGroup) +
               groupRows('Theo thiết bị', DEVICES, v.device)
             : `<tr><td colspan="4">${waiting}<p class="hint">Thu giọng, chấm bằng lệnh voice:score rồi tải tệp kết quả lên ở Đánh giá chất lượng AI. Giọng máy không được tính vào báo cáo này.</p></td></tr>`

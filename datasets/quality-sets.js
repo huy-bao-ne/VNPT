@@ -20,6 +20,16 @@ export const SETS = {
     independent: true,
     rows: load('urgent-150.json'),
   },
+  context: {
+    name: 'Bộ ngữ cảnh khóa',
+    independent: true,
+    rows: load('context-120.json'),
+  },
+  holdout: {
+    name: 'Bộ đánh giá độc lập 300 câu',
+    independent: true,
+    rows: load('holdout-300.json'),
+  },
   urgentDev: {
     name: 'Bộ câu tìm lỗi khẩn',
     independent: false,

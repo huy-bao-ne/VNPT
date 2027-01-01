@@ -11,6 +11,7 @@ import { screen } from '../src/dialogue.js'
 import { createStore } from '../src/store.js'
 import { createViews } from '../src/views.js'
 import { criteria, pickCases } from '../web/quality.js'
+import { withManners } from '../web/field.js'
 
 const key = (s) =>
   s
@@ -217,4 +218,21 @@ test('Tải kết quả bản thu: chỉ nhận mã câu đã biết, máy chủ
   await quality.remove(id, actor)
   await assert.rejects(quality.remove(id, actor), /Không có lần chấm/)
   assert.notEqual((await quality.page()).run, id)
+})
+
+test('Kế hoạch thu: mỗi người hai câu mỗi cách nói, mỗi miền 20 câu, câu khẩn có đủ các cách nói', () => {
+  const rows = withManners(SETS.field.rows)
+  const count = (list, key) => [...Map.groupBy(list, key).values()].map((l) => l.length)
+  assert.equal(rows.length, 300)
+  assert.ok(count(rows, (r) => r.speakerId + r.manner).every((n) => n === 2))
+  assert.deepEqual(count(rows, (r) => r.region + r.manner), Array(15).fill(20)) // prettier-ignore
+  const urgent = rows.filter((r) => r.urgent)
+  assert.equal(new Set(urgent.map((r) => r.manner)).size, 5)
+  const [row] = readUpload({
+    format: 'careloop-quality/1',
+    set: 'field',
+    source: 'people',
+    rows: [{ id: rows[0].id, speakerId: 'B01', heard: 'rồi', manner: 'quiet' }],
+  })
+  assert.equal(row.manner, 'quiet')
 })

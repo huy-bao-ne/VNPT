@@ -1,5 +1,5 @@
 import { recordVoice } from './voice-client.js'
-import { AGES, DEVICES } from './field.js'
+import { AGES, DEVICES, MANNERS, withManners } from './field.js'
 let directory, plan, slots, recorder, preview, validated, objectURL, corpora, mode, toVnpt
 const MODES = {
   roleplay: { folder: 'CareLoop-Roleplay', title: 'Thu giọng đóng vai' },
@@ -176,8 +176,8 @@ export async function capture({ api, modal, esc }, nextMode) {
     // Gom câu cùng môi trường và khoảng cách để người đọc không phải đổi chỗ liên tục.
     const order = (r) =>
       Object.keys(NOISES).indexOf(r.noise) * 3 + Object.keys(DISTANCES).indexOf(r.distance)
-    const answers = d.data
-      .map((r) => ({ ...r, dialogueId: r.id, turn: r.id.slice(3), pace: 'natural' }))
+    const answers = withManners(d.data)
+      .map((r) => ({ ...r, dialogueId: r.id, turn: r.id.slice(3), pace: r.manner }))
       .sort((x, y) => order(x) - order(y))
     const readers = [...new Map(answers.map((r) => [r.speakerId, r.region]))]
       .map(([id, region]) => ({ id, region }))
@@ -220,8 +220,8 @@ export async function capture({ api, modal, esc }, nextMode) {
  <div class="data-search">
  <select aria-label="Mã người đọc" id="slot">${slots.map((s) => `<option value="${s.id}" ${s.id === speaker ? 'selected' : ''}>${s.id} · ${regions[s.region]}</option>`).join('')}</select>
  <select aria-label="Lượt nói" id="line">${items.map((p) => `<option value="${p.id}" ${p.id === turnId ? 'selected' : ''}>${present.has(p.id) ? '✓ ' : ''}${answers ? p.id + ' · ' + NOISES[p.noise] + ' · ' + DISTANCES[p.distance] : p.dialogueId + ' · Lượt ' + p.turn}</option>`).join('')}</select></div>
- <div class="script"><small>${esc(speaker)} · ${directory ? done + '/' + items.length + ' lượt · ' : ''}${{ natural: 'Đọc tự nhiên', slow: 'Đọc chậm', pause: 'Nói ngập ngừng' }[turn.pace]}</small>
- ${answers ? `<p><b>Chuẩn bị:</b> ${NOISES[turn.noise]}, micro cách miệng ${DISTANCES[turn.distance]}</p>` : ''}<p>${esc(turn.question)}</p><h3>${esc(turn.text)}</h3></div>
+ <div class="script"><small>${esc(speaker)} · ${directory ? done + '/' + items.length + ' lượt · ' : ''}${answers ? '' : { natural: 'Đọc tự nhiên', slow: 'Đọc chậm', pause: 'Nói ngập ngừng' }[turn.pace]}</small>
+ ${answers ? `<p><b>Chuẩn bị:</b> ${NOISES[turn.noise]}, micro cách miệng ${DISTANCES[turn.distance]}</p><p><b>Cách nói:</b> ${MANNERS[turn.pace]}</p>` : ''}<p>${esc(turn.question)}</p><h3>${esc(turn.text)}</h3></div>
  <label class="consent-box">Người tham gia ${answers ? 'từ 18 tuổi' : 'từ 60 tuổi'} đã đồng ý và có thể dừng bất kỳ lúc nào.
  <select id="consent" aria-label="Hình thức đồng ý"><option value="">Chưa xác nhận</option><option value="signed">Đã có phiếu ký</option><option value="recorded">Đã có bản ghi đồng ý</option></select></label>
  ${
@@ -354,6 +354,7 @@ export async function capture({ api, modal, esc }, nextMode) {
                 expect: turn.expect,
                 noise: turn.noise,
                 distance: turn.distance,
+                manner: turn.pace,
                 ageGroup: about.ageGroup,
                 device: about.device,
                 processing: toVnpt ? 'vnpt_stt' : 'local',

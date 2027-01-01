@@ -1,4 +1,5 @@
 import { bargeDetector, envelopeOf, noiseFloor } from './barge-in.js'
+import { isThinking, micFeatures, paceOf, speechGate, voicedness } from './vad.js'
 
 // Trang điện thoại thêm dòng nhận diện để máy chủ dùng phiên của người bệnh.
 export const clientHeaders = {}
@@ -39,6 +40,7 @@ const LISTEN_AHEAD_MS = 300
 const MAX_AHEAD = 3
 export function waitAfter(transcript, turn, base, slow = false) {
   if (turn === 'urgent') return 0
+  if (isThinking(transcript)) return base + 1500
   if (isUnfinished(transcript)) return base + 700
   return turn === 'done' ? Math.min(base, slow ? 900 : 500) : base
 }
@@ -238,6 +240,10 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         }))
       if (signal.aborted) return release()
       recordOptions.onMic?.('on')
+      const mic = micFeatures(stream.getAudioTracks()[0])
+      recordOptions.onFeatures?.(mic)
+      // Máy không lọc được tiếng vọng thì coi như đang dùng loa ngoài, để không nghe nhầm chính trợ lý.
+      if (session && mic.echo === 'off') session.speaker = true
       for (const t of stream.getAudioTracks()) {
         t.onmute = () => recordOptions.onMic?.('muted')
         t.onunmute = () => recordOptions.onMic?.('on')
@@ -279,9 +285,12 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
           audioCtx = new AudioContext()
           const source = audioCtx.createMediaStreamSource(stream)
           const analyser = audioCtx.createAnalyser()
-          analyser.fftSize = 512
+          // Cần khoảng 40 ms âm thanh mới đủ hai nhịp rung của giọng trầm.
+          analyser.fftSize = audioCtx.sampleRate > 24000 ? 2048 : 1024
           source.connect(analyser)
           const buf = new Float32Array(analyser.fftSize)
+          const gate = speechGate()
+          const pace = paceOf(session ? (session.gaps ||= []) : [])
           if (session) {
             if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})
           }
@@ -297,8 +306,9 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
               let confirmed = false
               analyser.getFloatTimeDomainData(buf)
               let sum = 0
-              for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
-              const rms = Math.sqrt(sum / buf.length)
+              // Độ to chỉ tính trên khoảng 10 ms mới nhất để phản ứng nhanh như trước.
+              for (let i = buf.length - 512; i < buf.length; i++) sum += buf[i] * buf[i]
+              const rms = Math.sqrt(sum / 512)
               const now = performance.now()
               const playing = session && recordOptions.isSpeaking?.()
               // Không để đuôi âm của loa trở thành đầu câu tiếp theo.
@@ -338,7 +348,8 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                 if (recordOptions.isSpeaking) status('Đến lượt bác nói · Tự gửi khi bác ngừng nói')
               }
               // Quạt hoặc tivi chạy đều thì nâng ngưỡng, để vẫn nhận ra lúc người bệnh ngừng nói.
-              if (confirmed || rms > Math.max(0.018, Math.min(0.06, floor * 2.2))) {
+              const tone = rms > 0.006 ? voicedness(buf, audioCtx.sampleRate || 48000) : null
+              if (gate.push({ t: now, rms, floor, tone }) || confirmed) {
                 if (!voicedFrames) firstVoice = now
                 voicedFrames++
               } else voicedFrames = 0
@@ -362,6 +373,7 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                   draftActive = false
                   status('Bác cứ nói tiếp đi ạ…')
                 }
+                if (silentSince) pace.resumed(now - silentSince)
                 silentSince = 0
                 // Nói tiếp rồi thì bản nhận dạng sớm đã cũ.
                 dropEarly()
@@ -388,8 +400,13 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                   listenAhead(chunks, started, silentSince)
                 const heard = early?.result
                 const needMs = heard
-                  ? waitAfter(heard.transcript, heard.turn, autoStopMs, recordOptions.slow)
-                  : autoStopMs
+                  ? waitAfter(
+                      heard.transcript,
+                      heard.turn,
+                      pace.wait(autoStopMs),
+                      recordOptions.slow,
+                    )
+                  : pace.wait(autoStopMs)
                 if (elapsed >= needMs) {
                   // Giữ 300 ms cuối để không cắt mất âm nhẹ ở cuối câu.
                   if (session) endMs = silentSince - started + 300

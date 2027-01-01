@@ -10,6 +10,7 @@ export const monitoring = defineAgent({
   input: ['Nhịp kết nối', 'Trạng thái micro', 'Thời gian im lặng'],
   output: ['Hỏi lại, báo mất liên lạc hoặc xếp gọi lại'],
   tools: ['Nhịp kết nối và micro'],
+  when: 'Có tín hiệu từ trang gọi hoặc vừa trả lời xong một lượt',
   timeoutMs: 300,
   fallback: 'Tiến trình cảnh báo tự phát hiện khi mất nhịp kết nối',
   access: {

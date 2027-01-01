@@ -53,6 +53,58 @@ function row(r, h) {
     </div>
   </li>`
 }
+// Chín mục mà mọi Agent cùng đọc trong cuộc gọi. Bác sĩ thấy đúng những gì AI đang dựa vào.
+export function boardCard(b, { esc, when }) {
+  if (!b) return ''
+  const list = (items, show) =>
+    items.length ? `<ul>${items.map((x) => `<li>${show(x)}</li>`).join('')}</ul>` : '<span class="muted">Không có</span>' // prettier-ignore
+  const from = (x) => (x.callId ? ` <small>cuộc gọi #${x.callId}, lượt ${x.turn}</small>` : '')
+  const row = (name, html, tone = '') => `<div${tone && ` class="${tone}"`}><dt>${name}</dt><dd>${html}</dd></div>` // prettier-ignore
+  return `<section class="card board" aria-label="Trí nhớ chung của các Agent"><div class="panel-title"><h2>Trí nhớ chung của các Agent</h2><small>Đọc trực tiếp từ hồ sơ và cuộc gọi</small></div><dl class="detail-body">
+    ${row('Người bệnh', `${esc(b.patient.age)} tuổi, ${esc(b.patient.sex || 'chưa rõ giới tính')}`)}
+    ${row('Bệnh nền', list(b.conditions, esc))}
+    ${row(
+      'Thuốc đang dùng',
+      list(
+        b.medicines,
+        (m) => esc(m.text) + (m.daily ? ` <small>${esc(m.daily)} viên mỗi ngày</small>` : from(m)),
+      ),
+    )}
+    ${row(
+      'Triệu chứng hiện tại',
+      list(
+        b.current,
+        (m) => esc(m.text) + (m.status === 'improving' ? ' <small>đang đỡ</small>' : '') + from(m),
+      ),
+    )}
+    ${row(
+      'Triệu chứng đã hết',
+      list(b.history, (m) => esc(m.text) + ` <small>${when(m.at)}</small>`),
+    )}
+    ${row('Mức nguy cơ', esc(b.risk.label) + (b.risk.since ? ` <small>từ ${when(b.risk.since)}</small>` : ''))}
+    ${row(
+      'Đã hỏi trong cuộc gọi gần nhất',
+      list(b.asked, (m) => esc(m.text)),
+    )}
+    ${row(
+      'Chưa xác nhận',
+      list(b.unconfirmed, (m) => esc(m.text) + from(m)),
+      b.unconfirmed.length ? 'warn' : '',
+    )}
+    ${row(
+      'Việc đang chờ',
+      list(
+        b.pending,
+        (m) =>
+          esc(m.text) +
+          (m.caseId
+            ? ` <small>${m.priority === 0 ? 'khẩn, ' : ''}${m.taken ? 'đã có người nhận' : 'chưa có người nhận'}</small>`
+            : ` <small>${when(m.at)}</small>`),
+      ),
+      b.pending.some((m) => m.priority === 0) ? 'bad' : '',
+    )}
+  </dl></section>`
+}
 export function memoryCard(m, person, h) {
   if (!m) return ''
   const { esc, btn, when } = h

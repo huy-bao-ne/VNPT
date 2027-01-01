@@ -11,6 +11,7 @@ export const safety = defineAgent({
   input: ['Lời đáp của người bệnh'],
   output: ['Khẩn, cần hỏi rõ hoặc không có dấu hiệu'],
   tools: ['Luật dấu hiệu khẩn', 'Mô hình ngôn ngữ trên máy chủ'],
+  when: 'Mọi lượt nói, chạy trước các Agent khác',
   timeoutMs: 2000,
   cutoff: true,
   fallback: 'Giữ kết quả của luật dấu hiệu khẩn',

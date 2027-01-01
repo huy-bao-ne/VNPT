@@ -182,7 +182,10 @@ test('Rảnh tay: hai lượt, khoảng nghỉ ngắn, im lặng và hủy giữ
   tick(7, 0)
   assert.equal(track.enabled, true)
   tick(5, 0.08)
+  // Người này hay ngừng giữa câu (ở các lượt trước) nên được chờ lâu hơn mức gốc 950 ms.
   tick(11, 0)
+  assert.equal(track.enabled, true)
+  tick(5, 0)
   await new Promise((resolve) => setImmediate(resolve))
   assert.equal(results[3], 'câu 4')
   assert.equal(requests, 4)

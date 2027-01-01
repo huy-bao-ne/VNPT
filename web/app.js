@@ -3,6 +3,7 @@ import { workflow, bindWork } from './case-work.js'
 import { analyticsPage } from './analytics.js'
 import { createDashboard } from './hospital.js'
 import { diary, dailySummary } from './wellness.js'
+import { frameLine } from './frame.js'
 import { mountPrescription, copyPrescription } from './prescription.js'
 import { browse, capture, renderDataRoom } from './data-room.js'
 let lastReport = null
@@ -37,7 +38,7 @@ import {
 } from './agents.js'
 import { fieldView, renderFieldPage } from './field.js'
 import { renderServicesPage } from './services.js'
-import { memoryCard, memoryForm, openSources } from './memory.js'
+import { boardCard, memoryCard, memoryForm, openSources } from './memory.js'
 import {
   briefingCard,
   briefingHistory,
@@ -114,6 +115,21 @@ const ROLES = {
       ['models', 'ScanSearch', 'So sánh mô hình AI'],
     ],
   },
+  nurse: {
+    name: 'Điều dưỡng trực',
+    portal: 'Cổng bác sĩ',
+    label: 'Điều dưỡng',
+    initials: 'ĐD',
+    symbol: 'HeartPulse',
+    work: 'Tiếp nhận ca, gọi lại và ghi hỗ trợ. Việc đóng ca, duyệt đơn thuốc và kiểm định AI do bác sĩ thực hiện.',
+    homeTitle: 'Tổng quan ca trực',
+    group: 'Chăm sóc người bệnh',
+    nav: [
+      ['home', 'LayoutDashboard', 'Tổng quan'],
+      ['people', 'Users', 'Người bệnh'],
+      ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
+    ],
+  },
   admin: {
     name: 'Quản trị viên',
     portal: 'Cổng quản trị viên',
@@ -137,6 +153,7 @@ const ROLES = {
   },
 }
 // Địa chỉ /doctor hoặc /admin quyết định cổng, mỗi cổng có phiên đăng nhập riêng.
+// Điều dưỡng dùng chung cổng bác sĩ: session.role là cổng, session.level là quyền.
 const PORTAL = location.pathname.startsWith('/admin') ? 'admin' : 'doctor'
 clientHeaders['X-CareLoop-Client'] = PORTAL
 document.body.dataset.portal = PORTAL
@@ -463,7 +480,7 @@ const viewHelpers = { esc, icon, btn, when, pid, code, short, time, age, riskTag
 let reportTried = ''
 async function saveReport(payload) {
   const id = payload?.person?.id
-  if (page !== 'patient-profile' || !needsReport(payload.report)) return
+  if (!id || page !== 'patient-profile' || !needsReport(payload.report)) return
   const key = id + ':' + payload.report.current.sign
   if (reportTried === key) return
   reportTried = key
@@ -548,7 +565,7 @@ async function go(next, tab = 'open', id, range = 'all') {
   }
 }
 function chrome() {
-  const role = ROLES[session.role]
+  const role = ROLES[session.level]
   const doctor = session.role === 'doctor'
   const total = data.values.at(-1)[1] + data.values.at(-1)[2]
   const isCurrent = (id) =>
@@ -1073,14 +1090,14 @@ function render() {
 
   const title =
     page === 'home' || page === 'cases'
-      ? ROLES[session.role].homeTitle
+      ? ROLES[session.level].homeTitle
       : ['schedule', 'history'].includes(page)
         ? 'Cuộc gọi AI'
         : ['benchmark', 'datasets'].includes(page)
           ? 'Dữ liệu & Đo kiểm'
           : page === 'models' && session.role === 'admin'
             ? 'Đánh giá chất lượng AI'
-            : ROLES[session.role].nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
+            : ROLES[session.level].nav.find((n) => n[0] === page)?.[2] || 'CareLoop'
   const today = date(Date.now(), {
     weekday: 'long',
     day: '2-digit',
@@ -1895,8 +1912,9 @@ function renderPatientProfilePage(payload) {
         : ''
     }
     ${riskCard(payload.risk)}
-    ${memorySection(payload.memory, id)}
+    ${memorySection(payload.memory, id)}${boardCard(payload.board, viewHelpers)}
     ${vitalsBlock}
+    <section class="card erase-card" data-doctor><div><b>Xóa dữ liệu theo yêu cầu</b><small>Dùng khi người bệnh rút đồng ý. Xóa họ tên, số điện thoại, lời kể, trí nhớ AI, báo cáo và ghi âm. Không khôi phục được.</small></div>${btn('erase', 'Xóa dữ liệu người bệnh', 'X', 'btn urgent', id)}</section>
     </div>
     ${tabs.start(1)}
     ${admissionsSection}
@@ -2077,7 +2095,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
-          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot · ' + esc(t.decision.intent) : t.decision?.source === 'smartbot_snapshot' ? ' · Mẫu cục bộ · ' + esc(t.decision.intent) : t.decision?.source === 'speech_check' ? ' · Nghe chưa rõ, hỏi lại' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span>${t.clean ? `<small>Chuẩn hóa: ${esc(t.clean)}</small>` : ''}</div>`,
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot · ' + esc(t.decision.intent) : t.decision?.source === 'smartbot_snapshot' ? ' · Mẫu cục bộ · ' + esc(t.decision.intent) : t.decision?.source === 'speech_check' ? ' · Nghe chưa rõ, hỏi lại' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span>${t.clean ? `<small>Chuẩn hóa: ${esc(t.clean)}</small>` : ''}${frameLine(t.frame) ? `<small>Máy hiểu: ${esc(frameLine(t.frame))}</small>` : ''}</div>`,
       )
       .join('')}</div>
     ${
@@ -3124,6 +3142,20 @@ async function run(action, id) {
     case 'playclip':
       await playEncryptedClip(id)
       break
+    case 'erase':
+      modal(
+        'Xóa dữ liệu người bệnh',
+        `<form id="erase" data-id="${n}"><p>Toàn bộ thông tin nhận ra người bệnh, lời kể và ghi âm sẽ bị xóa. <b>Không khôi phục được.</b></p>
+        <label>Gõ lại họ tên người bệnh để xác nhận<input name="name" class="wide" required autocomplete="off"></label>
+        <button class="btn urgent wide">Xóa vĩnh viễn</button></form>`,
+      )
+      break
+    case 'save-erase':
+      await api('people/' + n + '/erase', { name: $('#erase input').value })
+      dialog.close()
+      await go('people')
+      toast('Đã xóa dữ liệu theo yêu cầu')
+      break
     case 'shredclip':
       if (!confirm('Hủy khóa ghi âm ' + id + '? Bạn sẽ không thể phát lại đoạn này.')) break
       await api('audio/' + encodeURIComponent(id) + '/shred', {})
@@ -3352,7 +3384,7 @@ async function run(action, id) {
       )
       break
     case 'save':
-      await api('cases/' + n + '/close', { note: $('textarea').value })
+      await api('cases/' + n + '/close', { note: $('dialog textarea').value })
       dialog.close()
       await run('focus', id)
       toast('Đã đóng ' + code(n))
@@ -3434,7 +3466,12 @@ async function run(action, id) {
       const other = PORTAL === 'doctor' ? 'admin' : 'doctor'
       modal(
         ROLES[PORTAL].portal,
-        `<h3>${ROLES[PORTAL].name}</h3><p>${ROLES[PORTAL].work}</p>` +
+        `<h3>${ROLES[session.level].name}</h3><p>${ROLES[session.level].work}</p>` +
+          (PORTAL === 'doctor' && !session.secure
+            ? session.level === 'nurse'
+              ? btn('level', 'Chuyển sang quyền bác sĩ', 'Stethoscope', 'btn wide', 'doctor')
+              : btn('level', 'Thử với quyền điều dưỡng', 'HeartPulse', 'btn wide', 'nurse')
+            : '') +
           (PORTAL === 'doctor' ? btn('mine', 'Xem các ca đang xử lý', 'Inbox', 'btn wide') : '') +
           `<a class="btn wide" href="/${other}" target="_blank" rel="noopener" style="margin-top:8px">${icon(ROLES[other].symbol)} Mở ${ROLES[other].portal.toLowerCase()}</a>
           <a class="btn wide" href="/patient" target="_blank" rel="noopener" style="margin-top:8px">${icon('PhoneCall')} Mở cổng bệnh nhân</a>` +
@@ -3442,6 +3479,10 @@ async function run(action, id) {
       )
       break
     }
+    case 'level':
+      await api('auth/token', { role: id })
+      location.reload()
+      break
     case 'mine':
       dialog.close()
       await go('cases', 'taken')
@@ -3539,6 +3580,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
   if (e.target.id === 'report-form') return dispatch('report-save', '')
   if (e.target.id === 'memory-form') return dispatch('memory-save', e.target.dataset.id)
+  if (e.target.id === 'erase') return dispatch('save-erase', e.target.dataset.id)
   if (e.target.id === 'ai-review-form') return dispatch('save-ai-review', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')
     return dispatch('confirm-dispatch115', e.target.dataset.id)
@@ -3659,17 +3701,22 @@ dialog.addEventListener('close', () => {
 window.speechSynthesis?.getVoices()
 async function signIn() {
   const current = await api('session')
-  if (current.role === PORTAL) return current
+  const enter = (level) => {
+    document.body.dataset.level = level
+    return { ...current, role: PORTAL, level }
+  }
+  const allowed = PORTAL === 'doctor' ? ['doctor', 'nurse'] : [PORTAL]
+  if (allowed.includes(current.role)) return enter(current.role)
   // Bản thử trên máy cá nhân không cần mật khẩu, mở địa chỉ nào là vào cổng đó.
   if (!current.secure) {
     await api('auth/token', { role: PORTAL })
-    return { ...current, role: PORTAL }
+    return enter(PORTAL)
   }
   return new Promise((resolve) => {
     modal(
       'Đăng nhập · ' + ROLES[PORTAL].portal,
       `<p class="sub">${ROLES[PORTAL].work}</p>
-  <form id="login"><label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" class="wide"></label><button class="btn primary wide">Đăng nhập</button></form>
+  <form id="login">${PORTAL === 'doctor' ? '<label>Vai trò<select name="role" class="wide"><option value="doctor">Bác sĩ</option><option value="nurse">Điều dưỡng</option></select></label>' : ''}<label>Mật khẩu<input name="password" type="password" required autocomplete="current-password" class="wide"></label><button class="btn primary wide">Đăng nhập</button></form>
   <p class="hint" style="margin-top:14px"><a href="/">Về trang chọn cổng</a></p>`,
     )
     dialog.querySelector('[data-do=dismiss]').remove()
@@ -3677,11 +3724,11 @@ async function signIn() {
     $('#login').onsubmit = async (e) => {
       e.preventDefault()
       try {
-        const { password } = Object.fromEntries(new FormData(e.currentTarget))
-        await api('auth/token', { role: PORTAL, password })
+        const { password, role = PORTAL } = Object.fromEntries(new FormData(e.currentTarget))
+        await api('auth/token', { role, password })
         dialog.oncancel = null
         dialog.close()
-        resolve({ ...current, role: PORTAL })
+        resolve(enter(role))
       } catch (err) {
         toast(err.message)
       }

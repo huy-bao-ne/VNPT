@@ -26,7 +26,7 @@ export function faultCode(e) {
   return e?.name === 'TimeoutError' || e?.status === 504 ? 'timeout' : 'error'
 }
 // Yêu cầu sai, câu nói không rõ hoặc hết chỗ trên máy chủ không phải lỗi của nhà cung cấp.
-const ownFault = (e) => !e?.code && e?.status >= 400 && e?.status < 500
+const ownFault = (e) => e?.code === 'cancelled' || (!e?.code && e?.status >= 400 && e?.status < 500)
 
 // Bọc các dịch vụ AI để biết cuộc gọi vừa dùng được dịch vụ nào, kể cả khi chạy ở tiến trình khác.
 export function tracedAi(vnpt, trace) {
@@ -63,6 +63,7 @@ export async function probeGenAi(vnpt) {
       properties: { intent: { enum: ['symptom', 'unknown'] } },
     },
     timeout: 10000,
+    force: true,
   })
   return 'Mô hình trả nhãn “' + String(out?.intent).slice(0, 40) + '” cho câu mẫu.'
 }
@@ -72,6 +73,7 @@ export function serviceList({ voice, vnpt, jobs, read, write }) {
   const png = () => file('prescription-images/rx-001.png')
   const words = (s) => normalize(s).match(/[a-z0-9]+/g) || []
   const days = (key) => vnpt.tokenReadiness()[key].remainingDays
+  const guardOf = (key) => voice.info().guards?.[key] ?? vnpt.guards?.()[key] ?? null
   return {
     stt: {
       name: 'VNPT Speech to Text',
@@ -80,8 +82,9 @@ export function serviceList({ voice, vnpt, jobs, read, write }) {
       target: TARGETS.stt,
       configured: () => voice.info().stt,
       days: () => voice.info().remainingDays?.stt,
+      guard: () => guardOf('stt'),
       async test() {
-        const { transcript } = await voice.transcribe(file('voice-check.wav'))
+        const { transcript } = await voice.transcribe(file('voice-check.wav'), { force: true })
         const heard = new Set(words(transcript))
         const hit = words(VOICE_TEXT).filter((w) => heard.has(w)).length
         if (hit < words(VOICE_TEXT).length / 2) throw Error(`Nghe sai câu mẫu: “${transcript}”`)
@@ -95,6 +98,7 @@ export function serviceList({ voice, vnpt, jobs, read, write }) {
       target: TARGETS.tts,
       configured: () => voice.info().tts,
       days: () => voice.info().remainingDays?.tts,
+      guard: () => guardOf('tts'),
       async test() {
         const wav = await voice.synthesize('Xin chào bác.', { fresh: true })
         return `Nhận tệp âm thanh ${Math.round(wav.length / 1024)} KB.`
@@ -104,11 +108,15 @@ export function serviceList({ voice, vnpt, jobs, read, write }) {
       name: 'VNPT SmartBot',
       use: 'Hiểu ý khi máy chủ chưa chắc câu trả lời',
       fallback: 'Bộ hiểu ý trên máy chủ',
-      target: TARGETS.ai,
+      target: TARGETS.bot,
       configured: () => vnpt.config.smartBot,
       days: () => days('smartBot'),
+      guard: () => guardOf('smartbot'),
       async test() {
-        const { intent } = await vnpt.smartBot.converse({ text: 'Tôi muốn gặp bác sĩ' })
+        const { intent } = await vnpt.smartBot.converse({
+          text: 'Tôi muốn gặp bác sĩ',
+          force: true,
+        })
         return intent ? 'Nhận ý định “' + intent + '” cho câu mẫu.' : 'Bot trả lời tự do.'
       },
     },
@@ -119,6 +127,7 @@ export function serviceList({ voice, vnpt, jobs, read, write }) {
       target: TARGETS.ai,
       configured: async () => (jobs ? !!(await jobs.workerInfo())?.genAi : vnpt.config.genAi),
       days: () => (jobs ? null : days('genAi')),
+      guard: () => (jobs ? null : guardOf('genai')),
       test: () => (jobs ? jobs.probe() : probeGenAi(vnpt)),
     },
     smartreader: {
@@ -127,8 +136,9 @@ export function serviceList({ voice, vnpt, jobs, read, write }) {
       fallback: 'Đọc chữ bằng Tesseract trên máy chủ',
       configured: () => vnpt.config.smartReaderTokens,
       days: () => days('smartReader'),
+      guard: () => guardOf('smartreader'),
       async test() {
-        const { text } = await vnpt.readSample(png())
+        const { text } = await vnpt.readSample(png(), { force: true })
         return `Đọc được ${text.length} ký tự từ ảnh đơn giả lập.`
       },
     },
@@ -197,7 +207,7 @@ export function createServiceMonitor(services) {
     }
   }
   async function describe(key) {
-    const { name, use, fallback, target, configured, days } = services[key]
+    const { name, use, fallback, target, configured, days, guard } = services[key]
     const seen = last.get(key)
     const left = days?.() ?? null
     const ready = await configured()
@@ -224,6 +234,8 @@ export function createServiceMonitor(services) {
       source: ready ? (seen?.source ?? null) : null,
       target: target ?? null,
       days: left,
+      // Ngắt mạch: đang tạm ngừng gọi bao lâu nữa, đã thử lại và chặn bao nhiêu lượt.
+      guard: (ready && guard?.()) || null,
     }
   }
   async function check(key) {

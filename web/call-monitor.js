@@ -22,7 +22,14 @@ export function createCallMonitor({
     sending = false
   // Tín hiệu chờ máy chủ xác nhận, gửi lại theo đúng thứ tự cho tới khi được nhận.
   const queue = []
-  let state = { speaking: false, busy: false, voice: false, handsFree: false, mic: 'unused' }
+  let state = {
+    speaking: false,
+    busy: false,
+    voice: false,
+    handsFree: false,
+    waiting: false,
+    mic: 'unused',
+  }
   const careful = () => urgent || sensitive
   const heardable = () => state.handsFree && ['on', 'unused'].includes(state.mic)
 
@@ -112,6 +119,8 @@ export function createCallMonitor({
   function waitMs() {
     // Không nghe được giọng thì chỉ biết qua thao tác chạm, nên chờ lâu hơn.
     const scale = heardable() ? 1000 : 2000
+    // Người bệnh vừa xin chờ để nhớ hoặc đi lấy thuốc: im lặng lúc này là đang nghĩ.
+    if (state.waiting && !stage && !careful()) return limits().silenceAskSec * 3000
     if (stage) return limits().silenceConfirmSec * scale
     if (careful()) return limits().silenceUrgentSec * scale
     return heardable() ? limits().silenceAskSec * 1000 : limits().tapAskSec * 1000

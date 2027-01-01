@@ -2,6 +2,7 @@
 // Luôn che danh tính G3 trước khi gửi câu thoại ra ngoài và giữ nguyên lớp rào an toàn S2/A2.
 import { fault, bytes, refusal, REFUSED } from '../voice.js'
 import { redact } from '../safety.js'
+import { createGuard, deadline } from './guard.js'
 
 const DEFAULT_URL = 'https://assistant-stream.vnpt.vn/v1/conversation'
 
@@ -54,12 +55,14 @@ export function createVnptSmartBot(env = {}, request = fetch) {
   const defaultBotId = env.VNPT_SMARTBOT_BOT_ID?.trim() || ''
   const endpoint = env.VNPT_SMARTBOT_URL?.trim() || DEFAULT_URL
 
+  const guard = createGuard('smartbot')
   async function converse({
     text,
     senderId = crypto.randomUUID(),
     botId,
     person,
     timeoutMs = 10000,
+    force = false,
   }) {
     if (!configured) throw fault(503, 'Chưa cấu hình đầy đủ 3 khóa VNPT SmartBot trong .env.')
     const activeBotId = (typeof botId === 'string' ? botId.trim() : '') || defaultBotId
@@ -73,10 +76,23 @@ export function createVnptSmartBot(env = {}, request = fetch) {
     // Luôn chạy G3 che họ tên, địa chỉ, SĐT trước khi gửi lên SmartBot
     const scrubbed = redact(cleanText, person || { name: '', med: '' })
     const t0 = Date.now()
+    // Cả hai lần thử chung một hạn chờ, nên thử lại không làm lượt nói dài thêm.
+    const signal = deadline(timeoutMs)
+    const parsed = await guard.call(() => ask(scrubbed, senderId, activeBotId, signal), { force })
+    return {
+      ok: true,
+      mode: 'vnpt_smartbot_live',
+      ms: Date.now() - t0,
+      redactedText: scrubbed,
+      reply: parsed.reply || 'Chỉ nhận được nhãn ý định.',
+      intent: parsed.intent,
+    }
+  }
+  async function ask(scrubbed, senderId, activeBotId, signal) {
     const response = await request(endpoint, {
       method: 'POST',
       redirect: 'error',
-      signal: AbortSignal.timeout(timeoutMs),
+      signal,
       headers: {
         'Content-Type': 'application/json',
         Accept: 'text/event-stream',
@@ -111,15 +127,7 @@ export function createVnptSmartBot(env = {}, request = fetch) {
     const body = await bytes(response, 512 * 1024).catch(() => {
       throw fault(502, 'Phản hồi SmartBot bị gián đoạn hoặc vượt giới hạn.')
     })
-    const parsed = parseSmartBotBody(body.toString())
-    return {
-      ok: true,
-      mode: 'vnpt_smartbot_live',
-      ms: Date.now() - t0,
-      redactedText: scrubbed,
-      reply: parsed.reply || 'Chỉ nhận được nhãn ý định.',
-      intent: parsed.intent,
-    }
+    return parseSmartBotBody(body.toString())
   }
 
   return {
@@ -127,5 +135,6 @@ export function createVnptSmartBot(env = {}, request = fetch) {
     hasBotId: Boolean(defaultBotId),
     endpoint,
     converse,
+    guard: guard.info,
   }
 }

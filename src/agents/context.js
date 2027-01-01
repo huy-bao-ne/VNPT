@@ -1,15 +1,16 @@
 import { defineAgent } from './agent.js'
 
-// A1: hồ sơ tối thiểu của phiên và những điều cần hỏi tiếp từ các lần gọi trước.
+// A1: hồ sơ tối thiểu của phiên, trí nhớ dùng chung (src/clinical/board.js) và điều cần hỏi tiếp.
 export const context = defineAgent({
   key: 'context',
   code: 'A1',
-  name: 'Context',
-  version: '1.0.0',
-  task: 'Nạp hồ sơ tối thiểu của phiên và chọn câu hỏi tiếp theo từ trí nhớ về người bệnh.',
+  name: 'Memory',
+  version: '2.0.0',
+  task: 'Giữ trí nhớ dùng chung cho mọi Agent và chọn câu hỏi tiếp theo từ các lần gọi trước.',
   input: ['Cuộc gọi đang mở', 'Trí nhớ các lần gọi trước', 'Phác đồ'],
-  output: ['Ngữ cảnh cho các Agent sau', 'Câu hỏi cần hỏi tiếp'],
+  output: ['Trí nhớ chung chín mục', 'Câu hỏi cần hỏi tiếp'],
   tools: ['Trí nhớ người bệnh'],
+  when: 'Mở phiên và sau mỗi lượt không khẩn',
   timeoutMs: 1000,
   fallback: 'Hỏi theo câu hỏi chung, không dùng trí nhớ',
   access: {
@@ -32,4 +33,15 @@ export const followed = (next) =>
     : next
       ? tell('Hỏi câu tiếp theo trong danh sách')
       : tell('Giữ câu trả lời của bộ luật')
-export const learned = () => tell('Đã cập nhật trí nhớ cuộc gọi')
+// Chỉ nêu số mục, không nêu nội dung.
+export const learned = (size) =>
+  tell(
+    'Đã cập nhật trí nhớ chung',
+    size
+      ? [
+          `${size.current} triệu chứng đang theo dõi`,
+          `${size.unconfirmed} điều chưa xác nhận`,
+          `${size.pending} việc đang chờ`,
+        ]
+      : [],
+  )

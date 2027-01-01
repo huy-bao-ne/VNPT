@@ -3,13 +3,14 @@
 import { percentiles } from './metrics.js'
 
 // Mục tiêu của bản thử nghiệm, tính theo P95. Chưa phải tiêu chuẩn an toàn lâm sàng.
-export const TARGETS = { stt: 800, rag: 150, ai: 1000, tts: 800, total: 3000, cut: 300 }
+export const TARGETS = { stt: 800, bot: 350, rag: 150, ai: 1000, tts: 800, total: 3000, cut: 300 }
 export const MEDIAN_TARGETS = { total: 1500 }
-export const FIELDS = ['pause', 'stt', 'ai', 'rag', 'db', 'tts', 'total', 'cut']
+export const FIELDS = ['pause', 'stt', 'bot', 'ai', 'rag', 'db', 'tts', 'total', 'cut']
 const STAGES = {
   pause: 'Chờ chắc chắn người bệnh đã nói xong',
   stt: 'Nhận diện giọng nói',
-  ai: 'AI xử lý hội thoại',
+  bot: 'Chờ VNPT SmartBot',
+  ai: 'Máy chủ hiểu ý và quyết định',
   rag: 'Tra cứu RAG',
   db: 'Lưu và phân loại nguy cơ',
   tts: 'Tạo giọng đọc câu đầu',

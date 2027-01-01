@@ -41,7 +41,7 @@ export function scheduleReader(db, all, revision) {
       `SELECT p.id,p.name,p.pseudoId,p.condition,p.protocol,p.mode,p.followTier,
       p.dispensed,p.elapsedDays,p.med,p.daily,p.days,
       (SELECT max(id) FROM calls WHERE person=p.id AND phase IN ${activePhases}) AS ongoing
-      FROM people p ${ids ? 'WHERE p.id IN (' + slots(ids) + ')' : ''} ORDER BY p.id`,
+      FROM people p WHERE p.mode!='erased' ${ids ? 'AND p.id IN (' + slots(ids) + ')' : ''} ORDER BY p.id`,
       ...args,
     )
     const latest = all(

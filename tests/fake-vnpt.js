@@ -79,7 +79,10 @@ globalThis.fetch = async (url, options = {}) => {
         ),
       ),
     )
-  console.log('FAKE ' + JSON.stringify({ url: target, body: String(options.body || '') }))
+  // Ghi thẳng ra luồng, vì console của máy chủ đã che nội dung.
+  process.stdout.write(
+    'FAKE ' + JSON.stringify({ url: target, body: String(options.body || '') }) + '\n',
+  )
   if (phrases.length) {
     if (target.includes('stt-service')) {
       await later(120)

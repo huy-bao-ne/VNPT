@@ -4,8 +4,10 @@ import { postgres } from './postgres.js'
 import { connect, createStore, tick } from './store.js'
 import { createViews } from './views.js'
 import { analyzeReadings, estimateMedication } from './cusum.js'
+import { guardConsole } from './security/log.js'
 import { buildSummary, verifySummary } from './summary.js'
 
+guardConsole()
 const { path, writer, url } = workerData
 const pg = url ? postgres(url, writer) : null
 const store = writer ? createStore(path, true, Date.now, pg) : null

@@ -6,6 +6,12 @@ import { tracedAi } from '../observability/services.js'
 import { AGENTS } from './registry.js'
 import { stamp } from './agent.js'
 
+// Lượt này chờ VNPT SmartBot bao lâu, để không tính lẫn vào thời gian xử lý của máy chủ.
+const waited = (trace) => {
+  const rows = trace.filter((t) => t.key === 'smartbot')
+  return rows.length ? rows.reduce((sum, t) => sum + t.ms, 0) : null
+}
+
 export function createOrchestrator({ ai, jobs, vnpt, model, chatModel, note, agents = AGENTS }) {
   const { conversation, consistency, safety } = Object.fromEntries(agents.map((a) => [a.key, a]))
 
@@ -31,7 +37,7 @@ export function createOrchestrator({ ai, jobs, vnpt, model, chatModel, note, age
           flow.ask(conversation, input, { model: chatModel, ...tracedAi(vnpt, trace), trace }),
         ]),
       )
-      return { signal, decision }
+      return { signal, decision, botMs: waited(trace) }
     } catch (e) {
       // Hết chỗ hoặc hàng đợi dừng thì bộ hiểu ý trên máy chủ trả lời thay.
       trace.push({ key: 'queue', ms: 0, code: 'error', detail: e.message })
@@ -50,7 +56,7 @@ export function createOrchestrator({ ai, jobs, vnpt, model, chatModel, note, age
     flow.add(conversation, from, decision, { deps: { trace } })
     const safe = safety.accept(signal)
     if (safe) flow.add(safety, from, safe)
-    return { signal: safe, decision }
+    return { signal: safe, decision, botMs: waited(trace) }
   }
   return { decide }
 }

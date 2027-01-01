@@ -1,4 +1,6 @@
-// Danh bạ 10 Agent theo thứ tự mã, dùng cho bộ điều phối và trang giám sát.
+// Danh bạ Agent theo thứ tự mã: A0 điều phối, mười vai trò chính và hai Agent hỗ trợ (A5, A9).
+import { orchestrator } from './resolver.js'
+import { emergency } from './emergency.js'
 import { context } from './context.js'
 import { conversation } from './conversation.js'
 import { safety } from './safety.js'
@@ -11,6 +13,7 @@ import { monitoring } from './monitoring.js'
 import { followup } from './followup.js'
 
 export const AGENTS = [
+  orchestrator,
   context,
   conversation,
   safety,
@@ -21,7 +24,12 @@ export const AGENTS = [
   risk,
   monitoring,
   followup,
+  emergency,
 ]
 // Phần khai báo cho trang giám sát, không có hàm.
+export const SUPPORT = ['consistency', 'monitoring']
 export const describeAgents = () =>
-  AGENTS.map(({ run, recover, accept, report, ...declared }) => declared)
+  AGENTS.map(({ run, recover, accept, report, ...declared }) => ({
+    ...declared,
+    support: SUPPORT.includes(declared.key),
+  }))

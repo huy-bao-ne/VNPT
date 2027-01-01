@@ -7207,6 +7207,41 @@ details.briefing .brief-reasons {
 .agent-mode.fallback {
   color: #945a00;
 }
+.agent-why,
+.board dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+  margin: 0 0 16px;
+}
+.agent-why > div,
+.board dl > div {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.agent-why .bad,
+.board .bad {
+  border-color: #d92626;
+}
+.agent-why .warn,
+.board .warn {
+  border-color: #ea6c0a;
+}
+.agent-why dt,
+.board dt {
+  font-size: 13px;
+  color: var(--muted);
+}
+.agent-why dd,
+.board dd {
+  margin: 4px 0 0;
+}
+.agent-why ul,
+.board ul {
+  margin: 0;
+  padding-left: 18px;
+}
 .agent-runs {
   display: flex;
   flex-wrap: wrap;
@@ -7385,4 +7420,50 @@ details.briefing .brief-reasons {
   margin: 2px 0 0;
   color: #4a5a70;
   font-size: 13.5px;
+}
+
+/* Điều dưỡng: ẩn những việc chỉ bác sĩ được làm. Máy chủ vẫn chặn theo quyền, đây chỉ là giao diện. */
+body[data-level='nurse']
+  :is(
+    [data-doctor],
+    [data-do='manual'],
+    [data-do='erase'],
+    [data-do='ai-agree'],
+    [data-do='ai-adjust'],
+    [data-do='playclip'],
+    [data-do='draft-measure'],
+    [data-do='report-edit'],
+    [data-do='report-restore'],
+    [data-do='report-drop'],
+    [data-do='report-confirm'],
+    [data-do='memory-edit'],
+    [data-do='memory-add'],
+    [data-do='memory-address'],
+    [data-do='memory-remove']
+  ) {
+  display: none;
+}
+.erase-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  margin-top: 16px;
+}
+.erase-card small {
+  display: block;
+  margin-top: 4px;
+}
+.retention {
+  margin-top: 16px;
+}
+.retention .hint {
+  padding: 0 20px 16px;
+}
+@media (max-width: 720px) {
+  .erase-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

@@ -232,9 +232,14 @@ export function callMonitor(db) {
   // nên phải tới bác sĩ, không được mất theo cuộc gọi.
   function unconfirmed(call, now) {
     const last = call.turns.at(-1)
-    if (call.phase !== 'ask' || !(last.check || last.choice)) return null
     const recent = call.turns.slice(-2 * (last.again || 1))
-    if (!recent.some((t) => t.decision?.source === 'vnpt_smartbot')) return null
+    // Luật nghe thấy điều đáng lo nhưng chưa rõ, đang hỏi lại mà cuộc gọi dừng thì cũng phải báo.
+    const doubting = call.phase === 'clarify' && !caseOf(call.id)
+    const guessed =
+      call.phase === 'ask' &&
+      (last.check || last.choice) &&
+      recent.some((t) => t.decision?.source === 'vnpt_smartbot')
+    if (!doubting && !guessed) return null
     const { id } = cases.report({
       person: call.person,
       callId: call.id,

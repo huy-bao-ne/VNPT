@@ -4,10 +4,10 @@ import { formatMs } from './services.js'
 
 const LANES = [
   ['Kiểm tra khẩn', ['safety']],
-  ['Chuẩn bị', ['context']],
-  ['Hiểu lời đáp', ['conversation', 'consistency']],
-  ['Bộ luật quyết định', ['medication', 'knowledge', 'risk']],
-  ['Hành động và ghi nhận', ['followup', 'monitoring', 'summary']],
+  ['Hiểu người bệnh', ['context', 'conversation', 'consistency']],
+  ['Chuyên môn', ['medication', 'knowledge', 'risk']],
+  ['Quyết định', ['orchestrator']],
+  ['Hành động', ['emergency', 'followup', 'summary', 'monitoring']],
 ]
 const SHADOW = { phobert: 'PhoBERT', xlmr: 'XLM-R' }
 const SHADOW_IDLE = {
@@ -122,7 +122,7 @@ export function renderAgentsPage(data, helpers) {
             : `<p class="agent-empty">${icon('PhoneCall', 18)} Chưa có phiên nào. Gọi thử ở <a href="/patient" target="_blank" rel="noopener">màn hình người bệnh</a>, sơ đồ sẽ sáng theo từng bước.</p>`
         }
         <div id="agent-map"></div>
-        <p class="hint">${icon('CircleHelp', 15)} Đèn được làm chậm để kịp nhìn, số mili giây là thời gian thật. Gặp dấu hiệu khẩn, A3 chuyển thẳng sang mở ca, không chờ A2, A5 hay dịch vụ ngoài.</p>
+        <p class="hint">${icon('CircleHelp', 15)} Đèn được làm chậm để kịp nhìn, số mili giây là thời gian thật. Gặp dấu hiệu khẩn, A3 chuyển thẳng tới A0 và A11 mở ca, không chờ A2, A5 hay dịch vụ ngoài.</p>
       </div></section>
     <section class="card" aria-label="Trạng thái Agent">
       <div class="panel-title"><h2>Trạng thái từng Agent</h2><small id="agent-scope"></small></div>
@@ -253,10 +253,36 @@ function rowsHtml({ agents, shadow }, nodes, { esc }) {
   )
 }
 
+// Vì sao lượt này đi theo hướng đó: ai báo động, A0 chọn gì, theo quy tắc nào và đã gỡ bất đồng nào.
+function whyHtml(agents, run, esc) {
+  const verdict = run.steps.find((s) => s.key === 'orchestrator')
+  if (!verdict) return ''
+  const fact = (name, value, tone = '') =>
+    `<div${tone && ` class="${tone}"`}><dt>${name}</dt><dd>${value}</dd></div>`
+  const named = (mode) => [...new Set(run.steps.filter((s) => s.mode === mode).map((s) => (mode === 'api' ? s.tool : titleOf(agents, s.key))))] // prettier-ignore
+  const spare = named('fallback')
+  return `<dl class="agent-why">
+    ${fact('Mã vết và mã phiên', `<code>${esc(run.id.slice(0, 8))}</code> thuộc phiên <code>${esc(run.session.slice(0, 8))}</code>`)}
+    ${fact('Bắt đầu và kết thúc', `${clock(run.at)} đến ${clock(run.at + run.ms)}, ${formatMs(run.ms)}`)}
+    ${fact('Dịch vụ VNPT để hiểu ý', esc(named('api').join(', ')) || 'Không gọi, bộ luật đủ để trả lời')}
+    ${fact('Lỗi và dự phòng', spare.length ? esc(spare.join(', ')) + ' dùng phương án dự phòng' : 'Không có', spare.length ? 'warn' : '')}
+    ${fact('Đầu vào đã che', esc((run.input || ['Chưa ghi']).join(', ')))}
+    ${fact('Agent phát hiện cảnh báo', run.alarm ? esc(titleOf(agents, run.alarm)) : 'Không có', run.alarm ? 'bad' : '')}
+    ${fact('A0 quyết định', `<b>${esc(verdict.decision)}</b>, theo đề xuất của ${esc(titleOf(agents, verdict.by) || 'bộ luật')}`, verdict.status === 'alert' ? 'bad' : '')}
+    ${fact('Quy tắc và bằng chứng', `<ul>${verdict.basis.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`)}
+    ${fact('Bất đồng đã xử lý', verdict.conflicts ? `<ul>${verdict.conflicts.map((c) => `<li>${esc(c)}</li>`).join('')}</ul>` : 'Không có', verdict.conflicts ? 'warn' : '')}
+  </dl>`
+}
+const clock = (ms) =>
+  new Date(ms).toLocaleTimeString('vi-VN', { hour12: false }) +
+  ',' +
+  String(Math.round(ms) % 1000).padStart(3, '0')
 const titleOf = (agents, key) => {
   const a = agents.find((x) => x.key === key)
   return a ? `${a.code} ${a.name}` : SHADOW[key]
 }
+const whenOf = (agents, key) =>
+  agents.find((x) => x.key === key)?.when || 'Đối chiếu sau khi đã trả lời'
 function timeHtml({ agents, runs }, run, { esc, btn }) {
   const steps = bySteps(run)
   const before = steps.filter((s) => s.from < run.ms)
@@ -265,8 +291,8 @@ function timeHtml({ agents, runs }, run, { esc, btn }) {
   const at = (ms) => ((ms / scale) * 100).toFixed(2) + '%'
   const tone = (s) => ({ alert: 'bad', error: 'bad', fallback: 'warn' })[s.status] || ''
   const row = (s, bar) =>
-    `<tr><th scope="row">${esc(titleOf(agents, s.key))}</th><td class="agent-bar">${bar ? `<div aria-hidden="true"><i class="${tone(s)}" style="left:${at(s.from)};width:max(3px,${at(s.ms)})"></i></div>` : '<small>Sau khi đã trả lời</small>'}</td><td data-label="Bắt đầu">${bar ? formatMs(s.from) : '—'}</td><td data-label="Thời gian chạy"><b>${formatMs(s.ms)}</b></td><td data-label="Quyết định">${esc(s.decision)}<small>${esc([MODE[s.mode], ...s.basis].join(' · '))}</small></td></tr>`
-  return `<div class="agent-runs" role="group" aria-label="Chọn lượt">${runs
+    `<tr><th scope="row">${esc(titleOf(agents, s.key))}</th><td class="agent-bar">${bar ? `<div aria-hidden="true"><i class="${tone(s)}" style="left:${at(s.from)};width:max(3px,${at(s.ms)})"></i></div>` : '<small>Sau khi đã trả lời</small>'}</td><td data-label="Bắt đầu">${bar ? formatMs(s.from) : '—'}</td><td data-label="Thời gian chạy"><b>${formatMs(s.ms)}</b></td><td data-label="Quyết định">${esc(s.decision)}<small>${esc([MODE[s.mode], ...s.basis].join(' · '))}</small><small>Chạy vì: ${esc(whenOf(agents, s.key))}</small></td></tr>`
+  return `${whyHtml(agents, run, esc)}<div class="agent-runs" role="group" aria-label="Chọn lượt">${runs
     .map((r) =>
       btn('agent-run', nameOfRun(r), '', 'subtab' + (r.id === run.id ? ' active' : ''), r.id),
     )
@@ -301,7 +327,7 @@ function registryCard({ agents }, { esc }) {
       ) => `<details id="agent-${a.key}"><summary><b>${a.code} ${esc(a.name)}</b><span>${esc(a.task)}</span><small>${
         a.stats.count ? `P95 ${formatMs(a.stats.p95)}` : 'Chưa chạy'
       }</small></summary><dl>
-      ${fact('Phiên bản', esc(a.version))}${fact('Dịch vụ hoặc mô hình', list(a.tools))}
+      ${fact('Khi nào chạy', esc(a.when))}${fact('Phiên bản', esc(a.version))}${fact('Dịch vụ hoặc mô hình', list(a.tools))}
       ${fact('Dữ liệu vào', list(a.input))}${fact('Dữ liệu ra', list(a.output))}
       ${fact('Được đọc', list(a.access.read))}${fact('Được ghi', list(a.access.write))}
       ${fact('Gửi ra ngoài', esc(a.access.sends))}${fact('Thời gian tối đa', formatMs(a.timeoutMs) + (a.cutoff ? ', quá thì dừng chờ và dùng dự phòng' : ', quá thì ghi nhận để theo dõi'))}

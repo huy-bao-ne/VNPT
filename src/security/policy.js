@@ -1,5 +1,8 @@
-// Bảng phân quyền API theo ba luồng: bác sĩ (hồ sơ và ca), quản trị viên (vận hành), người bệnh (cuộc gọi).
+// Bảng phân quyền API: bác sĩ (hồ sơ, ca và kiểm định), điều dưỡng (xem hồ sơ, hỗ trợ ca), quản trị
+// viên (vận hành), người bệnh (cuộc gọi).
 // Mỗi dòng ghi phương thức, đường dẫn và các quyền được chấp nhận, chỉ cần có một trong số đó.
+// Xem hồ sơ: bác sĩ và điều dưỡng.
+const READ = ['records:clinical', 'records:read']
 const CALL = ['cases:write', 'patient:call']
 const RULES = [
   ['POST', /^\/api\/knowledge$/, CALL],
@@ -18,20 +21,25 @@ const RULES = [
   ['GET', /^\/api\/(state|revision)$/, ['cases:read', 'system:read', 'patient:call']],
   ['GET', /^\/api\/(alerts|stream)$/, ['cases:read']],
   ['GET', /^\/api\/schedule$/, ['schedule:manage']],
-  ['GET', /^\/api\/people\/\d+$/, ['records:clinical']],
+  ['GET', /^\/api\/people\/\d+$/, READ],
+  ['GET', /^\/api\/people\/\d+\/memory$/, READ],
   ['POST', /^\/api\/people$/, ['cases:write']],
+  ['POST', /^\/api\/people\/\d+\/erase$/, ['clinical:review']],
   ['POST', /^\/api\/people\/\d+\/memory$/, ['records:clinical']],
-  // Báo cáo cá nhân và danh sách ưu tiên có tên người bệnh, chỉ bác sĩ được xem và kiểm định.
-  ['GET', /^\/api\/(briefing|people\/\d+\/reports\/\d+)$/, ['records:clinical']],
+  // Báo cáo cá nhân và danh sách ưu tiên có tên người bệnh. Chỉ bác sĩ được kiểm định.
+  ['GET', /^\/api\/(briefing|people\/\d+\/reports\/\d+)$/, READ],
   ['POST', /^\/api\/people\/\d+\/report$/, ['records:clinical']],
   ['POST', /^\/api\/people\/\d+\/report\/review$/, ['clinical:review']],
-  ['GET', /^\/api\/calls\/\d+$/, ['records:clinical', 'patient:call']],
+  ['GET', /^\/api\/calls\/\d+$/, [...READ, 'patient:call']],
   ['GET', /^\/api\/cases\/\d+$/, ['cases:read', 'patient:call']],
   ['GET', /^\/api\/audio\/[^/]+$/, ['audio:decrypt']],
   ['POST', /^\/api\/audio\/[^/]+\/shred$/, ['system:manage']],
   ['*', /^\/api\/prescriptions\//, ['records:clinical']],
   ['POST', /^\/api\/(voice\/(stt|tts|filler)|telemetry\/voice)$/, CALL],
   ['POST', /^\/api\/calls(\/\d+\/(turn|end|no-answer|emergency-context|signal|hold))?$/, CALL],
+  ['POST', /^\/api\/cases\/\d+\/(take|ack|note|dispatch-115)$/, ['cases:write']],
+  ['POST', /^\/api\/risk-tasks\/\d+$/, ['cases:write']],
+  ['POST', /^\/api\/cases\/\d+\/close$/, ['clinical:review']],
   ['POST', /^\/api\/cases\/\d+\/ai-review$/, ['clinical:review']],
   ['POST', /^\/api\/vnpt\/(smartvoice|smartbot)\/test$/, ['system:manage', 'patient:call']],
   ['POST', /^\/api\/vnpt\/(ekyc\/verify|his\/pull)$/, ['system:manage']],
@@ -46,5 +54,5 @@ const RULES = [
 // Đường dẫn chưa khai báo chỉ dành cho bác sĩ, nên quên thêm dòng mới không mở quyền cho vai khác.
 export function requiredScopes(method, url) {
   const rule = RULES.find(([m, path]) => (m === '*' || m === method) && path.test(url))
-  return rule ? rule[2] : ['cases:write']
+  return rule ? rule[2] : ['clinical:review']
 }

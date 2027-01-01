@@ -1,12 +1,19 @@
 // Cho giọng máy VNPT đọc câu gốc rồi để VNPT Speech to Text nghe lại, lấy lỗi nghe thật làm câu huấn luyện.
-//   node --env-file=.env datasets/hear-smartbot-train.js
+//   node --env-file=.env datasets/hear-smartbot-train.js [--context]
 // Câu đã nghe được giữ lại. Bị giới hạn lượt gọi thì chạy lại để nghe tiếp. Chỉ có câu tự viết.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { smartVoice } from '../src/voice.js'
 import { roomify } from './score-voice.js'
-import { CORES } from './smartbot-train-cores.js'
+import { CORES as WIDE } from './smartbot-train-cores.js'
+import { CORES as CONTEXT } from './smartbot-context-cores.js'
 
-const file = new URL('./smartbot-train-heard.json', import.meta.url)
+// --context: câu của giai đoạn 16.5.
+const context = process.argv.includes('--context')
+const CORES = context ? CONTEXT : WIDE
+const file = new URL(
+  context ? './smartbot-context-heard.json' : './smartbot-train-heard.json',
+  import.meta.url,
+)
 const heard = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')).heard : {}
 const voice = smartVoice(process.env)
 const jobs = Object.values(CORES)

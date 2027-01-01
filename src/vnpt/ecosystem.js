@@ -7,6 +7,7 @@
 // 6. VNPT vnCallbot (Tùy chọn giao quay số và chiến dịch gọi nhắc S1)
 // 7. VNPT Cloud Tier III & Object Storage S3 (Hạ tầng GPU + kho ghi âm D3 chủ quyền tại Việt Nam)
 
+import { createGuard } from './guard.js'
 import { bytes, fault, refusal, REFUSED } from '../voice.js'
 import { normalize } from '../dialogue.js'
 import { createVnptEkyc } from './ekyc.js'
@@ -192,7 +193,8 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     return json.object.hash
   }
 
-  async function readSample(buffer) {
+  const readSample = (buffer, options) => readerGuard.call(() => readOnce(buffer), options)
+  async function readOnce(buffer) {
     try {
       const hash = await uploadSample(buffer)
       const session = crypto.randomUUID().replaceAll('-', '').slice(0, 12).match(/../g).join('-')
@@ -242,8 +244,13 @@ export function createVnptEcosystem(env = {}, request = fetch) {
   // VNPT GenAI adapter cho phân loại ý định A2 hoặc kiểm tra ngữ cảnh A3 theo JSON Schema.
   // askGenAi báo rõ lý do lỗi để theo dõi dịch vụ, invokeGenAi trả null để nơi gọi dùng phương án dự phòng.
   const invokeGenAi = (args) => askGenAi(args).catch(() => null)
-  async function askGenAi({ messages, schemaName, schema, maxTokens = 64, timeout = 1800 }) {
+  const genAiGuard = createGuard('genai')
+  const readerGuard = createGuard('smartreader')
+  async function askGenAi(args) {
     if (!config.genAi) throw fault(503, 'Chưa cấu hình VNPT GenAI.')
+    return genAiGuard.call(() => askOnce(args), { force: args.force })
+  }
+  async function askOnce({ messages, schemaName, schema, maxTokens = 64, timeout = 1800 }) {
     const response = await request(env.VNPT_GENAI_URL.trim(), {
       method: 'POST',
       redirect: 'error',
@@ -483,6 +490,11 @@ export function createVnptEcosystem(env = {}, request = fetch) {
     config,
     ekyc: ekycClient,
     smartBot: smartBotClient,
+    guards: () => ({
+      smartbot: smartBotClient.guard(),
+      genai: genAiGuard.info(),
+      smartreader: readerGuard.info(),
+    }),
     invokeGenAi,
     askGenAi,
     scanPrescription,

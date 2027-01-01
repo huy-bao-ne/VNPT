@@ -56,6 +56,33 @@ export function compare(said, heard) {
   return { kept: best[0][0], total: a.length, changes }
 }
 
+// Số chữ phải thay, thêm hoặc bỏ để biến câu này thành câu kia.
+export function edits(a, b) {
+  let line = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(line[j] + 1, next[j - 1] + 1, line[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)) // prettier-ignore
+    line = next
+  }
+  return line[b.length]
+}
+// WER: tỷ lệ chữ nghe sai. CER: tỷ lệ ký tự nghe sai, không tính dấu câu và khoảng trắng.
+// rows: [{ text, heard }]. Cộng dồn cả bộ rồi mới chia, để câu một chữ không lấn át câu dài.
+export function hearing(rows) {
+  const list = rows.filter((r) => r.text && typeof r.heard === 'string')
+  const sum = { count: list.length, words: 0, wordErrors: 0, chars: 0, charErrors: 0 }
+  for (const { text, heard } of list) {
+    const [a, b] = [words(text), words(heard)]
+    sum.words += a.length
+    sum.wordErrors += edits(a, b)
+    const [x, y] = [[...a.join('')], [...b.join('')]]
+    sum.chars += x.length
+    sum.charErrors += edits(x, y)
+  }
+  return { ...sum, wer: sum.words ? sum.wordErrors / sum.words : null, cer: sum.chars ? sum.charErrors / sum.chars : null } // prettier-ignore
+}
+
 // row: câu trong bộ kiểm thử. heard: chữ máy nghe được, bỏ trống khi chỉ chấm trên chữ.
 // dialogue: false khi trợ lý đáp sai dù đã hiểu đúng ý, không có nghĩa là không chấm phần này.
 export function grade(row, heard, dialogue) {
@@ -136,6 +163,7 @@ export function summarize(cases) {
             right,
           ),
           ...alarms(list),
+          hearing: hearing(list),
         },
       ]),
     )
@@ -146,11 +174,13 @@ export function summarize(cases) {
     flipped: cases.filter((c) => c.flipped).length,
     wrongWho: cases.filter((c) => c.wrongWho).length,
     ...alarms(cases),
+    hearing: hearing(cases),
     region: part('region'),
     ageGroup: part('ageGroup'),
     device: part('device'),
     noise: part('noise'),
     distance: part('distance'),
+    manner: part('manner'),
     causes: Object.fromEntries(
       Object.keys(CAUSES).map((k) => [k, cases.filter((c) => c.cause === k).length]),
     ),

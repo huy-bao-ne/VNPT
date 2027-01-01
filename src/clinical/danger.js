@@ -5,6 +5,7 @@ const SAME = [
   // “Chân tui hông cử động được”: “hông” là “không”, không phải chỗ đau.
   [/(?<!\p{L})hông(?= (?:cử động|nhấc|giơ|thở|nói|nhìn|thấy|nhúc nhích|nổi|được|dậy))/gu, 'không'],
   [/(?<!\p{L})(?:mửa|ói|ọc)(?!\p{L})/gu, 'nôn'],
+  [/(?<!\p{L})giựt(?!\p{L})/gu, 'giật'],
   [/(?<!\p{L})mồm(?!\p{L})/gu, 'miệng'],
   [/(?<!\p{L})vô(?!\p{L})/gu, 'vào'],
   [/(?<!\p{L})(?:té|ngã|trượt chân)(?!\p{L})/gu, 'ngã'],
@@ -34,7 +35,7 @@ const PAIRS = [
   [
     'dau nguc',
     'ngực|xương ức',
-    'đau|tức|thắt|quặn|nhói|bóp|nghẹt|nghẹn|nặng|nằng nặng|đè|siết|ép|buốt|thốn|như (?:đá|ai|bị|có|lửa)',
+    'đau|tức|thắt|quặn|nhói|bóp|nghẹt|nghẹn|nặng|nằng nặng|đè|siết|ép|buốt|thốn|bó (?:\\S+ )?(?:lại|chặt|nghẹt)|ran lên|nóng rát|như (?:đá|ai|bị|có|lửa)',
     24,
   ],
   [
@@ -46,7 +47,7 @@ const PAIRS = [
   [
     'noi kho',
     'nói|lưỡi|giọng',
-    'ngọng|đớ|líu|ríu|cứng|méo|ú ớ|lắp bắp|cà lăm|không (?:\\S+ ){0,2}(?:tiếng|lời|chữ|câu)|không (?:nổi|được)(?= *(?:$|[,.!]|nữa|con|cháu|rồi))',
+    'ngọng|đớ|líu|ríu|cứng(?! (?:đầu|cổ|rắn|cáp))|méo|ú ớ|lắp bắp|cà lăm|không (?:\\S+ ){0,2}(?:tiếng|lời|chữ|câu)|không (?:nổi|được)(?= *(?:$|[,.!]|nữa|con|cháu|rồi))',
     24,
   ],
   [
@@ -82,7 +83,7 @@ const PAIRS = [
   [
     'bat tinh',
     'nằm (?:im|đơ)|bất động|lịm|mê man|mềm (?:oặt|nhũn)',
-    'không|gọi|kêu|luôn|rồi|đi',
+    'không|gọi|kêu|luôn|rồi|đi|(?:mắt )?(?:lờ đờ|đờ)',
     16,
   ],
   [
@@ -96,11 +97,18 @@ const PAIRS = [
   [
     'chay mau',
     'máu',
-    'không (?:\\S+ )?(?:cầm|ngừng|ngưng|dứt|đông|ngớt)|hoài|mãi|xối|phun|tuôn|thành vũng|ướt (?:hết|đẫm|áo|sũng)|quá trời|đầm đìa|lênh láng|tùm lum|nhiều|(?:bịt|băng|ép) không',
+    'không (?:\\S+ )?(?:cầm|ngừng|ngưng|dứt|đông|ngớt)|cầm(?: \\S+)? không (?:được|nổi|lại)|hoài|mãi|xối|phun|tuôn|thành vũng|ướt (?:hết|đẫm|áo|sũng)|quá trời|đầm đìa|lênh láng|tùm lum|nhiều|cả (?:tiếng|giờ|buổi|ngày)|(?:bịt|băng|ép) không',
     20,
   ],
-  ['chay mau', 'nôn|ho|khạc|đi ngoài|đi cầu|đi tiêu|đi tiểu|tiểu|ỉa|phân', 'máu', 16],
-  ['chay mau', 'phân', 'đen|máu', 22],
+  [
+    'chay mau',
+    'nôn|ho|khạc|đi (?:ngoài|cầu|tiêu|tiểu|vệ sinh|nặng)|đại tiện|tiểu|ỉa|phân',
+    'máu',
+    16,
+  ],
+  // Máu cũ trong dạ dày có màu đen, lợn cợn như bã cà phê.
+  ['chay mau', 'nôn', 'bã cà phê|(?:nước|cục|thứ|dịch)(?: \\S+)? đen', 24],
+  ['chay mau', 'phân(?! (?:bón|vân|biệt|chia|nửa|công|phối|trâu|bò|lân|đạm))', 'đen|máu', 22],
   ['chay mau', 'vỡ đầu|rách đầu|đầu|trán|gáy', 'chảy máu|toàn máu|ra máu', 14],
   [
     'nga khong day',
@@ -117,10 +125,60 @@ const PAIRS = [
   [
     'uong qua lieu',
     '(?:lỡ|trót|nhầm|lộn)(?: \\S+){0,2} uống|uống (?:\\S+ )?(?:nhầm|lộn|lỡ|quá|dư|lố)|nuốt',
-    `${PACK}|${MANY}|quá liều|gấp (?:đôi|ba|mấy)`,
+    `${PACK}|${MANY}|quá liều|gấp (?:đôi|mấy|(?:hai|ba|bốn|năm|sáu|mười|\\d+)(?: lần)?)`,
     24,
   ],
   ['uong qua lieu', 'uống (?:\\S+ ){0,3}một (?:lúc|lần|lượt|hơi)', `${PACK}|chục viên`, 24],
+  // “Uống hết vỉ” có thể chỉ là hết thuốc, nên chỉ nhận “cả lọ”, “nguyên chai” đi với chữ thuốc.
+  [
+    'uong qua lieu',
+    'uống|nốc|nuốt|tu',
+    '(?:cả|nguyên|trọn) (?:vỉ|lọ|hộp|chai|hũ|bịch|nắm|vốc)(?: \\S+)? thuốc',
+    12,
+  ],
+  [
+    'uong qua lieu',
+    'uống|nốc|nuốt|tu',
+    'thuốc (?:trừ sâu|sâu|rầy|diệt \\S+|chuột|cỏ|tẩy)|dầu hỏa|dầu lửa|xăng|axit|nước tẩy|nước lau sàn|hóa chất',
+    16,
+  ],
+  [
+    'phan ve',
+    'cổ(?! (?:áo|tay|chân|phiếu|động|tích))|họng',
+    'bóp (?:lại|chặt|nghẹt)|nghẹn (?:lại|cứng)|sưng (?:vù|húp|phù|to)|thắt lại',
+    16,
+  ],
+  [
+    'phan ve',
+    'môi|lưỡi|mặt|mặt mày|mắt',
+    'sưng[^.;!?]{0,30}(?:sau khi|sau|từ lúc|vì|do)(?: \\S+){0,2} (?:tiêm|chích|thuốc|uống|ăn|ong)',
+    20,
+  ],
+  [
+    'phan ve',
+    '(?:tiêm|chích|uống thuốc|viên thuốc|ong đốt|ăn(?: \\S+){0,2})',
+    '(?:môi|lưỡi|mặt|mắt|mặt mày|họng)(?: \\S+){0,3} (?:sưng|phù)',
+    40,
+  ],
+  [
+    'dau bung du doi',
+    'bụng',
+    'cứng như|quằn quại|dữ dội|không chịu (?:được|nổi)|chịu không (?:được|nổi)',
+    24,
+  ],
+  ['yeu liet', 'xiêu vẹo|loạng choạng|lảo đảo|xiểng niểng', 'một bên|đột nhiên|ngã', 24],
+  [
+    'ha duong huyet',
+    'đường(?: huyết)?(?: \\S+){0,4} (?:tụt|thấp|hạ|một|hai|ba|[123])(?!\\d)',
+    'run|mắt hoa|hoa mắt|lả|vã mồ hôi|xỉu|lơ mơ',
+    40,
+  ],
+  [
+    'nguy kich',
+    'đưa|chở',
+    '(?:bệnh viện|nhà thương|viện)(?: \\S+)? (?:gấp|ngay|liền|lẹ|mau|đi)',
+    24,
+  ],
   [
     'tim',
     '(?<!đau |khám |mổ )tim',
@@ -153,15 +211,18 @@ const ALONE = [
   ],
   [
     'kho tho',
-    /(?<!\p{L})(?:ngộp(?! nước)|ngột hơi|ngột ngạt|(?:ngạt|nghẹt)(?: cả)? thở|(?:bị |đang )?(?:ngạt|nghẹt) (?:quá|lắm)|thiếu (?:không khí|hơi|ô ?xi)|đứt(?: cả)? hơi|hụt hơi,? (?:\S+ )?không|tím (?:tái|ngắt|rịm|đen|cả môi|môi)|(?:ngừng|ngưng|không(?: còn)?) thở(?! (?:khó|gấp|dốc|hổn))(?= *(?:$|[,.!]|nữa|rồi|con|cháu)))(?!\p{L})/gu,
+    /(?<!\p{L})(?:ngộp(?! nước)|ngột hơi|ngột ngạt|(?:ngạt|nghẹt)(?: cả)? thở|(?:bị |đang )?(?:ngạt|nghẹt) (?:quá|lắm)|thiếu (?:không khí|hơi|ô ?xi)|đứt(?: cả)? hơi|hụt hơi,? (?:\S+ )?(?:không|quá|lắm|nói|phải|nằm|ngồi)|(?:lấy|hít) không (?:\S+ )?hơi|không (?:lấy|hít) (?:được|nổi|ra|vào) (?:\S+ )?hơi|không có hơi|hơi thở (?:\S+ )?(?:ngắn|dồn)|tím (?:tái|ngắt|rịm|đen|cả môi|môi)|(?:ngừng|ngưng|không(?: còn)?) thở(?! (?:khó|gấp|dốc|hổn))(?= *(?:$|[,.!]|nữa|rồi|con|cháu)))(?!\p{L})/gu,
   ],
   ['bat tinh', /(?<!\p{L})không (?:còn |thấy )?(?:phản ứng|mở mắt(?! (?:to|ra)))(?!\p{L})/gu],
   ['bat tinh', /(?<!\p{L})(?:hôn mê|ngã quỵ|tối mắt|tối sầm|(?:sắp |muốn )lả|lả đi)(?!\p{L})/gu],
   [
     'co giat',
-    /(?<!\p{L})(?:co giật|lên cơn giật|làm kinh|động kinh|kinh phong|sùi bọt (?:mép|miệng)|trợn (?:trắng|ngược|mắt)|mắt trợn)(?!\p{L})/gu,
+    /(?<!\p{L})(?:co giật|lên cơn giật|làm kinh|động kinh|kinh phong|sùi bọt (?:mép|miệng)|miệng (?:\S+ )?sùi bọt|trợn (?:trắng|ngược|mắt)|mắt trợn)(?!\p{L})/gu,
   ],
   ['nga khong day', /(?<!\p{L})(?:(?:ngồi|đứng|gượng) dậy không (?:nổi|được)|không (?:ngồi|đứng|gượng) dậy (?:nổi|được))(?!\p{L})/gu], // prettier-ignore
+  ['dau nguc', /(?<!\p{L})(?:bị|như|cứ) (?:\S+ )?(?:ép|bóp|đè) (?:lên |vào )?tim(?!\p{L})/gu],
+  // Lời muốn tự hại luôn cần người thật nói chuyện ngay.
+  ['y dinh tu hai', /(?<!\p{L})(?:không (?:còn )?(?:muốn|thiết) sống|tự (?:tử|vẫn)|chết (?:quách|cho (?:xong|rồi|khỏe)))(?!\p{L})/gu], // prettier-ignore
   ['vo dau', /(?<!\p{L})vỡ đầu(?!\p{L})/gu],
   ['dot quy', /(?<!\p{L})đang(?: bị| lên cơn)? (?:đột quỵ|tai biến)(?!\p{L})/gu],
   [

@@ -1,14 +1,25 @@
-"""Xuất 1.200 câu huấn luyện SmartBot 16.4 thành tệp Excel theo mẫu import, mỗi nhóm một tệp."""
+"""Xuất câu huấn luyện SmartBot thành tệp Excel theo mẫu import, mỗi nhóm một tệp.
+
+python datasets/export-smartbot-train.py            1.200 câu giai đoạn 16.4
+python datasets/export-smartbot-train.py --context  1.000 câu giai đoạn 16.5
+"""
 from pathlib import Path
 import json
+import sys
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 
 root = Path(__file__).resolve().parent
-rows = json.loads((root / "smartbot-train.json").read_text(encoding="utf-8"))
-out = root / "smartbot-import"
+CONTEXT = "--context" in sys.argv
+source = "smartbot-context.json" if CONTEXT else "smartbot-train.json"
+rows = json.loads((root / source).read_text(encoding="utf-8"))
+out = root / ("smartbot-import-165" if CONTEXT else "smartbot-import")
 out.mkdir(exist_ok=True)
 FILES = {
+    "negation": "1-phu-dinh", "past": "2-qua-khu", "other": "3-nguoi-khac",
+    "hypothetical": "4-gia-dinh-tu-van", "everyday": "5-doi-thuong", "mixed": "6-nhieu-y-trai-nguoc",
+    "urgent": "7-khan-that", "multi": "8-da-ngu-canh", "stt": "9-loi-nghe", "cut": "10-ngat-quang",
+} if CONTEXT else {
     "urgent": "1-khan-cap", "worse": "2-tro-nang", "mild": "3-trieu-chung-nhe",
     "yesno": "4-phu-dinh-xac-nhan", "medicine": "5-thuoc", "trend": "6-dien-bien",
     "pause": "7-tam-dung-goi-lai", "vague": "8-mo-ho", "advice": "9-tu-van",

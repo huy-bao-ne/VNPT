@@ -4,6 +4,7 @@ import { fault } from '../voice.js'
 
 const ACTORS = {
   doctor: 'Bác sĩ trực',
+  nurse: 'Điều dưỡng trực',
   admin: 'Quản trị viên',
   patient: 'Người bệnh',
   device_gateway: 'Thiết bị',
@@ -15,6 +16,8 @@ const PORTALS = ['doctor', 'admin', 'patient']
 const portalOf = (req) =>
   req.headers['x-careloop-client'] ||
   new URL(req.url || '/', 'http://localhost').searchParams.get('portal')
+// Điều dưỡng dùng chung cổng với bác sĩ, khác nhau ở quyền.
+export const portalFor = (role) => (role === 'nurse' ? 'doctor' : role)
 const cookieOf = (req) => {
   const portal = portalOf(req)
   return 'careloop_' + (PORTALS.includes(portal) ? portal : 'doctor')
@@ -23,6 +26,7 @@ const cookieOf = (req) => {
 export function access(env) {
   const passwords = {
     doctor: env.CARELOOP_DOCTOR_PASSWORD,
+    nurse: env.CARELOOP_NURSE_PASSWORD,
     admin: env.CARELOOP_ADMIN_PASSWORD,
     patient: env.CARELOOP_PATIENT_PASSWORD,
     device_gateway: env.CARELOOP_DEVICE_PASSWORD,
@@ -80,7 +84,7 @@ export function access(env) {
   // Vai nào đăng nhập ở cổng của vai đó.
   function checkPortal(req, role) {
     const portal = portalOf(req)
-    if (PORTALS.includes(portal) && portal !== role)
+    if (PORTALS.includes(portal) && portal !== portalFor(role))
       throw fault(403, 'Tài khoản này thuộc cổng khác.')
   }
   function setCookie(req, token = '') {
@@ -98,7 +102,7 @@ export function access(env) {
     const result = tokens.verifyJwt(raw, scope)
     if (!result.ok)
       throw fault(result.reason === 'forbidden' ? 403 : 401, 'Phiên hết hạn hoặc không đủ quyền.')
-    // Phiên của vai đã bỏ (điều dưỡng ở bản cũ) phải đăng nhập lại.
+    // Phiên của vai không còn trong hệ thống phải đăng nhập lại.
     if (!Object.hasOwn(passwords, result.claims.role)) throw fault(401, 'Vui lòng đăng nhập lại.')
     return result.claims
   }

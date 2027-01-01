@@ -11,6 +11,7 @@ export const medication = defineAgent({
   input: ['Đơn đã cấp', 'Số viên người bệnh đếm'],
   output: ['Thuốc còn đủ hay sắp hết'],
   tools: ['Cơ sở dữ liệu', 'Luật tính thuốc'],
+  when: 'Xác minh xong hoặc người bệnh đang đếm thuốc',
   timeoutMs: 50,
   fallback: 'Bỏ qua phần ước tính thuốc',
   access: {

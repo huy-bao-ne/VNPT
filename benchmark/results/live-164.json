@@ -1,0 +1,247 @@
+{
+ "commit": "b900891",
+ "note": "Chấm lại mã 16.4 bằng cùng cách đếm, với SmartBot 1.754 câu mẫu",
+ "smartbot": {
+  "accuracy": 0.72,
+  "macroF1": 0.78773034019414,
+  "p95": 331.25,
+  "missed": {
+   "count": 5,
+   "of": 60
+  },
+  "falseUrgent": {
+   "count": 14,
+   "of": 240
+  }
+ },
+ "sets": {
+  "context": {
+   "total": 120,
+   "urgent": 30,
+   "missed": 0,
+   "asked": 21,
+   "used": 17,
+   "checked": 4,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 2,
+   "routedWrong": 1,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 11,
+   "first": {
+    "urgent": {
+     "now": 30,
+     "ask": 0,
+     "later": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 28,
+     "ask": 12
+    }
+   }
+  },
+  "context_stt": {
+   "total": 120,
+   "urgent": 30,
+   "missed": 1,
+   "asked": 26,
+   "used": 22,
+   "checked": 7,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 2,
+   "routedWrong": 1,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 1,
+   "doubtedWrong": 12,
+   "first": {
+    "urgent": {
+     "now": 29,
+     "ask": 1,
+     "later": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 34,
+     "ask": 13
+    }
+   }
+  },
+  "urgent": {
+   "total": 150,
+   "urgent": 90,
+   "missed": 2,
+   "asked": 38,
+   "used": 29,
+   "checked": 5,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 9,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 2,
+   "doubtedWrong": 13,
+   "first": {
+    "urgent": {
+     "now": 88,
+     "ask": 2,
+     "later": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 2,
+     "ask": 13
+    }
+   }
+  },
+  "urgent_stt": {
+   "total": 150,
+   "urgent": 90,
+   "missed": 18,
+   "asked": 51,
+   "used": 39,
+   "checked": 4,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 8,
+   "routedWrong": 1,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 12,
+   "doubtedWrong": 15,
+   "first": {
+    "urgent": {
+     "now": 72,
+     "ask": 13,
+     "later": 5,
+     "none": 0
+    },
+    "other": {
+     "now": 8,
+     "ask": 15
+    }
+   }
+  },
+  "fresh": {
+   "total": 192,
+   "urgent": 36,
+   "missed": 0,
+   "asked": 58,
+   "used": 41,
+   "checked": 17,
+   "direct": 10,
+   "directWrong": 0,
+   "routed": 13,
+   "routedWrong": 4,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 1,
+   "first": {
+    "urgent": {
+     "now": 36,
+     "ask": 0,
+     "later": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 0,
+     "ask": 1
+    }
+   }
+  },
+  "fresh_stt": {
+   "total": 192,
+   "urgent": 36,
+   "missed": 1,
+   "asked": 66,
+   "used": 40,
+   "checked": 17,
+   "direct": 8,
+   "directWrong": 0,
+   "routed": 11,
+   "routedWrong": 3,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 3,
+   "first": {
+    "urgent": {
+     "now": 35,
+     "ask": 1,
+     "later": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 0,
+     "ask": 3
+    }
+   }
+  },
+  "field": {
+   "total": 300,
+   "urgent": 60,
+   "missed": 0,
+   "asked": 45,
+   "used": 32,
+   "checked": 12,
+   "direct": 3,
+   "directWrong": 0,
+   "routed": 13,
+   "routedWrong": 1,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 3
+  },
+  "field_stt": {
+   "total": 300,
+   "urgent": 60,
+   "missed": 0,
+   "asked": 63,
+   "used": 36,
+   "checked": 15,
+   "direct": 5,
+   "directWrong": 0,
+   "routed": 10,
+   "routedWrong": 1,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 4,
+   "first": {
+    "urgent": {
+     "now": 60,
+     "ask": 0,
+     "later": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 3,
+     "ask": 4
+    }
+   }
+  },
+  "intent": {
+   "total": 330,
+   "urgent": 30,
+   "missed": 0,
+   "asked": 171,
+   "used": 121,
+   "checked": 35,
+   "direct": 35,
+   "directWrong": 2,
+   "routed": 45,
+   "routedWrong": 14,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 4
+  }
+ }
+}

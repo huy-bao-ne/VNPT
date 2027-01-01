@@ -221,7 +221,7 @@ test('Đường gọi thật chỉ hỏi SmartBot khi luật không nhận ra g�
   )
   // Sau một lượt nói, câu khẩn nào cũng đã có ca cho bác sĩ.
   const first = await firstTurn(rows, { rows: [of(mew), of(near)] })
-  assert.deepEqual(first.urgent, { now: 1, ask: 1, later: 0, none: 0 })
+  assert.deepEqual(first.urgent, { now: 1, ask: 1, later: 0, asking: 0, none: 0 })
   assert.deepEqual(first.other, { now: 0, ask: 0 })
   // Câu chưa đo thì báo lỗi, không lặng lẽ tính là không có nhãn.
   await assert.rejects(livePath(rows, { rows: [] }), /Chưa đo SmartBot/)

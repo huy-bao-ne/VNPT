@@ -1,8 +1,18 @@
 import { parseBloodPressure } from './cusum.js'
 import { dangers, withoutThings } from './clinical/danger.js'
 import { misheard } from './clinical/mishear.js'
-import { dialect, normalizeSpeech } from './clinical/speech-normalizer.js'
-import { forOther, otherAt, otherWhen } from './clinical/subject.js'
+import { isPlainAscii, dialect, normalizeSpeech } from './clinical/speech-normalizer.js'
+import {
+  SINCE,
+  asksWhen,
+  forOther,
+  hasIdiom,
+  isActive,
+  otherAt,
+  otherWhen,
+  readMentions,
+  withoutIdioms,
+} from './clinical/subject.js'
 
 // Các mẫu câu cho buổi diễn thử, chưa được thẩm định lâm sàng.
 export const greeting =
@@ -92,6 +102,17 @@ const HEARD_BADLY =
 // Chỉ SmartBot cho là khẩn, luật không thấy dấu hiệu nào: hỏi cả người bệnh lẫn người gọi giúp.
 export const CHECK_NOW =
   'Cháu hỏi lại cho chắc. Bác hay người bên cạnh có đang cần giúp khẩn cấp ngay lúc này không ạ?'
+export const CHECK_CONTEXT =
+  'Cháu hỏi lại cho chắc. Ngay lúc này bác hay người bên cạnh có đang bị như vậy không ạ?'
+const DECEASED =
+  /(?<!\p{L})(?:mất (?:vì|do|hồi|năm|lâu|từ)|(?:đã|rồi) mất(?! (?:ý thức|máu|cảm giác|tiếng|trí))|qua đời|lúc còn sống)(?!\p{L})/iu
+const WHY_DOUBT = {
+  past: 'Lời kể có dấu hiệu nguy hiểm nhưng giống chuyện đã qua. Đang hỏi lại người bệnh.',
+  negative: 'Lời kể có dấu hiệu nguy hiểm nhưng giống lời phủ định. Đang hỏi lại người bệnh.',
+  improving: 'Người bệnh kể dấu hiệu nguy hiểm đã đỡ. Đang hỏi lại xem còn bị không.',
+  hypothetical: 'Người bệnh hỏi về một dấu hiệu nguy hiểm. Đang hỏi lại có đang bị không.',
+  idiom: 'Lời kể giống một lối nói ví von. Đang hỏi lại người bệnh.',
+}
 const ASK_OTHER = 'Ngay lúc này'
 // Câu đã nói với người bệnh có thể được đổi “bác” thành “ông”, “cô”, “anh”.
 const plainly = (s) =>
@@ -109,12 +130,98 @@ const CALM =
 // Giục giúp thay cho tiếng “có”: “Nhanh lên con”, “Gọi giùm bác với”.
 const URGE =
   /^(?:(?:dạ|ừ|ờ|con ơi|cháu ơi|trời ơi)[, ]+)*(?:(?:đang |rất |bác |tôi |tui )*cần(?! gì)|giúp|cứu|nhanh|mau|gấp|lẹ|gọi (?:giúp|giùm|dùm|hộ|cấp cứu|bác sĩ|người))(?!\p{L})(?!.*(?<!\p{L})(?:không|chưa|thôi|đâu)(?!\p{L}))/u
+// “Còn mấy viên” là sắp hết thuốc. “Con ơi bác uống mấy viên” bỏ dấu cũng thành “con … vien” nhưng là
+// chuyện khác hẳn, nên câu có dấu phải đúng chữ “còn”.
+// Uống lộn, uống lố hay người khác uống hết thuốc là chuyện phải kiểm tra, không phải chuyện đếm thuốc.
+const swallowed = (text) =>
+  /(?<!\p{L})(?:lỡ|lộn|nhầm|trót|lố|quá liều)(?!\p{L})/iu.test(text.normalize('NFC')) ||
+  (/(?<!\p{L})(?:uống|nuốt|nốc)(?!\p{L})/iu.test(text.normalize('NFC')) &&
+    Boolean(otherAt(accented(text))))
+const lowSupply = (text, line) =>
+  /het thuoc|thieu thuoc|het sach thuoc|sap het thuoc|thuoc (?:sap |gan |da )?het/.test(line) ||
+  (/con .*vien/.test(line) &&
+    (isPlainAscii(text) || /(?<!\p{L})còn(?!\p{L}).*viên/iu.test(text.normalize('NFC'))))
 const SEVERITY = { urgent: 2, unclear: 1 }
 // “Leo dốc thở dốc, nghỉ là hết”, “cười muốn xỉu”: có dấu hiệu nhưng lời kể nói đã qua hoặc nói đùa.
 // Không bỏ qua mà hỏi lại cho chắc.
 const PASSED =
-  /(?<!\p{L})(?:rồi thôi|(?:nghỉ|ngồi nghỉ|xoa|uống nước)(?: \S+){0,2} là (?:hết|đỡ|khỏe|khỏi)|cười (?:đau|muốn|quá|xỉu|té)|nói giỡn|nói đùa)(?!\p{L})/iu
+  /(?<!\p{L})(?:rồi thôi|(?:nghỉ|ngồi nghỉ|xoa|uống nước)(?: \S+){0,2} là (?:hết|đỡ|khỏe|khỏi)|cười (?:đau|muốn|quá|xỉu|té)|nói giỡn|nói đùa|từ (?:nhỏ|bé|hồi nhỏ)|bẩm sinh)(?!\p{L})/iu
 export function inspect(text) {
+  let found = judge(text)
+  // “Đau ngực từ hôm qua tới giờ” là đang đau, mốc “hôm qua” không biến nó thành chuyện cũ.
+  if (found.risk === 'unclear' && SINCE.test(text)) {
+    const ongoing = judge(text.replace(new RegExp(SINCE.source, 'giu'), ' '))
+    if (ongoing.risk === 'urgent' && mentionsOf(text).some((m) => m.danger && isActive(m)))
+      found = ongoing
+  }
+  if (found.risk !== 'urgent' || found.bp) return found
+  // Luật bắt theo từ. Mọi dấu hiệu trong câu đều là chuyện cũ, lời phủ định hay câu hỏi thì không báo
+  // khẩn ngay mà mở ca ưu tiên rồi hỏi lại. Không bao giờ bỏ qua, và người khác đang bị vẫn là khẩn.
+  const doubt = doubtOf(text, found)
+  return doubt ? { risk: 'unclear', symptoms: [], bp: null, doubt } : found
+}
+const mentionsOf = (text) => readMentions(normalizeSpeech(withoutThings(text)).text)
+// “Uống hết cả vỉ” khác “uống hết vỉ rồi, mai mua thêm”.
+const USED_UP = /(?<!\p{L})(?:uống|nuốt|nốc)(?: \p{L}+){0,3} hết(?!\p{L})/u
+const ALL_AT_ONCE = /(?<!\p{L})(?:uống|nuốt|nốc)(?: hết)? (?:cả|nguyên|trọn)(?!\p{L})/u
+const EMPTIED =
+  /(?<!\p{L})(?:uống|nuốt|nốc)(?: \p{L}+)? (?:hết|cả|nguyên|trọn)(?: (?:cả|nguyên|trọn))? (?:vỉ|vị|vĩ|lọ|hộp|chai|hũ|nắm)(?!\p{L})/u
+const NEVER_CALLED =
+  /(?<!\p{L})(?:không|chưa|chẳng|nỏ|hổng)(?: (?:bao giờ|từng|hề|cần|phải|khi nào))+(?: \p{L}+){0,2} cấp cứu/iu
+function doubtOf(text, found) {
+  if (asksWhen(text)) return 'hypothetical'
+  // Lời gọi cứu, gọi 115 và phím 5 thì luôn được tin.
+  if (
+    found.symptoms.some((s) => /cuu|yeu cau|phim 5/.test(s)) &&
+    !/(?<!\p{L})(?:sơ cứu|(?:phải|đã|từng) (?:\p{L}+ ){1,2}cấp cứu)(?!\p{L})/iu.test(text) &&
+    !hasIdiom(text)
+  )
+    return ''
+  // “Chưa bao giờ phải gọi cấp cứu” là lời phủ định. “Chưa ai gọi cấp cứu” thì vẫn là cần giúp.
+  if (NEVER_CALLED.test(text) && found.symptoms.every((s) => /cuu|yeu cau/.test(s)))
+    return 'negative'
+  const signs = mentionsOf(text).filter((m) => m.danger || m.symptom === 'headache')
+  if (signs.length)
+    return signs.some((m) => isActive(m) && m.course !== 'improving')
+      ? ''
+      : signs[0].hypothetical
+        ? 'hypothetical'
+        : signs[0].time === 'past'
+          ? 'past'
+          : signs[0].course === 'improving'
+            ? 'improving'
+            : 'negative'
+  // “Trời nóng ngạt thở”, “cười đứt hơi”: bỏ lối nói ví von đi thì không còn dấu hiệu nào.
+  return hasIdiom(text) && judge(withoutIdioms(text)).risk !== 'urgent' ? 'idiom' : ''
+}
+// Cách hiểu dùng chung cho mọi Agent: ai bị, bị lúc nào, có hay không, thật hay chỉ hỏi, nặng nhẹ,
+// còn hay hết. primary là điều đáng lo nhất. Luật khẩn luôn thắng ngữ cảnh.
+export function contextOf(text) {
+  const { risk, who } = inspect(text)
+  const mentions = mentionsOf(text)
+  if (risk === 'urgent' && !mentions.some((m) => m.danger && isActive(m)))
+    mentions.unshift({
+      symptom: 'danger_sign',
+      danger: true,
+      subject: who ? 'other' : 'self',
+      ...(who ? { who } : {}),
+      time: 'current',
+      polarity: 'positive',
+      hypothetical: false,
+      severity: 'severe',
+      course: 'ongoing',
+    })
+  return { risk, primary: mentions[0] ?? null, mentions }
+}
+// Lời đáp cho câu “có còn bị như vậy không”: nói rõ là không, đã hết hoặc chỉ hỏi cho biết.
+export const settles = (text) =>
+  nothingNow({ mentions: mentionsOf(text) }) ||
+  /^(?:da |u |o )*(?:khong|chua)\b(?! (?:biet|ro|noi|duoc|chiu))|\b(?:het|khoi|khoe) (?:lau )?roi\b|(?<!\b(?:co|bi|dau|dang|van)\b.*)\blau roi\b|\bhoi (?:cho biet|choi|thoi|vay)\b|\bchuyen (?:cu|hoi|nam|ngay xua)\b/.test(
+    normalize(text),
+  )
+// Có nhắc triệu chứng nhưng không điều nào đang xảy ra.
+export const nothingNow = ({ mentions }) => mentions.length > 0 && !mentions.some(isActive)
+function judge(text) {
   text = withoutThings(text)
   const line = normalize(text)
   if (PAIN.test(line)) return { risk: 'unclear', symptoms: [] }
@@ -128,6 +235,16 @@ export function inspect(text) {
   }
   if (found.risk === 'urgent' && !found.bp && PASSED.test(text.normalize('NFC')))
     found = { risk: 'unclear', symptoms: [] }
+  // “Ba tôi uống hết vỉ thuốc rồi”: có thể là hết thuốc, cũng có thể là quá liều. Hỏi lại cho chắc.
+  if (found.risk === 'other' && /(?<!\p{L})(?:uống|nuốt|nốc)(?!\p{L})/u.test(accented(text))) {
+    const who = otherAt(accented(text))
+    const emptied = EMPTIED.test(accented(text))
+    if (
+      (who && (emptied || USED_UP.test(accented(text)))) ||
+      (emptied && ALL_AT_ONCE.test(accented(text)))
+    )
+      return { risk: 'unclear', symptoms: [], ...(who ? { who } : {}) }
+  }
   // Không thấy gì thì thử lại theo những cách Speech to Text hay nghe nhầm.
   if (found.risk === 'other') {
     const guess = misheard(text)
@@ -310,6 +427,11 @@ function classifyUrgentIssue(symptoms, bp) {
       : `Cơn huyết áp nguy kịch (${bp.sys}/${bp.dia} mmHg)`
   if (symptoms.includes('yeu cau ho tro khan')) return 'Yêu cầu hỗ trợ khẩn'
   if (symptoms.includes('dau dau co dau hieu khan')) return 'Đau đầu kèm dấu hiệu khẩn'
+  if (symptoms.includes('phan ve')) return 'Nghi phản vệ, nghẹt đường thở'
+  if (symptoms.includes('y dinh tu hai')) return 'Có lời nói muốn tự hại'
+  if (symptoms.includes('uong qua lieu')) return 'Nghi uống thuốc quá liều hoặc ngộ độc'
+  if (symptoms.includes('ha duong huyet')) return 'Nghi hạ đường huyết'
+  if (symptoms.includes('dau bung du doi')) return 'Đau bụng dữ dội'
   const chest = symptoms.some((x) => /nguc|xuong uc|\btim\b(?! tai)/.test(x))
   const breathing = symptoms.some((x) => /tho|\bhit\b|\bhoi\b|ngop/.test(x))
   const stroke = symptoms.some((x) => /meo|lech|liet|yeu|noi |\b(?:tay|chan|mat)\b/.test(x))
@@ -356,7 +478,7 @@ export function step(
     ? 'Bác đã nhận được thuốc trước ngày tái khám chưa ạ?'
     : callback
   const line = normalize(text)
-  const { risk, symptoms, bp, who, heard } = inspect(text)
+  const { risk, symptoms, bp, who, heard, doubt } = inspect(text)
   const open = (issue, priority = 2, detail = '') => ({
     phase: 'case',
     issue,
@@ -416,10 +538,22 @@ export function step(
       reply: 'Cháu chỉ nghe được một số. Bác đọc lại cả hai số trên máy đo giúp cháu được không ạ?',
     }
   }
+  // Kể về người đã mất thì không hỏi người đó có đang bị không.
+  if (call.phase === 'ask' && risk !== 'urgent' && DECEASED.test(text)) {
+    const mentions = mentionsOf(text)
+    if (nothingNow({ mentions }) && mentions.every((m) => m.subject === 'other'))
+      return {
+        phase: 'ask',
+        reply: 'Dạ, cháu đã ghi nhận. Còn bác hôm nay thấy trong người thế nào ạ?',
+      }
+  }
   const lastLine = call.phase === 'clarify' ? call.turns.findLast((t) => t.by === 'bot')?.text : ''
   // probe: đang chờ người bệnh xác nhận có khẩn không, bác sĩ đã có ca ưu tiên.
   const askedAgain = call.phase === 'clarify' && Boolean(call.turns.at(-1)?.probe)
-  const askedWhere = askedAgain || (lastLine && plainly(lastLine).includes(plainly(WHERE)))
+  // calm: lời kể là chuyện cũ, lời phủ định hay câu hỏi, đang hỏi lại mà chưa cần mở ca.
+  const askedCalm = call.phase === 'clarify' && Boolean(call.turns.at(-1)?.calm)
+  const askedWhere =
+    askedAgain || askedCalm || (lastLine && plainly(lastLine).includes(plainly(WHERE)))
   if (
     (!askedWhere && (assessment === 'unclear' || risk === 'unclear')) ||
     (/dep.*chat|chat.*dep|bi te\b|hoi nang chan|chan nang/.test(line) && call.phase !== 'clarify')
@@ -434,8 +568,31 @@ export function step(
         reply: HEARD_BADLY,
         report: open('Cần xác minh lời kể', 1, 'Lời nghe được giống một dấu hiệu khẩn nhưng chưa chắc.'), // prettier-ignore
       }
+    if (doubt)
+      return {
+        phase: 'clarify',
+        probe: doubt,
+        reply: CHECK_CONTEXT,
+        report: open('Cần xác minh lời kể', 1, WHY_DOUBT[doubt]),
+      }
     if (PAIN.test(line) || (screen(text) === 'unclear' && detect(text, line).risk === 'other'))
       return { phase: 'clarify', reply: WHERE }
+    const mentions = mentionsOf(text)
+    if (risk === 'unclear' && nothingNow({ mentions })) {
+      const [first] = mentions
+      if (first.hypothetical || first.subject === 'self')
+        return {
+          phase: 'clarify',
+          calm: first.hypothetical ? 'hypothetical' : 'story',
+          reply: first.hypothetical
+            ? 'Dạ, bác hỏi cho biết thôi hay ngay lúc này bác đang bị như vậy ạ?'
+            : 'Dạ, cháu ghi nhận. Ngay lúc này bác có còn bị như vậy không ạ?',
+        }
+      return {
+        phase: 'clarify',
+        reply: `${ASK_OTHER} ${speak(first.who)} có đang bị như vậy không ạ?`,
+      }
+    }
     if (who)
       return {
         phase: 'clarify',
@@ -450,19 +607,26 @@ export function step(
     }
   }
   if (call.phase === 'clarify') {
-    if (askedAgain && /^(?:da |u |o )*(?:khong|chua)\b(?! (?:biet|ro|noi|duoc|chiu))/.test(line))
+    const kind = call.turns.at(-1)?.calm || call.turns.at(-1)?.probe
+    if ((askedAgain || askedCalm) && settles(text))
       return {
         phase: call.parent ? 'callback' : 'ask',
         reply: call.parent
           ? callbackPrompt
-          : 'Dạ, cháu đã ghi nhận. Bác nói lại giúp cháu hôm nay bác thấy trong người thế nào ạ?',
+          : kind === 'hypothetical'
+            ? 'Dạ, lúc nào bị như vậy thì bác gọi 115 ngay nhé. Còn hôm nay bác thấy trong người thế nào ạ?'
+            : 'Dạ, cháu đã ghi nhận. Bác nói lại giúp cháu hôm nay bác thấy trong người thế nào ạ?',
       }
     if (askedAgain && URGE.test(accented(text))) return open('Xác nhận dấu hiệu khẩn', 0)
     if (askedWhere)
-      return /^(?:da |u |o )*(?:dung|co|phai|vang|u|da)\b(?! khong)|\bnguc\b|kho tho/.test(line) &&
-        !/\bkhong\b/.test(line)
+      return /^(?:da |u |o )*(?:dung|co|phai|vang|u|da)\b(?! khong)|\bnguc\b|kho tho|\b(?:dang|van|con|lai) (?:bi|dau)\b/.test(
+        line,
+      ) && !/\bkhong\b/.test(line)
         ? open('Xác nhận dấu hiệu khẩn', 0)
-        : open(askedAgain ? 'Cần xác minh lời kể' : 'Đau nhiều, cần bác sĩ hỏi thêm', 1)
+        : open(
+            askedAgain || askedCalm ? 'Cần xác minh lời kể' : 'Đau nhiều, cần bác sĩ hỏi thêm',
+            1,
+          )
     // Hỏi lại lần nữa thì câu hỏi gốc nằm ở asked, lời kể ban đầu nằm ở about.
     const last = call.turns.at(-1)
     if ((last.asked || last.text).startsWith(ASK_OTHER)) {
@@ -470,7 +634,8 @@ export function step(
       const over =
         /^(?:da |u |o )*(?:khong|chua|het|do|khoi)\b(?! (?:biet|ro|chac|nho|do))/.test(line) ||
         /\b(?:het|do|khoi|khoe|on) (?:roi|han)\b|\bkhong sao\b|\bbinh thuong\b/.test(line) ||
-        otherWhen(accented(text)) === 'past'
+        otherWhen(accented(text)) === 'past' ||
+        /\b(?:mat|qua doi) (?:lau )?roi\b|(?<!\b(?:co|bi|dau|dang|van)\b.*)\blau roi\b/.test(line)
       if (!over) {
         const named = inspect(last.about ?? call.turns.at(-2)?.text ?? '').who
         return {
@@ -522,12 +687,7 @@ export function step(
       ? { phase: 'pending', reply: 'Cháu sẽ chuyển lại cho bác sĩ tiếp tục hỗ trợ bác.' }
       : { phase: 'confirmed', reply: 'Cảm ơn bác đã xác nhận. Cháu xin phép kết thúc cuộc gọi ạ.' }
   }
-  if (
-    call.phase === 'count' ||
-    /con .*vien|het thuoc|thieu thuoc|het sach thuoc|sap het thuoc|thuoc (?:sap |gan |da )?het/.test(
-      line,
-    )
-  ) {
+  if (call.phase === 'count' || (lowSupply(text, line) && !swallowed(text))) {
     if (call.phase !== 'count')
       return {
         phase: 'count',

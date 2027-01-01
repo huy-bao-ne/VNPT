@@ -126,7 +126,7 @@ test('No anonymous API access, passwordless roles stay on loopback sample data',
     assert.throws(() => a.login({ role }, '10.0.0.5'), { status: 401 })
   }
   assert.throws(() => a.login({ role: 'device_gateway' }, 'loopback'), { status: 401 })
-  for (const role of ['nurse', undefined, 'constructor'])
+  for (const role of ['dieu-duong', undefined, 'constructor'])
     assert.throws(() => a.login({ role }, 'loopback'), { status: 403 })
   const { token } = a.login({ role: 'admin' }, 'loopback')
   assert.throws(

@@ -1,16 +1,17 @@
 import { defineAgent } from './agent.js'
 
-// A10: mở ca là việc không được phép lỡ, nên không có phương án im lặng bỏ qua.
+// A10: ca ưu tiên, ca thường và lịch gọi lại. Ca khẩn do A11 mở. Mở ca là việc không được phép lỡ, nên không có phương án im lặng bỏ qua.
 // Ghi ca lỗi thì cả lượt bị hủy và máy chủ báo lỗi cho trang gọi.
 export const followup = defineAgent({
   key: 'followup',
   code: 'A10',
   name: 'Follow-up',
   version: '1.0.0',
-  task: 'Mở ca cho bác sĩ, báo người trực và hẹn gọi lại.',
+  task: 'Mở ca ưu tiên hoặc ca thường cho bác sĩ và hẹn gọi lại.',
   input: ['Quyết định của bộ luật', 'Ca đang mở'],
   output: ['Ca mới hoặc ca được ghi thêm', 'Lịch gọi lại'],
   tools: ['Hàng đợi ca và lịch gọi'],
+  when: 'A0 chọn chuyển bác sĩ hoặc cuộc gọi bị nhỡ',
   timeoutMs: 300,
   fallback: 'Hủy cả lượt và báo lỗi, không bỏ qua ca',
   access: {
@@ -27,12 +28,8 @@ export const reported =
   ({ created }) => ({
     tool: 'Hàng đợi ca và lịch gọi',
     status: 'pending',
-    decision: created
-      ? priority === 0
-        ? 'Mở ca khẩn, chờ bác sĩ tiếp nhận'
-        : 'Mở ca, chờ bác sĩ xử lý'
-      : 'Ghi thêm vào ca đang mở',
-    basis: ['Xếp mức ' + (['Khẩn cấp', 'Ưu tiên'][priority] || 'Thường')],
+    decision: created ? 'Mở ca, chờ bác sĩ xử lý' : 'Ghi thêm vào ca đang mở',
+    basis: ['Xếp mức ' + (priority === 1 ? 'Ưu tiên' : 'Thường')],
   })
 export const missed = () => ({
   tool: 'Hàng đợi ca và lịch gọi',

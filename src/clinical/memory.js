@@ -1,4 +1,4 @@
-import { inspect, normalize, parsePillCount, urgentIssue } from '../dialogue.js'
+import { contextOf, inspect, normalize, parsePillCount, urgentIssue } from '../dialogue.js'
 import { analyzeReadings, parseBloodPressure } from '../cusum.js'
 import { symptomsIn } from './risk.js'
 import { FORGOT } from './answers.js'
@@ -89,7 +89,11 @@ export function factsIn(text, person = {}) {
     if (label !== 'Yêu cầu hỗ trợ khẩn')
       add({ kind: 'symptom', topic: 'danger:' + normalize(label), text: label, status: 'open' })
   }
-  const symptoms = symptomsIn(text)
+  // Tiền sử nhiều năm trước, câu hỏi giả định không phải triệu chứng cần theo dõi.
+  const { mentions } = contextOf(text)
+  const story =
+    mentions.length > 0 && mentions.every((m) => m.hypothetical || (m.time === 'past' && !m.recent))
+  const symptoms = story ? [] : symptomsIn(text)
   for (const id of symptoms) {
     // “Chóng mặt nặng hơn” là diễn biến của chóng mặt, không phải một triệu chứng khác.
     if (id === 'worse' && (symptoms.length > 1 || facts.size)) continue

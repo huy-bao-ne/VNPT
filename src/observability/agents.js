@@ -5,6 +5,8 @@ import { randomUUID } from 'node:crypto'
 import { createTrace, describeStep, runAgent, stamp } from '../agents/agent.js'
 import { describeAgents } from '../agents/registry.js'
 import { active } from '../clinical/phases.js'
+import { normalizeSpeech } from '../clinical/speech-normalizer.js'
+import { redact } from '../safety.js'
 import { percentiles } from './metrics.js'
 import { createOutbox } from './outbox.js'
 
@@ -31,6 +33,22 @@ export const outcomeOf = ({ phase, priority }) =>
     : PHASE[phase] || 'Hỏi tiếp người bệnh'
 const round = (ms) => Math.round(ms * 100) / 100
 const QUIET = 30 * 60000
+// Đầu vào của lượt, mô tả bằng con số. Lời nói và thông tin cá nhân không bao giờ đi vào vết.
+export function inputOf(text, person) {
+  const hidden = (redact(text, person || {}).match(/\[(?:SDT|DIA_CHI|TEN|[A-Z_]{3,})\]/g) || [])
+    .length
+  const cleaned = normalizeSpeech(text).changes.length
+  return [
+    `Lời đáp ${text.trim().split(/\s+/).length} chữ`,
+    hidden ? `đã che ${hidden} thông tin cá nhân` : 'không có thông tin cá nhân',
+    ...(cleaned ? [`đã sửa ${cleaned} chỗ nghe sai`] : []),
+  ]
+}
+// Agent đầu tiên phát hiện cảnh báo trong lượt. A0 chỉ tổng hợp nên không tính.
+export const alarmOf = (steps) =>
+  [...steps]
+    .sort((a, b) => a.from - b.from)
+    .find((s) => s.status === 'alert' && s.key !== 'orchestrator')?.key ?? null
 
 export function createAgentMonitor({ read, write, now = Date.now, retry }) {
   const sessions = new Map()
@@ -111,8 +129,11 @@ export function createAgentMonitor({ read, write, now = Date.now, retry }) {
         run.outcome = 'Lỗi, chưa lưu được lượt này'
         keep({ key: 'followup', from: stamp(), ms: 0, status: 'error', mode: 'local', decision: 'Chưa lưu được lượt này, đã báo lỗi cho trang gọi', basis: [] }) // prettier-ignore
       },
+      // Ghi sau khi người bệnh đã nhận câu trả lời.
+      saw: (text, person) => safe(() => void (run.input = inputOf(text, person))),
       finish(result) {
         safe(() => {
+          run.alarm = alarmOf(run.steps)
           run.ms = round(stamp() - from)
           run.urgent = result.priority === 0
           run.open = active.includes(result.phase)
@@ -193,6 +214,8 @@ export function listSessions(rows, limit = 30) {
     turns: new Set(runs.filter((r) => r.kind === 'turn').map((r) => r.turn)).size,
     open: runs[0].open,
     urgent: runs.some((r) => r.urgent),
+    alarm: runs.findLast((r) => r.alarm)?.alarm ?? null,
+    conflicts: runs.reduce((n, r) => n + r.steps.reduce((m, s) => m + (s.conflicts?.length || 0), 0), 0), // prettier-ignore
     fallback: runs.some((r) => r.steps.some((s) => s.mode === 'fallback')),
     outcome: runs[0].outcome,
   }))

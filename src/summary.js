@@ -1,5 +1,6 @@
 import { urgentIntent } from './assistant.js'
 import { normalize, parsePillCount, screen } from './dialogue.js'
+import { describeMention, isActive } from './clinical/subject.js'
 import { parseBloodPressure } from './cusum.js'
 
 // Tóm tắt từng lượt của người nghe kèm chỉ mục lượt và câu gốc để đối chiếu.
@@ -75,6 +76,13 @@ export function buildSummary(call, caseItem = null) {
           bp.dia === null
             ? `Huyết áp chỉ ghi nhận một số ${bp.sys} mmHg, cần đối chiếu`
             : `Huyết áp ghi nhận ${bp.sys}/${bp.dia} mmHg${caseItem?.issue?.includes('CUSUM') ? ' · Lệch mốc CUSUM' : caseItem?.issue?.includes('vượt ngưỡng') ? ' · Vượt ngưỡng bác sĩ duyệt' : ''}`,
+        turn,
+        quote: t.text,
+      })
+    } else if (t.context?.length && !t.context.some(isActive)) {
+      lines.push({
+        category: 'Ngữ cảnh lời kể',
+        summary: describeMention(t.context[0]) + ', không phải triệu chứng đang xảy ra',
         turn,
         quote: t.text,
       })

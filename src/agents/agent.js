@@ -2,7 +2,7 @@
 // Agent chỉ bọc các hàm nghiệp vụ đã có. Vết ghi lại chỉ gồm nhãn soạn sẵn và con số,
 // không bao giờ gồm lời nói, tên, thuốc hay số đo của người bệnh.
 const REQUIRED =
-  'key code name version task input output tools timeoutMs fallback access idle run report'.split(' ') // prettier-ignore
+  'key code name version task when input output tools timeoutMs fallback access idle run report'.split(' ') // prettier-ignore
 
 export function defineAgent(spec) {
   for (const field of REQUIRED)

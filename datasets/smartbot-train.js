@@ -22,12 +22,12 @@ export const evaluation = () =>
     ...load('../ml/corpus/intent-test.json').map((r) => r.answer),
   ].filter(Boolean)
 const NEGATIVE = /(?<!\p{L})(?:không|chưa|chẳng|chả|nỏ|hổng|hông)(?!\p{L})/giu
-const negatives = (s) => (normalizeSpeech(s).text.match(NEGATIVE) || []).length
-const plain = (s) => clean(s).replace(/\btui\b/g, 'tôi')
+export const negatives = (s) => (normalizeSpeech(s).text.match(NEGATIVE) || []).length
+export const plain = (s) => clean(s).replace(/\btui\b/g, 'tôi')
 const SOMEONE =
   /^(?:ông|bà|bố|ba|mẹ|má|mạ|chồng|vợ|chú|con|bác gái|anh|o|bả|ổng|lay|kêu|gọi)(?!\p{L})/iu
 const GONE = /gọi|kêu|lay|bất tỉnh|xỉu|lịm|không thở|nỏ thở|ngưng thở|không biết gì|hổng biết gì/iu
-const HEAD = {
+export const HEAD = {
   north: ['Ờ, ', 'Ừm, ', 'Cháu ơi, ', 'Để bác nói, ', 'Thì, ', 'À cháu này, '],
   central: ['Ờ, ', 'Ừ hè, ', 'Con ơi, ', 'Để tui nói, ', 'Thì, ', 'À con nờ, '],
   south: ['Ờ, ', 'Ừm, ', 'Con ơi, ', 'Để tui nói nghen, ', 'Thì, ', 'À con nè, '],
@@ -52,9 +52,9 @@ const MORE = {
   'vague/unsure': ['để hỏi lại con gái', 'già rồi hay lẫn', 'đừng ghi vội'],
   'advice/health_advice': ['chỉ giúp với', 'hỏi cho biết'],
 }
-const lower = (s) => s[0].toLowerCase() + s.slice(1)
+export const lower = (s) => s[0].toLowerCase() + s.slice(1)
 // Lặp hai tiếng đầu như người lớn tuổi nói ngập ngừng.
-const stammer = (s) => {
+export const stammer = (s) => {
   const w = s.replace(/,/g, '').split(' ')
   return w.length < 4 ? '' : `${w[0]}… ${lower(w[0])} ${w.slice(1).join(' ')}`
 }
@@ -141,9 +141,11 @@ export function buildTrain() {
   return { rows, dropped }
 }
 // Cùng một câu chữ, hoặc gần như giống hệt, mà mang hai ý định khác nhau thì SmartBot sẽ học lẫn.
-export function conflicts(rows) {
+// more: câu đã có trên SmartBot ngoài bản sao lưu 23 ý định.
+export function conflicts(rows, more = []) {
   const all = [
     ...rows,
+    ...more,
     ...Object.entries(load('./smartbot-console-23.json')).flatMap(([intent, list]) =>
       list.map((text) => ({ id: 'console', intent, text })),
     ),

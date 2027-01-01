@@ -1,4 +1,5 @@
 import { recordWork } from './case-work.js'
+import { erase, sweep } from './security/retention.js'
 import { contextDetail } from './conversation.js'
 import { parseDay, valuesOf, wellnessView } from './clinical/wellness.js'
 import { randomInt } from 'node:crypto'
@@ -7,7 +8,10 @@ import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 import { dialogueBranch, urgentIntent } from './assistant.js'
 import { normalizeSpeech } from './clinical/speech-normalizer.js'
-import { dialect, greeting, question, step, normalize } from './dialogue.js'
+import { describeMention } from './clinical/subject.js'
+import { readFrame } from './clinical/frame.js'
+import { speechIssues } from './clinical/speech-trust.js'
+import { contextOf, dialect, greeting, normalize, question, settles, step } from './dialogue.js'
 import {
   askAgain,
   botAnswer,
@@ -41,6 +45,9 @@ import { counted, medication } from './agents/medication.js'
 import { knowledge } from './agents/knowledge.js'
 import { monitoring } from './agents/monitoring.js'
 import { followup, reported } from './agents/followup.js'
+import { emergency } from './agents/emergency.js'
+import { orchestrator } from './agents/resolver.js'
+import { readBoard, sizeOf } from './clinical/board.js'
 import { risk } from './agents/risk.js'
 
 export const people = PROFILES_60
@@ -429,7 +436,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     -- Thời gian từng công đoạn của mỗi lượt nói, chỉ có mã cuộc gọi và mili giây
     CREATE TABLE IF NOT EXISTS turn_timing(
       callId INTEGER NOT NULL,turn INTEGER NOT NULL,at INTEGER NOT NULL,pause REAL,stt REAL,ai REAL,rag REAL,db REAL,tts REAL,total REAL,
-      engine TEXT,cut REAL,PRIMARY KEY(callId,turn)
+      engine TEXT,cut REAL,bot REAL,PRIMARY KEY(callId,turn)
     );
     CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
 
@@ -544,6 +551,13 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE INDEX IF NOT EXISTS event_log ON events(caseId,id DESC);
     CREATE TABLE IF NOT EXISTS changes(id INTEGER PRIMARY KEY,v INTEGER NOT NULL);
     INSERT OR IGNORE INTO changes VALUES(1,0);
+    -- Nhật ký kiểm toán chỉ thêm, chưa quá hạn lưu một năm thì không xóa được. Ai làm gì, lúc nào thì
+    -- không sửa được. Riêng phần mô tả được xóa trắng khi người bệnh yêu cầu xóa dữ liệu
+    CREATE TRIGGER IF NOT EXISTS audit_fixed BEFORE UPDATE ON audit_log
+      WHEN NEW.detail!='[đã xóa]' OR NEW.at!=OLD.at OR NEW.actor IS NOT OLD.actor OR NEW.role IS NOT OLD.role
+        OR NEW.scope IS NOT OLD.scope OR NEW.action IS NOT OLD.action OR NEW.target IS NOT OLD.target BEGIN SELECT RAISE(ABORT,'audit_log chỉ được thêm'); END;
+    CREATE TRIGGER IF NOT EXISTS audit_kept BEFORE DELETE ON audit_log
+      WHEN OLD.at>(SELECT max(at) FROM audit_log)-31536000000 BEGIN SELECT RAISE(ABORT,'audit_log chưa hết hạn lưu'); END;
     CREATE TRIGGER IF NOT EXISTS new_call AFTER INSERT ON calls BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS change_call AFTER UPDATE ON calls BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS new_event AFTER INSERT ON events BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
@@ -582,6 +596,14 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       .some((c) => c.name === 'cut')
   )
     db.exec('ALTER TABLE turn_timing ADD COLUMN cut REAL')
+  if (
+    !connection &&
+    !db
+      .prepare('PRAGMA table_info(turn_timing)')
+      .all()
+      .some((c) => c.name === 'bot')
+  )
+    db.exec('ALTER TABLE turn_timing ADD COLUMN bot REAL')
 
   const rosterToLoad = PROFILES_60
   const upsertPerson = db.prepare(
@@ -832,7 +854,16 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       "UPDATE calls SET phase='ended' WHERE parent=? AND phase IN ('verify','callback','clarify')",
       id,
     )
-    audit(now, actor.sub, actor.role, 'cases:write', 'close_case', `CA-${id}`, note)
+    // Lý do đóng ca là chữ gõ tự do, có thể có tên người bệnh, nên chỉ nằm trong nhật ký ca.
+    audit(
+      now,
+      actor.sub,
+      actor.role,
+      'cases:write',
+      'close_case',
+      `CA-${id}`,
+      'Đã đóng ca, lý do ghi trong nhật ký ca',
+    )
   }
 
   if (seed)
@@ -991,7 +1022,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         if (prev) return getCall(prev.id)
       }
       const p = profile(person)
-      expect(Number.isInteger(person) && !!p)
+      expect(Number.isInteger(person) && !!p && p.mode !== 'erased')
       monitor.makeWay(person, clock())
       const ongoing = one(
         "SELECT id FROM calls WHERE person=? AND phase IN ('verify','ask','clarify','follow','count','callback') ORDER BY id DESC LIMIT 1",
@@ -1035,6 +1066,20 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   // “Còn đủ”, “còn nhiều lắm”: lời đáp ngắn, không kèm triệu chứng.
   const plainSupply = (text) => text.split(/\s+/).length <= 6 && !symptomsIn(text).length
 
+  // Lượt này đã được nhận trước đó chưa. Câu ghép với phần nói dở thì phần gửi lại nằm ở cuối câu.
+  function sentTurn(id, version, text) {
+    const c = getCall(id)
+    const sent = c.turns[version]
+    if (c.turns.length !== version + 2 || sent?.by !== 'user' || typeof text !== 'string')
+      return null
+    const same = sent.text.startsWith('[Đã ẩn')
+      ? c.phase !== 'verify'
+      : sent.text.endsWith(text.trim())
+    if (!same || !text.trim()) return null
+    const found = caseOfCall(id)
+    return { ...c, caseId: found?.id, priority: found?.priority }
+  }
+
   function respond(id, text, version, signal = null, decision = null, wav = null, heard = {}) {
     return tx(() => {
       const c = getCall(id)
@@ -1072,7 +1117,10 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       const medicineCallback = c.parent && getCase(c.parent)?.issue === 'Sắp hết thuốc'
       // Lời đáp ngắn được đổi sang câu chuẩn để xử lý, còn nguyên văn vẫn được lưu lại.
       const answer =
-        c.phase === 'verify' || signal || urgentIntent(decision?.intent)
+        c.phase === 'verify' ||
+        signal ||
+        urgentIntent(decision?.intent) ||
+        ((c.turns.at(-1).calm || c.turns.at(-1).probe) && settles(text))
           ? null
           : confirmed(c, text) || readAnswer(text) || botAnswer(c, decision, text)
       // Luật đọc câu đã chuẩn hóa. Lời gốc và bản chuẩn hóa đều được lưu để đối chiếu.
@@ -1130,7 +1178,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       }
       // Đã nhận ra triệu chứng hay việc cụ thể thì báo bác sĩ luôn, không hỏi lại.
       if (!factsIn(text, p).length && !symptomsIn(text).length)
-        next = askAgain(c, next, decision?.source === 'speech_check') || next
+        next = askAgain(c, next, speechIssues(text)) || next
       // Không đọc được cách xưng hô đã chọn thì dùng cách mặc định, không được làm hỏng lượt khẩn.
       const chosen = guarded('đọc cách xưng hô', () => memory.addressChoice(p.id))
       const address = addressOf(p, now, chosen || '')
@@ -1186,6 +1234,28 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       if (c.phase !== 'verify' || ['ask', 'callback'].includes(next.phase))
         next.reply = speakTo(next.reply, address)
       const verifying = c.phase === 'verify' && next.phase !== 'case'
+      // Cách hiểu dùng chung của lượt này. Các Agent sau đọc lại, không tự suy diễn lần nữa.
+      const seen = verifying ? {} : contextOf(text)
+      // Khung đầy đủ của lượt nói, lưu riêng với lời gốc để bác sĩ đối chiếu.
+      const frame = verifying ? null : guarded('đọc ngữ cảnh', () => readFrame(text, { seen }))
+      const board = guarded('đọc trí nhớ chung', () => sizeOf(readBoard({ one, all }, p, now)))
+      // A0 so đề xuất của các Agent. Dấu hiệu khẩn mà nhánh hội thoại bỏ lỡ thì bị buộc báo khẩn ở đây.
+      const verdict = trace.run(orchestrator, {
+        verifying,
+        seen: { risk: seen.risk, evidence: (seen.mentions || []).slice(0, 2).map(describeMention) },
+        signal,
+        decision,
+        next,
+        reading: readingStatus?.status,
+        supply: next.heard?.kind === 'medicine',
+        plan: Boolean(plan),
+        hasSymptom: symptomsIn(text).length > 0,
+        openUrgent: board?.urgent,
+        // Câu trước đang hỏi xác nhận nguy hiểm thì đây là lời xác nhận.
+        answering: c.phase === 'clarify' || Boolean(c.turns.at(-1).check),
+      })
+      if (verdict?.force) next = { ...verdict.force, reply: speakTo(verdict.force.reply, address) }
+
       const userTurnIndex = c.turns.length + 1
       c.turns.push(
         {
@@ -1194,6 +1264,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...(answer ? { answer: answer.intent, ...(answer.check ? { guess: true } : {}) } : {}),
           ...(clean?.changes.length ? { clean: clean.text } : {}),
           ...(heard.interrupted ? { interrupted: true } : {}),
+          ...(seen.primary ? { context: seen.mentions.slice(0, 4) } : {}),
+          ...(frame ? { frame } : {}),
           ...(next.observation ? { observation: { ...next.observation, at: now } } : {}),
           ...(verifying ? { verified: ['ask', 'callback'].includes(next.phase) } : {}),
         },
@@ -1209,7 +1281,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
           ...Object.fromEntries(
-            ['asked', 'about', 'again', 'choice', 'waiting', 'check', 'followed', 'probe']
+            ['asked', 'about', 'again', 'choice', 'waiting', 'check', 'followed', 'probe', 'calm']
               .filter((k) => next[k])
               .map((k) => [k, next[k]]),
           ),
@@ -1242,7 +1314,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             detail: report.detail,
             urgentAgain: true,
           })
-        caseId = trace.run(followup, write, { report: reported(report.priority) }).id
+        caseId = trace.run(
+          report.priority === 0 ? emergency : followup,
+          write,
+          report.priority === 0 ? {} : { report: reported(report.priority) },
+        ).id
         if (wav && c.phase !== 'verify') sealTurnClip(p, id, caseId, userTurnIndex, text, now, wav)
       }
       if (c.phase !== 'verify') {
@@ -1250,7 +1326,14 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now })
           memory.summarize(c, now)
         }
-        trace.run(context, () => guarded('ghi trí nhớ', learn), { report: learned })
+        trace.run(
+          context,
+          () => {
+            guarded('ghi trí nhớ', learn)
+            return guarded('đọc trí nhớ chung', () => sizeOf(readBoard({ one, all }, p, now)))
+          },
+          { report: learned },
+        )
         const better = next.heard?.kind === 'symptom' && next.heard.status !== 'open'
         const waiting = better && cases.findOpen({ person: c.person, issue: next.heard.text })
         if (waiting)
@@ -1949,6 +2032,95 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     })
   }
 
+  // Ai đã mở hồ sơ, cuộc gọi hoặc ca nào. Chỉ ghi mã, không ghi tên hay nội dung.
+  function recordAccess({ kind, id, outcome = 'view' }, { sub: actor, role } = {}) {
+    const now = clock()
+    if (outcome !== 'view') {
+      audit(now, actor || '', role || '', 'auth', outcome, String(kind), '')
+      return { at: now }
+    }
+    const owner =
+      kind === 'people'
+        ? id
+        : one(`SELECT person FROM ${kind === 'cases' ? 'cases' : 'calls'} WHERE id=?`, id)?.person
+    const code = { people: 'Hồ sơ', calls: 'Cuộc gọi', cases: 'Ca' }[kind] + ' #' + id
+    audit(
+      now,
+      actor,
+      role,
+      'records:read',
+      'view_record',
+      (owner && profile(owner)?.pseudoId) || `NB-${owner ?? id}`,
+      `Đã mở ${code}`,
+    )
+    return { at: now }
+  }
+
+  // Xóa những gì đã quá hạn theo bảng ở retention.js.
+  function applyRetention(now = clock()) {
+    return tx(() => {
+      const removed = sweep((sql, ...args) => db.prepare(sql).run(...args), now)
+      const text = Object.entries(removed).map(([key, n]) => `${key}: ${n}`)
+      if (text.length)
+        audit(
+          now,
+          'Hệ thống lưu trữ',
+          'system',
+          'system:retention',
+          'retention',
+          'policy',
+          text.join(', '),
+        )
+      return removed
+    })
+  }
+
+  // Người bệnh yêu cầu xóa dữ liệu. Bác sĩ gõ lại họ tên để tránh xóa nhầm người.
+  function erasePerson(id, confirmName, actor = demoDoctor) {
+    const clips = tx(() => {
+      const p = profile(id)
+      expect(p && p.mode !== 'erased', 'Không tìm thấy hồ sơ.', 404)
+      expect(
+        typeof confirmName === 'string' && normalize(confirmName) === normalize(p.name),
+        'Họ tên nhập lại chưa khớp.',
+        422,
+      )
+      expect(
+        !one("SELECT id FROM cases WHERE person=? AND status!='closed'", id),
+        'Người bệnh còn ca đang mở. Hãy xử lý xong ca trước khi xóa.',
+        409,
+      )
+      expect(
+        !one(
+          "SELECT id FROM calls WHERE person=? AND phase IN ('verify','ask','clarify','follow','count','callback')",
+          id,
+        ),
+        'Người bệnh đang trong cuộc gọi.',
+        409,
+      )
+      const now = clock()
+      const rows = all(
+        'SELECT k.clipId FROM d3_keys k JOIN d3_clips c ON c.clipId=k.clipId WHERE c.pseudoId=? AND k.destroyedAt IS NULL',
+        p.pseudoId,
+      )
+      for (const { clipId } of rows)
+        run('UPDATE d3_keys SET keyHex=NULL,ivHex=NULL,destroyedAt=? WHERE clipId=?', now, clipId)
+      erase({ run, all }, p)
+      audit(
+        now,
+        actor.sub,
+        actor.role,
+        'clinical:review',
+        'erase_person',
+        p.pseudoId || `NB-${id}`,
+        `Xóa dữ liệu theo yêu cầu người bệnh, hủy ${rows.length} khóa ghi âm`,
+      )
+      return rows
+    })
+    for (const { clipId } of clips) audioVault.removeBlob(clipId)
+    return { erased: id, clips: clips.length }
+  }
+
   // Tự động quét hủy khóa C3 & xóa tệp ghi âm D3 quá thời hạn lưu trữ (Mục 5.3 & Luật 91/2025/QH15 Điều 14).
   function purgeExpiredAudio(now = clock()) {
     return tx(() => {
@@ -2263,6 +2435,10 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     openAudioClip,
     shredAudioKey,
     purgeExpiredAudio,
+    sentTurn,
+    recordAccess,
+    applyRetention,
+    erasePerson,
     updateGovernance,
     applySmartReader,
     importHis(rows) {

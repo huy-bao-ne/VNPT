@@ -3,6 +3,8 @@ import { work } from './jobs.js'
 import { database } from './database.js'
 import { fileURLToPath } from 'node:url'
 import { mkdirSync } from 'node:fs'
+import { guardConsole } from './security/log.js'
+guardConsole()
 const env = process.env
 const folder = fileURLToPath(new URL('../data/', import.meta.url))
 mkdirSync(folder, { recursive: true })
