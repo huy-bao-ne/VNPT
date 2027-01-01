@@ -962,6 +962,30 @@ paths:
       security: [{ bearerAuth: ['clinical:review'] }]
       responses:
         '200': { description: 'rows cùng dạng với ml/corpus/intent-train.json' }
+  /api/agents:
+    get:
+      summary: Khai báo, số liệu và vết chạy của mười Agent
+      description: >
+        Vết chỉ có mã phiên ẩn danh, thời gian, trạng thái và nhãn soạn sẵn. Không có lời nói, tên,
+        thuốc, số đo, mã cuộc gọi hay mã người bệnh.
+      security: [{ bearerAuth: ['system:read'] }]
+      parameters:
+        - {
+            name: session,
+            in: query,
+            description: Bỏ trống để lấy phiên mới nhất,
+            schema: { type: string, format: uuid },
+          }
+      responses:
+        '200': { description: 'agents, sessions, session, runs và shadow' }
+  /api/agents/stream:
+    get:
+      summary: Kênh trực tiếp báo từng bước khi Agent chạy
+      security: [{ bearerAuth: ['system:read'] }]
+      responses:
+        '200':
+          description: 'Sự kiện start, step và finish'
+          content: { text/event-stream: { schema: { type: string } } }
   /api/field:
     get:
       summary: Báo cáo thực nghiệm và các phiên trải nghiệm của người tham gia

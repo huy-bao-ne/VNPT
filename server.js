@@ -31,12 +31,12 @@ import {
 } from './src/voice.js'
 import { decodeBase64Image } from './src/vnpt/ekyc.js'
 import { examples as smartBotProbes } from './datasets/smartbot-probes.js'
-import { chat, smartBotRoutes, urgentIntent } from './src/assistant.js'
+import { smartBotRoutes, urgentIntent } from './src/assistant.js'
 import { screen } from './src/dialogue.js'
-import { readAnswer, turnState } from './src/clinical/answers.js'
+import { turnState } from './src/clinical/answers.js'
 import { commonLines, sentences } from './src/speech.js'
 import { CHECK_PROMPT, onlyPresence } from './src/clinical/call-monitor.js'
-import { assess, redact } from './src/safety.js'
+import { redact } from './src/safety.js'
 
 import { createEmergencyVault } from './src/security/emergency-vault.js'
 import { createMetricsRegistry, APPROVED_FILLERS } from './src/observability/metrics.js'
@@ -49,7 +49,15 @@ import { createVnptEcosystem } from './src/vnpt/ecosystem.js'
 import { createField } from './src/quality/field.js'
 import { createQuality } from './src/quality/index.js'
 import { createShadow } from './src/quality/shadow.js'
-import { createServiceMonitor, serviceList, tracedAi } from './src/observability/services.js'
+import { createServiceMonitor, serviceList } from './src/observability/services.js'
+import { createAgentMonitor } from './src/observability/agents.js'
+import { createOrchestrator } from './src/agents/orchestrator.js'
+import { stamp } from './src/agents/agent.js'
+import { context } from './src/agents/context.js'
+import { safety, screened } from './src/agents/safety.js'
+import { summary } from './src/agents/summary.js'
+import { monitoring, signalled } from './src/agents/monitoring.js'
+import { followup, missed } from './src/agents/followup.js'
 import { turnClock } from './src/observability/turns.js'
 
 const root = fileURLToPath(new URL('./', import.meta.url))
@@ -103,6 +111,15 @@ const metrics = createMetricsRegistry()
 const quality = createQuality({ read, write })
 const shadow = createShadow({ env, read, write })
 const services = createServiceMonitor(serviceList({ voice, vnpt, jobs, read, write }))
+const agents = createAgentMonitor({ read, write })
+const orchestrator = createOrchestrator({
+  ai,
+  jobs,
+  vnpt,
+  model,
+  chatModel,
+  note: services.note,
+})
 const askGenAi = vnpt.config.genAi
   ? (args) =>
       vnptWork.run(() => services.observe('genai', () => vnpt.askGenAi(args)).catch(() => null))
@@ -179,6 +196,10 @@ const field = createField({
   flush: saveTimings,
 })
 setInterval(saveTimings, 2000).unref()
+setInterval(
+  () => agents.flush().catch((e) => console.error('Chưa lưu được vết Agent:', e.message)),
+  2000,
+).unref()
 setInterval(async () => {
   try {
     for (const id of await write('ringOut', [])) {
@@ -206,8 +227,11 @@ async function view(params) {
     throw e
   }
 }
-async function mutate(method, args, urgent = false) {
-  const result = await write(method, args, urgent)
+async function mutate(method, args, urgent = false, flow = null) {
+  const result = await write(method, args, urgent, flow?.absorb).catch((e) => {
+    flow?.fail(e)
+    throw e
+  })
   cache.clear()
   // Có bác sĩ đang mở màn hình thì báo ngay, không chờ lượt quét mỗi giây.
   if (streams.size) checkRevision()
@@ -263,6 +287,24 @@ setInterval(checkRevision, 1000).unref()
 setInterval(() => {
   for (const res of streams) res.write(': giữ kết nối\n\n')
 }, 20000).unref()
+// Kênh riêng cho trang Giám sát Multi-Agent, gửi từng bước ngay khi Agent chạy.
+const agentStreams = new Set()
+function openAgentStream(res) {
+  if (agentStreams.size >= 20) throw fault(503, 'Quá nhiều màn hình đang mở.')
+  res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' })
+  res.write('retry: 2000\n\n')
+  agentStreams.add(res)
+  const stop = agents.listen((event) => res.write('data: ' + JSON.stringify(event) + '\n\n'))
+  const beat = setInterval(() => res.write(': giữ kết nối\n\n'), 20000)
+  const timer = setTimeout(() => res.end(), 600000)
+  for (const t of [beat, timer]) t.unref()
+  res.on('close', () => {
+    stop()
+    clearInterval(beat)
+    clearTimeout(timer)
+    agentStreams.delete(res)
+  })
+}
 function openStream(req, res) {
   if (streams.size >= 200) throw fault(503, 'Quá nhiều màn hình đang mở.')
   res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' })
@@ -279,6 +321,7 @@ function openStream(req, res) {
 
 // Khởi tạo phiên gọi mới: ghi vào SQLite, nạp liên hệ khẩn tạm vào RAM S4 và cấp gói che danh tính tối thiểu cho G3.
 async function startCallSession(personId, parentId, missedId, advice, ring) {
+  const from = stamp()
   const { call, person: p } = await mutate('startSession', [
     personId,
     parentId,
@@ -288,7 +331,28 @@ async function startCallSession(personId, parentId, missedId, advice, ring) {
   ])
   const s4Tok = emergencyVault.stage(call.id, p)
   tokens.openCallSession(call.id, p, s4Tok)
+  const flow = agents.begin(call.id, 0, 'start')
+  flow.add(context, from, null, { report: opened })
+  flow.finish(call)
   return call
+}
+const opened = () => ({
+  tool: 'Hồ sơ phiên gọi',
+  decision: 'Đã nạp hồ sơ tối thiểu cho phiên',
+  basis: ['Chỉ giữ trong bộ nhớ tới khi cuộc gọi kết thúc'],
+})
+// Cuộc gọi kết thúc ngoài một lượt nói: gác máy hoặc không nghe máy.
+async function closeCall(id, method) {
+  const flow = agents.begin(id, 0, 'end')
+  const from = stamp()
+  const out = await mutate(method, [id], false, flow)
+  if (method === 'noAnswer') flow.add(followup, from, null, { report: missed })
+  else flow.add(monitoring, from, null, { report: signalled('hangup') })
+  emergencyVault.releaseCall(id)
+  tokens.closeCallSession(id)
+  flow.finish(out)
+  if (method === 'end') setImmediate(() => flow.run(summary, out))
+  return out
 }
 
 // Xử lý một lượt lời thoại:
@@ -313,17 +377,26 @@ function watchResponse(call) {
   }, 45000).unref()
 }
 // Gửi lượt vừa xong cho mô hình đối chiếu, sau khi người bệnh đã nhận câu trả lời.
-function compareModels(id, version, text, turns, alarm, person) {
+function compareModels(id, version, text, turns, alarm, person, flow) {
   const asked = turns?.[version - 1]
   if (asked?.by !== 'bot') return
   setImmediate(() =>
-    shadow.observe({
-      asked: outsideText(asked),
-      text,
-      alarm,
-      person: person || (() => write('turnContext', [id]).then((c) => c.person)),
-    }),
+    shadow
+      .observe({
+        asked: outsideText(asked),
+        text,
+        alarm,
+        person: person || (() => write('turnContext', [id]).then((c) => c.person)),
+      })
+      .then(flow.shadow),
   )
+}
+// Việc còn lại của một lượt, làm sau khi người bệnh đã nhận câu trả lời.
+function closeTurn(flow, res) {
+  setImmediate(() => {
+    flow.finish(res)
+    if (!active.includes(res.phase)) flow.run(summary, res)
+  })
 }
 async function processTurn(id, data) {
   const t0 = performance.now()
@@ -342,22 +415,34 @@ async function processTurn(id, data) {
       ? sample.buffer
       : null
 
-  if (screen(text) === 'urgent') {
+  const flow = agents.begin(id, Math.ceil(version / 2))
+  // Luật khẩn luôn chạy đầu tiên. Gặp dấu hiệu khẩn thì mở ca ngay, không chờ Agent nào khác.
+  if (flow.run(safety, text, { work: () => screen(text), report: screened }) === 'urgent') {
     const { ragMs, ...res } = await mutate(
       'respond',
       [id, text, version, null, null, wav, heard],
       true,
+      flow,
     )
     clock.note(id, version, { db: performance.now() - t0, engine: 'rule' })
     if (wav) samples.delete(data.recording)
-    compareModels(id, version, text, res.turns, true, tokens.getCallSession(id)?.redactProfile)
+    compareModels(
+      id,
+      version,
+      text,
+      res.turns,
+      true,
+      tokens.getCallSession(id)?.redactProfile,
+      flow,
+    )
     if (res.caseId) emergencyVault.promoteUrgent(id, res.caseId)
     tokens.closeCallSession(id)
     watchResponse(res)
     metrics.recordTurn(performance.now() - t0, { urgent: true })
+    closeTurn(flow, res)
     return res
   }
-  const { call, person, asking } = await write('turnContext', [id])
+  const { call, person, asking } = await flow.ask(context, () => write('turnContext', [id]))
   if (!active.includes(call.phase) || version !== call.turns.length)
     throw fault(409, 'Cuộc gọi đã thay đổi.')
   // “Còn nghe” không phải câu trả lời cho câu hỏi sức khỏe, nên đọc lại câu hỏi đó.
@@ -368,35 +453,14 @@ async function processTurn(id, data) {
   // Ưu tiên hồ sơ che danh tính tối thiểu từ RAM của phiên gọi (R1 -> G3) nếu đang có trong RAM
   const ramPkg = tokens.getCallSession(id)
   const redactTarget = ramPkg?.redactProfile || person
-  let signal = null,
-    decision = null,
-    trace = []
-  const { genAi, smartBot } = tracedAi(vnpt, trace)
   const readMs = performance.now() - t0
-  if (call.phase !== 'verify' && readAnswer(text)) {
-    // Lời đáp ngắn không cần dịch vụ ngoài, trả lời ngay.
-    decision = await chat(call, redactTarget, text, null)
-  } else if (call.phase !== 'verify') {
-    try {
-      ;[signal, decision, trace = trace] = await ai.run(() =>
-        jobs
-          ? jobs.decide(call, redactTarget, text)
-          : Promise.all([
-              assess(call, redactTarget, text, model),
-              chat(call, redactTarget, text, chatModel, fetch, genAi, smartBot),
-            ]),
-      )
-    } catch (e) {
-      if (!jobs && e.status !== 429) throw e
-      decision = await chat(call, redactTarget, text, null)
-    }
-  }
-  for (const { key, ...result } of trace) services.note(key, result)
+  const { signal, decision } = await orchestrator.decide(flow, call, redactTarget, text)
   const decidedMs = performance.now() - t0
   const { ragMs, ...res } = await mutate(
     'respond',
     [id, text, version, signal, decision, wav, heard],
     signal === 'urgent' || urgentIntent(decision?.intent),
+    flow,
   )
   if (call.phase !== 'verify')
     clock.note(id, version, {
@@ -406,7 +470,7 @@ async function processTurn(id, data) {
       engine: decision?.source || 'rule',
     })
   if (wav) samples.delete(data.recording)
-  compareModels(id, version, text, res.turns, res.priority === 0, redactTarget)
+  compareModels(id, version, text, res.turns, res.priority === 0, redactTarget, flow)
   if (res.priority === 0) emergencyVault.promoteUrgent(id, res.caseId)
   if (!active.includes(res.phase)) {
     emergencyVault.releaseCall(id)
@@ -420,6 +484,7 @@ async function processTurn(id, data) {
   }
   if (res.caseId) metrics.incAudioSeal()
   metrics.recordTurn(performance.now() - t0, turnMeta)
+  closeTurn(flow, res)
   return res
 }
 
@@ -429,7 +494,13 @@ async function sendSignal(id, data) {
   // Đang nói dở một câu có dấu hiệu khẩn thì báo ngay, không chờ xem người bệnh có nói tiếp không.
   if (data.kind === 'cut' && typeof data.words === 'string' && screen(data.words) === 'urgent')
     return { call: await processTurn(id, { text: data.words, version: data.version }) }
-  return beat ? write('signal', [id, data]) : mutate('signal', [id, data], true)
+  if (beat) return write('signal', [id, data])
+  const from = stamp()
+  const out = await mutate('signal', [id, data], true)
+  const flow = agents.begin(id, 0, 'signal')
+  flow.add(monitoring, from, null, { report: signalled(data.kind) })
+  flow.finish({ phase: out.phase, priority: out.phase === 'case' && out.sensitive ? 0 : null })
+  return out
 }
 
 async function receive(req, limit) {
@@ -470,6 +541,7 @@ for (const name of [
   'services.js',
   'quality.js',
   'models.js',
+  'agents.js',
   'field.js',
   'style.css',
   'logo.svg',
@@ -497,7 +569,7 @@ for (const set of ['latin', 'vietnamese'])
     ),
   ])
 const iconNames =
-  'LayoutDashboard Inbox Users PhoneCall History Settings CircleHelp Bell CalendarDays ChevronDown ChevronRight ChevronLeft ChevronsLeft ChevronRight Hospital PhoneOutgoing PhoneIncoming PhoneOff MicOff WifiOff Siren Clock3 CircleCheckBig Headphones Search ListFilter SlidersHorizontal X Plus Play Pause Volume2 VolumeX Mic Send Check CheckCheck UserRoundCheck ClipboardList FileText Timer Activity HeartPulse Ellipsis Menu Phone RefreshCw ArrowLeft ArrowRight AudioLines Radio MessageSquareText CircleAlert TriangleAlert Pill CalendarClock BadgeCheck PhoneForwarded Eye PanelLeft ShieldCheck UserRound ArrowUpRight Stethoscope FlaskConical Maximize2 SquareArrowOutUpRight NotebookText ClipboardCheck ClockAlert ListChecks Video ScanSearch FileUp Trash2'.split(
+  'LayoutDashboard Inbox Users PhoneCall History Settings CircleHelp Bell CalendarDays ChevronDown ChevronRight ChevronLeft ChevronsLeft ChevronRight Hospital PhoneOutgoing PhoneIncoming PhoneOff MicOff WifiOff Siren Clock3 CircleCheckBig Headphones Search ListFilter SlidersHorizontal X Plus Play Pause Volume2 VolumeX Mic Send Check CheckCheck UserRoundCheck ClipboardList FileText Timer Activity HeartPulse Ellipsis Menu Phone RefreshCw ArrowLeft ArrowRight AudioLines Radio MessageSquareText CircleAlert TriangleAlert Pill CalendarClock BadgeCheck PhoneForwarded Eye PanelLeft ShieldCheck UserRound ArrowUpRight Stethoscope FlaskConical Maximize2 SquareArrowOutUpRight NotebookText ClipboardCheck ClockAlert ListChecks Video ScanSearch FileUp Trash2 Workflow'.split(
     ' ',
   )
 const svg = Object.fromEntries(
@@ -675,6 +747,14 @@ const server = http.createServer(async (req, res) => {
         return send(200, { ...(await quality.page(params.run)), total }, url)
       }
       if (url === '/api/models') return send(200, await shadow.page(actor.role === 'doctor'), url)
+      if (url === '/api/agents') {
+        const [page, { service }] = await Promise.all([
+          agents.page(params.session),
+          shadow.page(false),
+        ])
+        return send(200, { ...page, shadow: service }, url)
+      }
+      if (url === '/api/agents/stream') return openAgentStream(res)
       if (url === '/api/field') return send(200, await field.page(), url)
       if (url === '/api/stream') return openStream(req, res)
       if (url === '/api/alerts') return send(200, await read('alerts', []), url)
@@ -1508,20 +1588,14 @@ const server = http.createServer(async (req, res) => {
           case 'calls/turn':
             return send(200, await processTurn(id, data), '/api/calls/turn')
           case 'calls/end': {
-            const out = await mutate('end', [id])
-            emergencyVault.releaseCall(id)
-            tokens.closeCallSession(id)
-            return send(200, out, '/api/calls/end')
+            return send(200, await closeCall(id, 'end'), '/api/calls/end')
           }
           case 'calls/signal':
             return send(200, await sendSignal(id, data), '/api/calls/signal')
           case 'calls/hold':
             return send(200, await mutate('holdTurn', [id, data.text], true), '/api/calls/hold')
           case 'calls/no-answer': {
-            const out = await mutate('noAnswer', [id])
-            emergencyVault.releaseCall(id)
-            tokens.closeCallSession(id)
-            return send(200, out, '/api/calls/no-answer')
+            return send(200, await closeCall(id, 'noAnswer'), '/api/calls/no-answer')
           }
           case 'calls/emergency-context':
             return send(

@@ -946,6 +946,16 @@ export function createViews(db, clock = Date.now) {
     })
   const qualityRuns = () =>
     all('SELECT data FROM quality_runs ORDER BY at DESC,id').map((r) => JSON.parse(r.data))
+  // Các lượt gần đây để tính số liệu, và trọn một phiên để xem lại. Không chọn thì lấy phiên mới nhất.
+  const agentRow = ({ data, ...row }) => ({ ...row, ...JSON.parse(data) })
+  function agentRuns(session) {
+    const rows = all('SELECT * FROM agent_runs ORDER BY at DESC,seq DESC LIMIT 1500').map(agentRow)
+    const find = (id) =>
+      all('SELECT * FROM agent_runs WHERE session=? ORDER BY seq LIMIT 200', id).map(agentRow)
+    const wanted = typeof session === 'string' ? find(session) : []
+    const runs = wanted.length || !rows.length ? wanted : find(rows[0].session)
+    return { rows, chosen: { session: runs[0]?.session ?? null, runs } }
+  }
   const modelChecks = () =>
     all('SELECT * FROM model_checks ORDER BY at DESC,id LIMIT 5000').map(
       ({ id, at, label, data }) => ({ id, at, label, ...JSON.parse(data) }),
@@ -968,6 +978,7 @@ export function createViews(db, clock = Date.now) {
     turnTimings,
     qualityRuns,
     modelChecks,
+    agentRuns,
     fieldTrials,
     trialCalls,
   }

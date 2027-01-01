@@ -409,6 +409,16 @@ try {
   assert.equal((await api('models')).rows.length, rows.length - 1)
   token = admin
   assert.equal((await api('models')).rows, undefined)
+  // Vết Agent lưu được trên PostgreSQL và ghi đúng lượt chạy qua hàng đợi.
+  const traced = await api('agents')
+  assert.equal(traced.agents.length, 10)
+  assert(traced.sessions.some((s) => s.urgent))
+  const saved = (await db.query('SELECT data FROM agent_runs')).rows.map((r) => r.data).join()
+  assert.match(saved, /Xử lý qua hàng đợi/)
+  assert.doesNotMatch(saved, /1954|ăn uống|Vẫn vậy/)
+  token = doctor
+  await api('agents', null, 403)
+  token = admin
   token = doctor
   console.log('Shadow Mode on PostgreSQL passed')
   // Stop the AI worker without stopping the gateway or the emergency service.

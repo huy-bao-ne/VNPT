@@ -12,6 +12,7 @@
     "test:ui": "node tests/browser.js",
     "test:calls": "node tests/calls-ui.js",
     "test:models": "node tests/models-ui.js",
+    "test:agents": "node tests/agents-ui.js",
     "test:models:live": "node tests/models-live.js",
     "test:memory": "node tests/memory-ui.js",
     "test:report": "node tests/report-ui.js",

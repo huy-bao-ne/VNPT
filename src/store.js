@@ -25,6 +25,13 @@ import {
 } from './clinical/memory.js'
 import { composeTemplate, startOfDay } from './clinical/report.js'
 import { FIELDS } from './observability/turns.js'
+import { createTrace } from './agents/agent.js'
+import { context, followed, learned, planned } from './agents/context.js'
+import { counted, medication } from './agents/medication.js'
+import { knowledge } from './agents/knowledge.js'
+import { monitoring } from './agents/monitoring.js'
+import { followup, reported } from './agents/followup.js'
+import { risk } from './agents/risk.js'
 
 export const people = PROFILES_60
 export { active }
@@ -422,6 +429,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE TABLE IF NOT EXISTS field_trials(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,at BIGINT NOT NULL,data TEXT NOT NULL);
     -- Đối chiếu bộ luật với mô hình. Chỉ có câu đã che thông tin cá nhân, không có mã người bệnh hay cuộc gọi
     CREATE TABLE IF NOT EXISTS model_checks(id TEXT PRIMARY KEY,at BIGINT NOT NULL,label TEXT,data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS agent_runs(id TEXT PRIMARY KEY,session TEXT NOT NULL,seq INTEGER NOT NULL,at BIGINT NOT NULL,data TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS agent_runs_at ON agent_runs(at);
+    CREATE INDEX IF NOT EXISTS agent_runs_session ON agent_runs(session);
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
@@ -702,13 +712,19 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   const risks = riskActions(db)
   const monitor = callMonitor(db)
   const memory = memoryKeeper(db)
+  // Vết các Agent chạy trong giao dịch. Luồng cơ sở dữ liệu lấy ra sau mỗi yêu cầu.
+  const trace = createTrace()
   // Tính lại mức nguy cơ ngay trong giao dịch vừa ghi. Lỗi ở đây chỉ hủy phần tính lại,
   // không được làm mất cuộc gọi hay ca khẩn vừa mở, và lượt rà soát sau sẽ làm bù.
   function settle(person, now, source) {
-    guarded('tính lại mức nguy cơ', () => {
-      risks.assess([].concat(person), now, source)
-      flushOutbox(db, now)
-    })
+    const ids = [].concat(person)
+    trace.run(risk, () =>
+      guarded('tính lại mức nguy cơ', () => {
+        risks.assess(ids, now, source)
+        flushOutbox(db, now)
+        return one('SELECT level FROM risk_state WHERE person=?', ids[0])?.level
+      }),
+    )
   }
   function guarded(what, work) {
     db.exec('SAVEPOINT extra')
@@ -720,6 +736,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       db.exec('ROLLBACK TO SAVEPOINT extra')
       db.exec('RELEASE SAVEPOINT extra')
       console.error(`Chưa ${what} được:`, e.message)
+      trace.failed()
       return null
     }
   }
@@ -1044,22 +1061,33 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         c.phase === 'verify' || signal || urgentIntent(decision?.intent) ? null : readAnswer(text)
       const said = plainAnswer(c, answer, dialect(text))
       const aside = sideReply(c, answer, heard)
-      const base = aside || step(c, p, said, signal, readingStatus, medicineCallback)
-      let next = aside || dialogueBranch(c, p, said, base, decision)
+      const rules = () => step(c, p, said, signal, readingStatus, medicineCallback)
+      const base =
+        aside ||
+        (c.phase === 'count'
+          ? trace.run({ ...medication, recover: null }, null, { work: rules, report: counted })
+          : rules())
+      const consult = (call, text) => trace.run(knowledge, { call, text })
+      let next = aside || dialogueBranch(c, p, said, base, decision, consult)
       const plan = c.turns.at(-1).plan
       if (aside) {
         // Giữ nguyên câu hỏi đang dở.
       } else if (plan && c.phase !== 'verify')
         next =
-          guarded('hỏi tiếp theo trí nhớ', () =>
-            memory.follow({
-              state: { ...plan, at: now },
-              next,
-              text: said,
-              person: p,
-              signal,
-              unsure: answer?.intent === 'unsure',
-            }),
+          trace.run(
+            context,
+            () =>
+              guarded('hỏi tiếp theo trí nhớ', () =>
+                memory.follow({
+                  state: { ...plan, at: now },
+                  next,
+                  text: said,
+                  person: p,
+                  signal,
+                  unsure: answer?.intent === 'unsure',
+                }),
+              ),
+            { report: followed },
           ) || next
       // “Thuốc còn đủ không?” – “Không” là thiếu thuốc, không phải mọi việc đều ổn.
       else if (next.phase === 'done' && c.turns.at(-1).protocol) {
@@ -1070,14 +1098,20 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             reply: 'Bác đếm lại và đọc giúp cháu tên trên vỉ cùng số viên còn lại nhé.',
           }
       }
-      const address = addressOf(p, now, memory.addressChoice(p.id))
+      // Không đọc được cách xưng hô đã chọn thì dùng cách mặc định, không được làm hỏng lượt khẩn.
+      const chosen = guarded('đọc cách xưng hô', () => memory.addressChoice(p.id))
+      const address = addressOf(p, now, chosen || '')
       if (c.phase === 'verify' && next.phase === 'ask' && c.turns[0].advice) {
         next.reply =
           'Bác muốn hỏi điều gì về sức khỏe ạ? Cháu có thể giúp bác theo dõi triệu chứng và chuẩn bị đi khám.'
         next.topic = 'advice'
       } else if (c.phase === 'verify' && next.phase === 'ask') {
-        const profileOf = { medicine: estimateMedication(p), limits: protocolLimits(p.protocol) }
-        const agenda = guarded('đọc trí nhớ', () => memory.plan(p, c, now, profileOf))
+        const profileOf = { medicine: trace.run(medication, p), limits: protocolLimits(p.protocol) }
+        const agenda = trace.run(
+          context,
+          () => guarded('đọc trí nhớ', () => memory.plan(p, c, now, profileOf)),
+          { report: planned },
+        )
         const name = p.name.trim().split(/\s+/).at(-1)
         if (agenda) {
           // Đã từng trò chuyện: hỏi tiếp chuyện lần trước rồi mới tới câu theo bệnh nền.
@@ -1154,29 +1188,35 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         JSON.stringify(c.turns),
         id,
       )
-      monitor.answered(asked, next.phase, now)
+      trace.run(monitoring, () => {
+        monitor.answered(asked, next.phase, now)
+        return active.includes(next.phase) || (next.phase === 'case' && next.priority === 0)
+      })
       let caseId = c.parent
       // Vấn đề báo giữa cuộc gọi được mở ca ngay, cuộc gọi vẫn hỏi tiếp.
       const report = next.report || (next.phase === 'case' && !next.reported ? next : null)
       if (next.reported) caseId = caseOfCall(id)?.id ?? caseId
       if (report) {
-        caseId = cases.report({
-          person: c.person,
-          callId: id,
-          now,
-          issue: report.issue,
-          quote: text,
-          priority: report.priority,
-          detail: report.detail,
-          urgentAgain: true,
-        }).id
+        const write = () =>
+          cases.report({
+            person: c.person,
+            callId: id,
+            now,
+            issue: report.issue,
+            quote: text,
+            priority: report.priority,
+            detail: report.detail,
+            urgentAgain: true,
+          })
+        caseId = trace.run(followup, write, { report: reported(report.priority) }).id
         if (wav && c.phase !== 'verify') sealTurnClip(p, id, caseId, userTurnIndex, text, now, wav)
       }
       if (c.phase !== 'verify') {
-        guarded('ghi trí nhớ', () => {
+        const learn = () => {
           memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now })
           memory.summarize(c, now)
-        })
+        }
+        trace.run(context, () => guarded('ghi trí nhớ', learn), { report: learned })
         const better = next.heard?.kind === 'symptom' && next.heard.status !== 'open'
         const waiting = better && cases.findOpen({ person: c.person, issue: next.heard.text })
         if (waiting)
@@ -1409,6 +1449,25 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       const rows = all('SELECT * FROM model_checks WHERE label IS NOT NULL ORDER BY at,id')
       auditCheck(actor, 'model_export', 'JSON', `Xuất ${rows.length} câu đã xác nhận`)
       return rows.map(({ id, label, data }) => ({ id, label, ...JSON.parse(data) }))
+    })
+  }
+  // Vết Agent chỉ giữ 30 ngày và 5.000 lượt. Lượt có thêm bước đến muộn thì ghi đè.
+  function saveAgentRuns(rows) {
+    return tx(() => {
+      for (const { id, session, seq, at, ...data } of rows)
+        run(
+          `INSERT INTO agent_runs(id,session,seq,at,data) VALUES(?,?,?,?,?)
+           ON CONFLICT(id) DO UPDATE SET data=excluded.data`,
+          id,
+          session,
+          seq,
+          at,
+          JSON.stringify(data),
+        )
+      run('DELETE FROM agent_runs WHERE at<?', clock() - 30 * dayMs)
+      run(
+        'DELETE FROM agent_runs WHERE id NOT IN (SELECT id FROM agent_runs ORDER BY at DESC,seq DESC LIMIT 5000)',
+      )
     })
   }
   function removeQualityRun(id, actor) {
@@ -2148,6 +2207,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     recordTimings,
     saveQualityRun,
     removeQualityRun,
+    trace,
+    saveAgentRuns,
     saveModelCheck,
     labelModelCheck,
     removeModelCheck,

@@ -174,25 +174,19 @@ export function createShadow({ env, read, write, request = fetch }) {
     if (!response.ok) throw Error(response.status === 503 ? 'offline' : 'bad')
     const models = readModels(await response.json())
     // Không lưu mã cuộc gọi, và chỉ lưu giờ, để không lần ngược ra người bệnh.
+    const totalMs = Math.round((performance.now() - from) * 10) / 10
+    const at = Math.floor(Date.now() / HOUR) * HOUR
     await write('saveModelCheck', [
-      {
-        id: randomUUID(),
-        at: Math.floor(Date.now() / HOUR) * HOUR,
-        question,
-        answer,
-        rule,
-        alarm,
-        models,
-        totalMs: Math.round((performance.now() - from) * 10) / 10,
-      },
+      { id: randomUUID(), at, question, answer, rule, alarm, models, totalMs },
     ])
     stats.saved++
+    return { rule, models }
   }
   const nameOf = (e) =>
     e.name === 'TimeoutError' ? 'timeout' : ['bad', 'offline'].includes(e.message) ? e.message : e instanceof SyntaxError ? 'bad' : 'offline' // prettier-ignore
 
   return {
-    // Gọi xong là quên. Không bao giờ ném lỗi và nơi gọi không cần chờ.
+    // Không bao giờ ném lỗi và nơi gọi không cần chờ. Trả về kết quả nếu đối chiếu được.
     async observe({ asked, text, person, alarm }) {
       if (!config.on) return
       // Dịch vụ đang chậm thì bỏ bớt lượt đối chiếu thay vì dồn hàng.
@@ -204,7 +198,7 @@ export function createShadow({ env, read, write, request = fetch }) {
         if (verify && screen(text) !== 'urgent') return
         const known = typeof person === 'function' ? await person() : person
         if (!known) return
-        await check({
+        return await check({
           question: verify ? '' : hide(lastQuestion(asked), known).slice(0, 500),
           answer: hide(text, known).slice(0, 500),
           alarm: Boolean(alarm),

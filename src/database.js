@@ -21,11 +21,14 @@ async function pool(path, writer, n, url) {
       const worker = idle.pop()
       stats.busy++
       stats.waiting--
-      worker.once('message', ({ value, error, status }) => {
+      worker.once('message', ({ value, steps, error, status }) => {
         stats.busy--
         idle.push(worker)
         if (error) job.reject(fault(status, error))
-        else job.resolve(value)
+        else {
+          if (steps) job.onSteps?.(steps)
+          job.resolve(value)
+        }
         schedule()
       })
       worker.postMessage({ method: job.method, args: job.args })
@@ -43,14 +46,15 @@ async function pool(path, writer, n, url) {
     worker.on('exit', () => process.exit(1))
     idle.push(worker)
   }
-  function submit(method, args, priority = false) {
+  // onSteps nhận vết các Agent chạy trong giao dịch, ngay trước khi kết quả được trả về.
+  function submit(method, args, priority = false, onSteps = null) {
     if (stats.waiting >= (priority ? 1280 : 1024)) {
       stats.rejected++
       return Promise.reject(fault(503, 'Hàng đợi đang đầy. Vui lòng thử lại.'))
     }
     return new Promise((resolve, reject) => {
       const queue = priority ? urgent : normal
-      queue.push({ resolve, reject, method, args, deadline: Date.now() + 8000 })
+      queue.push({ resolve, reject, method, args, onSteps, deadline: Date.now() + 8000 })
       stats.waiting++
       schedule()
     })

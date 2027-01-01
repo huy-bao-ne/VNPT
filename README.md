@@ -31,14 +31,15 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 
 ## Tính năng
 
-|     | Tính năng                 | Người dùng thấy gì                                                                                                  |
-| :-: | ------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 📞  | **Trò chuyện rảnh tay**   | Nói chuyện như gọi điện thật. Nói chen thì trợ lý im ngay để nghe, hiểu lời đáp của ba miền.                        |
-| 🚨  | **Báo khẩn bằng luật rõ** | “Đau ngực, khó thở” mở ca khẩn ngay, không chờ mô hình AI. Quá hạn thì chuyển người trực dự phòng.                  |
-| 📡  | **Giám sát cuộc gọi**     | Người bệnh đột ngột im lặng, mất mạng hay hỏng micro thì trợ lý hỏi lại, báo bác sĩ và gọi lại (mô phỏng trên web). |
-| 🧠  | **Nhớ người bệnh**        | Hỏi tiếp triệu chứng của lần trước, theo đơn thuốc và lời dặn của bác sĩ. Bác sĩ xem và sửa được.                   |
-| 📋  | **Báo cáo cho bác sĩ**    | Mỗi sáng biết ai cần xem trước và vì sao. Mỗi nhận định đều mở được câu nói hoặc số đo gốc.                         |
-| 🔒  | **Giữ kín thông tin**     | Chưa xác minh thì không nhắc tới bệnh. Phần gửi sang GenAI để viết báo cáo không có tên, số đo hay lời kể.          |
+|     | Tính năng                 | Người dùng thấy gì                                                                                                    |
+| :-: | ------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| 📞  | **Trò chuyện rảnh tay**   | Nói chuyện như gọi điện thật. Nói chen thì trợ lý im ngay để nghe, hiểu lời đáp của ba miền.                          |
+| 🚨  | **Báo khẩn bằng luật rõ** | “Đau ngực, khó thở” mở ca khẩn ngay, không chờ mô hình AI. Quá hạn thì chuyển người trực dự phòng.                    |
+| 📡  | **Giám sát cuộc gọi**     | Người bệnh đột ngột im lặng, mất mạng hay hỏng micro thì trợ lý hỏi lại, báo bác sĩ và gọi lại (mô phỏng trên web).   |
+| 🧠  | **Nhớ người bệnh**        | Hỏi tiếp triệu chứng của lần trước, theo đơn thuốc và lời dặn của bác sĩ. Bác sĩ xem và sửa được.                     |
+| 📋  | **Báo cáo cho bác sĩ**    | Mỗi sáng biết ai cần xem trước và vì sao. Mỗi nhận định đều mở được câu nói hoặc số đo gốc.                           |
+| 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem mười Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi. |
+| 🔒  | **Giữ kín thông tin**     | Chưa xác minh thì không nhắc tới bệnh. Phần gửi sang GenAI để viết báo cáo không có tên, số đo hay lời kể.            |
 
 ### Ba cổng, ba vai
 
@@ -94,6 +95,8 @@ flowchart LR
 ```
 
 Luật an toàn luôn chạy trước, kể cả khi chưa xác minh, và mô hình AI không được hạ mức cảnh báo mà luật đã đặt. Lời thoại trong cuộc gọi được soạn sẵn, AI không tự viết câu trả lời cho người bệnh.
+
+Mỗi lượt nói đi qua [mười Agent](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 
 | Mức nguy cơ        | Hệ thống tự làm                                         |
 | ------------------ | ------------------------------------------------------- |
@@ -160,6 +163,7 @@ Muốn nói chuyện bằng giọng VNPT thì xem [cách cấu hình khóa và c
 | [Mất phản hồi giữa cuộc gọi](docs/DEMO.md#demo-mất-phản-hồi-giữa-cuộc-gọi)       | Trợ lý hỏi lại, báo bác sĩ và tự gọi lại         |
 | [AI nhớ người bệnh qua ba ngày](docs/DEMO.md#demo-ai-nhớ-người-bệnh-qua-ba-ngày) | Chạy `npm run demo:memory`                       |
 | [Báo cáo sức khỏe cho bác sĩ](docs/DEMO.md#demo-báo-cáo-sức-khỏe-cho-bác-sĩ)     | Chạy `npm run demo:report`                       |
+| [Xem mười Agent làm việc](docs/DEMO.md#giám-sát-multi-agent)                     | Sơ đồ sáng theo từng bước, phát lại được         |
 | [Xuyên suốt ba cổng bằng giọng nói](docs/DEMO.md#demo-xuyên-suốt-bằng-giọng-nói) | Từ tạo hồ sơ, gọi, cảnh báo tới theo dõi dịch vụ |
 
 [Xem tất cả kịch bản và sáu tình huống nên thử](docs/DEMO.md)
@@ -212,7 +216,7 @@ Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Giao diện  | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js)                                                                                                   |
 | Máy chủ    | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml)                                                                                                                                                                                                                |
-| Hội thoại  | [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                                                                      |
+| Hội thoại  | [Mười Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                 |
 | Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
 | Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                        |
 | Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                                                                       |

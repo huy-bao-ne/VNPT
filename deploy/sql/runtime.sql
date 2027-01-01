@@ -100,6 +100,10 @@ CREATE TABLE IF NOT EXISTS quality_runs(id TEXT PRIMARY KEY,at BIGINT NOT NULL,d
 CREATE TABLE IF NOT EXISTS field_trials(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,at BIGINT NOT NULL,data TEXT NOT NULL);
 -- Đối chiếu bộ luật với mô hình. Chỉ có câu đã che thông tin cá nhân, không có mã người bệnh hay cuộc gọi
 CREATE TABLE IF NOT EXISTS model_checks(id TEXT PRIMARY KEY,at BIGINT NOT NULL,label TEXT,data TEXT NOT NULL);
+-- Vết Agent của từng lượt. Chỉ có mã phiên ngẫu nhiên, thời gian và nhãn soạn sẵn, không có lời nói hay mã người bệnh
+CREATE TABLE IF NOT EXISTS agent_runs(id TEXT PRIMARY KEY,session TEXT NOT NULL,seq INTEGER NOT NULL,at BIGINT NOT NULL,data TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS agent_runs_at ON agent_runs(at);
+CREATE INDEX IF NOT EXISTS agent_runs_session ON agent_runs(session);
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(

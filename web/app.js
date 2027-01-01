@@ -21,6 +21,16 @@ import {
 } from './portal-views.js'
 import { qualityView, renderQualityPage } from './quality.js'
 import { modelsView, renderModelsPage } from './models.js'
+import {
+  REPLAY_BEAT,
+  agentsView,
+  chooseRun,
+  liveAgents,
+  moveRun,
+  paintAgents,
+  renderAgentsPage,
+  stepReplay,
+} from './agents.js'
 import { fieldView, renderFieldPage } from './field.js'
 import { renderServicesPage } from './services.js'
 import { memoryCard, memoryForm, openSources } from './memory.js'
@@ -110,6 +120,7 @@ const ROLES = {
     group: 'Vận hành hệ thống',
     nav: [
       ['home', 'Activity', 'Giám sát'],
+      ['agents', 'Workflow', 'Giám sát Multi-Agent'],
       ['roster', 'Users', 'Ca trực & Đầu số'],
       ['quality', 'ScanSearch', 'Đánh giá chất lượng AI'],
       ['field', 'ClipboardCheck', 'Thử nghiệm thực địa'],
@@ -132,6 +143,7 @@ const SUBPAGES = [
   'roster',
   'quality',
   'models',
+  'agents',
   'field',
   'services',
   'vnpt',
@@ -1052,6 +1064,7 @@ function renderQueue() {
 }
 function render() {
   chrome()
+  watchAgents(page === 'agents')
   if (page === 'patient-profile') {
     keepChart(() => {
       $('main').innerHTML = renderPatientProfilePage(subViewData)
@@ -1124,16 +1137,21 @@ function render() {
                     ? renderQualityPage(subViewData, viewHelpers)
                     : page === 'models'
                       ? renderModelsPage(subViewData, viewHelpers)
-                      : page === 'field'
-                        ? renderFieldPage(subViewData, viewHelpers)
-                        : page === 'services'
-                          ? renderServicesPage(subViewData, viewHelpers)
-                          : page === 'vnpt'
-                            ? renderVnptPage(subViewData, viewHelpers)
-                            : renderBenchmarkPage(subViewData, viewHelpers)
+                      : page === 'agents'
+                        ? renderAgentsPage(subViewData, viewHelpers)
+                        : page === 'field'
+                          ? renderFieldPage(subViewData, viewHelpers)
+                          : page === 'services'
+                            ? renderServicesPage(subViewData, viewHelpers)
+                            : page === 'vnpt'
+                              ? renderVnptPage(subViewData, viewHelpers)
+                              : renderBenchmarkPage(subViewData, viewHelpers)
     const opened = $('.slow-turns')?.open
+    const openIds = [...document.querySelectorAll('.agent-list details[open]')].map((d) => d.id)
     $('main').innerHTML = headerHtml + callSubTabs + bodyHtml
     if (opened && $('.slow-turns')) $('.slow-turns').open = true
+    for (const id of openIds) $('#' + id)?.setAttribute('open', '')
+    if (page === 'agents') drawAgents()
     if (page === 'rx' && subViewData) mountPrescription(subViewData.samples, api)
     return
   }
@@ -2251,6 +2269,17 @@ function editingSchedule() {
     (document.activeElement === input || input.value !== scheduleQuery)
   )
 }
+const watchAgents = liveAgents({ paint: drawAgents, reload: () => refresh(true) })
+let replayTimer = 0
+function drawAgents() {
+  if (page === 'agents' && subViewData?.agents) paintAgents($('main'), subViewData, viewHelpers)
+  clearTimeout(replayTimer)
+  if (page === 'agents' && agentsView.replay?.on)
+    replayTimer = setTimeout(() => {
+      if (!stepReplay(subViewData.runs)) agentsView.replay = null
+      drawAgents()
+    }, REPLAY_BEAT)
+}
 async function refresh(partial = false) {
   if (partial && editingSchedule()) return
   if (
@@ -2290,7 +2319,9 @@ async function refresh(partial = false) {
               })
           : page === 'quality' && qualityView.run
             ? 'quality?run=' + encodeURIComponent(qualityView.run)
-            : { rx: 'vnpt', roster: 'governance' }[page] || page,
+            : page === 'agents' && agentsView.session
+              ? 'agents?session=' + encodeURIComponent(agentsView.session)
+              : { rx: 'vnpt', roster: 'governance' }[page] || page,
       ),
     )
   } else if (page === 'patient-profile' && profileView.id) {
@@ -2765,6 +2796,26 @@ async function run(action, id) {
       if (fieldView.open === id) fieldView.open = ''
       await refresh()
       toast('Đã xóa dữ liệu của ' + code + '.')
+      break
+    }
+    case 'agent-run': {
+      chooseRun(subViewData.runs, id)
+      drawAgents()
+      $(`[data-do="agent-run"][data-id="${id}"]`)?.focus()
+      break
+    }
+    case 'agent-step': {
+      moveRun(subViewData, Number(id))
+      drawAgents()
+      break
+    }
+    case 'agent-play': {
+      const { replay } = agentsView
+      agentsView.live = null
+      agentsView.replay = replay
+        ? { ...replay, on: !replay.on }
+        : { run: subViewData.runs[0].id, frame: 0, on: true }
+      drawAgents()
       break
     }
     case 'model-more': {
@@ -3530,6 +3581,12 @@ document.addEventListener('change', (e) => {
   if (checked) {
     modelsView.draft[checked.dataset.check] = e.target.value
     return
+  }
+  if (e.target.id === 'agent-session') {
+    Object.assign(agentsView, { session: e.target.value, run: '', replay: null, live: null })
+    return refresh()
+      .then(() => $('#agent-session')?.focus())
+      .catch((err) => toast(err.message))
   }
   if (e.target.id === 'model-show') {
     Object.assign(modelsView, { show: e.target.value, limit: 25 })

@@ -122,6 +122,8 @@ export const smartBotRoutes = Object.freeze({
   dose: 'Từ chối tư vấn liều và chuyển chuyên môn',
   symptom: 'Hỏi thời điểm và diễn biến triệu chứng',
 })
+// Mọi ý định được phép đi tiếp, dù đến từ luật, SmartBot hay mô hình.
+export const KNOWN_INTENTS = new Set([...labels, ...extraBotLabels, ...Object.keys(smartBotRoutes)])
 export const urgentIntent = (intent) => intent === 'emergency' || intent === 'unresponsive'
 const botIntents = new Map([
   ['nhac_lai', 'repeat'],
@@ -154,9 +156,11 @@ export async function chat(
   request = fetch,
   vnptGenAi = null,
   smartBot = null,
+  checked,
 ) {
   if (call.phase !== 'ask' || screen(text) !== 'other') return null
-  const note = backgroundCheck(call, person, text)
+  // Bộ điều phối đã đối chiếu rồi thì dùng luôn kết quả đó.
+  const note = checked === undefined ? backgroundCheck(call, person, text) : checked
   // “Hổng có” là lời đáp, không để việc so khớp từ gán cho một ý định khác.
   const local = {
     intent: readAnswer(text) ? 'unknown' : infer(text),
@@ -255,7 +259,7 @@ export async function chat(
   return { ...local, source: 'fallback' }
 }
 
-export function dialogueBranch(c, p, text, base, decision) {
+export function dialogueBranch(c, p, text, base, decision, consult = educationalTurn) {
   const line = normalize(text)
   if (base.priority === 0 || c.phase === 'verify') return base
   const current = !/\b(khong|chua|da het|het roi|hom qua da het)\b/.test(line)
@@ -282,7 +286,7 @@ export function dialogueBranch(c, p, text, base, decision) {
     !['worsening', 'human', 'medicine', 'appointment'].includes(decision?.intent)
   ) {
     const from = performance.now()
-    const answer = educationalTurn(c, text)
+    const answer = consult(c, text)
     c.ragMs = performance.now() - from
     if (answer) return answer
   }

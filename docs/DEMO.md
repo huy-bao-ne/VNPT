@@ -179,6 +179,16 @@ Bật [AI Service](../ai-service/README.md) trước, đợi dòng trạng thái
 4. Ở cổng quản trị viên, mở **Đánh giá chất lượng AI → So sánh mô hình** để xem tỷ lệ đồng thuận và độ trễ. Vai này không thấy câu nói của người bệnh.
 5. Tắt AI Service rồi gọi lại với câu “đau ngực quá”. Cuộc gọi vẫn mở ca khẩn, trang báo **Mất kết nối**.
 
+## Giám sát Multi-Agent
+
+1. Ở cổng quản trị viên, mở **Giám sát Multi-Agent**. Mở `/patient?person=9` ở cửa sổ bên cạnh.
+2. Nhận cuộc gọi, xác minh bằng **1957** rồi trả lời vài câu. Sơ đồ sáng theo từng Agent ngay khi lượt nói đang chạy.
+3. Xem bảng: mỗi Agent ghi rõ dùng **API thật**, **Nội bộ** hay **Dự phòng**, và mất bao lâu. PhoBERT và XLM-R nằm riêng ở phần **Shadow Mode**.
+4. Nói “Tự nhiên đau ngực quá”. A3 chuyển đỏ, A10 mở ca khẩn, A2 ghi **Không cần chạy** vì không phải chờ GenAI.
+5. Bấm **Phát lại phiên** để xem lại từ đầu. Chọn phiên cũ ở ô **Phiên gọi**.
+
+Trang không có tên, lời nói, tên thuốc hay số đo, vì quản trị viên không có quyền đọc hồ sơ. Căn cứ được ghi ở dạng “Khớp luật dấu hiệu khẩn”. Câu nói gốc nằm trong hồ sơ ở cổng bác sĩ.
+
 ## Thử nghiệm thực địa với người thật
 
 Mục này nằm trong cổng quản trị viên, dành cho đợt thử 30 người, mỗi miền 10 người, ưu tiên người lớn tuổi. **Hiện chưa có người tham gia nào**, nên báo cáo ghi “Chưa có dữ liệu” ở từng dòng.

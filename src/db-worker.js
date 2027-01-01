@@ -50,7 +50,10 @@ const methods = writer
 
 parentPort.on('message', ({ method, args }) => {
   try {
-    parentPort.postMessage({ value: methods[method](...args) })
+    store?.trace.take()
+    const value = methods[method](...args)
+    const steps = store?.trace.take()
+    parentPort.postMessage(steps?.length ? { value, steps } : { value })
   } catch (error) {
     if (process.env.NODE_ENV !== 'production' && !error.status) console.error(error.message)
     const status = error.status || ([5, 6].includes(error.errcode) ? 503 : 500)

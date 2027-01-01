@@ -5,6 +5,8 @@ const RULES = [
   ['POST', /^\/api\/knowledge$/, CALL],
   ['GET', /^\/metrics$/, ['system:read']],
   ['GET', /^\/api\/(status|services|quality|field|datasets|benchmark|vault)$/, ['system:read']],
+  // Vết Agent là dữ liệu vận hành, không có lời nói. Bác sĩ xem lời thoại ở hồ sơ.
+  ['GET', /^\/api\/agents(\/stream)?$/, ['system:read']],
   // Quản trị viên chỉ nhận số tổng hợp. Câu nói và việc gán nhãn dành cho bác sĩ.
   ['GET', /^\/api\/models$/, ['system:read', 'records:clinical']],
   ['POST', /^\/api\/models\/(export|[\w-]{36}\/(label|remove))$/, ['clinical:review']],
