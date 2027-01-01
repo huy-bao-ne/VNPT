@@ -1,0 +1,586 @@
+#hospital {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  container-type: inline-size;
+  gap: 15px;
+  padding: 0;
+  margin: 0 0 22px;
+  color: #172b4a;
+  font-size: 13px;
+}
+#hospital button,
+.hd-tools label,
+.hd-box,
+#hospital select {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+#hospital button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #2059c6;
+  font-weight: 600;
+}
+#hospital button:hover {
+  color: #10377e;
+}
+#hospital :focus-visible {
+  outline: 3px solid #598df3;
+  outline-offset: 2px;
+}
+.hd-tools,
+.hd-count,
+.hd-period,
+.hd-period span,
+.hd-top,
+.hd-legend,
+.hd-legend span,
+.hd-back,
+.hd-row > span:first-child,
+.hd-summary,
+.hd-summary > div + div > div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.hd-tools {
+  flex-wrap: wrap;
+}
+.hd-tools span {
+  flex: 1;
+}
+.hd-tools label,
+#hospital .hd-tools button:last-child {
+  background: white;
+  border: 1px solid #dae3f0;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  height: 40px;
+  color: #304561;
+  padding: 0 12px;
+}
+.hd-tools label svg {
+  position: absolute;
+  pointer-events: none;
+  color: #567292;
+}
+.hd-tools label svg:last-child {
+  right: 10px;
+}
+#hospital .hd-tools select {
+  appearance: none;
+  background: none;
+  border: 0;
+  height: 100%;
+  padding: 0 30px 0 36px;
+  min-width: 0;
+  width: 100%;
+  font-weight: 550;
+}
+#hospital .hd-tools label {
+  max-width: 23%;
+  padding: 0;
+}
+.hd-tools label svg:first-child {
+  left: 12px;
+}
+.hd-status:empty {
+  display: none;
+}
+.hd-status {
+  background: #fff6dd;
+  padding: 10px;
+  border-radius: 8px;
+}
+.hd-count {
+  color: #586c88;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.hd-count b {
+  color: #203651;
+}
+.hd-count button {
+  margin-left: auto;
+}
+.hd-cards,
+.hd-charts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+#hospital .risk-tile,
+.hd-box {
+  background: white;
+  box-shadow: 0 2px 5px #163f7807;
+  border: 1px solid #dfe7f0;
+  border-radius: 15px;
+  cursor: auto;
+  min-width: 0;
+  padding: 20px;
+}
+#hospital .risk-tile {
+  cursor: pointer;
+  position: relative;
+  display: grid;
+  justify-content: stretch;
+  color: #1b3049;
+  gap: 12px;
+  padding: 16px 18px;
+  overflow: hidden;
+}
+#hospital .risk-tile:hover {
+  border-color: var(--tone);
+}
+#hospital .risk-tile span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 600;
+}
+#hospital u {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+  background: var(--risk-bg);
+  color: var(--risk-ink);
+  width: 33px;
+  height: 33px;
+  border-radius: 10px;
+  flex: none;
+}
+#hospital .risk-tile strong,
+.hd-ring strong {
+  font-size: 32px;
+  letter-spacing: -1px;
+  font-weight: 700;
+}
+.risk-tile small {
+  color: #62748d;
+  font-size: 12px;
+  margin-left: 8px;
+}
+.risk-tile > svg {
+  color: var(--tone);
+  position: absolute;
+  right: 7%;
+  width: 34%;
+  height: 36px;
+  bottom: 15px;
+}
+.hd-period,
+.hd-top {
+  justify-content: space-between;
+}
+.hd-period {
+  color: #566883;
+}
+.hd-period div {
+  display: flex;
+  background: #e6ecf5;
+  padding: 3px;
+  border-radius: 9px;
+}
+#hospital .hd-period button {
+  padding: 6px 14px;
+  border-radius: 7px;
+  color: #556780;
+  font-size: 12px;
+}
+#hospital .hd-period [aria-pressed='true'] {
+  background: white;
+  color: #245ad0;
+  box-shadow: 0 1px 4px #00174a18;
+}
+.hd-charts {
+  grid-template-columns: 1.6fr 1fr;
+}
+#hospital h2 {
+  margin: 0;
+  font-size: 17px;
+  letter-spacing: -0.35px;
+  line-height: 1.4;
+  font-weight: 680;
+}
+.hd-legend {
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin: 14px 0 22px;
+  font-size: 12px;
+  color: #445771;
+}
+.hd-legend span {
+  gap: 6px;
+}
+#hospital i[style] {
+  display: inline-block;
+  border-radius: 50%;
+  width: 9px;
+  height: 9px;
+  background: var(--dot);
+}
+.hd-plot {
+  position: relative;
+  margin: 0 14px 25px 30px;
+  height: 155px;
+}
+.hd-plot > div,
+.hd-plot svg,
+#hospital .hd-plot button,
+.hd-plot em,
+.hd-plot span,
+.hd-plot b {
+  position: absolute;
+}
+.hd-plot svg {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.hd-plot > div {
+  border-top: 1px dashed #dce4ed;
+  width: 100%;
+}
+.hd-plot span {
+  white-space: nowrap;
+  color: #61748d;
+  font-size: 11px;
+  font-weight: 500;
+}
+.hd-plot div span {
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+#hospital .hd-plot button {
+  height: 100%;
+  transform: translateX(-50%);
+  top: 0;
+}
+.hd-plot button span {
+  top: calc(100% + 10px);
+}
+.hd-plot em {
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid white;
+  border-radius: 50%;
+  transform: translateY(50%);
+}
+.hd-plot b {
+  display: none;
+  top: 0;
+  background: #162a46;
+  color: white;
+  border-radius: 9px;
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.hd-plot small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-top: 5px;
+  font-weight: 450;
+}
+.hd-plot button:is(:hover, :focus) {
+  z-index: 2;
+}
+.hd-plot button:is(:hover, :focus) b {
+  display: block;
+}
+.hd-summary {
+  margin: 26px 0 22px;
+  gap: 7%;
+}
+.hd-ring {
+  width: 44%;
+  max-width: 154px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.hd-ring div {
+  width: 78%;
+  height: 78%;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #63738a;
+  background: white;
+  font-size: 12px;
+}
+.hd-ring strong {
+  color: #172b4a;
+  line-height: 1.2;
+}
+.hd-summary > div + div {
+  flex: 1;
+  display: grid;
+  gap: 14px;
+  color: #435879;
+}
+.hd-summary b {
+  margin-left: auto;
+  color: #172b4a;
+}
+.hd-back {
+  background: #eff5ff;
+  color: #2858ae;
+  justify-content: center;
+  border-radius: 9px;
+  padding: 10px;
+  gap: 5px;
+}
+#hospital .hd-table {
+  padding: 0;
+  overflow: hidden;
+}
+.hd-top {
+  padding: 16px 20px;
+}
+.hd-top sup {
+  font-size: 12px;
+  vertical-align: middle;
+  color: #be3547;
+  background: #ffebee;
+  border-radius: 10px;
+  padding: 3px 8px;
+}
+#hospital .hd-row {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 2fr 1fr 18px;
+  text-align: left;
+  width: 100%;
+  gap: 12px;
+  align-items: center;
+  padding: 13px 20px;
+  border-top: 1px solid #e9eef5;
+  color: #42536b;
+  font-weight: 450;
+  overflow-wrap: anywhere;
+}
+#hospital .hd-label {
+  background: #f7f9fc;
+  color: #5d7188;
+  font-size: 12px;
+  font-weight: 600;
+  padding-block: 9px;
+}
+#hospital button.hd-row:hover {
+  background: #f7faff;
+}
+#hospital .hd-row u {
+  background: #eaf1ff;
+  color: #365bc4;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 650;
+}
+.hd-row b,
+.hd-row small {
+  display: block;
+}
+.hd-row b {
+  font-weight: 630;
+  color: #193150;
+}
+.hd-row small {
+  font-size: 11px;
+  color: #62748d;
+}
+.hd-row .risk-tag {
+  justify-self: start;
+}
+.hd-none {
+  padding: 30px 10px;
+  text-align: center;
+  color: #536986;
+}
+#hospital details {
+  font-size: 12px;
+  color: #5c708a;
+}
+#hospital summary {
+  cursor: pointer;
+}
+@container (max-width:930px) {
+  .hd-charts {
+    grid-template-columns: 1.45fr 1fr;
+  }
+  .hd-summary {
+    gap: 4%;
+    font-size: 12px;
+  }
+  .hd-box {
+    padding: 16px;
+  }
+  .risk-tile > svg {
+    width: 27%;
+    height: 27px;
+  }
+  #hospital .risk-tile {
+    padding: 13px;
+  }
+  .hd-tools span {
+    display: none;
+  }
+  #hospital .hd-tools label {
+    max-width: 24%;
+  }
+  .hd-row .risk-tag {
+    font-size: 11px;
+  }
+}
+@container (max-width:780px) {
+  .hd-charts {
+    grid-template-columns: 1fr;
+  }
+  .hd-summary {
+    justify-content: center;
+    gap: 10%;
+    margin: 15px 0;
+  }
+  .hd-summary > div + div {
+    max-width: 220px;
+  }
+  .hd-ring {
+    max-width: 124px;
+  }
+  .hd-cards {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .hd-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #hospital .hd-tools label {
+    max-width: 100%;
+  }
+  #hospital .hd-tools button:last-child {
+    grid-column: 1/-1;
+  }
+  .risk-tile > svg {
+    width: 35%;
+  }
+  #hospital .hd-label {
+    display: none;
+  }
+  #hospital .hd-row {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 14px;
+  }
+  .hd-row > svg {
+    display: none;
+  }
+  .hd-row > span:nth-child(3) {
+    grid-column: 1/-1;
+  }
+  .hd-row > span:nth-child(4) {
+    font-size: 12px;
+  }
+}
+@container (max-width:500px) {
+  #hospital .risk-tile span {
+    font-size: 12px;
+    gap: 5px;
+  }
+  #hospital .risk-tile strong {
+    font-size: 25px;
+  }
+  #hospital .risk-tile {
+    padding: 10px;
+    gap: 9px;
+  }
+  .risk-tile > svg {
+    width: 26%;
+    height: 22px;
+    bottom: 10px;
+  }
+  .risk-tile small {
+    font-size: 10px;
+    margin-left: 4px;
+  }
+  #hospital u {
+    width: 27px;
+    height: 27px;
+  }
+  .hd-period {
+    flex-wrap: wrap;
+  }
+  .hd-period div {
+    width: 100%;
+  }
+  #hospital .hd-period button {
+    flex: 1;
+    padding: 7px 4px;
+  }
+  .hd-legend {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .hd-plot span {
+    font-size: 9px;
+  }
+  .hd-plot {
+    margin-inline: 18px 10px;
+  }
+  .hd-top {
+    padding: 14px;
+    flex-wrap: wrap;
+  }
+  #hospital h2 {
+    font-size: 15px;
+  }
+  .hd-count button {
+    margin-left: 0;
+  }
+  .hd-summary > div + div > div {
+    gap: 5px;
+  }
+  .hd-ring strong {
+    font-size: 24px;
+  }
+  #hospital .hd-tools select {
+    font-size: 12px;
+    padding: 0 22px 0 29px;
+  }
+  .hd-tools label svg:first-child {
+    left: 7px;
+  }
+  .hd-tools label svg:last-child {
+    right: 6px;
+  }
+}
+#hospital .hd-plot button {
+  width: min(48px, 12%) !important;
+}
+#hospital .risk-tile small {
+  display: inline;
+}
+#hospital .hd-tools label {
+  min-width: 0;
+}
+@container (max-width:500px) {
+  #hospital .hd-plot button {
+    width: min(32px, 12%) !important;
+  }
+}

@@ -1,3 +1,4 @@
+import { hospital } from './hospital.js'
 import { readMemory } from './clinical/memory.js'
 import { wellnessView } from './clinical/wellness.js'
 import {
@@ -625,6 +626,22 @@ export function createViews(db, clock = Date.now) {
     }
   }
 
+  const trends = new Map()
+  function dashboard(risk, unit) {
+    const now = clock()
+    const cached = trends.get(unit)
+    if (cached?.risk === risk && startOfDay(cached.at) === startOfDay(now)) return cached.value
+    // Phần tổng hợp phụ không được chặn hàng đợi ca trực.
+    try {
+      const value = hospital(all, risk, now, unit)
+      trends.set(unit, { at: now, risk, value })
+      return value
+    } catch {
+      console.warn('Không tổng hợp được thống kê bệnh viện.')
+      return null
+    }
+  }
+
   function snapshot(params = {}) {
     const page = params.page,
       filter = params.filter || 'open',
@@ -876,6 +893,8 @@ export function createViews(db, clock = Date.now) {
         queueTotal: risk.queue.length,
         work: riskWork(),
       },
+      dashboard: page === 'home' && ['day', 'week', 'month'].includes(params.dashboard)
+        ? dashboard(risk, params.dashboard) : undefined,
       briefing: page === 'home' ? briefing(6, risk) : undefined,
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
       people: [...peopleMap.values()].map((p) => {

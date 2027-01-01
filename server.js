@@ -525,6 +525,8 @@ for (const name of [
   'home.html',
   'index.html',
   'app.js',
+  'hospital.js',
+  'hospital.css',
   'patient.html',
   'patient.js',
   'patient.css',

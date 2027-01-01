@@ -1,3 +1,4 @@
+import { createDashboard } from './hospital.js'
 import { diary, dailySummary } from './wellness.js'
 import { mountPrescription, copyPrescription } from './prescription.js'
 import { browse, capture, renderDataRoom } from './data-room.js'
@@ -437,21 +438,12 @@ function renderAlarm() {
       : `Đang chuyển ${alarms.backupDoctor}…`
 }
 // Bảng phân loại trên trang chủ bác sĩ: số người từng mức và ai cần chú ý trước.
-function riskBoard(risk) {
-  if (!risk) return ''
-  const { counts, rising } = risk
-  return `<section class="card risk-board" aria-label="Phân loại nguy cơ">
-    <div class="risk-board-head"><b>${icon('Activity', 16)} Phân loại nguy cơ người bệnh</b>
-      <small>${rising ? `${rising} người tăng mức so với hôm qua` : 'Không có ai tăng mức so với hôm qua'}</small></div>
-    <div class="risk-tiles">
-      ${RISKS.map(([key, label]) => `<button class="risk-tile risk-${key}" data-do="risk" data-id="${key}"><strong>${counts[key]}</strong><span><i></i>${label}</span></button>`).join('')}
-    </div>
-    <div class="risk-board-foot">
-      <small>${counts.unknown ? `${counts.unknown} người chưa đủ dữ liệu vì chưa có cuộc gọi trong 14 ngày. ` : ''}Tiêu chí bản nháp, chưa được chuyên gia y tế thẩm định.</small>
-      <span>${counts.unknown ? btn('risk', 'Xem người chưa đủ dữ liệu', '', 'link', 'unknown') : ''}</span>
-    </div>
-  </section>`
-}
+const hospital = createDashboard({
+  icon,
+  esc,
+  refresh: () => refresh(true),
+  open: (id) => dispatch('person', String(id)),
+})
 const empty = (t) => `<div class="empty">${icon('Inbox', 32)}${t}</div>`
 const avatar = (p) =>
   `<span class="avatar av${(p.id - 1) % 6}">${p.name
@@ -732,6 +724,7 @@ function doctorHome() {
     `<div class="handoff-empty">${icon('CircleCheckBig', 16)}<span>${text}</span></div>`
 
   return `<div id="home-metrics">
+    ${hospital.view(data.dashboard)}
     <section class="metrics" aria-label="Tình hình ca trực">
       ${cards
         .map(
@@ -762,7 +755,7 @@ function doctorHome() {
         : ''
     }
     ${briefingCard(data.briefing, viewHelpers)}
-    ${riskBoard(data.risk)}
+
     ${workBoard(data.risk?.work)}
     <section class="card ops-command-board" aria-label="Việc của bác sĩ">
       <div class="ops-board-grid">
@@ -2304,6 +2297,7 @@ async function refresh(partial = false) {
       'state?' +
         new URLSearchParams({
           page: statePage,
+          ...(page === 'home' && session.role === 'doctor' ? { dashboard: hospital.unit } : {}),
           filter,
           level,
           q: query,
@@ -3702,13 +3696,16 @@ try {
         !dialog.open &&
         !reader &&
         (next.revision !== data.revision ||
+          $('.hd-status:not(:empty)') ||
           Date.now() - data.now > (session.role === 'admin' ? 10000 : 60000))
       )
         await refresh(true)
     } catch {
+      hospital.status(true)
       toast('Mất kết nối máy chủ mô phỏng.')
     }
   }, 4000)
 } catch {
-  $('main').textContent = 'Chưa kết nối được CareLoop. Vui lòng tải lại trang.'
+  $('main').innerHTML = '<div class="card hd-none" role="alert">Chưa kết nối được CareLoop. <button class="btn" id="retry-home">Thử lại</button></div>'
+  $('#retry-home').onclick = () => location.reload()
 }
