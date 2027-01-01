@@ -16,7 +16,7 @@ import http from 'node:http'
 import { fork } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { readFileSync, mkdirSync, existsSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseEnv } from 'node:util'
 import * as icons from 'lucide'
 import { active } from './src/store.js'
@@ -32,7 +32,9 @@ import {
 import { decodeBase64Image } from './src/vnpt/ekyc.js'
 import { examples as smartBotProbes } from './datasets/smartbot-probes.js'
 import { chat, smartBotRoutes, urgentIntent } from './src/assistant.js'
-import { screen, greeting, callback } from './src/dialogue.js'
+import { screen } from './src/dialogue.js'
+import { readAnswer, turnState } from './src/clinical/answers.js'
+import { commonLines, sentences } from './src/speech.js'
 import { CHECK_PROMPT, onlyPresence } from './src/clinical/call-monitor.js'
 import { assess, redact } from './src/safety.js'
 
@@ -59,6 +61,9 @@ const env =
           : {}),
         ...process.env,
       }
+// Giọng đọc của các câu dùng chung, không có thông tin người bệnh.
+if (process.env.CARELOOP_TEST !== '1')
+  env.CARELOOP_VOICE_CACHE ||= fileURLToPath(new URL('voice-cache', pathToFileURL(path)))
 const model = env.CARELOOP_MODEL,
   chatModel = env.CARELOOP_CHAT_MODEL
 const { write, read, stats } = await database(path, env.DATABASE_URL)
@@ -98,6 +103,65 @@ const askGenAi = vnpt.config.genAi
       vnptWork.run(() => services.observe('genai', () => vnpt.askGenAi(args)).catch(() => null))
   : null
 const speak = (text, options) => services.observe('tts', () => voice.synthesize(text, options))
+// Tạo sẵn giọng đọc ở nền, mỗi lúc một câu. Câu sắp dùng đi trước, câu dùng chung đi sau.
+// Cuộc gọi đã sang lượt mới thì bỏ các câu chuẩn bị cho lượt cũ.
+const prepareTts = process.env.CARELOOP_TEST !== '1' && env.CARELOOP_PREWARM_TTS !== '0'
+const ahead = new Map()
+const warmed = new Set()
+const usual = []
+let preparing = false
+// VNPT giới hạn số lượt gọi theo phút. Câu dùng chung được đọc sẵn thưa ra, câu của cuộc gọi đang
+// diễn ra thì làm ngay.
+const PREPARE_GAP = 2000
+let wake = null
+async function prepareLoop() {
+  if (preparing) return wake?.()
+  preparing = true
+  try {
+    for (;;) {
+      const [callId, rows] = ahead.entries().next().value || []
+      const job = rows ? rows.shift() : usual.shift()
+      if (rows && !rows.length) ahead.delete(callId)
+      if (!job) break
+      const from = performance.now()
+      try {
+        await voice.synthesize(job.text, job.voice)
+        // Câu đã có sẵn trên đĩa thì không tốn lượt gọi nào.
+        if (!rows && !ahead.size && performance.now() - from > 50)
+          await new Promise((resolve) => {
+            wake = resolve
+            setTimeout(resolve, PREPARE_GAP).unref()
+          })
+      } catch (e) {
+        // Hết hạn mức hoặc sai khóa thì thôi chuẩn bị, lời đọc thật vẫn báo lỗi như cũ.
+        if (['quota', 'auth', 'expired'].includes(e.code)) usual.length = 0
+      }
+    }
+  } finally {
+    wake = null
+    preparing = false
+  }
+}
+function warmVoice(options, address = 'bác') {
+  const key = [options.region, options.speed, address].join('|')
+  if (!prepareTts || !voice.info().tts || warmed.has(key) || warmed.size >= 24) return
+  warmed.add(key)
+  usual.push(...commonLines(address).map((text) => ({ text, voice: options })))
+  prepareLoop()
+}
+async function prepareNext(callId, options) {
+  if (!prepareTts || !voice.info().tts) return
+  const { address, lines } = await write('nextLines', [callId])
+  const rows = lines.flatMap(sentences).map((text) => ({ text, voice: options }))
+  if (rows.length) ahead.set(callId, rows)
+  else ahead.delete(callId)
+  warmVoice(options, address)
+  prepareLoop()
+}
+const voiceOf = (data) => ({
+  region: resolveVoiceRegion(data.region, env.VNPT_TTS_REGION),
+  speed: resolveVoiceSpeed(data.speed),
+})
 // Gom số đo của các lượt nói rồi ghi mỗi 2 giây, để việc đo không làm chậm cuộc gọi.
 const clock = turnClock((rows) => write('recordTimings', [rows]))
 const saveTimings = () =>
@@ -245,6 +309,8 @@ async function processTurn(id, data) {
     text = (onlyPresence(text) ? data.draft : data.draft + ' ' + text).trim().slice(0, 500)
   if (typeof text !== 'string' || !text.trim() || text.length > 500 || !Number.isInteger(version))
     throw fault(400, 'Lời thoại không hợp lệ.')
+  // Người bệnh nói chen: máy chủ cần biết họ đã nghe hết câu hỏi hay chưa.
+  const heard = { interrupted: data.interrupted === true, unheard: data.unheard === true }
   const sample = samples.get(data.recording)
   const wav =
     sample?.id === id && sample.version === version && sample.expires > Date.now()
@@ -252,7 +318,11 @@ async function processTurn(id, data) {
       : null
 
   if (screen(text) === 'urgent') {
-    const { ragMs, ...res } = await mutate('respond', [id, text, version, null, null, wav], true)
+    const { ragMs, ...res } = await mutate(
+      'respond',
+      [id, text, version, null, null, wav, heard],
+      true,
+    )
     clock.note(id, version, { db: performance.now() - t0, engine: 'rule' })
     if (wav) samples.delete(data.recording)
     if (res.caseId) emergencyVault.promoteUrgent(id, res.caseId)
@@ -277,7 +347,10 @@ async function processTurn(id, data) {
     trace = []
   const { genAi, smartBot } = tracedAi(vnpt, trace)
   const readMs = performance.now() - t0
-  if (call.phase !== 'verify') {
+  if (call.phase !== 'verify' && readAnswer(text)) {
+    // Lời đáp ngắn không cần dịch vụ ngoài, trả lời ngay.
+    decision = await chat(call, redactTarget, text, null)
+  } else if (call.phase !== 'verify') {
     try {
       ;[signal, decision, trace = trace] = await ai.run(() =>
         jobs
@@ -296,7 +369,7 @@ async function processTurn(id, data) {
   const decidedMs = performance.now() - t0
   const { ragMs, ...res } = await mutate(
     'respond',
-    [id, text, version, signal, decision, wav],
+    [id, text, version, signal, decision, wav, heard],
     signal === 'urgent' || urgentIntent(decision?.intent),
   )
   if (call.phase !== 'verify')
@@ -363,6 +436,7 @@ for (const name of [
   'prescription.js',
   'wellness.js',
   'voice-client.js',
+  'barge-in.js',
   'call-monitor.js',
   'memory.js',
   'report.js',
@@ -496,6 +570,7 @@ const server = http.createServer(async (req, res) => {
           const result = local
             ? { transcript: '' }
             : await services.observe('stt', () => voice.transcribe(buffer))
+          if (!local) result.turn = turnState(result.transcript)
           if (!local)
             clock.note(Number(params.id), Number(params.version), { stt: performance.now() - from })
           if (params.retain === 'yes' && Number(params.version) > 1 && samples.size < 24) {
@@ -818,19 +893,27 @@ const server = http.createServer(async (req, res) => {
           // Tên người bệnh chỉ hiện trên màn hình, không gửi tới dịch vụ giọng nói.
           textToSpeak = spokenText(last)
         }
-        const region = resolveVoiceRegion(data.region, env.VNPT_TTS_REGION)
-        const speed = resolveVoiceSpeed(data.speed)
+        const { region, speed } = voiceOf(data)
+        // Điện thoại xin từng câu để nghe câu đầu sớm. Các câu sau được tạo cùng lúc.
+        const spoken = Number.isSafeInteger(data.part) ? sentences(textToSpeak) : null
+        if (spoken && !spoken[data.part]) throw fault(400, 'Không có câu này.')
         const from = performance.now()
-        const audio = await speak(textToSpeak, { region, speed })
+        const first = speak(spoken ? spoken[data.part] : textToSpeak, { region, speed })
+        if (data.part === 0)
+          for (const s of spoken.slice(1)) voice.synthesize(s, { region, speed }).catch(() => {})
+        const audio = await first
         // Câu trả lời nằm sau câu người bệnh vừa nói hai vị trí.
-        if (data.version >= 4)
+        if (data.version >= 4 && !data.part)
           clock.note(data.callId, data.version - 2, { tts: performance.now() - from })
+        if (data.callId && (!spoken || data.part === spoken.length - 1))
+          prepareNext(data.callId, { region, speed }).catch(() => {})
         metrics.recordHttp('POST', '/api/voice/tts', 200)
         res.writeHead(200, {
           'Content-Type': 'audio/wav',
           'Content-Length': audio.length,
           'X-CareLoop-Region': region,
           'X-CareLoop-Speed': String(speed),
+          ...(spoken ? { 'X-CareLoop-Parts': String(spoken.length) } : {}),
         })
         return res.end(audio)
       }
@@ -1464,19 +1547,12 @@ server.listen(Number(process.env.PORT ?? env.PORT ?? 3210), env.BIND_HOST || '12
   runRetention()
   setInterval(runRetention, 3600000).unref()
   setTimeout(morningBriefing, 2000).unref()
-  // Nạp sẵn cache SmartVoice TTS cho 4 câu đệm trung tính + lời chào/xác nhận để tiếng đầu tiên < 0,8s
-  if (voice.info().tts && process.env.CARELOOP_TEST !== '1' && env.CARELOOP_PREWARM_TTS !== '0') {
-    ;(async () => {
-      const region = voice.info().defaultRegion || 'female_north'
-      const phrases = [...APPROVED_FILLERS, CHECK_PROMPT, greeting, callback]
-      for (const phrase of phrases) {
-        if (!server.listening) break
-        try {
-          await speak(phrase, { region, speed: 0.9 })
-        } catch {}
-      }
-    })()
-  }
+  // Tạo sẵn các câu dùng chung bằng đúng giọng và tốc độ mặc định của điện thoại.
+  const warmDefault = () =>
+    warmVoice({ region: voice.info().defaultRegion || 'female_north', speed: 1 })
+  warmDefault()
+  // Dịch vụ giọng nói chạy riêng thì vài giây sau mới báo sẵn sàng.
+  setTimeout(warmDefault, 12000).unref()
   if (env.DATABASE_URL) {
     if (env.EXTERNAL_ALERTS !== '1')
       setInterval(() => write('escalate', [], true).catch(() => {}), 1000).unref()

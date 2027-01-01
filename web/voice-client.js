@@ -1,3 +1,5 @@
+import { bargeDetector, envelopeOf, noiseFloor } from './barge-in.js'
+
 // Trang điện thoại thêm dòng nhận diện để máy chủ dùng phiên của người bệnh.
 export const clientHeaders = {}
 export const APPROVED_FILLERS = [
@@ -26,10 +28,19 @@ export function endOfSpeechWaitMs(phase = 'ask', partialText = '') {
   return 1500
 }
 
-// Rảnh tay dùng âm thanh thô, chưa có bản chép lời để đoán câu hoàn chỉnh.
+// Chờ bao lâu rồi coi là đã nói xong. Lời nghe được trong lúc chờ sẽ rút ngắn hoặc kéo dài mức này.
 export function pauseForTurn(phase, slow = false) {
   const short = ['callback', 'clarify'].includes(phase)
   return slow ? (short ? 1200 : 1500) : short ? 650 : 950
+}
+
+// Sau 300 ms im lặng thì nhận dạng luôn phần đã nói, không đợi hết khoảng chờ.
+const LISTEN_AHEAD_MS = 300
+const MAX_AHEAD = 3
+export function waitAfter(transcript, turn, base, slow = false) {
+  if (turn === 'urgent') return 0
+  if (isUnfinished(transcript)) return base + 700
+  return turn === 'done' ? Math.min(base, slow ? 900 : 500) : base
 }
 
 export function wav(samples) {
@@ -84,8 +95,14 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
     trimMs = 0,
     endMs = Infinity,
     listenFrom = 0,
+    playedUntil = -Infinity,
     voicedFrames = 0,
-    idleTimer
+    idleTimer,
+    dataReady = null,
+    barged = null,
+    // Bản nhận dạng sớm đang chạy cho đoạn im lặng hiện tại.
+    early = null,
+    earlyCount = 0
   const controller = new AbortController()
   const signal = controller.signal
   function release() {
@@ -114,7 +131,56 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
   }
   function abort() {
     controller.abort()
+    early?.controller.abort()
     stop()
+  }
+  async function encode(chunks, until) {
+    const ctx = new OfflineAudioContext(1, 1, 16000)
+    const audio = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
+    if (audio.length < 3200) throw unclear('Câu quá ngắn. Hãy thử lại.')
+    const offset = Math.floor(trimMs * 16)
+    if (audio.length - offset < 3200) throw unclear('Chưa nghe rõ. Bác thử nói lại nhé.')
+    return wav(
+      audio.getChannelData(0).subarray(offset, Math.min(offset + 480000, Math.ceil(until * 16))),
+    )
+  }
+  async function transcribe(body, requestSignal) {
+    const query = new URLSearchParams()
+    for (const k of ['id', 'version', 'retain', 'local'])
+      if (recordOptions[k] !== undefined) query.set(k, String(recordOptions[k]))
+    const r = await checked(
+      await fetch('/api/voice/stt?' + query, {
+        method: 'POST',
+        headers: { 'Content-Type': 'audio/wav', ...clientHeaders },
+        body,
+        signal: requestSignal,
+      }),
+    )
+    return r.json()
+  }
+  // Nhận dạng trước trong lúc còn chờ xem người bệnh có nói tiếp không.
+  function listenAhead(chunks, started, silentSince) {
+    earlyCount++
+    const own = { controller: new AbortController(), from: performance.now(), to: 0, result: null }
+    early = own
+    own.done = (async () => {
+      await new Promise((resolve) => {
+        dataReady = resolve
+        recorder.requestData()
+      })
+      const body = await encode(chunks.slice(), silentSince - started + 300)
+      own.result = await transcribe(body, own.controller.signal)
+      return own.result
+    })().finally(() => {
+      own.to = performance.now()
+    })
+    own.done.catch((e) => {
+      own.error = e
+    })
+  }
+  function dropEarly() {
+    early?.controller.abort()
+    early = null
   }
   async function finish(chunks) {
     if (signal.aborted) return
@@ -127,35 +193,34 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         : 'Đang nhận dạng bằng VNPT SmartVoice…',
     )
     try {
-      const ctx = new OfflineAudioContext(1, 1, 16000)
-      const audio = await ctx.decodeAudioData(await new Blob(chunks).arrayBuffer())
-      if (audio.length < 3200) throw unclear('Câu quá ngắn. Hãy thử lại.')
-      const offset = Math.floor(trimMs * 16)
-      if (audio.length - offset < 3200) throw unclear('Chưa nghe rõ. Bác thử nói lại nhé.')
-      const body = wav(
-        audio.getChannelData(0).subarray(offset, Math.min(offset + 480000, Math.ceil(endMs * 16))),
-      )
+      const ahead = early
+      let out = null
+      if (ahead)
+        out = await ahead.done.catch((e) => {
+          // Nghe không ra chữ thì nghe lại cũng vậy, còn lỗi mạng thì thử lại một lần.
+          if (e.code === 'unclear') throw e
+          return null
+        })
       if (signal.aborted) return
-      if (recordOptions.onWav) {
-        if (!signal.aborted) recordOptions.onWav(new Blob([body], { type: 'audio/wav' }))
-        return
+      if (!out) {
+        const body = await encode(chunks, endMs)
+        if (signal.aborted) return
+        if (recordOptions.onWav) return recordOptions.onWav(new Blob([body], { type: 'audio/wav' }))
+        out = await transcribe(body, signal)
       }
-      const query = new URLSearchParams()
-      for (const k of ['id', 'version', 'retain', 'local']) {
-        if (recordOptions[k] !== undefined) query.set(k, String(recordOptions[k]))
-      }
-      const r = await checked(
-        await fetch('/api/voice/stt?' + query, {
-          method: 'POST',
-          headers: { 'Content-Type': 'audio/wav', ...clientHeaders },
-          body,
-          signal,
-        }),
-      )
-      const { transcript, recording } = await r.json()
-      if (!signal.aborted) onText(transcript, recording, { interruptedDraft, speechEnd, pauseMs })
+      // Phần nhận dạng chạy trong lúc chờ không cộng hai lần vào thời gian chờ.
+      const overlap = ahead?.result
+        ? Math.max(0, Math.min(ahead.to, speechEnd + pauseMs) - ahead.from)
+        : 0
+      if (!signal.aborted)
+        onText(out.transcript, out.recording, {
+          interruptedDraft,
+          speechEnd,
+          pauseMs: Math.max(0, pauseMs - overlap),
+          ...(barged || {}),
+        })
     } catch (e) {
-      if (!signal.aborted) onError(e.message, e.code)
+      if (!signal.aborted) onError(e.message, e.code, barged || {})
     }
   }
   async function start() {
@@ -187,14 +252,19 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
         if (!stream.getAudioTracks().some((t) => t.readyState === 'live'))
           throw Object.assign(Error('Micro đã ngắt.'), { name: 'AbortError' })
         session.stream = stream
+        // Micro mở cả khi trợ lý đang đọc, để nghe được lời nói chen.
         stream.getAudioTracks().forEach((t) => {
-          t.enabled = !(session.speaker && recordOptions.isSpeaking?.())
+          t.enabled = true
         })
         if (typeof AudioContext === 'undefined') throw Error('Không hỗ trợ')
       }
       recorder = new MediaRecorder(stream)
       const chunks = []
-      recorder.ondataavailable = (e) => chunks.push(e.data)
+      recorder.ondataavailable = (e) => {
+        chunks.push(e.data)
+        dataReady?.()
+        dataReady = null
+      }
       recorder.onstop = () => finish(chunks)
       recorder.onerror = () => {
         abort()
@@ -216,14 +286,15 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
             if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})
           }
           let outputActive = Boolean(session && recordOptions.isSpeaking?.())
-          let ducked = false,
-            firstVoice = 0,
-            noise = 0.006
+          const noise = noiseFloor(session?.noise)
+          const barge = bargeDetector({ speaker: session?.speaker, echo: session?.echo })
+          let firstVoice = 0
           let silentSince = 0,
             draftActive = false
           vadTimer = setInterval(
             () => {
               if (signal.aborted || stopRequested) return
+              let confirmed = false
               analyser.getFloatTimeDomainData(buf)
               let sum = 0
               for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i]
@@ -233,47 +304,50 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
               // Không để đuôi âm của loa trở thành đầu câu tiếp theo.
               if (session && !spoke && outputActive && !playing) {
                 voicedFrames = 0
-                ducked = false
-                listenFrom = now + (session.speaker ? 200 : 100)
+                playedUntil = now
+                listenFrom = now + (session.speaker ? 400 : 150)
                 status('Chuẩn bị nghe…')
               }
               outputActive = playing
-              if (session?.speaker && playing) return
-              if (now < listenFrom) return
+              if (session && playing && !spoke) {
+                const act = barge.push({
+                  t: now,
+                  mic: rms,
+                  out: recordOptions.outputLevel?.() ?? 0,
+                  floor: noise.level,
+                })
+                session.echo = barge.echo
+                if (act === 'probe') recordOptions.duck?.(true)
+                if (act === 'reject') recordOptions.duck?.(false)
+                if (act !== 'confirm') return
+                confirmed = true
+                // Người bệnh đang nói: bỏ hẳn câu cũ và giữ lại cả phần đầu câu của họ.
+                barged = { barged: true, ...(recordOptions.interrupt?.(barge.onset) || {}) }
+                firstVoice = barge.onset
+                voicedFrames = 5
+              }
+              const floor = noise.push(now, rms)
+              if (session) session.noise = floor
               if (session && !playing && !spoke && !idleTimer) {
-                if (session.speaker)
-                  stream.getAudioTracks().forEach((t) => {
-                    t.enabled = true
-                  })
                 // Có bộ giám sát cuộc gọi thì nó hỏi lại, micro cứ tiếp tục nghe.
                 idleTimer = setTimeout(() => {
                   if (!spoke && !signal.aborted) stop()
                 }, recordOptions.idleMs ?? 15000)
                 if (recordOptions.isSpeaking) status('Đến lượt bác nói · Tự gửi khi bác ngừng nói')
               }
-              // Lower playback briefly before accepting an interruption. Echo should
-              // fade with the speaker; the caller's voice should remain audible.
-              const threshold = playing ? Math.max(ducked ? 0.018 : 0.032, noise * 2.6) : 0.018
-              if (rms > threshold) {
+              // Quạt hoặc tivi chạy đều thì nâng ngưỡng, để vẫn nhận ra lúc người bệnh ngừng nói.
+              if (confirmed || rms > Math.max(0.018, Math.min(0.06, floor * 2.2))) {
                 if (!voicedFrames) firstVoice = now
                 voicedFrames++
-              } else {
-                if (playing && !ducked) noise = 0.9 * noise + 0.1 * Math.min(rms, 0.018)
-                if (ducked) recordOptions.duck?.(false)
-                ducked = false
-                voicedFrames = 0
-              }
-              if (playing && !spoke && voicedFrames === 2) {
-                ducked = true
-                recordOptions.duck?.(true)
-              }
-              if (voicedFrames && (!session || spoke || voicedFrames >= (playing ? 5 : 2))) {
+              } else voicedFrames = 0
+              // Ngay sau khi trợ lý đọc xong, loa còn vang: chỉ nhận khi tiếng nói kéo dài qua đoạn đó.
+              const settled = now >= listenFrom
+              if (voicedFrames && (!session || spoke || (settled && voicedFrames >= 2))) {
                 if (session && !spoke) {
-                  if (playing) recordOptions.interrupt?.()
                   trimMs = Math.max(
                     0,
-                    firstVoice - started - (playing ? 180 : 320),
-                    listenFrom - started,
+                    firstVoice - started - (barged ? 180 : 320),
+                    barged ? 0 : playedUntil + 100 - started,
                   )
                   clearTimeout(timer)
                   timer = setTimeout(stop, Math.max(1, 29500 - (now - firstVoice)))
@@ -287,6 +361,8 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                   status('Bác cứ nói tiếp đi ạ…')
                 }
                 silentSince = 0
+                // Nói tiếp rồi thì bản nhận dạng sớm đã cũ.
+                dropEarly()
               } else if (spoke) {
                 if (!silentSince) silentSince = now
                 const elapsed = now - silentSince
@@ -298,7 +374,21 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
                       : `Đang chuẩn bị nháp (${(draftMs / 1000).toFixed(1)}s)…`,
                   )
                 }
-                if (elapsed >= autoStopMs) {
+                if (
+                  session &&
+                  !early &&
+                  elapsed >= LISTEN_AHEAD_MS &&
+                  earlyCount < MAX_AHEAD &&
+                  recordOptions.local !== 'yes' &&
+                  !recordOptions.onWav &&
+                  recorder.requestData
+                )
+                  listenAhead(chunks, started, silentSince)
+                const heard = early?.result
+                const needMs = heard
+                  ? waitAfter(heard.transcript, heard.turn, autoStopMs, recordOptions.slow)
+                  : autoStopMs
+                if (elapsed >= needMs) {
                   // Giữ 300 ms cuối để không cắt mất âm nhẹ ở cuối câu.
                   if (session) endMs = silentSince - started + 300
                   speechEnd = silentSince
@@ -340,7 +430,14 @@ export function playVoice(target, done, failed, options = {}) {
   const controller = new AbortController()
   const player = new Audio()
   const fillerPlayer = new Audio()
-  let url,
+  // Lời của cuộc gọi được xin theo từng câu: câu đầu phát ngay, câu sau tải sẵn trong lúc đó.
+  const split = Boolean(target.turns)
+  const loads = []
+  let part = options.from || 0,
+    parts = 1,
+    ducked = false,
+    envelope = null,
+    answered = false,
     fillerUrl,
     fillerTimer,
     fillerPlaying = false,
@@ -364,28 +461,36 @@ export function playVoice(target, done, failed, options = {}) {
       fillerUrl = null
     }
   }
+  const release = () => {
+    for (const load of loads) load?.then(({ url }) => URL.revokeObjectURL(url)).catch(() => {})
+    loads.length = 0
+  }
   const abort = () => {
     controller.abort()
     stopFiller()
     player.pause()
-    if (url) {
-      URL.revokeObjectURL(url)
-      url = null
-    }
+    release()
+  }
+  const fail = (e) => {
+    stopFiller()
+    release()
+    if (!controller.signal.aborted) failed(e.message)
   }
   player.onended = () => {
-    if (url) {
-      URL.revokeObjectURL(url)
-      url = null
+    if (controller.signal.aborted) return
+    if (part + 1 < parts) {
+      part++
+      return play().catch(fail)
     }
-    if (!controller.signal.aborted) done()
+    release()
+    done()
   }
-  player.onerror = () => {
-    if (url) {
-      URL.revokeObjectURL(url)
-      url = null
-    }
-    if (!controller.signal.aborted) failed('Trình duyệt không phát được âm thanh.')
+  player.onerror = () => fail(Error('Trình duyệt không phát được âm thanh.'))
+  player.onplaying = () => {
+    if (controller.signal.aborted || answered) return
+    answered = true
+    reportFirstSound(fillerUsed)
+    options.onAnswer?.()
   }
   const payload = {
     ...(target.check
@@ -432,21 +537,49 @@ export function playVoice(target, done, failed, options = {}) {
       }
     } catch {}
   }
+  function load(i) {
+    return (loads[i] ||= (async () => {
+      const ask = async () =>
+        checked(
+          await fetch('/api/voice/tts', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', ...clientHeaders },
+            signal: controller.signal,
+            body: JSON.stringify({ ...payload, ...(split ? { part: i } : {}) }),
+          }),
+        )
+      // Câu sau bị lỗi thì thử lại một lần, vì người bệnh đang nghe dở.
+      const r = await ask().catch((e) => {
+        if (!i || controller.signal.aborted) throw e
+        return ask()
+      })
+      const blob = await r.blob()
+      const level = options.trackLevel
+        ? await envelopeOf(await blob.arrayBuffer()).catch(() => null)
+        : null
+      return {
+        url: URL.createObjectURL(blob),
+        level,
+        parts: Number(r.headers?.get('x-careloop-parts')) || 1,
+      }
+    })())
+  }
+  async function play() {
+    const sound = await load(part)
+    if (controller.signal.aborted) return
+    envelope = sound.level
+    player.src = sound.url
+    if (!ducked) await player.play()
+  }
   async function start() {
     if (options.enableFiller) {
       fillerTimer = setTimeout(triggerFiller, options.fillerDelayMs ?? 600)
     }
     try {
-      const r = await checked(
-        await fetch('/api/voice/tts', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', ...clientHeaders },
-          signal: controller.signal,
-          body: JSON.stringify(payload),
-        }),
-      )
-      const blob = await r.blob()
+      const first = await load(part)
       if (controller.signal.aborted) return
+      parts = first.parts
+      for (let i = part + 1; i < parts; i++) load(i).catch(() => {})
       clearTimeout(fillerTimer)
       // Nếu câu đệm đang phát, chờ kết thúc nhẹ tối đa 1,4 giây để không bị cắt ngang câu
       if (fillerPlaying && !fillerPlayer.ended && !fillerPlayer.paused) {
@@ -459,26 +592,44 @@ export function playVoice(target, done, failed, options = {}) {
         })
       }
       stopFiller()
-      if (controller.signal.aborted) return
-      url = URL.createObjectURL(blob)
-      player.src = url
-      player.onplaying = () => {
-        if (controller.signal.aborted) return
-        reportFirstSound(fillerUsed)
-        options.onAnswer?.()
-      }
-      await player.play()
+      if (!controller.signal.aborted) await play()
     } catch (e) {
-      stopFiller()
-      if (url) {
-        URL.revokeObjectURL(url)
-        url = null
-      }
-      if (!controller.signal.aborted) failed(e.message)
+      // Trình duyệt hủy lệnh phát khi trợ lý tạm im để nghe, đó không phải lỗi.
+      if (e?.name === 'AbortError' && ducked) return
+      fail(e)
     }
   }
+  // Tạm im để nghe người bệnh. Nếu hóa ra chỉ là tiếng vọng thì đọc tiếp đúng chỗ dừng.
   function duck(quiet) {
-    player.volume = fillerPlayer.volume = quiet ? 0.12 : 1
+    if (ducked === quiet) return
+    ducked = quiet
+    if (quiet) {
+      player.pause()
+      fillerPlayer.pause()
+    } else if (!controller.signal.aborted && player.src) player.play().catch(() => {})
   }
-  return { abort, start, duck }
+  return {
+    abort,
+    start,
+    duck,
+    // Loa đang phát to cỡ nào, để phân biệt tiếng vọng với tiếng người bệnh.
+    // Chưa đo được tệp thì coi như đang phát to, để không dừng nhầm.
+    level: () =>
+      ducked || player.paused
+        ? 0
+        : !envelope
+          ? 0.2
+          : Math.max(
+              envelope[Math.floor(player.currentTime * 50)] || 0,
+              envelope[Math.floor(player.currentTime * 50) + 1] || 0,
+            ),
+    get part() {
+      return part
+    },
+    // Câu cuối, thường là câu hỏi, chưa được đọc tới nửa thì coi như chưa nghe hết.
+    get unheard() {
+      const last = part >= parts - 1
+      return !last || !(player.duration > 0) || player.currentTime < player.duration / 2
+    },
+  }
 }

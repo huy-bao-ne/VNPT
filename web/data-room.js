@@ -1,9 +1,18 @@
 import { recordVoice } from './voice-client.js'
-let directory, plan, slots, recorder, preview, validated, objectURL, corpora, mode
+let directory, plan, slots, recorder, preview, validated, objectURL, corpora, mode, toVnpt
+const MODES = {
+  roleplay: { folder: 'CareLoop-Roleplay', title: 'Thu giọng đóng vai' },
+  sentences: { folder: 'CareLoop-Sentences', title: 'Thu câu nói theo vùng' },
+  answers: { folder: 'CareLoop-Answers', title: 'Thu 300 câu trả lời' },
+}
+const NOISES = { quiet: 'phòng yên tĩnh', fan: 'bật quạt', tv: 'bật tivi' }
+const DISTANCES = { near: '20 cm', arm: '60 cm', far: '2 m' }
 function chooseMode(next) {
   if (next === mode) return
   mode = next
   plan = corpora[mode]
+  slots = mode === 'answers' ? corpora.readers : corpora.slots
+  if (!slots.some((s) => s.id === speaker)) speaker = slots[0].id
   present = new Set()
   directory = null
   turnId = ''
@@ -20,7 +29,7 @@ export function renderDataRoom(ctx, { esc, icon, btn }) {
  <section class="card data-banner">
   <div><small>ĐỀ ÁN · MỤC 4.3 VÀ 6.1</small><h2>Hồ sơ và dữ liệu hội thoại</h2>
   <p>${list.length} bộ dữ liệu · ${ctx.totalRecords - ctx.planned} mục mẫu và mô phỏng · ${ctx.planned} mục kế hoạch</p></div>
-  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div>
+  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 300 câu trả lời', 'Mic', 'btn', 'answers')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div>
  </section>
  <section class="card data-notice">
  ${icon('AudioLines', 22)}<div><b>Giọng thật cần thu riêng</b>
@@ -85,10 +94,7 @@ function release() {
 }
 async function openFolder() {
   const picked = await window.showDirectoryPicker({ mode: 'readwrite' })
-  const folder = await picked.getDirectoryHandle(
-    mode === 'roleplay' ? 'CareLoop-Roleplay' : 'CareLoop-Sentences',
-    { create: true },
-  )
+  const folder = await picked.getDirectoryHandle(MODES[mode].folder, { create: true })
   const found = new Set()
   for (const slot of slots) {
     let sub
@@ -138,13 +144,15 @@ async function write(folder, name, value) {
 }
 export async function capture({ api, modal, esc }, nextMode) {
   if (!corpora) {
-    const [a, b, c] = await Promise.all(
-      ['voice_plan', 'speaker_plan', 'sentences_450'].map((name) => api('datasets?name=' + name)),
+    const [a, b, c, d] = await Promise.all(
+      ['voice_plan', 'speaker_plan', 'sentences_450', 'voice_300'].map((name) =>
+        api('datasets?name=' + name),
+      ),
     )
-    slots = b.data
+    const people = b.data
     const counts = { north: 0, central: 0, south: 0 }
     const sentences = c.data.map((row) => {
-      const pool = slots.filter((s) => s.region === row.region)
+      const pool = people.filter((s) => s.region === row.region)
       const i = counts[row.region]++
       return {
         id: 'CAU-' + row.id,
@@ -157,16 +165,23 @@ export async function capture({ api, modal, esc }, nextMode) {
         pace: 'natural',
       }
     })
-    corpora = { roleplay: a.data, sentences }
+    // Gom câu cùng môi trường và khoảng cách để người đọc không phải đổi chỗ liên tục.
+    const order = (r) =>
+      Object.keys(NOISES).indexOf(r.noise) * 3 + Object.keys(DISTANCES).indexOf(r.distance)
+    const answers = d.data
+      .map((r) => ({ ...r, dialogueId: r.id, turn: r.id.slice(3), pace: 'natural' }))
+      .sort((x, y) => order(x) - order(y))
+    const readers = [...new Map(answers.map((r) => [r.speakerId, r.region]))]
+      .map(([id, region]) => ({ id, region }))
+      .sort((x, y) => x.id.localeCompare(y.id))
+    corpora = { roleplay: a.data, sentences, answers, slots: people, readers }
   }
   chooseMode(nextMode)
   const roleplay = mode === 'roleplay'
+  const answers = mode === 'answers'
   validated = null
-  modal(
-    roleplay ? 'Thu giọng đóng vai' : 'Thu câu nói theo vùng',
-    '<div id="roleplay"></div>',
-    'data-dialog',
-  )
+  toVnpt = false
+  modal(MODES[mode].title, '<div id="roleplay"></div>', 'data-dialog')
   const root = $('#roleplay'),
     dialog = $('dialog')
   dialog.addEventListener(
@@ -191,16 +206,17 @@ export async function capture({ api, modal, esc }, nextMode) {
     const totalDialogs = [...completed].filter((id) =>
       plan.filter((r) => r.dialogueId === id).every((r) => present.has(r.id)),
     ).length
-    root.innerHTML = `<div class="data-notice"><div><b>${directory ? present.size + '/' + plan.length + ' lượt' + (roleplay ? ' · ' + totalDialogs + '/40 hội thoại đủ 5 lượt' : ' · Bộ câu S2') : 'Chưa chọn thư mục lưu'}</b>
+    root.innerHTML = `<div class="data-notice"><div><b>${directory ? present.size + '/' + plan.length + ' lượt' + (roleplay ? ' · ' + totalDialogs + '/40 hội thoại đủ 5 lượt' : answers ? ' · Bộ câu trả lời' : ' · Bộ câu S2') : 'Chưa chọn thư mục lưu'}</b>
  <p>Chỉ đọc lời giả lập. WAV và thông tin đồng ý được lưu cục bộ dưới dạng tệp chưa mã hóa. Chọn thư mục riêng, không đồng bộ lên mạng. Không lưu tên thật.</p></div>
  <button class="btn" id="choose-folder">${directory ? 'Đổi thư mục' : 'Chọn thư mục'}</button></div>
  <div class="data-search">
  <select aria-label="Mã người đọc" id="slot">${slots.map((s) => `<option value="${s.id}" ${s.id === speaker ? 'selected' : ''}>${s.id} · ${regions[s.region]}</option>`).join('')}</select>
- <select aria-label="Lượt nói" id="line">${items.map((p) => `<option value="${p.id}" ${p.id === turnId ? 'selected' : ''}>${present.has(p.id) ? '✓ ' : ''}${p.dialogueId} · Lượt ${p.turn}</option>`).join('')}</select></div>
+ <select aria-label="Lượt nói" id="line">${items.map((p) => `<option value="${p.id}" ${p.id === turnId ? 'selected' : ''}>${present.has(p.id) ? '✓ ' : ''}${answers ? p.id + ' · ' + NOISES[p.noise] + ' · ' + DISTANCES[p.distance] : p.dialogueId + ' · Lượt ' + p.turn}</option>`).join('')}</select></div>
  <div class="script"><small>${esc(speaker)} · ${directory ? done + '/' + items.length + ' lượt · ' : ''}${{ natural: 'Đọc tự nhiên', slow: 'Đọc chậm', pause: 'Nói ngập ngừng' }[turn.pace]}</small>
- <p>${esc(turn.question)}</p><h3>${esc(turn.text)}</h3></div>
+ ${answers ? `<p><b>Chuẩn bị:</b> ${NOISES[turn.noise]}, micro cách miệng ${DISTANCES[turn.distance]}</p>` : ''}<p>${esc(turn.question)}</p><h3>${esc(turn.text)}</h3></div>
  <label class="consent-box">Người tham gia từ 60 tuổi đã đồng ý và có thể dừng bất kỳ lúc nào.
  <select id="consent" aria-label="Hình thức đồng ý"><option value="">Chưa xác nhận</option><option value="signed">Đã có phiếu ký</option><option value="recorded">Đã có bản ghi đồng ý</option></select></label>
+ ${answers ? '<label class="consent-check"><input type="checkbox" id="to-vnpt"><span>Người tham gia đồng ý cho gửi bản thu tới VNPT Speech to Text để chấm khả năng nghe. Không đánh dấu thì bản thu chỉ nằm trên máy này.</span></label>' : ''}
  <audio id="audition" controls hidden></audio>
  <p class="record-status" role="status"></p>
  <div class="actions"><button class="btn primary" id="listen-line">Ghi âm</button><button class="btn" id="save-line" disabled>Lưu và tiếp tục</button><button class="btn" id="remove-line">Xóa lượt</button></div>
@@ -209,10 +225,16 @@ export async function capture({ api, modal, esc }, nextMode) {
       rec = $('#listen-line'),
       save = $('#save-line'),
       audio = $('#audition')
+    const share = $('#to-vnpt')
     consent.value = validated || ''
+    if (share) {
+      share.checked = toVnpt
+      share.onchange = () => (toVnpt = share.checked)
+    }
     const controls = ['#slot', '#line', '#choose-folder', '#consent', '#withdraw', '#remove-line']
     function lock(on) {
       for (const k of controls) $(k).disabled = on
+      if (share) share.disabled = on
     }
     function update() {
       rec.disabled = !directory || !validated || present.has(turn.id)
@@ -242,6 +264,7 @@ export async function capture({ api, modal, esc }, nextMode) {
       speaker = e.target.value
       turnId = ''
       validated = null
+      toVnpt = false
       draw()
     }
     $('#line').onchange = (e) => {
@@ -305,6 +328,14 @@ export async function capture({ api, modal, esc }, nextMode) {
           region: turn.region,
           prompt: turn.text,
           consent: consentMode,
+          ...(answers
+            ? {
+                expect: turn.expect,
+                noise: turn.noise,
+                distance: turn.distance,
+                processing: toVnpt ? 'vnpt_stt' : 'local',
+              }
+            : {}),
           source: 'browser_microphone',
           recordedAt: new Date().toISOString(),
           bytes: blob.size,
@@ -357,7 +388,7 @@ export async function capture({ api, modal, esc }, nextMode) {
         confirm(
           'Xóa toàn bộ bản thu của ' +
             speaker +
-            ' trong bộ hiện tại? Nếu đã thu cả hai bộ, bạn cần xóa trong bộ còn lại.',
+            ' trong bộ hiện tại? Nếu người này đã thu ở bộ khác, bạn cần xóa trong bộ đó.',
         )
       ) {
         validated = null

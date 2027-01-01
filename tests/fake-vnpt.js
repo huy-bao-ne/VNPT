@@ -31,11 +31,29 @@ function phraseIn(buffer) {
     ? 'Hôm nay bác hơi chóng mặt sáng nay bác quên uống thuốc'
     : phrases[power.indexOf(best)]
 }
+// Giọng đọc giả có nhịp như lời nói, dài theo câu, để thử tiếng loa lọt vào micro.
+function voiceFor(text) {
+  const samples = new Float32Array(Math.round(16 * 55 * text.length))
+  for (let i = 0; i < samples.length; i++)
+    samples[i] =
+      0.45 *
+      Math.abs(Math.sin((Math.PI * 4 * i) / 16000)) *
+      Math.sin((2 * Math.PI * 180 * i) / 16000)
+  return samples
+}
 const json = (object) => Response.json({ message: 'IDG-00000000', object })
 globalThis.fetch = async (url, options = {}) => {
   const target = String(url)
   if (target.startsWith('https://idg-obs.vnpt.vn/'))
-    return new Response(Buffer.from(wav(new Float32Array(1600))))
+    return new Response(
+      Buffer.from(
+        wav(
+          process.env.FAKE_SPEECH
+            ? voiceFor(decodeURIComponent(target.split('?')[1]))
+            : new Float32Array(1600),
+        ),
+      ),
+    )
   console.log('FAKE ' + JSON.stringify({ url: target, body: String(options.body || '') }))
   if (phrases.length) {
     if (target.includes('stt-service')) {
@@ -63,7 +81,12 @@ globalThis.fetch = async (url, options = {}) => {
   if (target.includes('tts-service'))
     return json({
       code: 'success',
-      playlist: [{ audio_link: 'https://idg-obs.vnpt.vn/tep.wav' }],
+      playlist: [
+        {
+          audio_link:
+            'https://idg-obs.vnpt.vn/tep.wav?' + encodeURIComponent(JSON.parse(options.body).text),
+        },
+      ],
     })
   return new Response('{}', { status: 503 })
 }

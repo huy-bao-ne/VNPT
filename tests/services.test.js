@@ -55,13 +55,13 @@ test('Phân biệt khóa sai, khóa hết hạn, hết hạn mức và quá th�
 
 test('Kênh nhận dạng báo UNAVAILABLE thì chỉ thử lại đúng một lần', async () => {
   let calls = 0
-  const good = JSON.stringify({ message: 'IDG-00000000', object: { transcript: 'xin chào' } })
+  const good = JSON.stringify({ message: 'IDG-00000000', object: { transcript: 'tôi vẫn khỏe' } })
   const voice = smartVoice(env, async () =>
     ++calls === 1
       ? new Response('UNAVAILABLE: io exception', { status: 400 })
       : new Response(good, { status: 200 }),
   )
-  assert.equal((await voice.transcribe(wav)).transcript, 'xin chào')
+  assert.equal((await voice.transcribe(wav)).transcript, 'tôi vẫn khỏe')
   assert.equal(calls, 2)
   calls = 0
   const dead = smartVoice(env, async () => {
@@ -88,6 +88,11 @@ test('Thêm khoảng lặng hai đầu mà không vượt giới hạn, và sử
   assert.equal(fixHeard('Tăng huyết app là gì'), 'Tăng huyết áp là gì')
   assert.equal(fixHeard('Tôi hơi mẹ'), 'Tôi hơi mệt')
   assert.equal(fixHeard('Tôi ở với mẹ'), 'Tôi ở với mẹ')
+  assert.equal(fixHeard('Tôi thở 0 nổi'), 'Tôi thở không nổi')
+  assert.equal(fixHeard('0 có'), 'Không có')
+  assert.equal(fixHeard('Chờ 1 chút'), 'Chờ một chút')
+  for (const t of ['Còn 0 viên', 'Huyết áp 120 trên 80', 'Uống 1 viên', 'Đo được 6,0'])
+    assert.equal(fixHeard(t), t)
 })
 
 test('Câu một tiếng: thử lại với câu dẫn, chỉ nhận câu trả lời ngắn đã biết', async () => {
@@ -121,6 +126,13 @@ test('Câu một tiếng: thử lại với câu dẫn, chỉ nhận câu trả 
   const b = setup(['Tôi khỏe'])
   await b.voice.transcribe(one)
   assert.equal(b.sizes.length, 1)
+  // Mất tiếng đầu câu thì nghe lại kèm câu dẫn. Lần hai cũng không ra ý thì giữ lời nghe lần đầu.
+  const d = setup(['Cháu ạ', lead + 'chưa cháu ạ'])
+  assert.deepEqual(await d.voice.transcribe(one), { transcript: 'Chưa cháu ạ' })
+  const pain = setup(['Khoan tôi đang đáo ngược', lead + 'khoan tôi đang đau ngực'])
+  assert.deepEqual(await pain.voice.transcribe(one), { transcript: 'Khoan tôi đang đau ngực' })
+  const e = setup(['Hải quan', lead + 'hải con'])
+  assert.deepEqual(await e.voice.transcribe(one), { transcript: 'Hải quan' })
   const c = setup(['', ''])
   await assert.rejects(c.voice.transcribe(wav), { code: 'unclear' })
   assert.equal(c.sizes.length, 1)
@@ -178,14 +190,16 @@ test('Thời gian từng công đoạn được gom đúng lượt, tính trung 
   const clock = turnClock(async (rows) => saved.push(...rows))
   clock.heard({ callId: 1, turn: 3, pauseMs: 900, totalMs: 2000 })
   clock.note(1, 3, { stt: 200 })
-  clock.note(1, 3, { stt: 999, ai: 300 })
+  // Người bệnh nói tiếp nên câu được nhận dạng lại: chỉ tính lần cuối.
+  clock.note(1, 3, { stt: 250, ai: 300 })
+  clock.note(1, 3, { ai: 999 })
   clock.heard({ callId: 1, turn: 3, pauseMs: 900, totalMs: 100 })
   clock.heard({ callId: 1, turn: 3, pauseMs: 900, totalMs: 2000 })
   await clock.flush()
   assert.equal(saved.length, 1)
   assert.deepEqual(
     [saved[0].stt, saved[0].ai, saved[0].pause, saved[0].total],
-    [200, 300, 900, 2000],
+    [250, 300, 900, 2000],
   )
   const rows = Array.from({ length: 20 }, (_, i) => ({
     callId: i + 1,
@@ -204,9 +218,9 @@ test('Thời gian từng công đoạn được gom đúng lượt, tính trung 
   assert.deepEqual(out.late, {
     count: 2,
     of: 20,
-    causes: [{ key: 'tts', name: 'Tạo giọng đọc', count: 2 }],
+    causes: [{ key: 'tts', name: 'Tạo giọng đọc câu đầu', count: 2 }],
   })
-  assert.equal(out.slowest[0].slowestName, 'Tạo giọng đọc')
+  assert.equal(out.slowest[0].slowestName, 'Tạo giọng đọc câu đầu')
 })
 
 test('Kho ghi thời gian theo hai nửa của cùng một lượt', () => {
@@ -216,7 +230,7 @@ test('Kho ghi thời gian theo hai nửa của cùng một lượt', () => {
   store.recordTimings([{ callId: 1, turn: 3, at, stt: 900, total: 1500 }])
   const { stages, total } = createViews(store.db).turnTimings()
   const stt = stages.find((s) => s.key === 'stt')
-  assert.deepEqual([stt.count, stt.p50, total.count, total.p50], [1, 200, 1, 1500])
+  assert.deepEqual([stt.count, stt.p50, total.count, total.p50], [1, 900, 1, 1500])
   assert.equal(stages.find((s) => s.key === 'ai').count, 0)
   store.db.close()
 })

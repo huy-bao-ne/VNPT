@@ -1,6 +1,7 @@
 import { inspect, normalize, parsePillCount, urgentIssue } from '../dialogue.js'
 import { analyzeReadings, parseBloodPressure } from '../cusum.js'
 import { symptomsIn } from './risk.js'
+import { FORGOT } from './answers.js'
 
 const DAY = 86400000
 const VN = 7 * 3600000
@@ -548,7 +549,7 @@ export function memoryKeeper(db) {
 
   // Xét câu trả lời theo kế hoạch. “next” là kết quả của bộ luật chung, luôn được ưu tiên khi
   // có dấu hiệu khẩn, diễn biến nặng hơn, hoặc người bệnh chuyển sang việc khác.
-  function follow({ state, next, text, person, signal }) {
+  function follow({ state, next, text, person, signal, unsure = false }) {
     const item = state?.now
     if (!state || next.priority === 0) return next
     const running = ['clarify', 'count', 'follow'].includes(next.phase)
@@ -608,6 +609,11 @@ export function memoryKeeper(db) {
           }
         : {}),
     })
+    // Không nhớ đã uống chưa thì dễ uống lặp liều, nên báo bác sĩ thay vì hỏi dồn.
+    if (unsure && item.kind === 'medicine') {
+      note('Không nhớ đã uống thuốc chưa', 'Người bệnh không nhớ hôm nay đã uống thuốc chưa.')
+      return go(FORGOT)
+    }
     // Triệu chứng mới kể xen vào câu trả lời thì báo ngay rồi hỏi tiếp, không bỏ dở câu đang hỏi.
     const others = facts.filter(
       (f) => f.kind === 'symptom' && f.status === 'open' && f.topic !== item.topic,

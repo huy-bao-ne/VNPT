@@ -83,13 +83,28 @@ paths:
         content:
           audio/wav: {}
       responses:
-        '200': { description: Văn bản và mã recording một lần nếu yêu cầu lưu sau xác minh }
+        '200':
+          description: >-
+            Văn bản, mã recording một lần nếu yêu cầu lưu sau xác minh, và turn cho biết câu là dấu hiệu
+            khẩn (urgent), đã trọn ý (done) hay còn có thể nói tiếp (open)
         '503': { description: Chưa cấu hình SmartVoice STT }
   /api/voice/tts:
     post:
-      summary: Phát lời thoại của hệ thống qua SmartVoice
+      summary: Phát lời thoại của hệ thống qua SmartVoice, từng câu một nếu có part
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                part: { type: integer, minimum: 0, description: Thứ tự câu cần đọc trong lời thoại }
       responses:
-        '200': { description: Âm thanh tổng hợp }
+        '200':
+          description: Âm thanh tổng hợp
+          headers:
+            X-CareLoop-Parts:
+              schema: { type: integer }
+              description: Số câu của lời thoại
   /api/vnpt/his/pull:
     post:
       summary: Đồng bộ các hồ sơ đã ghép mã với HIS

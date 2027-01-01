@@ -12,6 +12,7 @@ import {
   endOfSpeechWaitMs,
   isUnfinished,
 } from './voice-client.js'
+import { isEcho } from './barge-in.js'
 import { createCallMonitor } from './call-monitor.js'
 import icons from './icons.js'
 
@@ -303,6 +304,7 @@ function speakCheck() {
     r = playVoice({ check: true }, end, end, {
       region: state.ttsRegion || state.voice.defaultRegion || 'female_north',
       speed: state.ttsSpeed,
+      trackLevel: Boolean(handsFree),
     })
     reader = r
     r.start()
@@ -318,7 +320,14 @@ function speakCheck() {
   } else state.speaking = false
 }
 
-function speakBotTurn(call, force = false) {
+// Nói chen mà không nghe ra lời nào thì đọc tiếp câu đang dở, tối đa hai lần cho mỗi lượt.
+function resumeReading(from) {
+  const key = state.call.id + ':' + state.call.turns.length
+  state.resumed = state.resumed?.key === key ? state.resumed : { key, times: 0 }
+  if (++state.resumed.times > 2) return toggleMic()
+  speakBotTurn(state.call, false, from)
+}
+function speakBotTurn(call, force = false, from = 0) {
   if (!isLive(call) || call.phase === 'verify') leaveHandsFree()
   if ((!state.ttsEnabled && !force && !handsFree) || !call?.turns?.length) return
   const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
@@ -331,9 +340,9 @@ function speakBotTurn(call, force = false) {
   state.heard = null
   const answered = () => {
     if (!heard || heard.callId !== call.id) return
-    const { callId, turn, pauseMs, speechEnd } = heard
+    const { callId, turn, pauseMs, speechEnd, cutMs } = heard
     const totalMs = performance.now() - speechEnd
-    api('telemetry/voice', { callId, turn, pauseMs, totalMs }).catch(() => {})
+    api('telemetry/voice', { callId, turn, pauseMs, totalMs, cutMs }).catch(() => {})
   }
   if (state.voice.tts && call.turns.at(-1)?.by === 'bot') {
     const r = playVoice(
@@ -360,6 +369,8 @@ function speakBotTurn(call, force = false) {
       {
         region: state.ttsRegion || state.voice.defaultRegion || 'female_north',
         speed: state.ttsSpeed,
+        from,
+        trackLevel: state.voice.stt,
         enableFiller: !handsFree,
         fillerDelayMs: 600,
         onFiller: (caption) => {
@@ -749,7 +760,7 @@ function render() {
             ${icon('Mic', 22)} ${handsFree ? 'Tắt rảnh tay' : 'Bật trò chuyện rảnh tay'}
           </button>
           ${handsFree && speaker && state.speaking ? '<button class="big-btn blue" data-act="speak-now">Dừng đọc để tôi nói</button>' : ''}
-          <small role="status">${handsFree ? esc(state.busy ? 'Đang xử lý lời bác…' : state.speaking ? (micStatus.includes('xin quyền') ? micStatus : speaker ? 'Chờ trợ lý đọc xong rồi nói nhé.' : 'Trợ lý đang nói · Bác có thể nói chen') : micStatus || 'Chuẩn bị nghe…') : (speaker ? 'Micro tạm tắt khi trợ lý nói. ' : 'Có thể nói chen. Nên dùng tai nghe. ') + 'Tự gửi giọng nói tới VNPT khi ngừng nói. Chỉ dùng dữ liệu mẫu.'}</small>
+          <small role="status">${handsFree ? esc(state.busy ? 'Đang xử lý lời bác…' : state.speaking ? (micStatus.includes('xin quyền') ? micStatus : 'Trợ lý đang nói · Bác cứ nói chen, trợ lý sẽ dừng lại') : micStatus || 'Chuẩn bị nghe…') : (speaker ? 'Có thể nói chen cả khi dùng loa ngoài. ' : 'Chế độ tai nghe: đeo tai nghe để trợ lý dừng nhanh hơn. ') + 'Tự gửi giọng nói tới VNPT khi ngừng nói. Chỉ dùng dữ liệu mẫu.'}</small>
           ${handsFree && lastSpoken ? `<small>Bác vừa nói · ${esc(lastSpoken.text)}</small>` : ''}
         </div>`
             : ''
@@ -897,6 +908,7 @@ async function sendTurn(text, tapped = false, voiced = null) {
           ...(interruptedDraft ? { interruptedDraft: true } : {}),
           ...(tapped ? { tapped: true } : {}),
           ...(draft ? { draft } : {}),
+          ...(voiced?.barged ? { interrupted: true, unheard: voiced.unheard === true } : {}),
         })
     state.call = call
     state.heard =
@@ -963,6 +975,12 @@ function toggleMic(duringPlayback = false) {
     micStatus = ''
     state.pendingInterruptedDraft = Boolean(meta?.interruptedDraft)
     if (session && session === handsFree) {
+      // Tiếng loa lọt vào micro không phải lời người bệnh, nên bỏ đi và đọc tiếp.
+      const lastBot = initial.turns.findLast((t) => t.by === 'bot')?.text || ''
+      const echo = meta?.barged && text && isEcho(text, lastBot)
+      if (echo || (meta?.barged && ['idle', 'unclear'].includes(meta.code))) {
+        if (monitor.id && !isHeld(initial)) return resumeReading(meta.part)
+      }
       // Im lặng hoặc nghe chưa rõ thì cứ nghe tiếp, bộ theo dõi sẽ quyết định lúc hỏi lại.
       if (monitor.id && ['idle', 'unclear'].includes(meta?.code)) {
         if (meta.code === 'unclear') toast('Cháu chưa nghe rõ. Bác nói lại giúp cháu nhé.')
@@ -1005,11 +1023,12 @@ function toggleMic(duringPlayback = false) {
     input.focus()
     toast('Bác kiểm tra lại rồi bấm Gửi nhé.')
   }
+  let quietAt = 0
   const waitMs = endOfSpeechWaitMs(initial.phase)
   if (state.voice.stt) {
     r = recordVoice(
       (text, _recording, meta) => finish(text, '', meta),
-      (err, code) => finish('', err, { code }),
+      (err, code, meta) => finish('', err, { ...meta, code }),
       (msg) => {
         if (!current()) return
         micStatus = msg
@@ -1028,11 +1047,24 @@ function toggleMic(duringPlayback = false) {
         ...(monitor.id ? { idleMs: 60000 } : {}),
         isSpeaking: () => current() && state.speaking,
         duck: (quiet) => {
-          if (current()) reader?.duck?.(quiet)
+          if (!current()) return
+          reader?.duck?.(quiet)
+          if (quiet) quietAt = performance.now()
         },
-        interrupt: () => {
-          if (current() && handsFree === session && state.speaking) stopPlayback()
+        outputLevel: () => reader?.level?.() ?? 0,
+        // Người bệnh nói chen: bỏ câu đang đọc cùng các câu còn lại, ghi lại đã im nhanh tới đâu.
+        interrupt: (onset) => {
+          if (!current() || handsFree !== session || !state.speaking) return null
+          const out = {
+            cutMs: Math.max(0, Math.round(quietAt - onset)),
+            unheard: reader?.unheard ?? false,
+            part: reader?.part ?? 0,
+          }
+          stopPlayback()
+          state.checking = false
+          return out
         },
+        slow: slowPause,
         // Mã cuộc gọi và số lượt để máy chủ ghi đúng thời gian nhận diện của lượt này.
         id: initial.id,
         version: initial.turns.length,

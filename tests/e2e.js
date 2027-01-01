@@ -2,7 +2,8 @@
 // VNPT nhận dạng, AI trả lời bằng giọng nói, phân loại nguy cơ, cảnh báo, bác sĩ tiếp nhận, báo cáo.
 //   npm run test:e2e        VNPT giả, chạy song song, không tốn hạn mức.
 //   npm run test:e2e:live   VNPT thật theo .env. Người bệnh giả nói bằng giọng đọc VNPT, in số đo độ trễ.
-// Cả hai dùng kho tạm và hồ sơ giả, không đụng dữ liệu đang chạy, không gọi 115.
+//   npm run test:pace[:live]  Nhiều cuộc gọi, lời đáp ngắn ba miền, bác sĩ tạo báo cáo cùng lúc. Đo độ trễ.
+// Tất cả dùng kho tạm và hồ sơ giả, không đụng dữ liệu đang chạy, không gọi 115.
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -16,21 +17,43 @@ import { createStore } from '../src/store.js'
 import { smartVoice } from '../src/voice.js'
 
 const LIVE = process.argv.includes('--live')
+const PACE = process.argv.includes('--pace')
 const only = process.argv
   .find((a) => a.startsWith('--only='))
   ?.slice(7)
   .split(',')
-const SAY = {
-  well: 'Tôi vẫn khỏe',
-  tired: 'Tôi hơi mệt',
-  same: 'Từ hôm qua, vẫn như vậy',
-  none: 'Không có',
-  worse: 'Hôm nay tôi đau ngực và khó thở',
-  better: 'Đỡ nhiều rồi cháu',
+const PACE_SAY = {
+  better: 'Cũng đỡ đỡ con ơi',
+  done: 'Ừ, rồi con',
+  none: 'Hổng có',
+  same: 'Vẫn y chang hôm qua',
+  notyet: 'Chưa cháu ơi',
+  again: 'Con nói lại coi',
+  forgot: 'Bác cũng không nhớ nữa',
+  well: 'Bác vẫn khỏe',
+  nothing: 'Không có gì cả',
   ask: 'Tăng huyết áp là gì',
-  end: 'Không cần gì',
-  unsure: 'Cho tôi nói chuyện với người phụ trách',
+  tired: 'Bác hơi mệt từ hôm qua',
+  story: 'Bác mới đi thăm cháu nội về',
 }
+// Mỗi máy nói theo thứ tự này, bắt đầu ở một chỗ khác nhau, tới khi cuộc gọi kết thúc.
+const PACE_ORDER =
+  'better again done none nothing same story forgot well tired none done notyet nothing ask same'.split(
+    ' ',
+  )
+const SAY = PACE
+  ? PACE_SAY
+  : {
+      well: 'Tôi vẫn khỏe',
+      tired: 'Tôi hơi mệt',
+      same: 'Từ hôm qua, vẫn như vậy',
+      none: 'Không có',
+      worse: 'Hôm nay tôi đau ngực và khó thở',
+      better: 'Đỡ nhiều rồi cháu',
+      ask: 'Tăng huyết áp là gì',
+      end: 'Không cần gì',
+      unsure: 'Cho tôi nói chuyện với người phụ trách',
+    }
 const pitch = (i) => 300 + 60 * i
 const doctor = { sub: 'Kiểm thử', role: 'doctor' }
 const profile = (name, extra = {}) => ({
@@ -57,10 +80,13 @@ for (const [key, name] of Object.entries({
   silent: 'Phạm Thị Cúc',
   missed: 'Hoàng Thị Dung',
   advice: 'Vũ Thị Hoa',
+  ...(PACE
+    ? Object.fromEntries([1, 2, 3, 4].map((n) => ['pace' + n, 'Người Thử ' + 'ABCD'[n - 1]]))
+    : {}),
 }))
   ids[key] = store.createPerson(profile(name), doctor).id
-{
-  let call = store.start(ids.missed)
+for (const key of Object.keys(ids).filter((k) => k === 'missed' || k.startsWith('pace'))) {
+  let call = store.start(ids[key])
   for (const text of ['1955', 'Hôm nay tôi hơi chóng mặt']) {
     now += 20000
     call = store.respond(call.id, text, call.turns.length)
@@ -115,6 +141,8 @@ const server = spawn(
       VOICE_URL: '',
       PORT: '0',
       CARELOOP_DB: file,
+      // Giọng đọc của các câu dùng chung được giữ lại giữa các lần chạy, đỡ tốn hạn mức.
+      ...(LIVE ? { CARELOOP_VOICE_CACHE: 'test-results/voice-cache' } : {}),
     },
     stdio: ['ignore', 'pipe', 'inherit'],
   },
@@ -437,11 +465,57 @@ try {
       return 'Tư vấn: trả lời kèm nguồn ' + new URL(href).host
     },
   }
+  // Mỗi máy gọi hai cuộc. Trong lúc đó bác sĩ liên tục tạo báo cáo để xem cuộc gọi có bị chậm không.
+  const pace = (n) => async () => {
+    let turns = 0
+    for (let round = 0; round < 2; round++) {
+      const p = round ? await phone(ids['pace' + n]) : await ring(ids['pace' + n])
+      if (round) {
+        await p.act('advice')
+        await p.verify()
+      }
+      for (let i = 0; i < 8; i++) {
+        await p.talk(PACE_ORDER[(n * 4 + round * 5 + i) % PACE_ORDER.length])
+        turns++
+        await p.page.waitForTimeout(300)
+        if (await p.page.locator('.result-card').count()) break
+      }
+      await p.close()
+    }
+    return 'Máy ' + n + ': ' + turns + ' lượt nói'
+  }
+  let reports = 0
+  if (PACE) {
+    for (const k of Object.keys(scenarios)) delete scenarios[k]
+    for (const n of [1, 2, 3, 4]) scenarios['pace' + n] = pace(n)
+  }
   const chosen = Object.entries(scenarios).filter(([k]) => !only || only.includes(k))
   // Hai kịch bản phải chờ đổ chuông thì bắt đầu trước.
   if (!LIVE)
     chosen.sort(([a], [b]) => ['silent', 'missed'].includes(b) - ['silent', 'missed'].includes(a))
-  if (LIVE)
+  if (PACE) {
+    let calling = true
+    const writing = (async () => {
+      for (let i = 0; calling; i++) {
+        await api('people/' + (1 + (i % 20)) + '/report', {}).then(
+          () => reports++,
+          (e) => console.log('   báo cáo: ' + e.message.slice(0, 120)),
+        )
+        await new Promise((r) => setTimeout(r, LIVE ? 8000 : 1000))
+      }
+    })()
+    for (const line of await Promise.all(
+      chosen.map(async ([, run], i) => {
+        await new Promise((r) => setTimeout(r, i * 1500))
+        return run()
+      }),
+    ))
+      say('✓ ' + line)
+    calling = false
+    await writing
+    say('✓ Trong lúc gọi, bác sĩ đã tạo ' + reports + ' báo cáo')
+    assert(reports > 0)
+  } else if (LIVE)
     // Chạy lần lượt để số đo không bị ảnh hưởng bởi cuộc gọi khác.
     for (const [, run] of chosen) say('✓ ' + (await run()))
   else
@@ -467,8 +541,17 @@ try {
   assert.equal(services.length, 8)
   const state = Object.fromEntries(services.map((s) => [s.key, s.state]))
   for (const key of ['database', 'rag']) assert.equal(state[key], 'ok')
-  assert.equal(state.genai, keys.VNPT_GENAI_URL ? state.genai : 'fallback')
-  if (!LIVE) {
+  assert.equal(state.genai, keys.VNPT_GENAI_URL ? 'ok' : 'fallback')
+  if (LIVE) {
+    // Nghe, đọc và SmartBot là bắt buộc cho cuộc gọi. Hai dịch vụ còn lại phải chạy nếu đã có khóa.
+    for (const key of ['stt', 'tts', 'smartbot'])
+      assert.equal(state[key], 'ok', 'Dịch vụ bắt buộc chưa chạy: ' + key)
+    for (const [key, id] of [
+      ['smartreader', 'VNPT_SMARTREADER_ACCESS_TOKEN'],
+      ['ekyc', 'VNPT_EKYC_ACCESS_TOKEN'],
+    ])
+      if (keys[id]) assert.equal(state[key], 'ok', 'Đã có khóa nhưng chưa chạy: ' + key)
+  } else {
     assert.deepEqual(
       [state.stt, state.tts, state.smartbot, state.smartreader, state.ekyc],
       ['ok', 'ok', 'ok', 'ok', 'auth'],
@@ -476,7 +559,7 @@ try {
     // Không khóa nào được xuất hiện trong dữ liệu gửi cho trình duyệt.
     assert.doesNotMatch(JSON.stringify(services), /-gia\b(?! lập)/)
   }
-  if (!only)
+  if (!only && !PACE)
     for (const stage of [...timing.stages, timing.total])
       assert(stage.count > 0, 'Chưa đo được: ' + stage.name)
   await admin.setViewportSize({ width: 390, height: 844 })
@@ -500,9 +583,9 @@ try {
   console.log('\nThời gian mỗi lượt nói (ms)')
   table([
     ['Công đoạn', 'Mục tiêu', 'Trung vị', 'P95', 'Số lượt'],
-    ...[...timing.stages, timing.total].map((r) => [
+    ...[...timing.stages, timing.total, ...(timing.cut.count ? [timing.cut] : [])].map((r) => [
       r.name,
-      r.target || '—',
+      (r.median ? 'giữa ' + r.median + ', P95 ' : '') + (r.target || '—'),
       r.p50,
       r.p95,
       r.count,

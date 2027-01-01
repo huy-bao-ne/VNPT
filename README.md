@@ -205,7 +205,7 @@ Mỗi bộ khóa có `TOKEN_ID`, `TOKEN_KEY` và `ACCESS_TOKEN` riêng. Khởi �
 ### Chọn cách trò chuyện
 
 - **Thử từng câu** · Tại `/patient`, mở phần **Thử hội thoại trực tiếp**. Bấm **Bấm để nói**, dừng ghi, sửa lời nhận dạng rồi chọn **Gửi SmartBot**. Chọn **Nghe bằng SmartVoice** để thử đầu ra. Mỗi câu là một lượt thử riêng, không tạo ca.
-- **Thử cả cuộc gọi** · Nhận cuộc gọi, xác minh năm sinh mẫu rồi chọn **Bật trò chuyện rảnh tay**. Cho phép micro. **Loa ngoài · chống vọng** mặc định tạm tắt micro khi trợ lý đọc. Chọn **Dừng đọc để tôi nói** nếu muốn trả lời ngay. Khi dùng tai nghe, bỏ chọn chế độ loa ngoài trước khi bật rảnh tay để nói chen bằng giọng. Nếu hay ngắt quãng giữa câu, chọn **Chờ lâu hơn khi tôi nói chậm**. Lời nói được gửi tự động sau khoảng nghỉ. Chọn **Tắt rảnh tay** để quay lại chế độ xem trước từng câu.
+- **Thử cả cuộc gọi** · Nhận cuộc gọi, xác minh năm sinh mẫu rồi chọn **Bật trò chuyện rảnh tay**. Cho phép micro. Người bệnh có thể nói chen bất cứ lúc nào: trợ lý im ngay, nghe lời mới và bỏ câu đang đọc. **Loa ngoài · chống vọng** giúp máy không nhầm tiếng loa với tiếng người bệnh, khi dùng tai nghe thì bỏ chọn. Nút **Dừng đọc để tôi nói** vẫn dùng được. Nếu hay ngắt quãng giữa câu, chọn **Chờ lâu hơn khi tôi nói chậm**. Lời nói được gửi tự động sau khoảng nghỉ. Chọn **Tắt rảnh tay** để quay lại chế độ xem trước từng câu.
 - **Thử gọi tới số di động** · Đọc [điều kiện thử tổng đài](deploy/PHONE.md) trước. Cần quyền riêng, số nhận đã đồng ý và giao diện kết nối được nhà cung cấp xác nhận. Thử giọng nói trên web không quay số.
 
 <details>
@@ -299,37 +299,43 @@ Trong `/patient`, mở **Tra cứu y tế · Xem nguồn** hoặc vào **Hỏi v
 
 Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm phổ biến trên Linux và macOS. Trên Windows có thể dùng `npm.cmd`.
 
-| Lệnh                    | Phạm vi                                                                                                   |
-| ----------------------- | --------------------------------------------------------------------------------------------------------- |
-| `npm test`              | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp.                                                       |
-| `npm run test:eval`     | Đánh giá các kịch bản trên bộ dữ liệu mẫu.                                                                |
-| `npm run test:ui`       | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                      |
-| `npm run test:calls`    | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập.                                      |
-| `npm run test:memory`   | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                           |
-| `npm run test:report`   | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu. |
-| `npm run test:e2e`      | Chạy sáu kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                   |
-| `npm run test:e2e:live` | Chạy lại sáu kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                         |
-| `npm run test:load`     | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                        |
-| `npm run test:smartbot` | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                     |
-| `npm run test:vnpt`     | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                       |
+| Lệnh                     | Phạm vi                                                                                                                  |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `npm test`               | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp.                                                                      |
+| `npm run test:eval`      | Đánh giá các kịch bản trên bộ dữ liệu mẫu.                                                                               |
+| `npm run test:ui`        | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                                     |
+| `npm run test:calls`     | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập.                                                     |
+| `npm run test:memory`    | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                                          |
+| `npm run test:report`    | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu.                |
+| `npm run test:e2e`       | Chạy sáu kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                                  |
+| `npm run test:e2e:live`  | Chạy lại sáu kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                                        |
+| `npm run test:pace`      | Bốn điện thoại gọi cùng lúc trong khi bác sĩ tạo báo cáo, rồi in độ trễ từng công đoạn.                                  |
+| `npm run test:pace:live` | Đo lại như trên với VNPT thật. Có dùng hạn mức.                                                                          |
+| `npm run test:barge`     | Người bệnh nói chen khi trợ lý đang đọc, với sáu kiểu phòng và tiếng loa vọng vào micro. Thêm `:live` để dùng VNPT thật. |
+| `npm run voice:score`    | Chấm khả năng nghe hiểu trên [bộ 300 câu](datasets/README.md#bộ-300-câu-giọng-người-thật). Có dùng API thật.             |
+| `npm run test:load`      | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                                       |
+| `npm run test:smartbot`  | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                                    |
+| `npm run test:vnpt`      | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                                      |
 
 ### Đọc kết quả đúng phạm vi
 
 - **Dữ liệu huấn luyện** · [Bộ cục bộ](datasets/smartbot-intents.json) gồm 49 câu thuộc 7 ý định. [Bản xuất SmartBot](datasets/smartbot-console.json) gồm 344 câu thuộc 16 ý định. Không dùng bộ nhỏ để ghi đè cấu hình trên console.
 - **Nhận diện ý định** · Trong lần đo ghi tại [báo cáo đối chiếu](CARELOOP-REVIEW.md), 12/16 câu chính trả đúng nhãn. Bốn câu thiếu nhãn được ghi riêng. Đây là kết quả trên bộ câu thử nhỏ, chưa đủ để suy rộng cho cuộc gọi thực tế.
-- **Độ trễ cuộc gọi với VNPT thật** · Lần đo ngày 01/01/2027 trên một máy, giọng nói do VNPT Text to Speech đọc, 5 lượt nói trọn vẹn. Số lượt còn ít nên P95 thực chất là lượt chậm nhất.
+- **Độ trễ cuộc gọi với VNPT thật** · Đo ngày 01/01/2027 trên một máy, bốn cuộc gọi cùng lúc, 20 lượt nói, trong khi bác sĩ tạo 9 báo cáo. Người nói là giọng đọc VNPT. Cột cuối là lần đo trước khi tối ưu, chỉ có 5 lượt và dùng bộ câu khác, nên chỉ để tham khảo.
 
-  | Công đoạn                            | Mục tiêu | Trung vị |      P95 |
-  | ------------------------------------ | -------: | -------: | -------: |
-  | Nhận diện giọng nói                  |   800 ms |   324 ms |   567 ms |
-  | Tra cứu RAG                          |   150 ms |   0,1 ms |   1,8 ms |
-  | AI xử lý hội thoại                   | 1.000 ms |   1,1 ms | 1.399 ms |
-  | Tạo giọng đọc                        |   800 ms |   289 ms | 1.924 ms |
-  | Từ lúc nói xong tới lúc nghe trả lời | 3.000 ms | 1.643 ms | 4.845 ms |
+  | Công đoạn                            |               Mục tiêu | Trung vị |      P95 | Trước: trung vị / P95 |
+  | ------------------------------------ | ---------------------: | -------: | -------: | --------------------: |
+  | Nhận diện giọng nói                  |                 800 ms |   204 ms |   602 ms |          324 / 567 ms |
+  | AI xử lý hội thoại                   |               1.000 ms |   0,3 ms | 1.471 ms |        1,1 / 1.399 ms |
+  | Tạo giọng đọc câu đầu                |                 800 ms |     0 ms |   804 ms |        289 / 1.924 ms |
+  | Từ lúc nói xong tới lúc nghe trả lời | 1.500 ms, P95 3.000 ms |   646 ms | 1.667 ms |      1.643 / 4.845 ms |
 
-  AI chậm ở những lượt phải hỏi SmartBot. Giọng đọc chậm với câu mới, và được đo tới khi nhận đủ tệp âm thanh.
+  Tổng thời gian đạt mục tiêu. AI còn vượt mục tiêu ở những lượt phải hỏi SmartBot. Giọng đọc gần 0 ms vì câu dùng chung đã đọc sẵn, câu mới vẫn mất từ 0,5 giây.
 
-- **Câu trả lời một tiếng** · VNPT Speech to Text trả rỗng khi chỉ nghe “Có” hay “Không”. Máy chủ gửi lại lần hai kèm câu dẫn, nhờ đó nghe đúng 31/35 mẫu của bảy câu một tiếng với năm giọng đọc tổng hợp. Chưa thử với giọng người cao tuổi thật.
+- **Nói chen** · Với VNPT giả và tiếng loa vọng giả lập, trợ lý im sau 89 đến 127 ms. Sáu kiểu phòng không lần nào nhầm tiếng loa là người bệnh. Chưa đo được với giọng VNPT thật, loa và micro thật. Tiếng tivi có lời nói ở gần micro vẫn có thể bị nhận là người bệnh.
+
+- **Nghe hiểu lời đáp ngắn** · Trên chữ viết, bộ luật đạt từ 97% với bộ câu dùng để viết luật, nhưng chỉ 83 đến 93% ở lần đầu gặp mỗi bộ câu mới. Khi nghe qua VNPT Speech to Text bằng giọng máy và tiếng ồn giả lập, 300 câu đạt 88,7% (Bắc 96%, Trung 81%, Nam 90%), sót 1/60 dấu hiệu khẩn và không lật “có” thành “không”. Kết quả này **chưa đạt** mục tiêu 97% và 0 ca sót. Câu chưa hiểu thì trợ lý hỏi lại chứ không đoán.
+
 - **Hiệu năng** · Phép đo SQLite với 10.000 hồ sơ và 100.000 cuộc gọi mô phỏng chỉ phản ánh tải ứng dụng cục bộ. Độ trễ tổng đài, chất lượng nhận dạng tiếng nói và thời gian nhân viên tiếp nhận cần được đo riêng.
 
 ---

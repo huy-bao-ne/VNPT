@@ -10,7 +10,7 @@ export function voiceClient(env) {
     voices: TTS_VOICES,
   }
   const stt = limiter(6),
-    tts = limiter(4)
+    tts = limiter(4, 24)
   async function request(path, body, contentType) {
     const headers = { authorization: 'Bearer ' + env.INTERNAL_KEY }
     if (contentType) headers['content-type'] = contentType

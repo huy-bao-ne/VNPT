@@ -3,7 +3,7 @@ import { fault } from './voice.js'
 import { Queue, QueueEvents, Worker } from 'bullmq'
 import IORedis from 'ioredis'
 import { redact, assess } from './safety.js'
-import { chat } from './assistant.js'
+import { chat, understood } from './assistant.js'
 import { createVnptEcosystem } from './vnpt/ecosystem.js'
 import { faultCode, probeGenAi, tracedAi } from './observability/services.js'
 // BullMQ installs one temporary 'closing' handler per waitUntilFinished.
@@ -54,6 +54,7 @@ export function jobsClient(env) {
       if (!ready() || !(await workerInfo())) throw Error('queue unavailable')
       const safe = {
         phase: call.phase,
+        understood: understood(call, text),
         turns: call.turns.slice(-5).map((t) => ({ by: t.by, text: redact(outsideText(t), p) })),
       }
       const job = await bounded(

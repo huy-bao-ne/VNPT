@@ -112,6 +112,21 @@ const groups = [
     '40 hội thoại đóng vai, mỗi hội thoại 5 lượt. Chưa phải bản ghi.',
     'Kế hoạch',
   ),
+  dataset(
+    'voice_300',
+    'Câu trả lời cần thu giọng thật',
+    'voice-300.json',
+    data.VOICE_300,
+    '100 câu mỗi miền, chia theo phòng yên tĩnh, quạt, tivi và ba khoảng cách micro. Chưa có bản ghi nào.',
+    'Kế hoạch',
+  ),
+  dataset(
+    'short_answers',
+    'Lời đáp ngắn đã gắn nhãn',
+    'short-answers.json',
+    data.SHORT_ANSWERS,
+    'Câu chữ dùng để viết và giữ bộ luật hiểu lời đáp. Người viết luật cũng là người viết câu, nên không dùng làm điểm đánh giá độc lập.',
+  ),
 ]
 const metadata = groups.map(({ rows, ...meta }) => meta)
 export function getDatasetsCatalog(name = null, params = {}) {

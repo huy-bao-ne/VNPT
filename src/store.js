@@ -4,8 +4,9 @@ import { randomInt } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
 import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
-import { dialogueBranch } from './assistant.js'
-import { greeting, question, step, normalize } from './dialogue.js'
+import { dialogueBranch, urgentIntent } from './assistant.js'
+import { dialect, greeting, question, step, normalize } from './dialogue.js'
+import { plainAnswer, readAnswer, sideReply } from './clinical/answers.js'
 import { analyzeReadings, parseBloodPressure, estimateMedication } from './cusum.js'
 import { createAudioVault, synthesizeDemoWav } from './security/audio-vault.js'
 import { DEFAULT_PROTOCOLS, DEFAULT_ROSTER } from './clinical/governance.js'
@@ -411,7 +412,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     -- Thời gian từng công đoạn của mỗi lượt nói, chỉ có mã cuộc gọi và mili giây
     CREATE TABLE IF NOT EXISTS turn_timing(
       callId INTEGER NOT NULL,turn INTEGER NOT NULL,at INTEGER NOT NULL,pause REAL,stt REAL,ai REAL,rag REAL,db REAL,tts REAL,total REAL,
-      engine TEXT,PRIMARY KEY(callId,turn)
+      engine TEXT,cut REAL,PRIMARY KEY(callId,turn)
     );
     CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
 
@@ -545,6 +546,15 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     )
       db.exec("ALTER TABLE d3_clips ADD COLUMN origin TEXT DEFAULT 'demo'")
   }
+
+  if (
+    !connection &&
+    !db
+      .prepare('PRAGMA table_info(turn_timing)')
+      .all()
+      .some((c) => c.name === 'cut')
+  )
+    db.exec('ALTER TABLE turn_timing ADD COLUMN cut REAL')
 
   const rosterToLoad = PROFILES_60
   const upsertPerson = db.prepare(
@@ -987,7 +997,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     })
   }
 
-  function respond(id, text, version, signal = null, decision = null, wav = null) {
+  function respond(id, text, version, signal = null, decision = null, wav = null, heard = {}) {
     return tx(() => {
       const c = getCall(id)
       expect(
@@ -1022,18 +1032,32 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       }
 
       const medicineCallback = c.parent && getCase(c.parent)?.issue === 'Sắp hết thuốc'
-      const base = step(c, p, text, signal, readingStatus, medicineCallback)
-      let next = dialogueBranch(c, p, text, base, decision)
+      // Lời đáp ngắn được đổi sang câu chuẩn để xử lý, còn nguyên văn vẫn được lưu lại.
+      const answer =
+        c.phase === 'verify' || signal || urgentIntent(decision?.intent) ? null : readAnswer(text)
+      const said = plainAnswer(c, answer, dialect(text))
+      const aside = sideReply(c, answer, heard)
+      const base = aside || step(c, p, said, signal, readingStatus, medicineCallback)
+      let next = aside || dialogueBranch(c, p, said, base, decision)
       const plan = c.turns.at(-1).plan
-      if (plan && c.phase !== 'verify')
+      if (aside) {
+        // Giữ nguyên câu hỏi đang dở.
+      } else if (plan && c.phase !== 'verify')
         next =
           guarded('hỏi tiếp theo trí nhớ', () =>
-            memory.follow({ state: { ...plan, at: now }, next, text, person: p, signal }),
+            memory.follow({
+              state: { ...plan, at: now },
+              next,
+              text: said,
+              person: p,
+              signal,
+              unsure: answer?.intent === 'unsure',
+            }),
           ) || next
       // “Thuốc còn đủ không?” – “Không” là thiếu thuốc, không phải mọi việc đều ổn.
       else if (next.phase === 'done' && c.turns.at(-1).protocol) {
         const recall = c.turns.at(-1).text
-        if (interpret({ kind: 'protocol', topic: 'supply', recall }, text)?.missed)
+        if (interpret({ kind: 'protocol', topic: 'supply', recall }, said)?.missed)
           next = {
             phase: 'count',
             reply: 'Bác đếm lại và đọc giúp cháu tên trên vỉ cùng số viên còn lại nhé.',
@@ -1093,6 +1117,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         {
           ...msg('user', verifying ? '[Đã ẩn câu trả lời xác minh]' : text),
           signal,
+          ...(answer ? { answer: answer.intent } : {}),
+          ...(heard.interrupted ? { interrupted: true } : {}),
           ...(next.observation ? { observation: { ...next.observation, at: now } } : {}),
           ...(verifying ? { verified: ['ask', 'callback'].includes(next.phase) } : {}),
         },
@@ -1107,6 +1133,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...(next.source ? { source: next.source } : {}),
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
+          ...Object.fromEntries(
+            ['asked', 'about', 'again', 'choice', 'waiting']
+              .filter((k) => next[k])
+              .map((k) => [k, next[k]]),
+          ),
         },
       )
       run(
@@ -1249,7 +1280,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         run(
           `INSERT INTO turn_timing(callId,turn,at,engine,${FIELDS})
            VALUES(?,?,?,?,${FIELDS.map(() => '?')}) ON CONFLICT(callId,turn) DO UPDATE SET
-           ${['engine', ...FIELDS].map((k) => `${k}=COALESCE(turn_timing.${k},excluded.${k})`)}`,
+           ${['engine', ...FIELDS].map((k) =>
+             k === 'stt'
+               ? 'stt=COALESCE(excluded.stt,turn_timing.stt)'
+               : `${k}=COALESCE(turn_timing.${k},excluded.${k})`,
+           )}`,
           row.callId,
           row.turn,
           row.at,
@@ -1258,6 +1293,20 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         )
       run('DELETE FROM turn_timing WHERE at<?', clock() - 30 * dayMs)
     })
+  }
+
+  // Những câu trợ lý có khả năng nói ngay sau đây, để tạo giọng đọc trong lúc người bệnh còn nghe.
+  // Chỉ lấy từ kế hoạch hỏi của chính cuộc gọi, không đoán ý người bệnh.
+  function nextLines(id) {
+    const c = getCall(id)
+    const plan = active.includes(c.phase) && c.phase !== 'verify' ? c.turns.at(-1).plan : null
+    const address = addressOf(profile(c.person), clock(), memory.addressChoice(c.person))
+    if (!plan) return { address, lines: [] }
+    const ahead = plan.items
+      .slice(0, 2)
+      .map((x) => x.say.replace(/^Dạ, (.)/, (_, a) => a.toUpperCase()))
+    const ending = plan.items.length < 2 ? plan.close : []
+    return { address, lines: [...ahead, ...ending].map((s) => speakTo(s, address)) }
   }
 
   // Máy đổ chuông quá lâu mà chưa ai nghe thì tính là cuộc gọi nhỡ, để không giữ máy bận mãi.
@@ -1965,6 +2014,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     start,
     respond,
     recordTimings,
+    nextLines,
     createPerson,
     noAnswer,
     ringOut,

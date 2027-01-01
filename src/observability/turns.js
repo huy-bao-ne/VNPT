@@ -2,15 +2,17 @@
 // Chỉ lưu mã cuộc gọi, số lượt và mili giây, không lưu lời nói hay tên người bệnh.
 import { percentiles } from './metrics.js'
 
-export const TARGETS = { stt: 800, rag: 150, ai: 1000, tts: 800, total: 3000 }
-export const FIELDS = ['pause', 'stt', 'ai', 'rag', 'db', 'tts', 'total']
+// Mục tiêu của bản thử nghiệm, tính theo P95. Chưa phải tiêu chuẩn an toàn lâm sàng.
+export const TARGETS = { stt: 800, rag: 150, ai: 1000, tts: 800, total: 3000, cut: 300 }
+export const MEDIAN_TARGETS = { total: 1500 }
+export const FIELDS = ['pause', 'stt', 'ai', 'rag', 'db', 'tts', 'total', 'cut']
 const STAGES = {
   pause: 'Chờ chắc chắn người bệnh đã nói xong',
   stt: 'Nhận diện giọng nói',
   ai: 'AI xử lý hội thoại',
   rag: 'Tra cứu RAG',
   db: 'Lưu và phân loại nguy cơ',
-  tts: 'Tạo giọng đọc',
+  tts: 'Tạo giọng đọc câu đầu',
   play: 'Truyền và bắt đầu phát',
 }
 
@@ -23,14 +25,18 @@ export function turnClock(save) {
     const key = callId + ':' + turn
     const row = open.get(key) || { callId, turn, at: Date.now() }
     for (const [name, value] of Object.entries(values))
-      row[name] ??= typeof value === 'number' ? Math.round(value * 10) / 10 : value
+      // Người bệnh ngập ngừng rồi nói tiếp thì câu được nhận diện lại, chỉ tính lần cuối.
+      if (name === 'stt' || row[name] == null)
+        row[name] = typeof value === 'number' ? Math.round(value * 10) / 10 : value
     open.set(key, row)
     known.add(key)
     if (known.size > 2000) known.delete(known.values().next().value)
   }
   // Trình duyệt chỉ được bổ sung cho lượt mà máy chủ vừa xử lý.
-  function heard({ callId, turn, pauseMs, totalMs }) {
+  function heard({ callId, turn, pauseMs, totalMs, cutMs }) {
     const sane = (ms) => Number.isFinite(ms) && ms >= 0 && ms <= 60000
+    // Từ lúc người bệnh cất tiếng tới lúc trợ lý im.
+    if (known.has(callId + ':' + turn) && sane(cutMs)) note(callId, turn, { cut: cutMs })
     if (known.has(callId + ':' + turn) && sane(pauseMs) && sane(totalMs) && totalMs >= pauseMs)
       note(callId, turn, { pause: pauseMs, total: totalMs })
   }
@@ -58,7 +64,17 @@ export function summarizeTurns(rows) {
   const measure = (key, name) => {
     const { count, p50, p95 } = percentiles(turns.map((t) => t[key]).filter((ms) => ms != null))
     const target = TARGETS[key] ?? null
-    return { key, name, target, count, p50, p95, ok: !target || !count ? null : p95 < target }
+    const median = MEDIAN_TARGETS[key] ?? null
+    return {
+      key,
+      name,
+      target,
+      median,
+      count,
+      p50,
+      p95,
+      ok: !target || !count ? null : p95 <= target && (!median || p50 <= median),
+    }
   }
   const spoken = turns.filter((t) => t.total != null)
   const late = spoken.filter((t) => t.total >= TARGETS.total)
@@ -67,6 +83,7 @@ export function summarizeTurns(rows) {
   return {
     stages: Object.entries(STAGES).map(([key, name]) => measure(key, name)),
     total: measure('total', 'Từ lúc nói xong tới lúc nghe trả lời'),
+    cut: measure('cut', 'Trợ lý im khi người bệnh nói chen'),
     late: {
       count: late.length,
       of: spoken.length,

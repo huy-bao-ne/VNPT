@@ -269,7 +269,7 @@ test('Trí nhớ không đi ra ngoài: người bệnh, quản trị viên, mô 
   clock.now += day
   const c = verify(26)
   let sent = ''
-  await chat(c, s.profile(26), 'Để bác xem đã nhé cháu', null, undefined, async (x) => {
+  await chat(c, s.profile(26), 'Chuyện đó dài lắm cháu', null, undefined, async (x) => {
     sent = JSON.stringify(x.messages.slice(1))
     return { intent: 'unknown' }
   })

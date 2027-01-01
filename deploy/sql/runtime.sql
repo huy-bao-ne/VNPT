@@ -89,8 +89,9 @@ CREATE TABLE IF NOT EXISTS daily_briefings(day BIGINT PRIMARY KEY,at BIGINT NOT 
 -- Thời gian từng công đoạn của mỗi lượt nói, chỉ có mã cuộc gọi và mili giây
 CREATE TABLE IF NOT EXISTS turn_timing(
   callId BIGINT NOT NULL,turn BIGINT NOT NULL,at BIGINT NOT NULL,pause REAL,stt REAL,ai REAL,rag REAL,db REAL,tts REAL,total REAL,
-  engine TEXT,PRIMARY KEY(callId,turn)
+  engine TEXT,cut REAL,PRIMARY KEY(callId,turn)
 );
+ALTER TABLE turn_timing ADD COLUMN IF NOT EXISTS cut REAL;
 CREATE INDEX IF NOT EXISTS turn_timing_at ON turn_timing(at);
 
     -- R1 view table + full-text lookup

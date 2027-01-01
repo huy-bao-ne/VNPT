@@ -48,17 +48,17 @@ function serviceRow(s, { esc, btn, when }) {
   </article>`
 }
 
-function timingCard({ stages, total, late, slowest }, { esc }) {
-  const rows = [...stages, total]
+function timingCard({ stages, total, cut, late, slowest }, { esc }) {
+  const rows = [...stages, total, cut]
   // Một thang đo chung cho mọi hàng để so được công đoạn nào chiếm nhiều thời gian nhất.
   const scale = Math.max(3000, ...rows.map((r) => r.p95)) * 1.05
   const at = (ms) => Math.min(100, (ms / scale) * 100).toFixed(1) + '%'
   const row = (r) => `<tr class="${r.key === 'total' ? 'sum' : ''}" data-stage="${r.key}">
     <th scope="row">${esc(r.name)}</th>
-    <td data-label="Mục tiêu">${r.target ? '&lt; ' + formatMs(r.target) : 'Không đặt'}</td>
+    <td data-label="Mục tiêu">${r.target ? '≤ ' + formatMs(r.target) : 'Không đặt'}${r.median ? `<br><small>trung vị ≤ ${formatMs(r.median)}</small>` : ''}</td>
     <td data-label="Trung vị">${r.count ? formatMs(r.p50) : '—'}</td>
     <td data-label="P95">${r.count ? formatMs(r.p95) : '—'}</td>
-    <td data-label="So mục tiêu">${r.ok == null ? '—' : `<span class="state ${r.ok ? 'good' : 'bad'}"><i></i>${r.ok ? 'P95 đạt' : r.p50 < r.target ? 'P95 chậm' : 'Chậm'}</span>`}</td>
+    <td data-label="So mục tiêu">${r.ok == null ? '—' : `<span class="state ${r.ok ? 'good' : 'bad'}"><i></i>${r.ok ? 'Đạt' : r.p95 <= r.target ? 'Trung vị chậm' : r.p50 < r.target ? 'P95 chậm' : 'Chậm'}</span>`}</td>
     <td data-label="Số lượt">${r.count}</td>
     <td class="bar-cell" aria-hidden="true">${
       r.count
@@ -73,7 +73,7 @@ function timingCard({ stages, total, late, slowest }, { esc }) {
           ? `<table class="time-table"><thead><tr><th>Công đoạn</th><th>Mục tiêu</th><th>Trung vị</th><th>P95</th><th>So mục tiêu</th><th>Số lượt</th>
             <th><span class="time-key"><b></b>Trung vị <i></i>P95 <u></u>Mục tiêu</span></th></tr></thead>
             <tbody>${rows.map(row).join('')}</tbody></table>
-          <p class="hint">P95 nghĩa là 95% số lượt nhanh hơn mức này. Tổng thời gian chỉ đo khi người bệnh nói rảnh tay trên trang điện thoại. Giọng đọc lấy từ bản đã lưu nên có lượt gần 0 ms.</p>`
+          <p class="hint">P95 nghĩa là 95% số lượt nhanh hơn mức này. Mục tiêu tính theo P95, riêng tổng thời gian có thêm mức trung vị. Nhận diện chạy ngay trong lúc chờ nên các công đoạn có thể trùng thời gian. Tổng thời gian chỉ đo khi người bệnh nói rảnh tay trên trang điện thoại. Giọng đọc lấy từ bản đã lưu nên có lượt gần 0 ms.</p>`
           : '<div class="empty">Chưa có lượt nói nào. Gọi thử một người bệnh để bắt đầu đo.</div>'
       }
       ${

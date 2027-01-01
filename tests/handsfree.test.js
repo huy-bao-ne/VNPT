@@ -153,6 +153,7 @@ test('Rảnh tay: hai lượt, khoảng nghỉ ngắn, im lặng và hủy giữ
 
   session.speaker = true
   playing = true
+  let quiet = false
   const speaker = recordVoice(
     (s) => results.push(s),
     (e) => errors.push(e),
@@ -162,16 +163,19 @@ test('Rảnh tay: hai lượt, khoảng nghỉ ngắn, im lặng và hủy giữ
       retain: 'no',
       isSpeaking: () => playing,
       autoStopMs: pauseForTurn('ask'),
+      // Loa ngoài: micro vẫn mở, tiếng loa lọt vào không được coi là người bệnh.
+      outputLevel: () => (quiet ? 0 : 0.2),
+      duck: (v) => (quiet = v),
       interrupt: () => interrupts++,
     },
   )
   await speaker.start()
-  assert.equal(track.enabled, false)
-  tick(15, 0.18)
-  assert.equal(interrupts, 1)
+  assert.equal(track.enabled, true)
+  for (let i = 0; i < 60; i++) tick(1, quiet ? 0.004 : 0.18)
+  assert.equal(interrupts, 1, 'Tiếng vọng tắt theo loa nên không được ngắt')
+  assert.equal(quiet, false)
   playing = false
   tick(2, 0.15)
-  assert.equal(track.enabled, false)
   tick(4, 0)
   assert.equal(track.enabled, true)
   tick(5, 0.08)

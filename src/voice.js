@@ -2,22 +2,33 @@
 // - Track 1 dùng multipart v1/grpc/standard. Cấu hình cũ dùng STT v3 (nhị phân WAV mono PCM 16-bit, 16 kHz, tối đa 30 giây, tắt lưu log phía API)
 // - TTS v2 (gộp yêu cầu trùng đang chạy, bộ nhớ đệm LRU 8 MB, chỉ tải tệp âm thanh từ miền idg-obs.vnpt.vn / ic-smartvoice.vnpt.vn)
 import { readFileSync } from 'node:fs'
+import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { join } from 'node:path'
+import { isCommon } from './speech.js'
+import { readAnswer } from './clinical/answers.js'
+import { feelsWell, screen } from './dialogue.js'
 import { tokenDays } from './vnpt/token-info.js'
 // Mã lỗi cho biết vì sao dịch vụ ngoài không dùng được: auth, expired, quota, timeout hoặc error.
 export const fault = (status, message, code) =>
   Object.assign(new Error(message), { status, ...(code ? { code } : {}) })
 
 // Bộ giới hạn số luồng đồng thời để bảo vệ kênh SmartVoice và AI khi tải cao.
-export function limiter(limit) {
+// Có chỗ chờ thì việc đến sau xếp hàng ngắn, vì một câu trả lời cần đọc nhiều câu liền nhau.
+export function limiter(limit, room = 0) {
   const stats = { active: 0, limit, rejected: 0, errors: 0, completed: 0 }
+  const waiting = []
   return {
     stats,
     async run(fn) {
       if (stats.active >= limit) {
-        stats.rejected++
-        throw fault(429, 'Kênh đang bận. Vui lòng thử lại hoặc nhập bằng chữ.')
-      }
-      stats.active++
+        if (waiting.length >= room) {
+          stats.rejected++
+          throw fault(429, 'Kênh đang bận. Vui lòng thử lại hoặc nhập bằng chữ.')
+        }
+        // Người nhường chỗ giữ nguyên số đang chạy, nên không ai chen vào giữa.
+        await new Promise((resolve) => waiting.push(resolve))
+      } else stats.active++
       try {
         const value = await fn()
         stats.completed++
@@ -26,7 +37,9 @@ export function limiter(limit) {
         stats.errors++
         throw e
       } finally {
-        stats.active--
+        const next = waiting.shift()
+        if (next) next()
+        else stats.active--
       }
     },
   }
@@ -71,11 +84,18 @@ export const fixHeard = (text) =>
   text
     .replace(/(?<!\p{L})(huyết) app(?!\p{L})/giu, '$1 áp')
     .replace(/(?<!\p{L})(hơi) mẹ(?!\p{L}|\s+\p{L})/giu, '$1 mệt')
+    // VNPT viết tiếng “không” thành số 0 và “một chút” thành “1 chút”. Giữ nguyên số đếm thật.
+    .replace(
+      /(?<![\d.,/:]\s*|\p{L})0(?=\s*$|\s+(?!viên|vỉ|gói|ống|ngày|giờ|phút|độ|phẩy|phần|trên|mg|ml)\p{L})/giu,
+      (_, at, all) => (all.slice(0, at).trim() ? 'không' : 'Không'),
+    )
+    .replace(/(?<![\d.,/])1(?= (?:chút|tí|xíu|lát|lúc|mình)(?!\p{L}))/giu, 'một')
 // VNPT trả rỗng cho câu một tiếng như “Có” hay “Không”. Ghép câu dẫn “Xin chào bác sĩ, tôi nói là”
 // phía trước thì nghe được. Chỉ nhận những câu trả lời ngắn đã biết, còn lại vẫn coi là chưa nghe rõ.
 const LEAD = readFileSync(new URL('../datasets/voice-lead.wav', import.meta.url)).subarray(44)
 const LEAD_RE = /^xin chào bác s[ĩỹ],? tôi nói là\s*/i
 const SHORT_MAX = 44 + 16000 * 2 * 2.5
+const AGAIN_MAX = 44 + 16000 * 2 * 4
 const SHORT = new Set(
   'có,không,rồi,chưa,dạ,vâng,ừ,đau,mệt,đỡ,có ạ,không ạ,dạ có,dạ không,vâng ạ,rồi ạ,chưa ạ,không có,không đau,đỡ rồi,vẫn vậy,vẫn đau,uống rồi'.split(
     ',',
@@ -87,17 +107,23 @@ export function withLead(b) {
   out.writeUInt32LE(out.length - 44, 40)
   return out
 }
-export function shortAnswer(transcript) {
+export function afterLead(transcript) {
   const text = transcript.normalize('NFC').trim()
   if (!LEAD_RE.test(text)) return null
-  // VNPT viết tiếng “không” đứng một mình thành số 0.
-  const answer = text
-    .replace(LEAD_RE, '')
-    .replace(/[.,!?]/g, '')
-    .replace(/(^|\s)0(?=\s|$)/g, '$1không')
-  const clean = answer.toLowerCase().replace(/\s+/g, ' ').trim()
-  return SHORT.has(clean) ? clean[0].toUpperCase() + clean.slice(1) : null
+  const said = fixHeard(text.replace(LEAD_RE, '').trim())
+  return said ? said[0].toUpperCase() + said.slice(1) : null
 }
+export function shortAnswer(transcript) {
+  const said = afterLead(transcript)
+    ?.replace(/[.,!?]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return said && SHORT.has(said.toLowerCase()) ? said : null
+}
+const makesSense = (text) =>
+  screen(text) === 'urgent' ||
+  feelsWell(text) ||
+  !['unclear', undefined].includes(readAnswer(text)?.intent)
 export async function bytes(r, max) {
   const chunks = []
   let size = 0
@@ -153,6 +179,67 @@ export function resolveVoiceSpeed(value) {
   return Math.round(Math.min(1.2, Math.max(0.8, n)) * 100) / 100
 }
 
+// Nơi giữ giọng đọc. Câu dùng chung ở lại lâu và có thể ghi ra đĩa để lần khởi động sau dùng ngay.
+// Câu có thể chứa thông tin riêng chỉ nằm trong bộ nhớ hai phút, đủ để phát và nghe lại.
+const COMMON_BYTES = 48 * 1024 * 1024
+const PRIVATE_BYTES = 8 * 1024 * 1024
+const PRIVATE_MS = 120000
+function speechStore(dir) {
+  const common = new Map(),
+    personal = new Map()
+  const size = (map) => [...map.values()].reduce((sum, x) => sum + x.audio.length, 0)
+  const file = (key) =>
+    join(dir, createHash('sha256').update(key).digest('hex').slice(0, 32) + '.wav')
+  const isWav = (b) =>
+    b.length > 44 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WAVE'
+  function sweep() {
+    for (const [key, x] of personal) if (x.until <= Date.now()) personal.delete(key)
+  }
+  setInterval(sweep, 30000).unref()
+  function keep(map, max, key, entry) {
+    map.delete(key)
+    map.set(key, entry)
+    let total = size(map)
+    for (const [old, x] of map) {
+      if (total <= max || old === key) break
+      map.delete(old)
+      total -= x.audio.length
+    }
+  }
+  return {
+    get count() {
+      return common.size + personal.size
+    },
+    async get(key, shared) {
+      sweep()
+      const map = shared ? common : personal
+      const hit = map.get(key)
+      if (hit) {
+        map.delete(key)
+        map.set(key, hit)
+        return hit.audio
+      }
+      if (!shared || !dir) return null
+      const audio = await readFile(file(key)).catch(() => null)
+      if (!audio || !isWav(audio)) return null
+      keep(common, COMMON_BYTES, key, { audio })
+      return audio
+    },
+    put(key, shared, audio) {
+      if (!shared)
+        return keep(personal, PRIVATE_BYTES, key, { audio, until: Date.now() + PRIVATE_MS })
+      keep(common, COMMON_BYTES, key, { audio })
+      if (!dir) return
+      const target = file(key)
+      const temp = target + '.' + process.pid + '.tmp'
+      mkdir(dir, { recursive: true })
+        .then(() => writeFile(temp, audio))
+        .then(() => rename(temp, target))
+        .catch((e) => console.error('Chưa lưu được giọng đọc sẵn:', e.code || e.message))
+    },
+  }
+}
+
 export function smartVoice(env, request = fetch) {
   const missing = {}
   function credentials(kind) {
@@ -172,10 +259,9 @@ export function smartVoice(env, request = fetch) {
     track1 = env.VNPT_STT_MODE === 'track1',
     summaries = limiter(2),
     recognition = limiter(6),
-    speech = limiter(4)
-  const cache = new Map(),
+    speech = limiter(4, 24)
+  const store = speechStore(env.CARELOOP_VOICE_CACHE || ''),
     inFlight = new Map()
-  let size = 0
   async function run(token, route, headers, body, transform) {
     if (!token) throw fault(503, 'Chưa cấu hình token VNPT SmartVoice.')
     const signal = AbortSignal.timeout(10000)
@@ -217,15 +303,26 @@ export function smartVoice(env, request = fetch) {
     })
   function transcribe(b) {
     validateWav(b)
-    return recognition.run(() =>
-      listen(padWav(b)).catch(async (e) => {
-        if (e.code !== 'unclear' || b.length > SHORT_MAX) throw e
-        const second = await listen(padWav(withLead(b))).catch(() => null)
-        const transcript = second && shortAnswer(second.transcript)
-        if (!transcript) throw e
-        return { transcript }
-      }),
-    )
+    return recognition.run(async () => {
+      let first, failed
+      try {
+        first = await listen(padWav(b))
+      } catch (e) {
+        if (e.code !== 'unclear') throw e
+        failed = e
+      }
+      // Câu ngắn hay bị mất tiếng đầu: “Chưa cháu ạ” còn “Cháu ạ”, “Tui thở không nổi” còn “Tôi thở 0”.
+      // Nghe chưa ra ý thì nghe lại kèm câu dẫn, tốn thêm khoảng 0,2 giây.
+      if (b.length > (first ? AGAIN_MAX : SHORT_MAX) || (first && makesSense(first.transcript))) {
+        if (first) return first
+        throw failed
+      }
+      const second = (await listen(padWav(withLead(b))).catch(() => null))?.transcript
+      const transcript = second && (first ? afterLead(second) : shortAnswer(second))
+      if (transcript && (!first || makesSense(transcript))) return { transcript }
+      if (first) return first
+      throw failed
+    })
   }
   function listen(b) {
     if (track1)
@@ -291,8 +388,11 @@ export function smartVoice(env, request = fetch) {
     const speed = resolveVoiceSpeed(options.speed)
     const cacheKey = `${region}|${speed}|${text}`
     // Lượt kiểm tra kết nối phải gọi thật, không lấy bản đã lưu.
+    const shared = isCommon(text)
     if (!options.fresh) {
-      if (cache.has(cacheKey)) return cache.get(cacheKey)
+      if (inFlight.has(cacheKey)) return inFlight.get(cacheKey)
+      const saved = await store.get(cacheKey, shared)
+      if (saved) return saved
       if (inFlight.has(cacheKey)) return inFlight.get(cacheKey)
     }
     const promise = speech.run(() =>
@@ -322,14 +422,7 @@ export function smartVoice(env, request = fetch) {
             audio.toString('ascii', 8, 12) !== 'WAVE'
           )
             throw Error()
-          while (cache.size >= 40 || size + audio.length > 8 * 1024 * 1024) {
-            const first = cache.keys().next().value
-            size -= cache.get(first).length
-            cache.delete(first)
-          }
-          if (cache.has(cacheKey)) size -= cache.get(cacheKey).length
-          cache.set(cacheKey, audio)
-          size += audio.length
+          store.put(cacheKey, shared, audio)
           return audio
         },
       ),
@@ -355,7 +448,7 @@ export function smartVoice(env, request = fetch) {
       missing,
       recognition: recognition.stats,
       speech: speech.stats,
-      cached: cache.size,
+      cached: store.count,
     }),
   }
 }

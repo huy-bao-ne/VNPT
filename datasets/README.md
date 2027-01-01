@@ -2,7 +2,7 @@
 
 **Trạng thái hiện tại** — Đã chuẩn bị dữ liệu mô phỏng, kịch bản và biểu mẫu. Còn thiếu giọng người tham gia có đồng ý, hội thoại đóng vai đã thu, tín hiệu qua đường điện thoại và kết quả quan sát thực tế. Không có phép đo mới nào trong đợt cập nhật này.
 
-## 14 nhóm trong Kho dữ liệu
+## 16 nhóm trong Kho dữ liệu
 
 | Tệp                                                      | Số mục | Điều cần phân biệt                                                                                                                                                                                                          |
 | -------------------------------------------------------- | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,18 +20,43 @@
 | [summaries-60.json](summaries-60.json)                   |     60 | 30 cặp phiếu đúng và phiếu cài lỗi. Sáu loại lỗi về số đo, số lượng, ý nghĩa, phủ định, lời trích và chỉ mục lượt.                                                                                                          |
 | [speaker-plan-10.json](speaker-plan-10.json)             |     10 | Vị trí dự kiến cho người từ 60 tuổi. Tạm phân bổ Bắc 4, Trung 3, Nam 3. Chưa có người đăng ký.                                                                                                                              |
 | [voice-plan-200.json](voice-plan-200.json)               |    200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ.                                                                      |
+| [voice-300.json](voice-300.json)                         |    300 | 100 câu mỗi miền cần thu bằng giọng người thật, đã chia môi trường và khoảng cách micro. Chưa có bản ghi nào.                                                                                                               |
+| [short-answers.json](short-answers.json)                 |    432 | Lời đáp ngắn đã gắn nhãn, dùng để viết và giữ bộ luật. Người viết luật cũng viết câu nên không phải bộ đánh giá độc lập.                                                                                                    |
 
 Hai tệp âm thanh do VNPT Text to Speech đọc, không phải giọng người thật. [voice-check.wav](voice-check.wav) là câu mẫu để kiểm tra kết nối. [voice-lead.wav](voice-lead.wav) là câu dẫn ghép trước câu trả lời một tiếng, vì VNPT Speech to Text trả rỗng khi chỉ nghe “Có” hay “Không”.
 
-Tổng cộng 1.150 mục mẫu và 210 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
+Tổng cộng 1.622 mục mẫu và 510 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
 
 ## Thu giọng
 
 Trong **Kho dữ liệu**, chọn **Thu 200 lượt thoại** hoặc **Thu 450 câu**. Dùng Chrome hoặc Edge trên máy tính, chọn thư mục riêng không chia sẻ và mã người tham gia phù hợp. Chỉ xác nhận đồng ý khi đã có phiếu ký hay bản ghi đồng ý. Bằng chứng này do nhóm lưu riêng. Ứng dụng chỉ ghi nhận hình thức đồng ý được chọn.
 
-Bấm ghi âm, đọc lời giả lập, dừng, nghe lại rồi lưu. Mỗi lượt tối đa 30 giây. Trình duyệt lưu cặp WAV và JSON theo mã dưới `CareLoop-Roleplay` hoặc `CareLoop-Sentences`. Hai thư mục này **không mã hóa**. Không chọn thư mục dự án làm nơi lưu. Không đưa giọng người tham gia vào Git, ZIP, kho D3 của bệnh nhân hoặc dịch vụ AI. Chọn lại thư mục gốc để đọc tiến độ đã lưu. Chức năng rút đồng ý xử lý riêng từng bộ. Xóa ở cả hai bộ và xử lý các bản sao nếu người đó tham gia cả hai.
+Bấm ghi âm, đọc lời giả lập, dừng, nghe lại rồi lưu. Mỗi lượt tối đa 30 giây. Trình duyệt lưu cặp WAV và JSON theo mã dưới `CareLoop-Roleplay` hoặc `CareLoop-Sentences`. Riêng bộ 300 câu nằm trong `CareLoop-Answers`. Các thư mục này **không mã hóa**. Không chọn thư mục dự án làm nơi lưu. Không đưa giọng người tham gia vào Git, ZIP, kho D3 của bệnh nhân hoặc dịch vụ AI. Ngoại lệ duy nhất là bộ 300 câu, khi người tham gia đã đồng ý gửi tới VNPT để nhận dạng. Chọn lại thư mục gốc để đọc tiến độ đã lưu. Chức năng rút đồng ý xử lý riêng từng bộ. Xóa ở cả hai bộ và xử lý các bản sao nếu người đó tham gia cả hai.
 
 Thu giọng qua micro không tái tạo đường truyền điện thoại, không đo được thời điểm kết thúc lời hay độ trễ đầu cuối. Không dùng số lượt WAV để kết luận về khả năng nghe hiểu, khả năng sử dụng hoặc tỷ lệ phát hiện ca khẩn.
+
+## Bộ 300 câu giọng người thật
+
+Bộ này kiểm tra trợ lý có hiểu đúng lời đáp của người lớn tuổi ba miền hay không. Mỗi miền 100 câu, chia cho năm người, mỗi người 20 câu. Mỗi miền có 20 câu chứa dấu hiệu khẩn.
+
+| Điều kiện         | Cách thu                                                        |
+| ----------------- | --------------------------------------------------------------- |
+| Môi trường        | Phòng yên tĩnh, bật quạt, bật tivi. Mỗi loại khoảng một phần ba |
+| Khoảng cách micro | 20 cm, 60 cm và 2 m                                             |
+| Người đọc         | Từ 60 tuổi, sống lâu năm ở đúng miền, có cả nam và nữ           |
+
+1. Xin đồng ý trước khi thu. Nói rõ bản thu dùng để làm gì, lưu ở đâu, ai được nghe, khi nào xóa và người tham gia có thể rút lại bất cứ lúc nào.
+2. Hỏi riêng việc gửi bản thu tới VNPT Speech to Text. Chỉ đánh dấu ô này khi người tham gia đồng ý.
+3. Vào **Kho dữ liệu**, chọn **Thu 300 câu trả lời**, làm theo phần chuẩn bị của từng câu. Nên nghe câu hỏi rồi đáp tự nhiên, không đọc đều đều.
+4. Chấm điểm bằng lệnh dưới đây. Bản thu chưa được phép gửi sẽ bị bỏ qua và đếm riêng.
+
+```bash
+npm run voice:score -- "D:/ban-thu/CareLoop-Answers"
+```
+
+Lệnh in tỷ lệ hiểu đúng theo miền, môi trường và khoảng cách, số lần lật nghĩa “có” và “không”, số dấu hiệu khẩn bị sót. Kết quả nằm cạnh bản thu vì có lời nói của người tham gia. VNPT giới hạn số lượt gọi, nên lệnh chạy khoảng 60 câu mỗi phút và chạy lại thì chấm tiếp từ chỗ dừng. Thêm `--synthetic` để thử bằng giọng máy, kết quả đó không thay cho giọng người thật.
+
+Với 300 câu và 60 câu khẩn, kết quả 0 ca sót vẫn chỉ cho biết tỷ lệ sót thật có thể lên tới khoảng 5%. Chưa đủ để kết luận an toàn lâm sàng.
 
 ## Phiếu thu thập còn trống
 

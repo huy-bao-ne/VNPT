@@ -2404,6 +2404,21 @@ dialog pre {
   font-size: 19px;
   margin-bottom: 0;
 }
+.data-banner .actions {
+  flex-wrap: wrap;
+}
+.consent-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 12px 0;
+}
+.consent-check input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+}
 .consent-box {
   display: grid;
   gap: 9px;

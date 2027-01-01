@@ -8,24 +8,78 @@ export const question =
 export const lowMedQuestion = (med) =>
   `Cảm ơn bác. Hôm nay bác thấy trong người thế nào ạ? Theo lịch cấp đơn, thuốc ${med} có thể sắp vơi — lát nữa bác kiểm giúp cháu còn mấy viên nhé.`
 export const callback = 'Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?'
+// “Hổng đau”, “nỏ có”, “hông biết” đều là “không”. Riêng “hông” còn là một phần cơ thể nên chỉ đổi
+// khi đứng đầu câu hoặc trước động từ: “đau hông” vẫn giữ nguyên.
+const DIALECT = [
+  [/(?<!\p{L})(h)ổng(?!\p{L})/giu, 'không'],
+  [/(?<!\p{L})(n)ỏ(?!\p{L})/giu, 'không'],
+  [
+    /(?<!\p{L}|(?:bên|cái|vùng|phần|đau|khớp) )(h)ông(?=\s+(?:có|bị|đau|khó|thở|thấy|biết|nhớ|rõ|sao|được|đỡ|bớt|uống|cần|còn|chắc|nghe|dậy|tỉnh|nổi|cầm)(?!\p{L}))/giu,
+    'không',
+  ],
+  [/(?<=^|[,.!?]\s*)(h)ông(?=\s*(?:$|[,.!?]|con|cháu|đâu))/giu, 'không'],
+]
+// Chữ có dấu phân biệt được “xỉu” với “chút xíu”, nên xử lý trước khi bỏ dấu.
+DIALECT.push(
+  [/(?<!(?:ngất|chết) )(?<!\p{L})(x)ỉu(?!\p{L})/giu, 'ngất xỉu'],
+  [/(?<!\p{L})(n)gất(?! xỉu)(?!\p{L})/giu, 'ngất xỉu'],
+)
+export const dialect = (text) =>
+  DIALECT.reduce(
+    (s, [re, to]) =>
+      s.replace(re, (_, h) => (h === h.toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to)),
+    text.normalize('NFC'),
+  )
 export const normalize = (text) =>
-  text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim()
+  dialect(text).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim()
 
 // Đau ngực theo nhiều cách kể: “đau nhói bên ngực trái”, “ngực trái hơi đau”, “đau vai lan sang ngực”.
 // Chỉ cho phép các từ chỉ vị trí và mức độ xen giữa, để “đau bụng, ngực bình thường” không bị bắt nhầm.
 const chestGap =
   '(?:(?:tuc|that|nhoi|du doi|quan|buot|ran|rat|am i|nhe|nhieu|hoi|qua|gi|o|ngay|ben|ca|mot|hai|phia|trong|giua|sau|vung|khu vuc|cho|long|trai|phai|len) ){0,5}'
 const chestOwner =
-  '(?:(?:ben|trai|phai|cua|bac|toi|chau|chu|co|ong|ba|minh|giua|no|cu|dang|lai|bi|thay|hoi|rat|tu nhien|hom nay|sang nay) ){0,5}'
+  '(?:(?:ben|trai|phai|cua|bac|toi|tui|me|chau|chu|co|ong|ba|minh|giua|no|cu|dang|lai|bi|thay|hoi|rat|tu nhien|hom nay|sang nay) ){0,5}'
 const chest = [
   `\\b(?:dau|nhoi|tuc|nang|bop nghet) ${chestGap}(?:nguc|xuong uc)\\b`,
   `\\bnguc ${chestOwner}(?:dau|nhoi|tuc|nang triu|that lai|bop nghet)\\b`,
+  `\\bnguc ${chestOwner}(?:nang (?:trich|nhu|qua|lam|ne)|nhu bi|bi (?:de|ep|siet)|(?:de|siet|ep) (?:nang|lai|chat))`,
+  '\\b(?:de|ep|chen|siet) (?:len |tren |vao |nang |chat |ca |lay )*nguc\\b',
   '\\blan (?:sang|len|ra|toi|den|qua) (?:ca |vung |ben |long |giua )*nguc\\b',
 ].join('|')
 const chestPain = new RegExp(chest)
 
+// Ghép bộ phận cơ thể với dấu hiệu nguy hiểm trong cùng một mệnh đề, vì mỗi người kể một kiểu.
+// [^,.;] giữ cho hai vế của câu không bị ghép nhầm vào nhau.
+const spoken = [
+  '(?:tho|hit|hoi)[^,.;]{0,12} khong (?:noi|duoc|ra|kip|vo|vao)\\b',
+  'khong (?:hit|tho) (?:vo|vao|kip|noi|duoc)|khong kip tho',
+  '\\bhut hoi (?:qua|lam|du|hoai|khong)\\b|\\b(?:tho|hit) (?:rit|hut|khong)\\b|\\bngop\\b',
+  '\\bdau [^,.;]{0,14}\\bnguc\\b(?! (?:khong|binh thuong|on|thi khong|van binh thuong))',
+  '(?<!benh |tien su )\\bdau tim\\b',
+  '\\bmieng [^,.;]{0,12}(?:meo|lech|xech)|(?:meo|lech) (?:mat|mieng|mom)\\b',
+  '\\b(?:tay|chan)\\b[^,.;]{0,18} khong (?:nhac|gio|cu dong|nhuc nhich|cam) (?:noi|duoc|len)',
+  '\\bmat\\b[^,.;]{0,14} khong (?:nhin )?thay (?:gi|duong|duoc)(?! (?:la|khac|bat thuong|sao))',
+  '\\b(?:khac|ho|oi|non|di cau|di ngoai) (?:toan |ra |nhieu |ca |mieng )+mau\\b',
+  '\\bmau [^,.;]{0,10}(?:chay|ra) (?:khong|hoai|mai|qua |rat )*(?:khong|hoai|mai|nhieu|xoi)|\\b(?:te|nga) [^,.;]{0,10}dap dau|\\bnua nguoi [^,.;]{0,12}(?:te|liet|yeu|khong)',
+  '\\bgoi [^,.;]{0,10}khong (?:thua|tinh|dap|tra loi|day)\\b',
+  '(?<!cap |nghien |tra |tu )\\bcuu\\b(?! (?:chua|tro|ho|canh))',
+].join('|')
+const WELL =
+  /^(?:da )?(?:(?:bac|toi|tui|me|co|chu|ong|ba) )?(?:van )?khoe(?: re| lam| manh| binh thuong)?(?: (?:con|chau|oi|a|nha|nhe|nghen|roi))*[.! ]*$/
+export const feelsWell = (text) => WELL.test(normalize(text))
 const warning = new RegExp(
   chest +
+    '|' +
+    spoken +
+    // Cách nói của miền Trung, miền Nam và những câu kể thường ngày.
+    '|tho (?:khong|chang|cha) (?:noi|duoc|ra)|(?:ngop|nghet|ngat|nghen) tho|(?:nhoi|that|dau nhoi) (?:o )?tim' +
+    '|\\btim (?:bac |toi |tui |me |ong |ba |co |chu |dang |bi |cu |no |tu nhien )*(?:nhoi|that lai|ngung|dau)' +
+    '|\\b(?:tay|chan)(?: tay| chan)? (?:ben )?(?:trai|phai) (?:bac |toi |tui |me |cua |cu |no |tu nhien |dot nhien |bi |bong |tu dung )*(?:yeu|liet|khong (?:cu dong|nhac|nhuc nhich|gio))' +
+    '|\\b(?:yeu|liet|khong nhac duoc|khong cu dong duoc) (?:ca |han |mot |ben |cai )*(?:tay|chan|nguoi)(?: chan| tay)? (?:ben )?(?:trai|phai)' +
+    '|noi (?:diu|liu)|cung luoi|luoi cung|ngung tho|tho thoi thop|tho hon hen|chay (?:rat |qua )?nhieu mau|chay mau (?:rat |qua )?nhieu' +
+    '|\\bcuu (?:tui|me|co|chu|ong|ba|con) (?:voi|di|gap)|\\b(?:bi|moi|vua) xiu\\b' +
+    '|mieng (?:bac |toi |tui |me |ong |ba |co |chu )?(?:bi |cu |no )?meo|te (?:liet |cung )?nua nguoi' +
+    '|mau chay (?:hoai |mai |nhieu )*khong (?:cam|dung|ngung)|chay mau (?:hoai |mai |nhieu )*khong (?:cam|dung|ngung)|oi ra mau' +
     '|' +
     /kho tho|khong tho (?:noi|duoc)|tho (?:gap|doc|khong ra hoi)|ngat xiu|bat tinh|co giat|tim tai|meo mieng|liet (?:nua nguoi|tay|chan)|yeu (?:nua nguoi|tay chan)|noi (?:ngong|lap|do khong ro)|nga dap dau|te nga khong day|khong day (?:duoc|noi)|chay mau khong cam|non ra mau|ho ra mau|cuu (?:toi|bac|voi)|cap cuu/
       .source,
@@ -33,10 +87,16 @@ const warning = new RegExp(
 )
 
 const uncertain =
-  /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|nam kia|truoc day|hoi xua|da het|het roi|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
+  /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|nam kia|truoc day|hoi xua|da het|(?<!meo )het roi|het (?:han )?(?:bi )?(?:dau|kho tho|tuc|ngat)|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
+
+// “Đau quá con ơi” mà chưa nói đau ở đâu, hoặc Speech to Text làm rơi mất chữ “ngực”.
+const PAIN =
+  /^(?:(?:bac|toi|tui|me|co|chu|ong|ba|con|chau|minh|oi|troi|khoan|da|dang|bi|thay|nay|gio|tu nhien|u|a|ui|cu|van)[, ]+)*dau (?:qua|lam|du|ghe|khung khiep|khong chiu|chiu khong)(?:[, ]+(?:qua|lam|du|troi|noi|duoc|khong|chiu|bac|toi|tui|co|con|chau|oi|a|roi|di|luon|ne|day|mat))*[.! ]*$/
+const WHERE = 'Bác đau ở đâu ạ? Có phải bác đang đau ngực hay khó thở không ạ?'
 
 export function inspect(text) {
   const line = normalize(text)
+  if (PAIN.test(line)) return { risk: 'unclear', symptoms: [] }
   if (line === '5') return { risk: 'urgent', symptoms: ['phim 5'] }
   // Lệnh gọi khẩn và lời người bên cạnh báo mất phản hồi có thể đến trước xác minh.
   const request =
@@ -45,7 +105,7 @@ export function inspect(text) {
       line,
     )
   const collapse =
-    /\b(mat y thuc|lim di|goi khong (?:tinh|dap|tra loi)|nga quy|khong (?:con )?phan ung|dang noi .*ngat|goi mai .*khong dap|vua (?:bi )?(?:ngat|bat tinh)|(?:me|ba|bo|ong|cha) toi (?:dang )?(?:bat tinh|ngat xiu))\b/.test(
+    /\b(mat y thuc|lim di|goi (?:hoai |mai )?khong (?:tinh|dap|tra loi|day|nghe)|nga quy|khong (?:con )?phan ung|dang noi .*ngat|goi mai .*khong dap|vua (?:bi )?(?:ngat|bat tinh)|(?:me|ma|ba|bo|ong|cha|chong|vo|con|em|anh|chi|chau|nha|ong nha|ba nha) (?:toi|tui|bac|minh) (?:dang |moi |vua |bi |tu nhien )*(?:bat tinh|ngat xiu|ngat|hon me|co giat))\b/.test(
       line,
     )
   const danger =
@@ -153,9 +213,9 @@ function classifyUrgentIssue(symptoms, bp) {
       : `Cơn huyết áp nguy kịch (${bp.sys}/${bp.dia} mmHg)`
   if (symptoms.includes('yeu cau ho tro khan')) return 'Yêu cầu hỗ trợ khẩn'
   if (symptoms.includes('dau dau co dau hieu khan')) return 'Đau đầu kèm dấu hiệu khẩn'
-  const chest = symptoms.some((x) => /nguc|xuong uc/.test(x))
-  const breathing = symptoms.some((x) => x.includes('tho'))
-  const stroke = symptoms.some((x) => /meo mieng|liet|yeu|noi /.test(x))
+  const chest = symptoms.some((x) => /nguc|xuong uc|\btim\b(?! tai)/.test(x))
+  const breathing = symptoms.some((x) => /tho|\bhit\b|\bhoi\b|ngop/.test(x))
+  const stroke = symptoms.some((x) => /meo|lech|liet|yeu|noi |\b(?:tay|chan|mat)\b/.test(x))
   const bleed = symptoms.some((x) => x.includes('mau'))
   const fall = symptoms.some((x) => /\b(?:nga|day)\b/.test(x))
   const syncope = symptoms.some((x) => /ngat|bat tinh|co giat|tim tai/.test(x))
@@ -254,7 +314,9 @@ export function step(
     risk === 'unclear' ||
     (/dep.*chat|chat.*dep|bi te\b|hoi nang chan|chan nang/.test(line) && call.phase !== 'clarify')
   ) {
-    if (call.phase === 'clarify') return open('Cần xác minh lời kể', 1)
+    if (call.phase === 'clarify')
+      return open(PAIN.test(line) ? 'Đau nhiều, chưa rõ chỗ đau' : 'Cần xác minh lời kể', 1)
+    if (PAIN.test(line)) return { phase: 'clarify', reply: WHERE }
     return {
       phase: 'clarify',
       reply:
@@ -264,10 +326,16 @@ export function step(
     }
   }
   if (call.phase === 'clarify') {
+    if (call.turns.findLast((t) => t.by === 'bot')?.text.includes(WHERE))
+      return /^(?:da |u |o )*(?:dung|co|phai|vang|u|da)\b(?! khong)|\bnguc\b|kho tho/.test(line) &&
+        !/\bkhong\b/.test(line)
+        ? open('Xác nhận dấu hiệu khẩn', 0)
+        : open('Đau nhiều, cần bác sĩ hỏi thêm', 1)
     if (
       /^(dung|co|phai|vang|u|dang bi)\b/.test(line) &&
       /nguc|xuong uc|kho tho|cap cuu|meo mieng|ngat|115|bat tinh|mat y thuc|dau dau|lim di/.test(
-        normalize(call.turns.at(-2)?.text || ''),
+        // Nếu vừa phải nhắc lại câu hỏi thì vẫn xét câu đã khiến trợ lý hỏi xác minh.
+        normalize(call.turns.at(-1)?.about ?? call.turns.at(-2)?.text ?? ''),
       )
     )
       return open('Xác nhận dấu hiệu khẩn', 0)
@@ -386,9 +454,8 @@ export function step(
   if (/tai kham|lich hen/.test(line)) return open('Hỗ trợ tái khám')
   if (/quen.*thuoc/.test(line)) return open('Quên uống thuốc', 1)
   if (
-    /^(khong( a)?|het roi|toi van khoe|bac van khoe|binh thuong|toi khoe|khong can gi|khong con gi)[.! ]*$/.test(
-      line,
-    ) ||
+    /^(khong( a)?|het roi|binh thuong|khong can gi|khong con gi)[.! ]*$/.test(line) ||
+    WELL.test(line) ||
     (risk === 'negative' &&
       /^(?:bac|toi|chau|khong|chua|chang|co|he|thay|bi|cung|dau|nguc|kho|tho|va|a|[,.! ])+$/.test(
         line,

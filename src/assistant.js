@@ -1,8 +1,9 @@
 import { educationalTurn } from './knowledge.js'
 import { followConversation, contextDetail } from './conversation.js'
-import { normalize, screen } from './dialogue.js'
+import { normalize, screen, feelsWell } from './dialogue.js'
 import { redact } from './safety.js'
-import { outsideText } from './clinical/memory.js'
+import { interpret, outsideText } from './clinical/memory.js'
+import { readAnswer } from './clinical/answers.js'
 import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
@@ -133,6 +134,18 @@ const botIntents = new Map([
   ['trieu_chung', 'symptom'],
 ])
 
+// Lời đáp ngắn, câu đã lưu từ SmartBot, hoặc câu trả lời đúng điều vừa hỏi.
+export function understood(call, text) {
+  if (call.understood) return true
+  const saved = exact.get(exactKey(text))
+  if (saved && saved !== 'fallback' && Object.hasOwn(smartBotRoutes, saved)) return true
+  if (readAnswer(text) || feelsWell(text)) return true
+  const now = call.turns.at(-1)?.plan?.now
+  return Boolean(
+    now && ['symptom', 'medicine', 'protocol'].includes(now.kind) && interpret(now, text),
+  )
+}
+
 export async function chat(
   call,
   person,
@@ -144,13 +157,20 @@ export async function chat(
 ) {
   if (call.phase !== 'ask' || screen(text) !== 'other') return null
   const note = backgroundCheck(call, person, text)
-  const local = { intent: infer(text), source: 'local', ...(note ? { note } : {}) }
+  // “Hổng có” là lời đáp, không để việc so khớp từ gán cho một ý định khác.
+  const local = {
+    intent: readAnswer(text) ? 'unknown' : infer(text),
+    source: 'local',
+    ...(note ? { note } : {}),
+  }
   if (local.intent === 'dose') return local
   const saved = exact.get(exactKey(text))
   const offline =
     saved && Object.hasOwn(smartBotRoutes, saved) && local.intent === 'unknown'
       ? { ...local, intent: saved, source: 'smartbot_snapshot' }
       : null
+  // Câu đã có sẵn nghĩa thì trả lời ngay trên máy chủ, không chờ dịch vụ ngoài.
+  if (understood(call, text)) return offline ?? local
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
   if (!vnptGenAi && local.intent === 'unknown' && smartBot?.configured && smartBot.hasBotId) {
     try {
@@ -158,7 +178,7 @@ export async function chat(
         text,
         person,
         senderId: 'cl-' + crypto.randomUUID(),
-        timeoutMs: 3300,
+        timeoutMs: 2000,
       })
       const key = normalize(result.intent || '').replace(/[ -]+/g, '_')
       const intent = botIntents.get(key) ?? key

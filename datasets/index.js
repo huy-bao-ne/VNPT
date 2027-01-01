@@ -14,5 +14,9 @@ export const EMERGENCIES_50 = load('emergencies-50.json')
 export const SUMMARIES_60 = load('summaries-60.json')
 export const SPEAKER_PLAN = load('speaker-plan-10.json')
 export const VOICE_PLAN = load('voice-plan-200.json')
+export const VOICE_300 = load('voice-300.json')
+export const SHORT_ANSWERS = Object.entries(load('short-answers.json')).flatMap(([expect, list]) =>
+  list.map((text, i) => ({ id: expect + '-' + (i + 1), expect, text })),
+)
 export const PRESCRIPTIONS = load('prescriptions-60.json')
 export const VN_DISEASES_VIMEDICAL = load('vn-diseases-vimedical.json')
