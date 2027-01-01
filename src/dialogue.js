@@ -94,9 +94,20 @@ const PAIN =
   /^(?:(?:bac|toi|tui|me|co|chu|ong|ba|con|chau|minh|oi|troi|khoan|da|dang|bi|thay|nay|gio|tu nhien|u|a|ui|cu|van)[, ]+)*dau (?:qua|lam|du|ghe|khung khiep|khong chiu|chiu khong)(?:[, ]+(?:qua|lam|du|troi|noi|duoc|khong|chiu|bac|toi|tui|co|con|chau|oi|a|roi|di|luon|ne|day|mat))*[.! ]*$/
 const WHERE = 'Bác đau ở đâu ạ? Có phải bác đang đau ngực hay khó thở không ạ?'
 
+const CHEST = /\bnguc\b/
+const CALM =
+  /\b(?:khong|chua|chang|het|khoi|bot|binh thuong|hoi xua|nam ngoai|nam truoc|thang truoc|chup|phim|quang|phau thuat|mo nguc)\b/
+
 export function inspect(text) {
   const line = normalize(text)
   if (PAIN.test(line)) return { risk: 'unclear', symptoms: [] }
+  const found = detect(text, line)
+  // Nhắc tới ngực mà chưa rõ chuyện gì, có thể do nghe nhầm: hỏi lại chứ không bỏ qua.
+  return found.risk === 'other' && CHEST.test(line) && !CALM.test(line) && !/đỡ/i.test(text)
+    ? { risk: 'unclear', symptoms: [] }
+    : found
+}
+function detect(text, line) {
   if (line === '5') return { risk: 'urgent', symptoms: ['phim 5'] }
   // Lệnh gọi khẩn và lời người bên cạnh báo mất phản hồi có thể đến trước xác minh.
   const request =
@@ -309,14 +320,16 @@ export function step(
       reply: 'Cháu chỉ nghe được một số. Bác đọc lại cả hai số trên máy đo giúp cháu được không ạ?',
     }
   }
+  const askedWhere =
+    call.phase === 'clarify' && call.turns.findLast((t) => t.by === 'bot')?.text.includes(WHERE)
   if (
-    assessment === 'unclear' ||
-    risk === 'unclear' ||
+    (!askedWhere && (assessment === 'unclear' || risk === 'unclear')) ||
     (/dep.*chat|chat.*dep|bi te\b|hoi nang chan|chan nang/.test(line) && call.phase !== 'clarify')
   ) {
     if (call.phase === 'clarify')
       return open(PAIN.test(line) ? 'Đau nhiều, chưa rõ chỗ đau' : 'Cần xác minh lời kể', 1)
-    if (PAIN.test(line)) return { phase: 'clarify', reply: WHERE }
+    if (PAIN.test(line) || (screen(text) === 'unclear' && detect(text, line).risk === 'other'))
+      return { phase: 'clarify', reply: WHERE }
     return {
       phase: 'clarify',
       reply:
@@ -326,7 +339,7 @@ export function step(
     }
   }
   if (call.phase === 'clarify') {
-    if (call.turns.findLast((t) => t.by === 'bot')?.text.includes(WHERE))
+    if (askedWhere)
       return /^(?:da |u |o )*(?:dung|co|phai|vang|u|da)\b(?! khong)|\bnguc\b|kho tho/.test(line) &&
         !/\bkhong\b/.test(line)
         ? open('Xác nhận dấu hiệu khẩn', 0)

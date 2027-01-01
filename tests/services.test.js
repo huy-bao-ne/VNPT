@@ -90,6 +90,8 @@ test('Thêm khoảng lặng hai đầu mà không vượt giới hạn, và sử
   assert.equal(fixHeard('Tôi ở với mẹ'), 'Tôi ở với mẹ')
   assert.equal(fixHeard('Tôi thở 0 nổi'), 'Tôi thở không nổi')
   assert.equal(fixHeard('0 có'), 'Không có')
+  assert.equal(fixHeard('Khoan bác đang đeo ngực'), 'Khoan bác đang đau ngực')
+  assert.equal(fixHeard('Để bác đeo kính'), 'Để bác đeo kính')
   assert.equal(fixHeard('Chờ 1 chút'), 'Chờ một chút')
   for (const t of ['Còn 0 viên', 'Huyết áp 120 trên 80', 'Uống 1 viên', 'Đo được 6,0'])
     assert.equal(fixHeard(t), t)

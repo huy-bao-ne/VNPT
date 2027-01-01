@@ -310,6 +310,8 @@ export function recordVoice(onText, onError, status, recordOptions = {}) {
               }
               outputActive = playing
               if (session && playing && !spoke) {
+                // Giữa các chữ loa có chỗ nghỉ, nên vẫn đo được tiếng ồn nền trong lúc đọc.
+                session.noise = noise.push(now, rms)
                 const act = barge.push({
                   t: now,
                   mic: rms,
@@ -619,9 +621,9 @@ export function playVoice(target, done, failed, options = {}) {
         ? 0
         : !envelope
           ? 0.2
-          : Math.max(
-              envelope[Math.floor(player.currentTime * 50)] || 0,
-              envelope[Math.floor(player.currentTime * 50) + 1] || 0,
+          : // Chỗ to nhất trong 60 ms vừa qua, vì micro chỉ được xem mỗi 50 ms một lần.
+            Math.max(
+              ...[-2, -1, 0, 1].map((i) => envelope[Math.floor(player.currentTime * 50) + i] || 0),
             ),
     get part() {
       return part

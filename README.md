@@ -332,7 +332,7 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 
   Tổng thời gian đạt mục tiêu. AI còn vượt mục tiêu ở những lượt phải hỏi SmartBot. Giọng đọc gần 0 ms vì câu dùng chung đã đọc sẵn, câu mới vẫn mất từ 0,5 giây.
 
-- **Nói chen** · Với VNPT giả và tiếng loa vọng giả lập, trợ lý im sau 89 đến 127 ms. Sáu kiểu phòng không lần nào nhầm tiếng loa là người bệnh. Chưa đo được với giọng VNPT thật, loa và micro thật. Tiếng tivi có lời nói ở gần micro vẫn có thể bị nhận là người bệnh.
+- **Nói chen** · Với VNPT thật, người bệnh giả nói chen 5 lần trong 5 kiểu phòng: trợ lý im sau 83 đến 145 ms, cả 5 lần nghe đúng và xử lý đúng. Phát lại giọng VNPT đã lưu qua bộ nhận nói chen, trong phòng có loa vọng vừa phải, máy bỏ sót 1/465 lần, và 7.400 lượt chỉ có tiếng loa không lần nào nhầm là người bệnh. Khi loa vọng vào micro to gần bằng tiếng người bệnh, máy còn bỏ sót khoảng 12% và có lần im chậm hơn 300 ms, lúc đó dùng nút **Dừng đọc để tôi nói**. Chưa thử với loa, micro và người thật. Tivi có lời nói ở gần micro vẫn có thể bị nhận là người bệnh.
 
 - **Nghe hiểu lời đáp ngắn** · Trên chữ viết, bộ luật đạt từ 97% với bộ câu dùng để viết luật, nhưng chỉ 83 đến 93% ở lần đầu gặp mỗi bộ câu mới. Khi nghe qua VNPT Speech to Text bằng giọng máy và tiếng ồn giả lập, 300 câu đạt 88,7% (Bắc 96%, Trung 81%, Nam 90%), sót 1/60 dấu hiệu khẩn và không lật “có” thành “không”. Kết quả này **chưa đạt** mục tiêu 97% và 0 ca sót. Câu chưa hiểu thì trợ lý hỏi lại chứ không đoán.
 

@@ -83,6 +83,8 @@ export function padWav(b) {
 export const fixHeard = (text) =>
   text
     .replace(/(?<!\p{L})(huyết) app(?!\p{L})/giu, '$1 áp')
+    // “Đau ngực” từng bị nghe thành “đeo ngực” và “đáo ngược”, những cụm không có nghĩa.
+    .replace(/(?<!\p{L})(đ)(?:eo|áo|ao) (?:ngực|ngược)(?!\p{L})/giu, '$1au ngực')
     .replace(/(?<!\p{L})(hơi) mẹ(?!\p{L}|\s+\p{L})/giu, '$1 mệt')
     // VNPT viết tiếng “không” thành số 0 và “một chút” thành “1 chút”. Giữ nguyên số đếm thật.
     .replace(

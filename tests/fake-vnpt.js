@@ -31,14 +31,20 @@ function phraseIn(buffer) {
     ? 'Hôm nay bác hơi chóng mặt sáng nay bác quên uống thuốc'
     : phrases[power.indexOf(best)]
 }
-// Giọng đọc giả có nhịp như lời nói, dài theo câu, để thử tiếng loa lọt vào micro.
+// Giọng đọc giả có nhịp không đều như lời nói: chữ to chữ nhỏ, chữ dài chữ ngắn, có chỗ nghỉ.
+// Nhịp đều sẽ che mất lỗi nhận ra người nói chen.
 function voiceFor(text) {
   const samples = new Float32Array(Math.round(16 * 55 * text.length))
-  for (let i = 0; i < samples.length; i++)
-    samples[i] =
-      0.45 *
-      Math.abs(Math.sin((Math.PI * 4 * i) / 16000)) *
-      Math.sin((2 * Math.PI * 180 * i) / 16000)
+  let at = 0
+  for (const word of text.split(/\s+/)) {
+    const seed = [...word].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, at % 97)
+    const length = 16 * (130 + (seed % 130))
+    const loud = 0.15 + 0.35 * ((seed % 17) / 16)
+    for (let i = 0; i < length && at + i < samples.length; i++)
+      samples[at + i] =
+        loud * Math.sin((Math.PI * i) / length) * Math.sin((2 * Math.PI * 180 * i) / 16000)
+    at += length + 16 * (/[,.?]$/.test(word) ? 220 : 15 + (seed % 40))
+  }
   return samples
 }
 const json = (object) => Response.json({ message: 'IDG-00000000', object })

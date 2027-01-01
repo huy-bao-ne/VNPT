@@ -165,6 +165,13 @@ test('Kêu đau mà chưa rõ chỗ: hỏi ngay có đau ngực hay khó thở k
     assert.match(last(hurt), /đau ngực hay khó thở/)
     assert.equal(say(hurt, reply).priority, priority, reply)
   }
+  // Nghe không rõ nhưng có nhắc tới ngực thì không được coi là lời xin chờ.
+  const { say, last, c } = second(t)
+  const odd = say(c, 'Khoan bác đang đo ngực')
+  assert.match(last(odd), /đau ngực hay khó thở/)
+  assert.equal(say(odd, 'Ừ').priority, 0)
+  for (const text of ['Bác không đau ngực', 'Hết đau ngực rồi', 'Hôm trước chụp phim ngực'])
+    assert.notEqual(screen(text), 'urgent', text)
   assert.equal(screen('Bác hụt hơi quá'), 'urgent')
   for (const text of ['Đau đầu quá', 'Hết đau rồi', 'Đỡ đau rồi'])
     assert.equal(screen(text), 'other')

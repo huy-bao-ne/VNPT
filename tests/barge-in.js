@@ -124,8 +124,16 @@ try {
           if (typeof sound === 'number') {
             source.buffer = ctx.createBuffer(1, ctx.sampleRate * 1.2, ctx.sampleRate)
             const wave = source.buffer.getChannelData(0)
-            for (let i = 0; i < wave.length; i++)
-              wave[i] = 0.3 * Math.sin((2 * Math.PI * sound * i) / ctx.sampleRate)
+            // Bốn chữ to nhỏ khác nhau, có chỗ nghỉ ngắn như người nói thật.
+            const loud = [0.2, 0.32, 0.14, 0.26]
+            for (let i = 0; i < wave.length; i++) {
+              const word = (i / ctx.sampleRate / 1.2) * 4
+              const shape = Math.max(0, Math.sin(Math.PI * Math.min(1, (word % 1) * 1.15)))
+              wave[i] =
+                loud[Math.floor(word)] *
+                shape *
+                Math.sin((2 * Math.PI * sound * i) / ctx.sampleRate)
+            }
           } else
             source.buffer = await ctx.decodeAudioData(
               Uint8Array.from(atob(sound), (c) => c.charCodeAt(0)).buffer,
@@ -173,10 +181,11 @@ try {
           .catch(async () => {
             const state = await page.evaluate(() => ({
               status: document.querySelector('.free-talk')?.innerText,
+              body: document.body.innerText.slice(0, 900),
               text: document.querySelector('.prompt-text')?.innerText,
               ...window.sounds,
             }))
-            throw Error('Trợ lý không đọc hết câu: ' + JSON.stringify(state))
+            throw Error('Trợ lý không đọc hết câu, nghe “' + heard + '”: ' + JSON.stringify(state))
           }),
       async say(key) {
         return page.evaluate(
@@ -229,11 +238,22 @@ try {
       })
     const answeredAt = await p.page.evaluate(() => performance.now())
     const { pause, play } = await p.page.evaluate(() => window.sounds)
-    const stopped = pause.find((t) => t >= at - 30)
+    // Trợ lý có thể đang tạm im sẵn đúng lúc người bệnh cất tiếng, khi đó không phải chờ gì.
+    const quiet = pause.some((t) => t <= at && !play.some((p) => p > t && p <= at))
+    const stopped = quiet ? at : pause.find((t) => t > at)
     const again = play.filter((t) => t > stopped && t < at + 600)
-    assert(stopped, 'Trợ lý không dừng khi người bệnh nói chen')
+    assert(
+      stopped,
+      `Trợ lý không dừng khi người bệnh nói chen (${room.name}): ` +
+        JSON.stringify({ at: Math.round(at), ...(await p.page.evaluate(() => window.sounds)) }),
+    )
     assert.equal(again.length, 0, 'Trợ lý đọc tiếp câu cũ sau khi bị ngắt')
-    await expect(p, question)
+    await expect(p, question).catch(async (e) => {
+      throw Error(
+        `Sau khi nói chen “${SAY[key]}” (${room.name}), máy nghe “${p.heard}”, trợ lý đáp “${await p.page.locator('.prompt-text').textContent()}”: ` +
+          e.message.slice(0, 120),
+      )
+    })
     await p.close()
     return {
       key,
@@ -242,6 +262,21 @@ try {
       took: Math.round(answeredAt - at),
       heard: p.heard,
     }
+  }
+  // Ho, cửa đóng hay tiếng động mà máy nghe không ra chữ: trợ lý đọc tiếp cho hết rồi nghe như thường.
+  async function cough(person, room) {
+    const p = await phone(person, room)
+    await p.page.route('**/api/voice/stt?*', (r) =>
+      r.fulfill({ status: 422, json: { error: 'Không nghe rõ.', code: 'unclear' } }),
+    )
+    await p.reading()
+    await p.page.waitForTimeout(900)
+    await p.say('pain')
+    await p.page.waitForFunction(() => window.sounds.play.length > window.sounds.end.length + 1)
+    await p.done()
+    assert.equal(await p.users(), p.start, 'Tiếng động bị tính là lời người bệnh')
+    await p.close()
+    return null
   }
   const urgent = async (p) => {
     await p.page.getByText(/115/).first().waitFor()
@@ -259,6 +294,7 @@ try {
     () => interrupt('pain', 23, rooms[5], urgent),
     () => interrupt('breath', 24, rooms[4], urgent),
     () => interrupt('wait', 25, rooms[0], kept),
+    () => cough(27, rooms[1]),
   ]
   // Bốn điện thoại một lúc: nhiều hơn thì máy yếu làm âm thanh giả bị ngắt quãng.
   const results = []
@@ -268,8 +304,8 @@ try {
     for (let job; (job = jobs.shift());) results.push(await job())
   }
   await Promise.all([next(), next(), next(), next()])
-  const quiet = results.filter((r) => !r.key)
-  const cuts = results.filter((r) => r.key)
+  const quiet = results.filter((r) => r && !r.key)
+  const cuts = results.filter((r) => r?.key)
   console.log('Không ai nói, chỉ có tiếng loa (phải không có lượt nào)')
   for (const r of quiet)
     console.log(

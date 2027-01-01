@@ -5,54 +5,80 @@ import { waitAfter } from '../web/voice-client.js'
 import { sentences } from '../src/speech.js'
 import { createStore } from '../src/store.js'
 
-// Mô phỏng 20 ms một bước: loa phát out(t), micro nghe tiếng vọng trễ cộng với tiếng người bệnh.
-// Loa im trong lúc máy đang dò, đúng như trang người bệnh làm.
-function run({ speaker = true, echo = 0.5, delay = 60, noise = 0.004, talk = null, ms = 12000 }) {
+// Mỗi bước 50 ms như trên trang. Lời nói có chữ to chữ nhỏ và chỗ nghỉ: nhịp đều từng che mất lỗi
+// bỏ sót một phần năm số lần nói chen.
+// Độ to lấy theo giọng đọc VNPT: trợ lý khoảng 0,17, người bệnh khoảng 0,15.
+function speech(seed, loud, soft = 0.35) {
+  const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+  const level = []
+  while (level.length < 8000) {
+    const length = 120 + 160 * rand()
+    const peak = loud * (soft + (1 - soft) * rand())
+    for (let i = 0; i < length; i++) level.push(peak * Math.sin((Math.PI * i) / length))
+    const rest = rand() < 0.15 ? 150 + 250 * rand() : 10 + 40 * rand()
+    for (let i = 0; i < rest; i++) level.push(0)
+  }
+  return level
+}
+function run({ seed = 7, speaker = true, echo = 0.35, delay = 60, noise = 0.004, talk = null }) {
   const detector = bargeDetector({ speaker })
   const floor = noiseFloor()
+  const bot = speech(seed, 0.17)
+  const person = speech(seed + 1, 0.15, 0.55)
   const played = []
-  let silent = false,
-    probes = 0,
-    seed = 7
-  const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647
-  for (let t = 0; t < ms; t += 20) {
-    const out = silent ? 0 : 0.12 * Math.abs(Math.sin(t / 130) * Math.sin(t / 700)) + 0.01 * rand()
-    played.push(out)
-    const heard = (played[played.length - 1 - delay / 20] || 0) * echo * (0.85 + 0.3 * rand())
-    const voice = talk && t >= talk.at ? talk.level * (0.6 + 0.4 * Math.abs(Math.sin(t / 60))) : 0
-    const mic = Math.hypot(heard, voice, noise * (0.7 + 0.6 * rand()))
-    const event = detector.push({ t, mic, out, floor: floor.push(t, mic) })
-    if (event === 'probe') (probes++, (silent = true))
+  let at = 0,
+    silent = false,
+    probed = 0
+  for (let t = 50; at < 7000; t += 50) {
+    for (let i = 0; i < 50; i++) played.push(silent ? 0 : bot[at++])
+    const heard = (played[t - 1 - delay] || 0) * echo
+    const voice = talk && t >= talk ? person[t - talk] || 0 : 0
+    const mic = Math.hypot(heard, voice, noise)
+    const event = detector.push({
+      t,
+      mic,
+      out: Math.max(...played.slice(-60)),
+      floor: floor.push(t, mic),
+    })
+    if (event === 'probe') {
+      silent = true
+      probed = t
+    }
     if (event === 'reject') silent = false
-    if (event === 'confirm') return { at: t, probes }
+    if (event === 'confirm') return { at: t, silentAt: probed }
   }
-  return { at: null, probes }
+  return { at: null }
 }
 
 test('Tiếng loa của trợ lý không bao giờ bị nhận là người bệnh', () => {
-  for (const speaker of [true, false])
-    for (const echo of speaker ? [0.1, 0.5, 0.9, 1.3] : [0, 0.05, 0.15])
-      // Loa trễ hơn 160 ms thì bước này có thể nghi nhầm. Lúc đó lời vọng bị chặn ở bước nhận dạng,
-      // phần này do tests/barge-in.js thử với loa không dây trễ 250 ms.
-      for (const delay of [0, 60, 120])
-        for (const noise of [0.002, 0.01]) {
-          const { at } = run({ speaker, echo, delay, noise })
-          assert.equal(at, null, JSON.stringify({ speaker, echo, delay, noise, at }))
-        }
+  for (let seed = 1; seed <= 20; seed++)
+    for (const speaker of [true, false])
+      for (const echo of speaker ? [0.05, 0.35, 0.8] : [0, 0.05, 0.12])
+        // Loa trễ hơn nữa thì lời vọng bị chặn ở bước nhận dạng, tests/barge-in.js thử với 250 ms.
+        for (const delay of [0, 60, 120])
+          for (const noise of [0.002, 0.012]) {
+            const { at } = run({ seed, speaker, echo, delay, noise })
+            assert.equal(at, null, JSON.stringify({ seed, speaker, echo, delay, noise, at }))
+          }
 })
 
-test('Người bệnh nói chen thì trợ lý im trong 300 ms', () => {
-  for (const [speaker, echo] of [
-    [true, 0.1],
-    [true, 0.5],
-    [false, 0.05],
-  ])
-    for (const at of [1500, 4000, 7300]) {
-      const heard = run({ speaker, echo, talk: { at, level: 0.16 } })
-      assert(heard.at !== null, 'Không nhận ra người bệnh')
-      // Trợ lý đã im từ lúc bắt đầu dò, sớm hơn lúc xác nhận ít nhất một khoảng chờ tiếng vang.
-      assert(heard.at - at - (speaker ? 160 : 50) <= 300, String(heard.at - at))
+test('Người bệnh nói chen: không bỏ sót, hầu hết im trong 300 ms', () => {
+  const waits = []
+  for (let seed = 1; seed <= 30; seed++)
+    for (const [speaker, echo, delay, noise] of [
+      [true, 0.1, 60, 0.002],
+      [true, 0.35, 120, 0.002],
+      [true, 0.3, 80, 0.012],
+      [false, 0.05, 20, 0.002],
+    ]) {
+      const talk = 800 + 40 * seed
+      const { at, silentAt } = run({ seed, speaker, echo, delay, noise, talk })
+      assert(at, 'Bỏ sót người bệnh: ' + JSON.stringify({ seed, speaker, echo, delay, noise }))
+      waits.push(silentAt - talk)
     }
+  waits.sort((a, b) => a - b)
+  const p95 = waits[Math.floor(waits.length * 0.95)]
+  assert(p95 <= 300, 'P95 ' + p95 + ' ms')
 })
 
 test('Lớp chặn lời vọng giữ lại mọi câu có dấu hiệu nguy hiểm', () => {

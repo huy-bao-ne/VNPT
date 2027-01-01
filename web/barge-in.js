@@ -1,22 +1,55 @@
 // Nhận ra người bệnh nói chen trong lúc trợ lý đang đọc, mà không nhầm tiếng loa của chính trợ lý.
-//   1. Biết loa đang phát to cỡ nào nên đoán được tiếng vọng lọt vào micro. Chỉ nghi khi micro to hơn hẳn.
+//   1. Biết loa đang phát to cỡ nào, tự học xem tiếng vọng tới micro chậm bao lâu và to bao nhiêu.
+//      Micro to hơn tiếng vọng đoán được thì nghi là có người nói.
 //   2. Khi nghi thì cho trợ lý im ngay rồi nghe tiếp. Tiếng vọng tắt theo loa, tiếng người thì vẫn còn.
-// Nhờ bước 2, trợ lý im sau khoảng 0,1 giây, và chỉ bỏ câu đang đọc khi chắc là có người nói.
+// Nhờ bước 2, nghi nhầm chỉ làm trợ lý ngập ngừng một chút, nên bước 1 được phép nhạy.
 const QUIET = 0.018
 // Âm loa còn vang trong phòng hoặc trễ qua loa không dây, chờ hết rồi mới xét.
 const SETTLE = { speaker: 160, headset: 50 }
-const DECIDE = 400
-const REST = 250
-const MEMORY = 350
+const DECIDE = 450
+const REST = 100
+// Mỗi bước 50 ms. Nhớ 2 giây gần nhất, thử độ trễ từ 0 tới 300 ms.
+const MEMORY = 40
+const LAGS = 7
+const ENOUGH = 14
+
+// Trừ tiếng quạt ra, để lúc loa nghỉ không bị tính là tiếng vọng to.
+const above = (mic, floor) => Math.sqrt(Math.max(0, mic * mic - 1.3 * floor * floor))
 
 export function bargeDetector({ speaker = false, echo } = {}) {
-  let gain = echo ?? (speaker ? 0.45 : 0.12),
+  let gain = echo?.gain ?? (speaker ? 0.45 : 0.12),
+    lag = echo?.lag ?? null,
     hot = 0,
     onset = 0,
     probe = null,
     restUntil = 0,
-    loud = []
+    least = 0,
+    past = []
   const settle = speaker ? SETTLE.speaker : SETTLE.headset
+  const loudest = (i, from, to) => {
+    let max = 0
+    for (let k = Math.max(0, i - to); k <= Math.min(past.length - 1, i - from); k++)
+      max = Math.max(max, past[k].out)
+    return max
+  }
+  const near = (i, l) => (l === null ? loudest(i, 0, LAGS) : loudest(i, l - 1, l + 1))
+  // Độ trễ đúng là độ trễ mà tiếng micro luôn khớp với loa, kể cả lúc loa nghỉ giữa các chữ.
+  // Bỏ vài bước cuối vì đó có thể đã là tiếng người bệnh.
+  function learn(floor) {
+    const end = past.length - 3
+    if (end < ENOUGH) return
+    let best = null
+    for (let l = 0; l < LAGS; l++) {
+      const ratios = []
+      for (let i = l + 1; i < end; i++) ratios.push(above(past[i].mic, floor) / (near(i, l) + 0.01))
+      ratios.sort((x, y) => x - y)
+      const high = ratios[Math.floor(ratios.length * 0.94)]
+      if (!best || high < best.high) best = { high, l }
+    }
+    lag = best.l
+    gain = Math.min(2, Math.max(best.high, least))
+    least *= 0.98
+  }
 
   // t là thời điểm (ms), mic và out là độ lớn của micro và loa, floor là tiếng ồn nền.
   // Trả về “probe” (tạm im để nghe), “confirm” (đúng là người bệnh) hoặc “reject” (đọc tiếp).
@@ -26,33 +59,37 @@ export function bargeDetector({ speaker = false, echo } = {}) {
       if (since < settle) return null
       probe.seen++
       if (mic > Math.max(QUIET, floor * 2.4)) probe.voiced++
-      if (probe.voiced >= 3) {
+      // Chưa biết loa trễ bao lâu thì chờ quá 300 ms, để đuôi tiếng của loa không dây kịp tắt.
+      const tail = !speaker ? 0 : lag === null ? 340 : lag * 50 + 140
+      if (probe.voiced >= 3 && since >= tail) {
         probe = null
         hot = 0
         return 'confirm'
       }
-      if (since < settle + DECIDE && !(probe.seen >= 5 && !probe.voiced)) return null
-      // Tiếng tắt theo loa: nhớ độ vọng này để lần sau không dừng nhầm nữa.
-      gain = Math.min(2, Math.max(gain, probe.ratio))
+      // “Khoan… bác đau ngực”: đã nghe một tiếng sau khi loa im thì chờ thêm chữ kế tiếp.
+      if (since < settle + DECIDE + (probe.voiced ? 300 : 0)) return null
+      // Loa đã im mà vẫn nghe tiếng thì có thể là người bệnh nói ngắt quãng, nên lần sau vẫn nhạy như cũ.
+      // Không nghe gì mới là tiếng vọng: nhớ độ to này một lúc để không dừng nhầm liên tục.
+      if (!probe.voiced) least = Math.min(2, probe.ratio)
+      restUntil = probe.voiced ? 0 : t + REST
       probe = null
       hot = 0
-      restUntil = t + REST
-      loud = []
       return 'reject'
     }
-    loud = loud.filter((x) => t - x.t < MEMORY)
-    loud.push({ t, out })
-    const near = Math.max(...loud.map((x) => x.out))
+    past.push({ mic, out })
+    if (past.length > MEMORY) past.shift()
     if (t < restUntil) return null
-    const ratio = near > 0.01 ? mic / near : 0
-    if (mic > Math.max(speaker ? 0.032 : 0.028, floor * 2.6, near * gain * 1.5)) {
+    if (!hot) learn(floor)
+    const loud = above(mic, floor)
+    const now = past.length - 1
+    const expected = (near(now, lag) + 0.01) * gain
+    if (mic > Math.max(speaker ? 0.03 : 0.028, floor * 2.6) && loud > expected * 1.2) {
       if (!hot++) onset = t
       if (hot < 2) return null
-      probe = { at: t, seen: 0, voiced: 0, ratio }
+      probe = { at: t, seen: 0, voiced: 0, ratio: loud / (near(now, lag) + 0.01) }
       return 'probe'
     }
     hot = 0
-    if (near > 0.02) gain = ratio > gain ? gain * 0.7 + ratio * 0.3 : gain * 0.995 + ratio * 0.005
     return null
   }
   return {
@@ -60,8 +97,9 @@ export function bargeDetector({ speaker = false, echo } = {}) {
     get onset() {
       return onset
     },
+    // Giữ lại cho lượt sau, vì loa và phòng thường không đổi trong một cuộc gọi.
     get echo() {
-      return gain
+      return { gain, lag }
     },
   }
 }
