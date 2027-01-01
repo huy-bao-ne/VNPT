@@ -2,6 +2,8 @@
 // “Miệng tui lệch qua một bên”, “lệch hẳn cả miệng” là một ý. Chưa được thẩm định lâm sàng.
 const SAME = [
   [/(?<!\p{L})(?:chẳng|chả|nỏ|hổng|chớ có)(?!\p{L})/gu, 'không'],
+  // “Chân tui hông cử động được”: “hông” là “không”, không phải chỗ đau.
+  [/(?<!\p{L})hông(?= (?:cử động|nhấc|giơ|thở|nói|nhìn|thấy|nhúc nhích|nổi|được|dậy))/gu, 'không'],
   [/(?<!\p{L})(?:mửa|ói|ọc)(?!\p{L})/gu, 'nôn'],
   [/(?<!\p{L})mồm(?!\p{L})/gu, 'miệng'],
   [/(?<!\p{L})vô(?!\p{L})/gu, 'vào'],
@@ -35,7 +37,7 @@ const PAIRS = [
   [
     'yeu liet',
     'tay|chân|nửa người|một bên người|nửa bên|bên trái|bên phải',
-    `liệt|tê cứng|tê dại|cứng đơ|yếu (?:hẳn|xìu|rũ)|xụi|(?:nhấc|giơ|cử động|nhúc nhích|cầm|co|gập|điều khiển) ${CANT}|${CANT.replace('(?: \\S+){0,2} ', ' (?:nhấc|giơ|cử động|nhúc nhích|cầm|co|gập|điều khiển)(?: \\S+)? ')}|(?:nhấc|giơ|cử động|nhúc nhích) không`,
+    `liệt|tê cứng|tê dại|cứng đơ|yếu (?:hẳn|xìu|rũ)|xụi|(?:nhấc|giơ|đưa|cất|cử động|nhúc nhích|cầm|co|gập|điều khiển)(?: lên)? ${CANT}|${CANT.replace('(?: \\S+){0,2} ', ' (?:nhấc|giơ|cử động|nhúc nhích|cầm|co|gập|điều khiển)(?: \\S+)? ')}|(?:nhấc|giơ|cử động|nhúc nhích) không`,
     24,
   ],
   [

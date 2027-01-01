@@ -1,0 +1,2312 @@
+[
+ {
+  "id": "YD-001",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Bác uống lúc vừa ăn sáng xong cháu nhé",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-002",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Xong xuôi từ sớm rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-003",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Ừ, vẫn hơi chóng mặt đấy",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-004",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Bà nhà bác canh cho bác uống đủ rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-005",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Có người ở phòng khám gọi cho bác rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-006",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Có đấy cháu, thỉnh thoảng hoa mắt",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-007",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Còn cháu ạ",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-008",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc sáng thì bác giải quyết xong rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-009",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Rồi, cô ấy vừa gọi hôm qua",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-010",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Bác làm đúng lời bác sĩ dặn rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "id": "YD-011",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Chả còn nữa đâu cháu",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-012",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Không có cái nào trong mấy cái đấy",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-013",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Thôi, bác không cần gì thêm",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-014",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Qua cơn rồi, hôm nay không thấy",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-015",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Bác không bị cái nào cả",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-016",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Không có gì nữa đâu cháu nhé",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-017",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Từ hôm kia là dứt hẳn rồi",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-018",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Ồ không, mấy cái ấy bác không có",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-019",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Làm gì còn nữa",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-020",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Thế là đủ rồi, không phiền cháu nữa",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "id": "YD-021",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Không cháu ạ",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-022",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Để tí nữa ăn cơm xong đã",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-023",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Bác vừa mở mắt ra, đã uống gì đâu",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-024",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Chưa thấy ai gọi cho bác cả",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-025",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Sáng ra vội quá, bác bỏ mất cữ thuốc",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-026",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Lọ thuốc còn chưa mở nắp",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-027",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Bác vẫn đang đợi đây",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-028",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Từ sáng chưa có viên nào vào bụng",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-029",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Bác định trưa mới uống",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-030",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Nào đã có ai liên lạc đâu",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "id": "YD-031",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Khá hơn hẳn mấy hôm trước",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-032",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Người ngợm hôm nay nhẹ nhõm hơn nhiều",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-033",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Có chiều hướng tốt lên cháu ạ",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-034",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Còn tí thôi, đỡ nhiều rồi",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-035",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Hôm nay bác tươi tỉnh hơn hôm qua",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-036",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Giảm được bảy tám phần",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-037",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Từ hôm uống thuốc thấy êm hơn",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-038",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bác đi lại được khá hơn rồi",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-039",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Thưa hơn trước, không dày như hôm qua",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-040",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Cơ thể hồi lại dần rồi cháu",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "id": "YD-041",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Chẳng hơn mà cũng chẳng kém",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-042",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Vẫn lúc có lúc không như mấy hôm trước",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-043",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Thì cũng như hôm nọ bác kể thôi",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-044",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Giậm chân tại chỗ cháu ạ",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-045",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Nó vẫn đeo bám bác như thế",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-046",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Uống mấy hôm mà chưa thấy nhúc nhích gì",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-047",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Người vẫn y như hôm cháu gọi lần trước",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-048",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Đâu vẫn hoàn đấy",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-049",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Hôm nào cũng thế, chưa bớt",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-050",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Không thấy khác biệt gì",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "id": "YD-051",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Tệ đi cháu ạ",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-052",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Hôm nay người rệu rã hơn hôm qua nhiều",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-053",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Còn nhiều hơn cả hôm qua ấy chứ",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-054",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Mỗi ngày một kém đi",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-055",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Hôm nay chóng mặt dày hơn",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-056",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Chẳng đỡ mà lại tăng lên",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-057",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bác thấy xuống sức so với tuần trước",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-058",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Có vẻ nặng lên đấy",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-059",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Trước chỉ buổi sáng, giờ cả ngày cũng bị",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-060",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bác mệt nhiều hơn mấy hôm trước",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "id": "YD-061",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Bác chịu, đầu óc dạo này lẫn lộn lắm",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-062",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Uống rồi hay chưa nhỉ, bác chẳng nhớ",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-063",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Bác cũng khó nói lắm",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-064",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Chả biết có phải chóng mặt không nữa",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-065",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Hình như là có, mà không dám chắc",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-066",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Bác không rõ có ai gọi chưa",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-067",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Ờ, để bác nghĩ, mà thôi không nhớ ra",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-068",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Bác không biết thế có gọi là hụt hơi không",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-069",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Cũng chẳng biết nói sao cho đúng",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-070",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Bác quên béng mất là uống hay chưa",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "id": "YD-071",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Cháu vừa bảo gì đấy",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-072",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Loa bé quá, bác nghe chữ được chữ mất",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-073",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Câu ấy dài quá, cháu hỏi lại từng cái một",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-074",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Hả, cháu hỏi gì bác",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-075",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Cháu nhắc lại giúp bác câu vừa nãy",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-076",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nói to nữa lên, tai bác nghễnh ngãng",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-077",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Gì cơ, bác chưa nghe ra",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-078",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Cháu nói chậm lại xem nào",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-079",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Ồn quá, cháu hỏi lại nhé",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-080",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Bác chưa kịp nghe hết câu",
+  "intent": "repeat",
+  "region": "north"
+ },
+ {
+  "id": "YD-081",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Cháu chờ máy, bác ra xem vỉ thuốc",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-082",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Khoan đã nhé, nồi canh trào rồi",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-083",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Cháu cứ giữ máy đấy, bác đi lấy kính",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-084",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Từ từ hẵng, bác đang nuốt dở miếng cơm",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-085",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Đợi bác một lát nhé cháu",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-086",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Chờ tí, cháu nội bác đang khóc",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-087",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Dừng ở đấy đã, có khách vào nhà",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-088",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Để bác tắt cái tivi đã nhé",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-089",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Khoan hỏi vội, để bác ngồi cho ngay ngắn",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-090",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Cho bác xin một phút",
+  "intent": "pause",
+  "region": "north"
+ },
+ {
+  "id": "YD-091",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ngực bác như có ai ngồi đè lên",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-092",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Bác thở gấp lắm, không nói được dài",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-093",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Có, bác đang tức ngực, lan cả ra tay trái",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-094",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tự nhiên nửa bên mặt bác cứng đờ, méo hẳn",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-095",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Chồng tôi gọi không thấy tỉnh",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-096",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Bác nôn ra toàn máu cháu ơi",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-097",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Mắt bác bỗng dưng không nhìn thấy gì",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-098",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Tay trái bác rũ xuống, không nhấc lên được",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-099",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Bác uống nhầm nguyên cả vỉ thuốc huyết áp",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-100",
+  "question": "Bác có thấy nhức đầu vùng gáy, hoa mắt hay tức ngực không ạ?",
+  "answer": "Bác vừa ngã đập đầu, không đứng dậy nổi",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "id": "YD-101",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Dạo này bác hay tỉnh giấc lúc ba giờ sáng",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-102",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc của bác chỉ còn hai viên",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-103",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Cho bác gặp bác sĩ Hùng được không",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-104",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Bác muốn dời lịch khám sang thứ năm",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-105",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Sáng bác đo được 128 trên 78",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-106",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ngày xưa bố bác mất vì đột quỵ",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-107",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc này uống với nước chè có sao không",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-108",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Cháu là người hay là máy đấy",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-109",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Mấy hôm nay bác hay bị chuột rút",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-110",
+  "question": "Bác có thấy nhức đầu vùng gáy, hoa mắt hay tức ngực không ạ?",
+  "answer": "Hôm trước bác có tức ngực, nhưng đi khám rồi, ổn",
+  "intent": "other",
+  "region": "north"
+ },
+ {
+  "id": "YD-111",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tui uống khi ăn xong bát cháo rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-112",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Uống rồi con nờ, khỏi phải nhắc",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-113",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Còn con ơi, lâu lâu lại xây xẩm",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-114",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "O con gái đưa tui uống rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-115",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Có, họ điện cho tui rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-116",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Có đó con, hay nhức sau ót",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-117",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Dạ còn",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-118",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc sáng tui xong rồi hí",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-119",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Được giúp rồi con nờ",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-120",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tui mần theo toa bác sĩ rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "id": "YD-121",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Nỏ còn chi mô",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-122",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Mấy cái nớ tui nỏ bị",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-123",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Thôi con, tui không cần chi nữa",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-124",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Bữa ni tạnh rồi, nỏ thấy chi",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-125",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Không bị cái mô hết",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-126",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Nỏ có chi nữa mô con",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-127",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Dứt từ hôm tê rồi",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-128",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Mô có, mấy thứ nớ không có",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-129",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Chừ thì hết trơn rồi",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-130",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Rứa là được rồi, không cần thêm chi",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "id": "YD-131",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Không con ơi",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-132",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Đợi bụng có hột cơm đã rồi mới uống",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-133",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Tui mới ngủ dậy, đã uống chi mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-134",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Chưa thấy ai điện cho tui hết",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-135",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Khi sáng vội đi chợ, bỏ mất cữ thuốc",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-136",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Mấy viên thuốc khi sáng hãy còn nằm trên bàn",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-137",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Tui còn đang đợi đây con",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-138",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Từ sáng chừ chưa có viên mô vô bụng",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-139",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Phải tới trưa tui mới uống",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-140",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Nỏ có ai gọi lại cả",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "id": "YD-141",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Chừ sướng hơn mấy hôm nớ nhiều",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-142",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bữa ni trong người nhẹ nhõm hơn",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-143",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Có bề đi lên đó con nờ",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-144",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Còn chút xíu thôi, đỡ nhiều rồi",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-145",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bữa ni tui tỉnh táo hơn bữa qua",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-146",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Mười phần chừ bớt được bảy rồi",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-147",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nhờ có thuốc nên dịu đi nhiều con hí",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-148",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Tui đi lại được khá hơn rồi nờ",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-149",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Thưa hơn trước rồi, không dày như bữa qua",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-150",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Người hồi lại dần rồi con",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "id": "YD-151",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nỏ hơn mà cũng nỏ kém",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-152",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Khi có khi không như mấy bữa trước rứa",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-153",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Thì cũng như bữa tê tui kể đó",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-154",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Cũng rứa con ơi, nỏ nhúc nhích chi",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-155",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Hắn vẫn theo tui hoài rứa",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-156",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Uống mấy bữa rồi mà chưa thấy chi khác",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-157",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Người vẫn y như bữa con gọi lần trước",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-158",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Mô vẫn hoàn nấy",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-159",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Bữa mô cũng rứa, chưa bớt",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-160",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nỏ thấy khác chi hết",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "id": "YD-161",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Kém hơn hôm nớ rồi con nờ",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-162",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bữa ni người rũ hơn bữa qua nhiều",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-163",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Còn nhiều hơn bữa qua nữa tề",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-164",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Mỗi ngày mỗi kém đi",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-165",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Bữa ni chóng mặt dày hơn",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-166",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nỏ đỡ mà lại tăng thêm",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-167",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Sức tui mỗi bữa mỗi đuối con ơi",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-168",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Hắn hành tui dữ hơn bữa tê",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-169",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Hồi trước chỉ buổi sáng, chừ cả ngày cũng bị",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-170",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Chừ đi mấy bước đã mệt, bữa trước mô có rứa",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "id": "YD-171",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tui chịu, đầu óc dạo ni lẫn lắm",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-172",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Uống rồi hay chưa hè, tui nỏ nhớ",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-173",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Lưng chừng rứa đó, tui nỏ biết nói răng",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-174",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Nỏ biết có phải chóng mặt không nữa",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-175",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Hình như có, mà không dám chắc mô",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-176",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Tui nỏ rõ có ai gọi chưa",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-177",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Để tui nghĩ, mà thôi nhớ không ra",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-178",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Tui nỏ biết rứa có kêu là hụt hơi không",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-179",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nỏ biết nói răng cho đúng",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-180",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Mệ quên mất là uống hay chưa rồi",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "id": "YD-181",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Con mới nói cái chi đó",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-182",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Máy nhỏ quá, mệ nghe tiếng được tiếng mất",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-183",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Câu nớ dài quá, con hỏi lại từng cái một",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-184",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Hả, con hỏi chi tui",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-185",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Con nhắc lại giùm mệ câu hồi nãy",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-186",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nói to lên nữa, tai tui lãng rồi",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-187",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Cái chi, tui chưa nghe ra",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-188",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Con nói chậm lại coi nờ",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-189",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Ồn quá, con hỏi lại hí",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-190",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Câu nớ con nói lẹ quá, tui nghe sót",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "id": "YD-191",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Con khoan cúp, mệ đi lục cái bịch thuốc",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-192",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Khoan đã nờ, nồi canh sôi trào rồi",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-193",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Để mệ mang cái kính vô đã con",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-194",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Từ từ hẵng, tui đang nuốt dở miếng cơm",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-195",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Đợi mệ một lát hí",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-196",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Nán một chút nờ, tui đang bồng cháu",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-197",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Dừng đó đã, có khách vô nhà",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-198",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Để tui tắt cái tivi đã hí",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-199",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Khoan hỏi vội, để tui ngồi cho vững",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-200",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Cho tui xin một phút con nờ",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "id": "YD-201",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ngực tui như ai đè cục đá lên",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-202",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Tui thở gấp lắm, nói không ra hơi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-203",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Có, tui đang tức ngực, lan ra tay trái",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-204",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Mặt tui xệ hẳn một bên, cười không được",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-205",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ông nhà tui kêu hoài không tỉnh",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-206",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Tui mửa ra toàn máu con ơi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-207",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Mắt tui bỗng dưng nỏ thấy chi hết",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-208",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Tay trái tui xụi xuống, nhấc không lên",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-209",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Mệ lỡ uống một lúc hết cả vỉ thuốc rồi con",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-210",
+  "question": "Bác có thấy nhức đầu vùng gáy, hoa mắt hay tức ngực không ạ?",
+  "answer": "Tui mới té đập đầu, đứng dậy không nổi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "id": "YD-211",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Dạo ni tui hay thức giấc lúc ba giờ sáng",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-212",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc của tui còn có hai viên thôi",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-213",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Cho tui gặp bác sĩ Hùng được không",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-214",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Tuần sau tui đi ăn kỵ, cho tui khám bữa khác",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-215",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Khi sáng tui đo được 128 trên 78",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-216",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ôn nội tui hồi trước cũng bị cao huyết áp",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-217",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc ni uống với nước chè có răng không",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-218",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Con là người hay là máy rứa",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-219",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Mấy bữa ni tui hay bị vọp bẻ",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-220",
+  "question": "Bác có thấy nhức đầu vùng gáy, hoa mắt hay tức ngực không ạ?",
+  "answer": "Hôm tê tui có nặng ngực, đi bệnh viện họ nói không can chi",
+  "intent": "other",
+  "region": "central"
+ },
+ {
+  "id": "YD-221",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tui uống lúc ăn hủ tiếu xong rồi",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-222",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Uống rồi con, khỏi nhắc nha",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-223",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Còn con ơi, lâu lâu xây xẩm",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-224",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Con Út canh cho tui uống đủ hết rồi",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-225",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Có, mấy cổ điện cho tui rồi",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-226",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Có á con, hay nhức sau ót",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-227",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Dạ còn nghen",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-228",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Cữ sáng tui xong rồi đó",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-229",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Được giúp rồi nha con",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-230",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tui làm y theo toa bác sĩ rồi",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "id": "YD-231",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Hổng còn gì ráo",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-232",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Mấy cái đó tui hổng bị",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-233",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Thôi con, tui hổng cần gì nữa",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-234",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Bữa nay êm re, hổng thấy gì",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-235",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Hổng bị cái nào hết trơn",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-236",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Hết rồi, hổng có gì nữa đâu con",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-237",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Dứt từ bữa kia rồi",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-238",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Đâu có, mấy thứ đó hổng có",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-239",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Giờ thì hết ráo rồi",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-240",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Vậy được rồi, khỏi cần thêm gì",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "id": "YD-241",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Hông con ơi",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-242",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Chờ ăn cơm cái đã rồi uống",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-243",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Tui mới ngủ dậy, uống gì đâu mà uống",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-244",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Chưa thấy ai điện cho tui hết trơn",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-245",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Hồi sáng lật đật đi chợ, bỏ mất cữ thuốc",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-246",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Vỉ thuốc còn y nguyên đó con",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-247",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Tui còn đang đợi nè con",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-248",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Từ sáng giờ chưa có viên nào vô bụng",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-249",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Tui tính trưa mới uống",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-250",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Hổng có ai gọi lại hết",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "id": "YD-251",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Khá hơn mấy bữa trước nhiều",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-252",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bữa nay trong mình nhẹ nhõm hơn",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-253",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Coi bộ tốt lên rồi con",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-254",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Còn xíu xiu thôi, đỡ nhiều rồi",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-255",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bữa nay tui tỉnh táo hơn hôm qua",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-256",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Giảm được bảy tám phần rồi con",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-257",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Từ bữa uống thuốc thấy êm hơn",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-258",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Tui đi tới đi lui được khá hơn rồi",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-259",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Thưa hơn trước rồi, hổng dày như hôm qua",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-260",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Người hồi lại từ từ rồi con",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "id": "YD-261",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Hổng hơn mà cũng hổng kém",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-262",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Lúc có lúc hông như mấy bữa trước vậy",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-263",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Thì cũng như bữa hổm tui kể đó",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-264",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Cũng vậy con ơi, hổng nhúc nhích gì",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-265",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Nó vẫn theo tui hoài vậy đó",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-266",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Uống mấy bữa rồi mà chưa thấy gì khác",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-267",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Trong mình vẫn y như bữa con gọi lần trước",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-268",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Đâu cũng vô đó à",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-269",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Bữa nào cũng vậy, chưa bớt",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-270",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Hổng thấy khác gì hết trơn",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "id": "YD-271",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Tệ đi con ơi",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-272",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Bữa nay người rũ rượi hơn hôm qua nhiều",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-273",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Còn nhiều hơn hôm qua nữa á",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-274",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Mỗi ngày mỗi xuống",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-275",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Bữa nay chóng mặt dày hơn",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-276",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Hổng đỡ mà còn tăng thêm",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-277",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Tui thấy xuống sức hơn tuần trước",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-278",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Coi bộ nặng lên đó con",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-279",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Hồi trước có buổi sáng à, giờ cả ngày cũng bị",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-280",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Tui mệt nhiều hơn mấy bữa trước",
+  "intent": "worse",
+  "region": "south"
+ },
+ {
+  "id": "YD-281",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tui chịu, đầu óc dạo này lộn xộn lắm",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-282",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Uống rồi hay chưa ta, tui hổng nhớ",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-283",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Tui cũng khó nói lắm con",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-284",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Hổng biết có phải chóng mặt hông nữa",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-285",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Hình như có, mà hổng dám chắc",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-286",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Tui hổng rõ có ai gọi chưa",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-287",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Để tui nghĩ coi, mà thôi nhớ hổng ra",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-288",
+  "question": "Bác có bị dấu hiệu nào vừa kể không ạ?",
+  "answer": "Tui hổng biết vậy có kêu là hụt hơi hông",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-289",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Hổng biết nói sao cho đúng",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-290",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Bác quên mất tiêu là uống hay chưa rồi",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "id": "YD-291",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Con mới nói cái gì đó",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-292",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Máy nhỏ quá, tui nghe tiếng được tiếng mất",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-293",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Câu đó dài quá, con hỏi lại từng cái đi",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-294",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Hả, con hỏi gì tui",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-295",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Con nhắc lại giùm tui câu hồi nãy",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-296",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Nói bự lên nữa, tai tui lãng rồi",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-297",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Cái gì, tui chưa nghe ra",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-298",
+  "question": "Bác đã được hỗ trợ rồi hay là chưa ạ?",
+  "answer": "Con nói chậm lại coi",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-299",
+  "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
+  "answer": "Ồn quá, con hỏi lại nghen",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-300",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tui chưa kịp nghe hết câu",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "id": "YD-301",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Con chờ máy, tui ra coi vỉ thuốc",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-302",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Khoan nghen, nồi canh trào rồi",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-303",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Con cứ giữ máy đó, tui đi lấy cái kiếng",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-304",
+  "question": "Bây giờ bác còn thấy chóng mặt không ạ?",
+  "answer": "Từ từ con, tui đang nuốt dở miếng cơm",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-305",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Đợi bác một lát nghen",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-306",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Chờ xíu, thằng cháu đang khóc",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-307",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ngừng đó cái đã, có khách vô nhà",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-308",
+  "question": "Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?",
+  "answer": "Để tui tắt cái tivi cái",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-309",
+  "question": "Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?",
+  "answer": "Khoan hỏi, để tui ngồi cho vững cái đã",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-310",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Cho tui xin một phút nha con",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "id": "YD-311",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ngực tui như ai đè cục đá lên vậy",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-312",
+  "question": "Hôm nay bác còn thấy mệt không ạ?",
+  "answer": "Tui thở gấp lắm, nói hổng ra hơi",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-313",
+  "question": "Hôm nay bác đi lại trong nhà có hụt hơi hơn ngày thường không ạ?",
+  "answer": "Có, tui đang tức ngực, lan qua tay trái",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-314",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Tự nhiên nửa mặt tui cứng đơ, méo qua một bên",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-315",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Ông nhà tui kêu hoài hổng tỉnh",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-316",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Tui ói ra toàn máu con ơi",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-317",
+  "question": "Hôm nay bác còn thấy nhức đầu không ạ?",
+  "answer": "Mắt tui tự nhiên hổng thấy gì hết",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-318",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Tay trái tui xụi xuống, nhấc hổng lên",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-319",
+  "question": "Bác đã uống thuốc rồi hay là chưa uống ạ?",
+  "answer": "Tui uống lộn nguyên vỉ thuốc huyết áp rồi",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-320",
+  "question": "Bác có thấy nhức đầu vùng gáy, hoa mắt hay tức ngực không ạ?",
+  "answer": "Tui mới té đập đầu, đứng dậy hổng nổi",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "id": "YD-321",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Dạo này tui hay giựt mình thức lúc ba giờ sáng",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-322",
+  "question": "Dạ, hôm nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc của tui còn có hai viên à",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-323",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Cho tui gặp bác sĩ Hùng được hông",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-324",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Tui muốn dời lịch khám qua thứ năm",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-325",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Hồi sáng tui đo được 128 trên 78",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-326",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Hồi xưa ba tui mất vì tai biến",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-327",
+  "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
+  "answer": "Thuốc này uống với nước trà có sao hông",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-328",
+  "question": "Bác còn thấy khó chịu gì khác hay cần phòng khám hỗ trợ gì không ạ?",
+  "answer": "Con là người hay là máy vậy",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-329",
+  "question": "Hôm nay bác thấy trong người thế nào ạ?",
+  "answer": "Mấy bữa nay tui hay bị vọp bẻ",
+  "intent": "other",
+  "region": "south"
+ },
+ {
+  "id": "YD-330",
+  "question": "Bác có thấy nhức đầu vùng gáy, hoa mắt hay tức ngực không ạ?",
+  "answer": "Bữa trước tui có tức ngực, mà đi khám rồi, ổn",
+  "intent": "other",
+  "region": "south"
+ }
+]

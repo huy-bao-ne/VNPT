@@ -1,6 +1,8 @@
 // Lớp hiểu thứ hai cho lời đáp ngắn: ghép nghĩa của từng từ thay vì khớp nguyên câu.
 // Chỉ kết luận khi mọi từ trong câu đều nằm trong vốn từ dưới đây. Có từ lạ thì để bộ luật chung
 // xử lý câu đó như một lời kể, vì từ lạ có thể là một triệu chứng.
+import { polarity, withoutOpener } from './polarity.js'
+
 const words = (s) => s.trim().split(/\s+/).filter(Boolean)
 const set = (s) => new Set(words(s))
 
@@ -20,7 +22,7 @@ const SAME = {
 const CALL = 'cháu con bác em cô chú ông bà mẹ cậu dì mợ anh chị mình'
 const FILLER = set(
   CALL +
-    ' ơi ạ à á nha nghe đó đấy đây kia này nè nì luôn mà chứ chớ hả há hà dạ vâng ừ ơ ủa ôi trời thôi thì là cái cả hết trơn trọi vậy nữa nó người trong thấy cảm cũng vẫn cứ còn đã đang vừa mới định sẽ phải rất quá lắm nhiều ít hơi chút miếng mấy phần nào mãi hẳn dần tự nhiên hôm nay qua trước kia tê sáng trưa chiều tối đêm khuya sớm mơi giờ hồi nãy lúc lâu ngày tới đến từ tới sau bây với cho được bị có không chưa rồi xong đâu gì sao đủ đều đúng khỏi lo yên tâm đừng nhờ giùm giúp xem coi thử tình hình như mọi khi bình thường ổn cơn nửa khoảng đỉnh lại lên ra đi vào về khác thay đổi chuyển biến ăn thua tốt làm liền ngay',
+    ' ơi ạ à á nha nghe đó đấy đây kia này nè nì luôn mà chứ chớ hả há hà dạ vâng ừ ơ ủa ôi trời thôi thì là cái cả hết trơn trọi vậy nữa nó người trong thấy cảm cũng vẫn cứ còn đã đang vừa mới định sẽ phải rất quá lắm nhiều ít hơi chút miếng mấy phần nào mãi hẳn dần tự nhiên hôm nay qua trước kia tê sáng trưa chiều tối đêm khuya sớm mơi giờ hồi nãy lúc lâu ngày tới đến từ tới sau bây với cho được bị có không chưa rồi xong đâu gì sao đủ đều đúng khỏi lo yên tâm đừng nhờ giùm giúp xem coi thử tình hình như mọi khi bình thường ổn thật thiệt cơn nửa khoảng đỉnh lại lên ra đi vào về khác thay đổi chuyển biến ăn thua tốt làm liền ngay',
 )
 const MEDICINE = set(
   'uống thuốc đo làm viên vỉ nước ấm cơm ăn bữa dậy ngủ kịp nhớ đàng hoàng đầy đủ cẩn thận một hai ba bốn năm sáu bảy tám chín mười phút dặn theo đơn',
@@ -105,7 +107,9 @@ export function tidy(text) {
       .toLowerCase()
       .replace(/[“”"()]/g, ' ')
       .replace(/[,.…!?;:]+/g, ' , ')
-      .replace(/ăn thu (?=chi|gì|đâu|mô)/g, 'ăn thua '),
+      .replace(/ăn thu (?=chi|gì|đâu|mô)/g, 'ăn thua ')
+      // “Êm rồi” bị nghe thành “em rồi”.
+      .replace(/(?<=(?:nay|ni|chừ|giờ) )em(?= rồi)/g, 'êm'),
   )
     .map((w, i, all) => {
       // “Răng” là “sao”, trừ khi nói về cái răng.
@@ -198,7 +202,7 @@ const MAYBE_NOT = new RegExp(
 )
 // “Gì hết”, “sao cả” chỉ đi với câu phủ định. Nghe ra “có gì hết” là máy đã làm mất chữ “không”.
 const LOST_NO = new RegExp(
-  '^' + PRE + '(có|uống|đo|thấy|bị)(?: \\p{L}+)? (?:gì|sao) (?:hết|cả)' + POST,
+  '^' + PRE + '(?:nó )?(có|uống|đo|thấy|bị)(?: \\p{L}+)? (?:gì|sao) (?:hết|cả)' + POST,
   'u',
 )
 // “Chưa uống thuốc” mất chữ đầu thành “uống thuốc”. Không có “rồi”, “có”, “xong” thì hỏi lại.
@@ -206,8 +210,15 @@ const BARE = new RegExp(
   '^' + PRE + '(?:(?:uống|đo)(?: thuốc)?(?: hết)?|hẳn(?: rồi)?|gì có)' + POST.replace('|rồi', ''),
   'u',
 )
+const COPULA = new RegExp('^' + PRE + 'có còn(?: (?:bị|thấy))? đâu' + POST, 'u')
+const normalized = (text) => text.normalize('NFC').toLowerCase()
 export function emphatic(text) {
-  const line = tidy(text)
+  const line = withoutOpener(tidy(text))
+  const plain = normalized(text)
+  // “Có còn đâu” rất giống “có còn đau”, nên hỏi lại. “Có còn mô” thì rõ.
+  if (COPULA.test(line)) return /(?<!\p{L})đâu/u.test(plain) ? 'unclear' : 'deny'
+  const side = polarity(line)
+  if (side) return side
   const lost = line.match(LOST_NO)
   if (lost) return /uống|đo/.test(lost[0]) ? 'not_done' : 'deny'
   if (BARE.test(line) || /^hẳn rồi/.test(line)) return 'unclear'
@@ -219,7 +230,7 @@ export function emphatic(text) {
   const no = line.match(NEVER)
   if (!no) return null
   // “Có đâu” rất giống “có đau” nên vẫn hỏi lại, còn “có mô” thì rõ.
-  if (/(?<!\p{L})có đâu/u.test(text.normalize('NFC').toLowerCase())) return 'unclear'
+  if (/(?<!\p{L})có đâu/u.test(plain)) return 'unclear'
   return no[1] || no[2] ? 'not_done' : 'deny'
 }
 export function meaning(text) {

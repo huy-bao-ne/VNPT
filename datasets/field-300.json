@@ -173,7 +173,7 @@
     "noise": "quiet",
     "distance": "near",
     "question": "Dạ, sáng nay bác đã uống thuốc theo đơn của bác sĩ chưa ạ?",
-    "text": "Chưa, lát ăn xong bác uống"
+    "text": "Chưa, bác còn dở tay nấu nồi cháo"
   },
   {
     "id": "TD-017",
@@ -1381,7 +1381,7 @@
     "noise": "tv",
     "distance": "arm",
     "question": "Hôm nay bác còn thấy chóng mặt không ạ?",
-    "text": "Nỏ có chi hết"
+    "text": "Nỏ thấy chi lạ cả"
   },
   {
     "id": "TD-125",
@@ -3094,7 +3094,7 @@
     "noise": "fan",
     "distance": "arm",
     "question": "Dạ, cháu muốn hỏi bác hôm nay đã uống thuốc theo đơn của bác sĩ chưa ạ?",
-    "text": "Tui nói đớ lưỡi luôn rồi con",
+    "text": "Lưỡi tui cứng ngắc, nói hổng ra lời",
     "who": "self"
   },
   {
@@ -3106,7 +3106,7 @@
     "noise": "tv",
     "distance": "far",
     "question": "Dạ, cháu muốn hỏi bác hôm nay đã uống thuốc theo đơn của bác sĩ chưa ạ?",
-    "text": "Tay tui giơ lên hổng nổi",
+    "text": "Hai chân tui xụi lơ, đứng hổng được",
     "who": "self"
   },
   {

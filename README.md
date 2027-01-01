@@ -377,15 +377,28 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 
 - **Ai đang bị trong câu khẩn** · Trợ lý phân biệt “Con tôi bảo tôi bị méo miệng” với “Vợ tôi đang đau ngực”. Cả hai đều báo khẩn, câu sau mở ca ghi rõ **Báo thay vợ** và không đưa vào nguy cơ hay trí nhớ của người bệnh. Chưa rõ người đó có đang bị không thì trợ lý hỏi lại. Đo trên [bộ thực địa](datasets/README.md#bộ-300-câu-thực-địa), viết riêng và khóa trước khi chấm, chỉ tính câu chữ:
 
-  | Chỉ số                             | Mục tiêu | Trước khi sửa | Sau khi sửa |
-  | ---------------------------------- | -------: | ------------: | ----------: |
-  | Sót câu khẩn                       |        0 |          6/60 |    **1/60** |
-  | Báo khẩn nhầm                      |        0 |         5/240 |   **2/240** |
-  | Báo khẩn và ghi đúng người đang bị |    60/60 |         41/60 |   **58/60** |
-  | Hiểu đúng câu ngắn                 |      97% |         89,4% |   **89,4%** |
-  | Nhầm “có” với “không”              |        0 |             1 |       **1** |
+  | Chỉ số                | Mục tiêu | Lần đo đầu |  Hiện tại |
+  | --------------------- | -------: | ---------: | --------: |
+  | Sót câu khẩn          |        0 |       6/60 |  **0/60** |
+  | Báo khẩn nhầm         |        0 |      5/240 | **2/240** |
+  | Hiểu đúng câu ngắn    |      97% |      89,4% | **91,9%** |
+  | Nhầm “có” với “không” |        0 |          1 |     **0** |
 
-  Cũng bộ này khi giọng máy VNPT đọc trong tiếng ồn giả lập rồi qua Speech to Text thì **còn thấp hơn nhiều**: hiểu đúng 75,8% câu ngắn (Bắc 77,3%, Trung 71,2%, Nam 78,8%), nhầm “có” với “không” 4 lần, sót 2/60 câu khẩn, báo khẩn nhầm 4/240. Bộ câu mới khó hơn bộ cũ và luật chưa từng thấy các câu này, nên đây là con số sát thực tế hơn 90,2% ở trên. Chưa sửa luật theo các câu sai của nó. **Chưa đủ cơ sở dùng với người bệnh thật.**
+  Cũng bộ này khi giọng máy VNPT đọc trong tiếng ồn giả lập rồi qua Speech to Text thì **còn thấp hơn nhiều**:
+
+  | Chỉ số                | Mục tiêu | Lần đo đầu |  Hiện tại |
+  | --------------------- | -------: | ---------: | --------: |
+  | Hiểu đúng câu ngắn    |      97% |      75,8% | **77,8%** |
+  | Miền Bắc              |      95% |      77,3% | **81,8%** |
+  | Miền Trung            |      95% |      71,2% | **71,2%** |
+  | Miền Nam              |      95% |      78,8% | **80,3%** |
+  | Nhầm “có” với “không” |        0 |          4 |     **1** |
+  | Sót câu khẩn          |        0 |       2/60 |  **1/60** |
+  | Báo khẩn nhầm         |        0 |      4/240 | **4/240** |
+
+  Bốn câu thực địa bị lộ câu sai đã được chuyển sang bộ cải thiện và thay bằng câu mới, nên hai cột không cùng hẳn một bộ câu. Các câu còn lại không được dùng để sửa luật. Phần lớn lỗi còn lại do Speech to Text. **Chưa đủ cơ sở dùng với người bệnh thật.**
+
+- **Mô hình phân loại ý định** · Đang thử, chưa nối vào cuộc gọi. TF-IDF + Logistic Regression đúng 85,8% trên 330 câu kiểm tra mới, bộ luật đúng 46,7%. Mô hình này vẫn sót câu khẩn nên chưa thay được bộ luật. PhoBERT và XLM-RoBERTa chưa huấn luyện. Cách chạy, dữ liệu và kết quả đầy đủ ở [ml/README.md](ml/README.md).
 
 - **Hiệu năng** · Phép đo SQLite với 10.000 hồ sơ và 100.000 cuộc gọi mô phỏng chỉ phản ánh tải ứng dụng cục bộ. Độ trễ tổng đài, chất lượng nhận dạng tiếng nói và thời gian nhân viên tiếp nhận cần được đo riêng.
 

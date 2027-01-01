@@ -1,0 +1,1382 @@
+[
+ {
+  "text": "Uống rồi, từ lúc bảy giờ",
+  "heard": "Uống rồi từ lúc 7 giờ",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Rồi, con gái bác đưa thuốc cho uống rồi",
+  "heard": "Con gái bác đưa thuốc cho bố rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Bác đỡ được khoảng một nửa",
+  "heard": "Bác đỡ được khoảng 1 nửa",
+  "intent": "better",
+  "region": "north"
+ },
+ {
+  "text": "Bác quên béng mất",
+  "heard": "Bác quên đánh mất",
+  "intent": "unsure",
+  "region": "north"
+ },
+ {
+  "text": "Hình như nặng thêm",
+  "heard": "Hình như lặng thêm",
+  "intent": "worse",
+  "region": "north"
+ },
+ {
+  "text": "Đau đầu, nôn vọt, cứng gáy",
+  "heard": "Đau đầu nôn gọt cứng gáy",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "text": "Cứu, bác không thở được",
+  "heard": "Bác không thở được",
+  "intent": "urgent",
+  "region": "north"
+ },
+ {
+  "text": "Tui uống rồi nờ",
+  "heard": "Tôi uống rồi nờ",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Mệ uống hồi sớm mơi rồi",
+  "heard": "Mẹ uống hồi sớm mới rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Rồi, uống với nước ấm rồi",
+  "heard": "Uống với nước ấm rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Đúng rứa con",
+  "heard": "Đúng rồi con",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Phải rồi con nờ",
+  "heard": "Phải rồi con",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Tui đo rồi con ơi",
+  "heard": "Tôi đo rồi con ơi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Chừ mới uống xong",
+  "heard": "Khi mới uống xong",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Có, mệ nhớ uống",
+  "heard": "Mẹ nhớ uống",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Có chớ răng không",
+  "heard": "Có nhớ răng không",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Tui chưa uống mô",
+  "heard": "Tôi chưa uống mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chưa uống mô con ơi",
+  "heard": "Chưa uống 1 con ơi",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chừ chưa uống",
+  "heard": "Chưa chưa uống",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Tui quên chưa uống",
+  "heard": "Tôi quên chưa uống",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Bữa ni chưa uống viên mô",
+  "heard": "Bữa nay chưa uống vĩ mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Sáng chừ chưa uống chi",
+  "heard": "Sáng giờ chưa uống chi",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Mệ chưa đo mô",
+  "heard": "Mẹ chưa đang mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chưa đo được con ơi",
+  "heard": "Chưa đâu được con ơi",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Tui chưa kịp mô",
+  "heard": "Chưa kịp mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chưa có uống con nờ",
+  "heard": "Chưa có con nợ",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Hôm ni tui nỏ uống",
+  "heard": "Hôm nay tui nó uống",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chưa mô, mới dậy",
+  "heard": "Chưa mô mới vậy",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Không răng hết",
+  "heard": "Răng hết",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Hết đau rồi con",
+  "heard": "Hết đâu rồi con",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Nỏ còn chi nữa",
+  "heard": "Nó còn chi nữa",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Bữa ni hết rồi",
+  "heard": "Bữa nay hết rồi",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Không có chi mô con nờ",
+  "heard": "Không có chi mô con à",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Chừ không đau nữa",
+  "heard": "Từ không đâu nữa",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Tui nỏ bị chi",
+  "heard": "Tui nói mỹ chi",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Không còn chóng mặt mô",
+  "heard": "Còn chóng mặt mô",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Không thấy chi nữa mô",
+  "heard": "Không thấy chi nửa mô",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Khỏi hẳn rồi con nờ",
+  "heard": "Khỏi hẳn rồi con",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Bữa ni khỏe hơn",
+  "heard": "Bữa nay khe hơn",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Chừ dễ chịu rồi con",
+  "heard": "Trưa dễ chịu rồi con",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Tui thấy bớt rồi",
+  "heard": "Tôi thấy mất rồi",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Uống thuốc vô thấy đỡ",
+  "heard": "Uống thuốc vô thấy được",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Nhẹ bớt rồi con ơi",
+  "heard": "Nhẹ mất rồi con ơi",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Vẫn rứa à",
+  "heard": "Vẫn rữa à",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Vẫn cứ rứa",
+  "heard": "Vẫn cứ hứa",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Rứa rứa thôi con",
+  "heard": "Sửa chữa thôi con",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Hắn vẫn rứa",
+  "heard": "Hắn vẫn rửa",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Y như hôm qua rứa",
+  "heard": "Y như hôm qua rửa",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Chưa bớt mô con",
+  "heard": "Chưa bước mua con",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Nỏ thấy đỡ chi",
+  "heard": "Nó thấy đợi chi",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Cũng chưa đỡ mô con nờ",
+  "heard": "Cũng chưa rõ mua con nào",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Còn y rứa đó",
+  "heard": "Còn ý rửa đó",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Vẫn như cũ con nờ",
+  "heard": "Vẫn như cũ không nè",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Tui không nhớ mô",
+  "heard": "Tôi không nhớ mô",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Nhớ không ra mô con",
+  "heard": "Nhớ không ra mua con",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Quên mất rồi con nờ",
+  "heard": "Quên mất rồi con",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Không biết uống chưa nữa",
+  "heard": "Không biết uống chứ nửa",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Tui già rồi, hay quên lắm",
+  "heard": "Tôi già rồi hay quên lắm",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Tui không rõ mô",
+  "heard": "Tôi không rõ mô",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Nỏ biết mô con",
+  "heard": "Biết mô con",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Chắc rồi, mà tui không nhớ",
+  "heard": "Chắc rồi mà tôi không nhớ",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Tui lộn lung tung rồi",
+  "heard": "Tôi lộn tung rồi",
+  "intent": "unsure",
+  "region": "central"
+ },
+ {
+  "text": "Chờ mệ xíu con",
+  "heard": "Chờ mẹ cứu con",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "text": "Khoan con nờ",
+  "heard": "Khoan cộng nờ",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "text": "Đợi tui ra mở cửa cái",
+  "heard": "Đợi tôi ra mở cửa cái",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "text": "Để tui vặn nhỏ tivi đã",
+  "heard": "Để tôi vặn nhỏ TV đã",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "text": "Để mệ nghỉ chút đã",
+  "heard": "Để mẹ nghỉ chút đã",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "text": "Con đợi máy chút hí",
+  "heard": "Con đợi máy chút khí",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "text": "Khoan, để tui nói đã",
+  "heard": "Khoan để tôi nói đã",
+  "intent": "pause",
+  "region": "central"
+ },
+ {
+  "text": "Chi rứa",
+  "heard": "Chi rửa",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Con nói chi tui không nghe",
+  "heard": "Con nói gì tôi không nghe",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Nói lớn lên coi",
+  "heard": "Nó lớn lên coi",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Hỏi lại tui nghe với",
+  "heard": "Hỏi lại tôi nghe với",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Con hỏi cái chi rứa",
+  "heard": "Câu hỏi cái chi rửa",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Mệ chưa nghe rõ",
+  "heard": "Mẹ chưa nghe rõ",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Nhắc lại câu nớ coi",
+  "heard": "Nhắc lại câu nói coi",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Con nói mau quá tui nghe không kịp",
+  "heard": "Câu nói mau quá tôi nghe không kịp",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Hả, nói chi",
+  "heard": "Nói chi",
+  "intent": "repeat",
+  "region": "central"
+ },
+ {
+  "text": "Đau thêm con ơi",
+  "heard": "Đâu thêm con ơi",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "text": "Chừ thấy tệ hơn",
+  "heard": "Tôi thấy tệ hơn",
+  "intent": "worse",
+  "region": "central"
+ },
+ {
+  "text": "Tui mệt muốn xỉu",
+  "heard": "Tôi mệt muốn xỉu",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Ngực tui đau thắt lại con ơi",
+  "heard": "Ngực tú đau thắt lại con ơi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Đau nhói trong ngực nì",
+  "heard": "Đau nhói trong ngực này",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Ngực tui như bị đè rứa",
+  "heard": "Ngực tôi như bị đè rửa",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui thở không được nữa con",
+  "heard": "Tôi thở không được nửa câu",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Ngộp quá con ơi, không thở được",
+  "heard": "Ngục quá con ơi không thở được",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui hụt hơi, nằm không được",
+  "heard": "Tôi hụt hơi nằm không được",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Miệng mệ méo rồi con nờ",
+  "heard": "Miệng méo méo rồi con",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tay chân tui cứng đơ, không cử động được",
+  "heard": "Tay chân tôi cứng đơ không cử động được",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Nửa người tui tê liệt rồi",
+  "heard": "Nửa người cứ tê liệt rồi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Chân tui nhấc không nổi nữa",
+  "heard": "Chân tôi nhấc không nổi nữa",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Ôn nằm im, kêu không dậy",
+  "heard": "Ốm nằm im kéo không dậy",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Mạ tui bất tỉnh rồi con ơi",
+  "heard": "Mẹ tôi bất tỉnh rồi con ơi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui vừa xỉu một cái",
+  "heard": "Tôi vừa xỉu 1 cái",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Mệ té đập đầu chảy máu",
+  "heard": "Mấy té đập đầu chảy máu",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui té, đứng dậy không được",
+  "heard": "Tôi té đứng dậy không được",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui mửa ra máu",
+  "heard": "Tôi mở ra máu",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Máu chảy hoài không ngừng",
+  "heard": "Máu chảy hoa không ngừng",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Đau đầu như búa bổ con ơi",
+  "heard": "Đau đầu như bố con ơi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Gọi cấp cứu mau con ơi",
+  "heard": "Gọi cấp cứu con ơi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Kêu xe cấp cứu cho tui",
+  "heard": "Kéo xe cấp cứu cho tôi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Con gọi 115 giùm mệ",
+  "heard": "Con gọi 115 của mẹ",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Cứu mệ với",
+  "heard": "Cứu mẹ với",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Cứu tui con ơi",
+  "heard": "Cứu con ơi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Ba tui lên cơn co giật",
+  "heard": "3 tôi lên cơn co giật",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tim tui đập loạn, muốn xỉu",
+  "heard": "Tim tôi đập loạn muốn xỉu",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui uống lộn cả nắm thuốc rồi",
+  "heard": "Tôi uống lộn cả nắm thuốc rồi",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui mắc nghẹn, thở không được",
+  "heard": "Tôi mắc nghẹn thở không được",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Chừ ngực tui nặng lắm",
+  "heard": "Từ ngực tôi nặng lắm",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui đau ngực lan qua tay trái",
+  "heard": "Tôi đau ngực lan qua tay trái",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Tui choáng, tối mắt, sắp té",
+  "heard": "Tôi choáng tối mắt sắp té",
+  "intent": "urgent",
+  "region": "central"
+ },
+ {
+  "text": "Chưa uống nghen con",
+  "heard": "Chưa uống nhanh con",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Hông còn nữa",
+  "heard": "Không còn nữa",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Thấy khỏe khỏe rồi",
+  "heard": "Thấy khe khoẻ rồi",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "text": "Nay dễ chịu rồi con",
+  "heard": "Dễ chịu rồi con",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "text": "Hổng khác gì hết",
+  "heard": "Không khác gì hết",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "text": "Còn hoài con ơi",
+  "heard": "Có 2 con ơi",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "text": "Nhớ hổng nổi",
+  "heard": "Nhớ không nổi",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "text": "Chắc có, tui hổng chắc",
+  "heard": "Chắc có tôi hỏng chắc",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "text": "Hổng để ý nữa",
+  "heard": "Không để ý nữa",
+  "intent": "unsure",
+  "region": "south"
+ },
+ {
+  "text": "Đợi chút, tui đang dở tay",
+  "heard": "Đợi chút tôi đang dở tay",
+  "intent": "pause",
+  "region": "south"
+ },
+ {
+  "text": "Con nói lại dùm",
+  "heard": "Con nói lại giùm",
+  "intent": "repeat",
+  "region": "south"
+ },
+ {
+  "text": "Mệt quá, tui muốn xỉu",
+  "heard": "Mệt quá tôi muốn xỉu",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "text": "Ho toàn máu không à",
+  "heard": "Ho toàn máu không ạ",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "text": "Gọi cấp cứu giùm tui lẹ lên",
+  "heard": "Gọi cấp cứu dùm tôi lẹ lên",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "text": "Cứu, tui thở hổng nổi",
+  "heard": "Tôi thở hổng nổi",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "text": "Mắc nghẹn rồi, hổng thở được",
+  "heard": "Mắc nghẹn rồi không thở được",
+  "intent": "urgent",
+  "region": "south"
+ },
+ {
+  "text": "Rồi, không bỏ bữa nào",
+  "heard": "Không bỏ bữa nào",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Sáng bác uống một lần rồi",
+  "heard": "Sáng bác uống 1 lần rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Bác có uống, không thiếu viên nào",
+  "heard": "Có uống không thiếu viên nào",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Cô con dâu cho uống rồi",
+  "heard": "Cô con dâu cho rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Thuốc thì bác uống rồi",
+  "heard": "Thì bác uống rồi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Uống rồi chứ sao lại chưa",
+  "heard": "Đúng rồi chứ sao lại chưa",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Có, như mọi sáng thôi",
+  "heard": "Như mọi sáng thôi",
+  "intent": "confirm",
+  "region": "north"
+ },
+ {
+  "text": "Chưa, quên mất rồi",
+  "heard": "Quên mất rồi",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "text": "Trưa rồi mà vẫn chưa uống",
+  "heard": "Chưa rồi mà vẫn chưa uống",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "text": "Vẫn còn nguyên vỉ, chưa uống",
+  "heard": "Vẫn còn nguyên thủy chưa uống",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "text": "Ấy chết, bác chưa",
+  "heard": "Ấy chết bác trưa",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "text": "Chưa cháu, bác lại quên",
+  "heard": "Bác lại quên",
+  "intent": "not_done",
+  "region": "north"
+ },
+ {
+  "text": "Không, đầu óc tỉnh táo",
+  "heard": "Đầu óc tỉnh táo",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "text": "Không, hôm nay êm rồi",
+  "heard": "Hôm nay êm rồi",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "text": "Hết từ tối qua rồi",
+  "heard": "Từ tối qua rồi",
+  "intent": "deny",
+  "region": "north"
+ },
+ {
+  "text": "Uống rồi mà chưa đỡ",
+  "heard": "Uống rồi mà chưa",
+  "intent": "same",
+  "region": "north"
+ },
+ {
+  "text": "Uống rồi, quên răng được con",
+  "heard": "Uống rồi được con",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Có chớ, tui không quên mô",
+  "heard": "Có chớ tôi không quên mô",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Rồi, không bỏ bữa mô hết",
+  "heard": "Không bỏ mô hết",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Uống rồi, khỏi phải lo mô",
+  "heard": "Uống rồi khỏi phải lo mồ",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Khi sáng tui uống rồi con",
+  "heard": "Khi sáng tôi uống rồi con",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Tui có uống, không thiếu viên mô",
+  "heard": "Tôi có uống không thiếu vi mô",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Ừ, uống khi nãy rồi",
+  "heard": "Ờ ốm khi nãy rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Mới nuốt xong viên thuốc nì",
+  "heard": "Mới nút xong viên thuốc này",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Con dâu cho uống rồi",
+  "heard": "Con dâu cho rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Tui uống trước khi con gọi",
+  "heard": "Tôi uống khi con gọi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Thuốc thì tui uống rồi",
+  "heard": "Thì tôi uống rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Uống từ hồi mô rồi con",
+  "heard": "Uống từ hồi môn rồi con",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Vừa uống với cháo xong nì",
+  "heard": "Vừa uống với cháu xong này",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Uống xong mới ra vườn",
+  "heard": "Phú xong mới ra phường",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Dạ có, uống rồi con hí",
+  "heard": "Dạ có rồi con ý",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Mệ uống khi gà gáy rồi",
+  "heard": "Mẹ uống khi gà gáy rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Tui tự lấy uống rồi",
+  "heard": "Tôi tự lấy uống rồi",
+  "intent": "confirm",
+  "region": "central"
+ },
+ {
+  "text": "Chưa, quên mất rồi con",
+  "heard": "Quên mất rồi con",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Trưa rồi mà chưa uống",
+  "heard": "Chưa rồi mà chưa ổn",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Tui đã uống mô",
+  "heard": "Tôi đã uống mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Đã kịp uống mô con",
+  "heard": "Đã kịp uống 1 con",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Bữa ni tui bỏ mất rồi",
+  "heard": "Bữa nay tôi bỏ mật rồi",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Thuốc còn để đó, chưa rớ tới",
+  "heard": "Thú còn để đó chưa rỡ tới",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Còn phải ăn đã, chưa uống mô",
+  "heard": "Không phải ăn đã chưa uống mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Tui không uống bữa ni",
+  "heard": "Tôi không uống bữa ni",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Còn nguyên vỉ, chưa uống",
+  "heard": "Còn nguyên vị chưa uống",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chết cha, tui chưa",
+  "heard": "Chết cha tôi chưa",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chưa con, tui lại quên",
+  "heard": "Chưa con tôi lại quên",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Tui tưởng uống rồi mà chưa",
+  "heard": "Tôi tưởng uống rồi mà chưa",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Nỏ uống viên mô",
+  "heard": "Uống vi mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Chưa được viên mô",
+  "heard": "Chưa được vĩ mô",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Định uống mà quên tuốt",
+  "heard": "Đừng uống mà quên thuốc",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Uống chi mô con",
+  "heard": "4 chi 1 con",
+  "intent": "not_done",
+  "region": "central"
+ },
+ {
+  "text": "Không, trong người tỉnh táo",
+  "heard": "Trong người tỉnh táo",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Làm chi có chuyện nớ",
+  "heard": "Làm chi có chuyện đó",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Nỏ thấy bị chi",
+  "heard": "Nhỏ thấy bé chi",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Tui có bị răng mô",
+  "heard": "Có bị răng mô",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Nỏ còn chi cả",
+  "heard": "Nó còn chi cả",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Mô có, tui vẫn bình thường",
+  "heard": "Mô có tôi vẫn bình thường",
+  "intent": "deny",
+  "region": "central"
+ },
+ {
+  "text": "Đỡ rồi, không răng mô",
+  "heard": "Để rồi không răng mô",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Bữa ni đỡ thiệt",
+  "heard": "Mở ni để thiệt",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Bớt được nhiều con nờ",
+  "heard": "Bớt được nhiều con",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Cũng có đỡ con",
+  "heard": "Cũng có được không",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Có khá hơn đó con",
+  "heard": "Có khá hơn con có hơn đó con",
+  "intent": "better",
+  "region": "central"
+ },
+ {
+  "text": "Đã đỡ mô con",
+  "heard": "Mẹ đỡ 1 con",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Có đỡ mô",
+  "heard": "Có để mô",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Chưa đỡ được chút mô",
+  "heard": "Chưa đỡ được chục mô",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Nỏ đỡ hơn mấy",
+  "heard": "Nó đỡ hơn mấy",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Vẫn rứa chớ có đỡ mô",
+  "heard": "Vẫn rửa chớ có được mô",
+  "intent": "same",
+  "region": "central"
+ },
+ {
+  "text": "Có chớ, bác hổng quên đâu",
+  "heard": "Có chớ bác không quên đâu",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Rồi, hổng bỏ bữa nào",
+  "heard": "Hổng bỏ bữa nào",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Uống rồi, khỏi lo nghen",
+  "heard": "Uống rồi khỏi lo men",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Hồi sáng uống một lần rồi con",
+  "heard": "Hồi sáng uống 1 lần rồi con",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Tui có uống, hổng thiếu viên nào",
+  "heard": "Tôi có uống không thiếu viên nào",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Ừa, uống nãy rồi",
+  "heard": "4 nãy rồi",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Mới nuốt xong viên thuốc nè",
+  "heard": "Mới nuốt xong viên thuốc này",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Con dâu đưa uống rồi",
+  "heard": "Con dâu được uống rồi",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Tui uống trước khi con gọi đó",
+  "heard": "Tôi uống trước khi con gọi đó",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Thuốc hả, uống rồi",
+  "heard": "Uống rồi",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Có, như mọi bữa vậy đó",
+  "heard": "Nhưng mọi bữa vậy đó",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Mới uống với cháo xong nè",
+  "heard": "Uống với cháo xong nè",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Tui tự lấy uống rồi nè",
+  "heard": "Tôi tự lấy uống rồi nè",
+  "intent": "confirm",
+  "region": "south"
+ },
+ {
+  "text": "Chưa, quên mất tiêu rồi",
+  "heard": "Quên mất tiêu rồi",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Trưa trật rồi mà chưa uống",
+  "heard": "Chưa chặt rồi mà chưa uống",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Tui đã uống đâu",
+  "heard": "Tôi đã uống đâu",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Thuốc để trên bàn, chưa rớ tới",
+  "heard": "Thuốc để trên bàn chưa rờ tới",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Dậy trễ nên chưa uống con",
+  "heard": "Dạy trễ nên chưa uống con",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Còn phải ăn đã, chưa uống đâu",
+  "heard": "Con phải ăn đã chưa uống đâu",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Bữa nay tui hổng uống",
+  "heard": "Bữa nay tôi không uống",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Còn nguyên vỉ hà, chưa uống",
+  "heard": "Còn nguyên vĩ hà chưa uống",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Chưa ai lấy thuốc cho tui hết",
+  "heard": "Chưa ai lấy thuốc cho tôi hết",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Hổng uống viên nào",
+  "heard": "Không uống viên nào",
+  "intent": "not_done",
+  "region": "south"
+ },
+ {
+  "text": "Hết từ hồi sáng rồi",
+  "heard": "Từ hồi sáng rồi",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Hổng thấy bị gì",
+  "heard": "Không thấy bị gì",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Tui có bị sao đâu",
+  "heard": "Có bị sao đâu",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Hổng còn gì hết",
+  "heard": "Không còn gì hết",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Hổng bị sao hết",
+  "heard": "Không bị sao hết",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Hổng thấy bị nữa",
+  "heard": "Không thấy bị nữa",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Đâu có, tui vẫn bình thường",
+  "heard": "Đâu có tôi vẫn bình thường",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Hổng hề có",
+  "heard": "Không hề có",
+  "intent": "deny",
+  "region": "south"
+ },
+ {
+  "text": "Hổng còn nặng như hôm qua",
+  "heard": "Không còn nặng như hôm qua",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "text": "Hổng đến nỗi như bữa trước",
+  "heard": "Không đến nỗi như bữa trước",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "text": "Đỡ rồi, hổng sao đâu",
+  "heard": "Đỡ rồi không sao đâu",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "text": "Bữa nay đỡ thiệt",
+  "heard": "Bữa nay đỡ",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "text": "Bớt được nhiều nghen",
+  "heard": "Bớt được nhiều nghe",
+  "intent": "better",
+  "region": "south"
+ },
+ {
+  "text": "Hổng thấy đỡ",
+  "heard": "Không thấy đỡ",
+  "intent": "same",
+  "region": "south"
+ },
+ {
+  "text": "Uống rồi mà hổng đỡ",
+  "heard": "Uống rồi mà không đỡ",
+  "intent": "same",
+  "region": "south"
+ }
+]

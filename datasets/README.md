@@ -22,7 +22,7 @@
 | [voice-plan-200.json](voice-plan-200.json)               |    200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ.                                                                      |
 | [voice-test-300.json](voice-test-300.json)               |    300 | Bộ kiểm tra độc lập thứ nhất, 100 câu mỗi miền. Mới chấm bằng giọng máy.                                                                                                                                                    |
 | [field-300.json](field-300.json)                         |    300 | Bộ thực địa, 30 người, mỗi người 10 câu. Đây là bộ cần thu bằng giọng người thật. Chưa có bản ghi nào.                                                                                                                      |
-| [improve-500.json](improve-500.json)                     |    513 | Bộ cải thiện. Câu dùng để sửa luật nghe hiểu, ưu tiên miền Trung. Không dùng làm điểm đánh giá.                                                                                                                             |
+| [improve-500.json](improve-500.json)                     |    734 | Bộ cải thiện. Câu dùng để sửa luật nghe hiểu, ưu tiên miền Trung. Không dùng làm điểm đánh giá.                                                                                                                             |
 | [voice-300.json](voice-300.json)                         |    300 | Bộ 300 câu cũ. Đã dùng để sửa luật nên nay thuộc nhóm cải thiện.                                                                                                                                                            |
 | [short-answers.json](short-answers.json)                 |    432 | Lời đáp ngắn đã gắn nhãn, dùng để viết và giữ bộ luật. Người viết luật cũng viết câu nên không phải bộ đánh giá độc lập.                                                                                                    |
 
@@ -75,6 +75,7 @@ Với 300 câu và 60 câu khẩn, kết quả 0 ca sót vẫn chỉ cho biết 
 - Lệnh `voice:score` chỉ in điểm tổng của bộ kiểm tra, không in câu sai. Trang quản trị viên có hiện từng câu để xem lại, người sửa luật không nên dùng phần đó.
 - Có hai bộ kiểm tra: [voice-test-300.js](voice-test-300.js) viết trước và [field-300.js](field-300.js) viết sau khi sửa lỗi nhận nhầm người đang bị.
 - Câu kiểm tra nào đã dùng để sửa luật thì chuyển sang [improve-500.js](improve-500.js) và viết câu khác thay vào. Kiểm thử tự động báo lỗi nếu các bộ trùng câu.
+- 221 câu cuối của bộ cải thiện nằm ở [improve-yes-no.js](improve-yes-no.js), viết riêng để tìm chỗ nhầm “có” với “không”, như “đã uống đâu” hay “uống rồi chứ sao chưa”. Bốn câu thực địa TD-016, TD-124, TD-277, TD-278 đã lộ câu sai nên được chuyển sang đây và thay bằng câu mới.
 - Các bộ do cùng một nhóm viết. Muốn điểm khách quan hơn, nhờ người ngoài nhóm ở từng miền viết lại bộ kiểm tra.
 
 ## Phiếu thu thập còn trống

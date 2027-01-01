@@ -31,6 +31,8 @@
     "test:barge": "node tests/barge-in.js",
     "test:barge:live": "node tests/barge-in.js --live",
     "voice:score": "node --env-file=.env datasets/score-voice.js",
+    "ml:data": "node ml/build-dataset.js && node ml/eval-sets.js",
+    "ml:compare": "node ml/evaluate.js",
     "cluster": "node deploy/local.js",
     "cluster:stop": "node deploy/local.js --stop",
     "config": "node deploy/config.js",

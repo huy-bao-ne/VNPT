@@ -37,6 +37,7 @@ const ANSWERS = [
   fix('^có 2(?= (?:con|cháu) ơi)', 'còn hoài'),
   fix('^nó(?= (?:lớn|to) (?:lên|hơn))', 'nói'),
   fix('^khoan cộng', 'khoan con'),
+  fix('nút(?= (?:xong|viên|thuốc))', 'nuốt'),
   fix('quên (?:bánh|bén|béng|buốt|tuốc|đánh) mất', 'quên mất'),
   fix('^(?:trừ|từ)(?= (?:không|chưa|nỏ|đỡ|thấy) )', 'chừ'),
   fix('(?<=^(?:\\p{L}+ ){0,2}không )đâu nữa$', 'đau nữa'),
@@ -57,6 +58,7 @@ const DANGERS = [
   fix('(?<=(?:đau|nhức) đầu như )(?:bố|bò|bổ|bộ|búa)(?! bổ)', 'búa bổ'),
   fix('(?<=(?:mới|vừa|sắp|muốn|suýt) )mất(?= (?:1|một) (?:cái|lúc)|$)', 'ngất'),
   fix('(?:đến|đỡ|đợ|đờ|đơ|đớ) (?:lưỡi|lưởi|lười)', 'đớ lưỡi'),
+  fix('(?<=nói )nhớ (?:lưỡi|lưởi)', 'đớ lưỡi'),
   fix('(?<=nói )(?:đỡ|đợ|đờ|đơ|đớ) (?:nổi|lời)(?= (?:rồi|quá|lắm)|$)', 'đớ lưỡi'),
   fix('(?:tức|đau|nặng) (?:được|ngược|ngựa|mực|nực)(?= (?:dữ|quá|lắm|ghê))', 'tức ngực'),
 ]

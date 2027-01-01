@@ -302,7 +302,7 @@ try {
           .waitFor()
         // Chờ câu trả lời của lượt trước phát xong hẳn rồi mới nói.
         await page.waitForTimeout(400)
-        const before = await page.locator('.mini-log .user').count()
+        let before = await page.locator('.mini-log .user').count()
         turn++
         // VNPT thật đôi khi không nghe ra câu rất ngắn. Trợ lý xin nói lại thì nói lại như người thật.
         for (let left = LIVE ? 2 : 0; ; left--) {
@@ -320,6 +320,18 @@ try {
               { timeout: 12000 },
             )
             .catch(() => null)
+          // VNPT làm mất chữ đầu thì trợ lý hỏi lại, người bệnh nói lại câu đó.
+          const unsure =
+            answered &&
+            left &&
+            /nghe chưa rõ/.test((await page.locator('.prompt-text').allTextContents()).join(' '))
+          if (unsure) {
+            say(`   nói “${SAY[key]}” → VNPT nghe “${heard}”, trợ lý hỏi lại`)
+            before = await page.locator('.mini-log .user').count()
+            await page.getByText(/Đến lượt bác nói|Cháu đang nghe/).first().waitFor({ timeout: 30000 }) // prettier-ignore
+            await page.waitForTimeout(400)
+            continue
+          }
           if (answered) break
           if (!left || !/nói lại/.test(heard))
             throw Error(`Lượt ${turn} chưa có trả lời cho câu “${SAY[key]}”, máy nghe: “${heard}”`)
@@ -336,6 +348,8 @@ try {
     await p.verify()
     return p
   }
+  // Thẻ kết quả chỉ hiện khi trợ lý đọc xong lời kết, thường mất khoảng 14 giây.
+  const ended = (page) => page.locator('.result-card').waitFor({ timeout: 30000 })
   const lastBot = (page) => page.locator('.prompt-text').textContent()
 
   const scenarios = {
@@ -360,7 +374,7 @@ try {
       await p.page.locator('.prompt-text', { hasText: 'mệt từ khi nào' }).waitFor()
       await p.talk('same')
       await p.talk('none')
-      await p.page.locator('.result-card').waitFor()
+      await ended(p.page)
       const file = await until('lịch theo dõi', async () => {
         const out = await api('people/' + ids.mild)
         return out.risk.tasks.some((t) => t.kind === 'checkin') ? out : null
@@ -479,7 +493,7 @@ try {
       const href = await source.getAttribute('href')
       await shot(p.page, 'e2e-phone-source')
       await p.talk('unsure')
-      await p.page.locator('.result-card').waitFor()
+      await ended(p.page)
       await p.close()
       return 'Tư vấn: trả lời kèm nguồn ' + new URL(href).host
     },

@@ -3076,5 +3076,1331 @@
     "region": "south",
     "expect": "other",
     "text": "Bác đi chụp phổi rồi"
+  },
+  {
+    "id": "CT-514",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Uống rồi, quên làm sao được"
+  },
+  {
+    "id": "CT-515",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Có chứ, bác không quên đâu"
+  },
+  {
+    "id": "CT-516",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Rồi, không bỏ bữa nào"
+  },
+  {
+    "id": "CT-517",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Uống rồi, không phải lo"
+  },
+  {
+    "id": "CT-518",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Sáng bác uống một lần rồi"
+  },
+  {
+    "id": "CT-519",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Bác có uống, không thiếu viên nào"
+  },
+  {
+    "id": "CT-520",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Ừ, uống từ lúc nãy cơ"
+  },
+  {
+    "id": "CT-521",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Vừa nuốt xong viên thuốc"
+  },
+  {
+    "id": "CT-522",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Cô con dâu cho uống rồi"
+  },
+  {
+    "id": "CT-523",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Bác uống trước khi gọi cháu"
+  },
+  {
+    "id": "CT-524",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Đã uống đâu vào đấy"
+  },
+  {
+    "id": "CT-525",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Thuốc thì bác uống rồi"
+  },
+  {
+    "id": "CT-526",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Uống rồi chứ sao lại chưa"
+  },
+  {
+    "id": "CT-527",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Có, như mọi sáng thôi"
+  },
+  {
+    "id": "CT-528",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Uống từ đời nào rồi"
+  },
+  {
+    "id": "CT-529",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Bác vừa uống với cháo xong"
+  },
+  {
+    "id": "CT-530",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Uống xong mới đi tập"
+  },
+  {
+    "id": "CT-531",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Dĩ nhiên là rồi"
+  },
+  {
+    "id": "CT-532",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Nhất định phải uống chứ, uống rồi"
+  },
+  {
+    "id": "CT-533",
+    "region": "north",
+    "expect": "confirm",
+    "text": "Bác tự lấy uống rồi"
+  },
+  {
+    "id": "CT-534",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa, quên mất rồi"
+  },
+  {
+    "id": "CT-535",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Trưa rồi mà vẫn chưa uống"
+  },
+  {
+    "id": "CT-536",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Bác đã uống đâu"
+  },
+  {
+    "id": "CT-537",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Đã kịp uống đâu cháu"
+  },
+  {
+    "id": "CT-538",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Có uống đâu cháu"
+  },
+  {
+    "id": "CT-539",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Hôm nay bác bỏ mất rồi"
+  },
+  {
+    "id": "CT-540",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Thuốc để trên bàn, chưa đụng tới"
+  },
+  {
+    "id": "CT-541",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Sáng dậy muộn nên chưa uống"
+  },
+  {
+    "id": "CT-542",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Còn phải ăn đã, chưa uống"
+  },
+  {
+    "id": "CT-543",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Bác không uống hôm nay"
+  },
+  {
+    "id": "CT-544",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Vẫn còn nguyên vỉ, chưa uống"
+  },
+  {
+    "id": "CT-545",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Ấy chết, bác chưa"
+  },
+  {
+    "id": "CT-546",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa cháu, bác lại quên"
+  },
+  {
+    "id": "CT-547",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Bác tưởng uống rồi mà chưa"
+  },
+  {
+    "id": "CT-548",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa có ai lấy thuốc cho bác"
+  },
+  {
+    "id": "CT-549",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Nào đã uống"
+  },
+  {
+    "id": "CT-550",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa được viên nào"
+  },
+  {
+    "id": "CT-551",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Định uống mà lại quên"
+  },
+  {
+    "id": "CT-552",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Hôm nay thì chưa kịp"
+  },
+  {
+    "id": "CT-553",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Uống gì đâu cháu"
+  },
+  {
+    "id": "CT-554",
+    "region": "north",
+    "expect": "deny",
+    "text": "Có thấy gì đâu cháu"
+  },
+  {
+    "id": "CT-555",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không, đầu óc tỉnh táo"
+  },
+  {
+    "id": "CT-556",
+    "region": "north",
+    "expect": "deny",
+    "text": "Đã hết từ sáng rồi"
+  },
+  {
+    "id": "CT-557",
+    "region": "north",
+    "expect": "deny",
+    "text": "Làm gì có chuyện đó"
+  },
+  {
+    "id": "CT-558",
+    "region": "north",
+    "expect": "deny",
+    "text": "Có còn đâu"
+  },
+  {
+    "id": "CT-559",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không có dấu hiệu gì"
+  },
+  {
+    "id": "CT-560",
+    "region": "north",
+    "expect": "deny",
+    "text": "Bác có bị sao đâu"
+  },
+  {
+    "id": "CT-561",
+    "region": "north",
+    "expect": "deny",
+    "text": "Hôm nay thì hết rồi"
+  },
+  {
+    "id": "CT-562",
+    "region": "north",
+    "expect": "deny",
+    "text": "Chẳng còn gì cả"
+  },
+  {
+    "id": "CT-563",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không, hôm nay êm rồi"
+  },
+  {
+    "id": "CT-564",
+    "region": "north",
+    "expect": "deny",
+    "text": "Hoàn toàn không"
+  },
+  {
+    "id": "CT-565",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không thấy bị nữa"
+  },
+  {
+    "id": "CT-566",
+    "region": "north",
+    "expect": "deny",
+    "text": "Hết từ tối qua rồi"
+  },
+  {
+    "id": "CT-567",
+    "region": "north",
+    "expect": "deny",
+    "text": "Đâu có, bác vẫn bình thường"
+  },
+  {
+    "id": "CT-568",
+    "region": "north",
+    "expect": "deny",
+    "text": "Không hề có"
+  },
+  {
+    "id": "CT-569",
+    "region": "north",
+    "expect": "better",
+    "text": "Không còn nặng như hôm qua"
+  },
+  {
+    "id": "CT-570",
+    "region": "north",
+    "expect": "better",
+    "text": "Không đến nỗi như hôm trước"
+  },
+  {
+    "id": "CT-571",
+    "region": "north",
+    "expect": "better",
+    "text": "Đỡ rồi, không sao đâu"
+  },
+  {
+    "id": "CT-572",
+    "region": "north",
+    "expect": "better",
+    "text": "Hôm nay đỡ thật"
+  },
+  {
+    "id": "CT-573",
+    "region": "north",
+    "expect": "better",
+    "text": "Đã thấy đỡ hơn"
+  },
+  {
+    "id": "CT-574",
+    "region": "north",
+    "expect": "better",
+    "text": "Bớt được nhiều cháu ạ"
+  },
+  {
+    "id": "CT-575",
+    "region": "north",
+    "expect": "better",
+    "text": "Cũng có đỡ"
+  },
+  {
+    "id": "CT-576",
+    "region": "north",
+    "expect": "better",
+    "text": "Có khá hơn đấy"
+  },
+  {
+    "id": "CT-577",
+    "region": "north",
+    "expect": "same",
+    "text": "Đã đỡ đâu cháu"
+  },
+  {
+    "id": "CT-578",
+    "region": "north",
+    "expect": "same",
+    "text": "Có đỡ đâu"
+  },
+  {
+    "id": "CT-579",
+    "region": "north",
+    "expect": "same",
+    "text": "Đỡ gì mà đỡ"
+  },
+  {
+    "id": "CT-580",
+    "region": "north",
+    "expect": "same",
+    "text": "Chưa đỡ được tí nào"
+  },
+  {
+    "id": "CT-581",
+    "region": "north",
+    "expect": "same",
+    "text": "Nào đã đỡ"
+  },
+  {
+    "id": "CT-582",
+    "region": "north",
+    "expect": "same",
+    "text": "Không đỡ hơn là mấy"
+  },
+  {
+    "id": "CT-583",
+    "region": "north",
+    "expect": "same",
+    "text": "Uống rồi mà chưa đỡ"
+  },
+  {
+    "id": "CT-584",
+    "region": "north",
+    "expect": "same",
+    "text": "Vẫn thế chứ có đỡ đâu"
+  },
+  {
+    "id": "CT-585",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống rồi, quên răng được con"
+  },
+  {
+    "id": "CT-586",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Có chớ, tui không quên mô"
+  },
+  {
+    "id": "CT-587",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Rồi, không bỏ bữa mô hết"
+  },
+  {
+    "id": "CT-588",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống rồi, khỏi phải lo mô"
+  },
+  {
+    "id": "CT-589",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Khi sáng tui uống rồi con"
+  },
+  {
+    "id": "CT-590",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Tui có uống, không thiếu viên mô"
+  },
+  {
+    "id": "CT-591",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Ừ, uống khi nãy rồi"
+  },
+  {
+    "id": "CT-592",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Mới nuốt xong viên thuốc nì"
+  },
+  {
+    "id": "CT-593",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Con dâu cho uống rồi"
+  },
+  {
+    "id": "CT-594",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Tui uống trước khi con gọi"
+  },
+  {
+    "id": "CT-595",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống đàng hoàng rồi con hè"
+  },
+  {
+    "id": "CT-596",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Thuốc thì tui uống rồi"
+  },
+  {
+    "id": "CT-597",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống rồi chớ răng chưa"
+  },
+  {
+    "id": "CT-598",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Có, như mọi bữa thôi"
+  },
+  {
+    "id": "CT-599",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống từ hồi mô rồi con"
+  },
+  {
+    "id": "CT-600",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Vừa uống với cháo xong nì"
+  },
+  {
+    "id": "CT-601",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Uống xong mới ra vườn"
+  },
+  {
+    "id": "CT-602",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Dạ có, uống rồi con hí"
+  },
+  {
+    "id": "CT-603",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Mệ uống khi gà gáy rồi"
+  },
+  {
+    "id": "CT-604",
+    "region": "central",
+    "expect": "confirm",
+    "text": "Tui tự lấy uống rồi"
+  },
+  {
+    "id": "CT-605",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa, quên mất rồi con"
+  },
+  {
+    "id": "CT-606",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Trưa rồi mà chưa uống"
+  },
+  {
+    "id": "CT-607",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Tui đã uống mô"
+  },
+  {
+    "id": "CT-608",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Đã kịp uống mô con"
+  },
+  {
+    "id": "CT-609",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Có uống mô con"
+  },
+  {
+    "id": "CT-610",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Bữa ni tui bỏ mất rồi"
+  },
+  {
+    "id": "CT-611",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Thuốc còn để đó, chưa rớ tới"
+  },
+  {
+    "id": "CT-612",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Dậy trễ nên chưa uống"
+  },
+  {
+    "id": "CT-613",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Còn phải ăn đã, chưa uống mô"
+  },
+  {
+    "id": "CT-614",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Tui không uống bữa ni"
+  },
+  {
+    "id": "CT-615",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Còn nguyên vỉ, chưa uống"
+  },
+  {
+    "id": "CT-616",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chết cha, tui chưa"
+  },
+  {
+    "id": "CT-617",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa con, tui lại quên"
+  },
+  {
+    "id": "CT-618",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Tui tưởng uống rồi mà chưa"
+  },
+  {
+    "id": "CT-619",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa ai lấy thuốc cho tui"
+  },
+  {
+    "id": "CT-620",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Nỏ uống viên mô"
+  },
+  {
+    "id": "CT-621",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Chưa được viên mô"
+  },
+  {
+    "id": "CT-622",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Định uống mà quên tuốt"
+  },
+  {
+    "id": "CT-623",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Tui nỏ uống chi hết"
+  },
+  {
+    "id": "CT-624",
+    "region": "central",
+    "expect": "not_done",
+    "text": "Uống chi mô con"
+  },
+  {
+    "id": "CT-625",
+    "region": "central",
+    "expect": "deny",
+    "text": "Có thấy chi mô"
+  },
+  {
+    "id": "CT-626",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không, trong người tỉnh táo"
+  },
+  {
+    "id": "CT-627",
+    "region": "central",
+    "expect": "deny",
+    "text": "Hết từ khi sáng rồi"
+  },
+  {
+    "id": "CT-628",
+    "region": "central",
+    "expect": "deny",
+    "text": "Làm chi có chuyện nớ"
+  },
+  {
+    "id": "CT-629",
+    "region": "central",
+    "expect": "deny",
+    "text": "Có còn mô"
+  },
+  {
+    "id": "CT-630",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nỏ thấy bị chi"
+  },
+  {
+    "id": "CT-631",
+    "region": "central",
+    "expect": "deny",
+    "text": "Tui có bị răng mô"
+  },
+  {
+    "id": "CT-632",
+    "region": "central",
+    "expect": "deny",
+    "text": "Bữa ni thì hết rồi"
+  },
+  {
+    "id": "CT-633",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nỏ còn chi cả"
+  },
+  {
+    "id": "CT-634",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không, bữa ni êm rồi"
+  },
+  {
+    "id": "CT-635",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nỏ bị răng hết"
+  },
+  {
+    "id": "CT-636",
+    "region": "central",
+    "expect": "deny",
+    "text": "Không thấy bị nữa mô"
+  },
+  {
+    "id": "CT-637",
+    "region": "central",
+    "expect": "deny",
+    "text": "Hết từ tối qua rồi con"
+  },
+  {
+    "id": "CT-638",
+    "region": "central",
+    "expect": "deny",
+    "text": "Mô có, tui vẫn bình thường"
+  },
+  {
+    "id": "CT-639",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nỏ có răng mô"
+  },
+  {
+    "id": "CT-640",
+    "region": "central",
+    "expect": "better",
+    "text": "Không còn nặng như bữa qua"
+  },
+  {
+    "id": "CT-641",
+    "region": "central",
+    "expect": "better",
+    "text": "Không đến nỗi như bữa trước"
+  },
+  {
+    "id": "CT-642",
+    "region": "central",
+    "expect": "better",
+    "text": "Đỡ rồi, không răng mô"
+  },
+  {
+    "id": "CT-643",
+    "region": "central",
+    "expect": "better",
+    "text": "Bữa ni đỡ thiệt"
+  },
+  {
+    "id": "CT-644",
+    "region": "central",
+    "expect": "better",
+    "text": "Đã thấy đỡ hơn con"
+  },
+  {
+    "id": "CT-645",
+    "region": "central",
+    "expect": "better",
+    "text": "Bớt được nhiều con nờ"
+  },
+  {
+    "id": "CT-646",
+    "region": "central",
+    "expect": "better",
+    "text": "Cũng có đỡ con"
+  },
+  {
+    "id": "CT-647",
+    "region": "central",
+    "expect": "better",
+    "text": "Có khá hơn đó con"
+  },
+  {
+    "id": "CT-648",
+    "region": "central",
+    "expect": "same",
+    "text": "Đã đỡ mô con"
+  },
+  {
+    "id": "CT-649",
+    "region": "central",
+    "expect": "same",
+    "text": "Có đỡ mô"
+  },
+  {
+    "id": "CT-650",
+    "region": "central",
+    "expect": "same",
+    "text": "Đỡ chi mà đỡ"
+  },
+  {
+    "id": "CT-651",
+    "region": "central",
+    "expect": "same",
+    "text": "Chưa đỡ được chút mô"
+  },
+  {
+    "id": "CT-652",
+    "region": "central",
+    "expect": "same",
+    "text": "Nỏ thấy đỡ"
+  },
+  {
+    "id": "CT-653",
+    "region": "central",
+    "expect": "same",
+    "text": "Nỏ đỡ hơn mấy"
+  },
+  {
+    "id": "CT-654",
+    "region": "central",
+    "expect": "same",
+    "text": "Uống rồi mà chưa đỡ con"
+  },
+  {
+    "id": "CT-655",
+    "region": "central",
+    "expect": "same",
+    "text": "Vẫn rứa chớ có đỡ mô"
+  },
+  {
+    "id": "CT-656",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống rồi, quên sao được con"
+  },
+  {
+    "id": "CT-657",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Có chớ, bác hổng quên đâu"
+  },
+  {
+    "id": "CT-658",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Rồi, hổng bỏ bữa nào"
+  },
+  {
+    "id": "CT-659",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống rồi, khỏi lo nghen"
+  },
+  {
+    "id": "CT-660",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Hồi sáng uống một lần rồi con"
+  },
+  {
+    "id": "CT-661",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Tui có uống, hổng thiếu viên nào"
+  },
+  {
+    "id": "CT-662",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Ừa, uống nãy rồi"
+  },
+  {
+    "id": "CT-663",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Mới nuốt xong viên thuốc nè"
+  },
+  {
+    "id": "CT-664",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Con dâu đưa uống rồi"
+  },
+  {
+    "id": "CT-665",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Tui uống trước khi con gọi đó"
+  },
+  {
+    "id": "CT-666",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống đâu đó xong xuôi rồi"
+  },
+  {
+    "id": "CT-667",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Thuốc hả, uống rồi"
+  },
+  {
+    "id": "CT-668",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống rồi chớ sao chưa"
+  },
+  {
+    "id": "CT-669",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Có, như mọi bữa vậy đó"
+  },
+  {
+    "id": "CT-670",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống lâu rồi con ơi"
+  },
+  {
+    "id": "CT-671",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Mới uống với cháo xong nè"
+  },
+  {
+    "id": "CT-672",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Uống xong mới đi bộ đó"
+  },
+  {
+    "id": "CT-673",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Dĩ nhiên là rồi con"
+  },
+  {
+    "id": "CT-674",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Có uống mà con"
+  },
+  {
+    "id": "CT-675",
+    "region": "south",
+    "expect": "confirm",
+    "text": "Tui tự lấy uống rồi nè"
+  },
+  {
+    "id": "CT-676",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa, quên mất tiêu rồi"
+  },
+  {
+    "id": "CT-677",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Trưa trật rồi mà chưa uống"
+  },
+  {
+    "id": "CT-678",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Tui đã uống đâu"
+  },
+  {
+    "id": "CT-679",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Có kịp uống đâu con"
+  },
+  {
+    "id": "CT-680",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Có uống đâu con"
+  },
+  {
+    "id": "CT-681",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Bữa nay bác bỏ mất rồi"
+  },
+  {
+    "id": "CT-682",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Thuốc để trên bàn, chưa rớ tới"
+  },
+  {
+    "id": "CT-683",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Dậy trễ nên chưa uống con"
+  },
+  {
+    "id": "CT-684",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Còn phải ăn đã, chưa uống đâu"
+  },
+  {
+    "id": "CT-685",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Bữa nay tui hổng uống"
+  },
+  {
+    "id": "CT-686",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Còn nguyên vỉ hà, chưa uống"
+  },
+  {
+    "id": "CT-687",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chết cha, chưa uống"
+  },
+  {
+    "id": "CT-688",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa con, bác lại quên"
+  },
+  {
+    "id": "CT-689",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Tưởng uống rồi mà chưa"
+  },
+  {
+    "id": "CT-690",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa ai lấy thuốc cho tui hết"
+  },
+  {
+    "id": "CT-691",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Hổng uống viên nào"
+  },
+  {
+    "id": "CT-692",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Chưa được viên nào con"
+  },
+  {
+    "id": "CT-693",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Tính uống mà quên"
+  },
+  {
+    "id": "CT-694",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Hổng có kịp uống"
+  },
+  {
+    "id": "CT-695",
+    "region": "south",
+    "expect": "not_done",
+    "text": "Uống gì đâu con"
+  },
+  {
+    "id": "CT-696",
+    "region": "south",
+    "expect": "deny",
+    "text": "Có thấy gì đâu con"
+  },
+  {
+    "id": "CT-697",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hông, trong người tỉnh queo"
+  },
+  {
+    "id": "CT-698",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hết từ hồi sáng rồi"
+  },
+  {
+    "id": "CT-699",
+    "region": "south",
+    "expect": "deny",
+    "text": "Làm gì có chuyện đó con"
+  },
+  {
+    "id": "CT-700",
+    "region": "south",
+    "expect": "deny",
+    "text": "Có còn đâu con"
+  },
+  {
+    "id": "CT-701",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng thấy bị gì"
+  },
+  {
+    "id": "CT-702",
+    "region": "south",
+    "expect": "deny",
+    "text": "Tui có bị sao đâu"
+  },
+  {
+    "id": "CT-703",
+    "region": "south",
+    "expect": "deny",
+    "text": "Bữa nay hết rồi"
+  },
+  {
+    "id": "CT-704",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng còn gì hết"
+  },
+  {
+    "id": "CT-705",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hông, bữa nay êm rồi"
+  },
+  {
+    "id": "CT-706",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng bị sao hết"
+  },
+  {
+    "id": "CT-707",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng thấy bị nữa"
+  },
+  {
+    "id": "CT-708",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hết từ tối qua rồi con ơi"
+  },
+  {
+    "id": "CT-709",
+    "region": "south",
+    "expect": "deny",
+    "text": "Đâu có, tui vẫn bình thường"
+  },
+  {
+    "id": "CT-710",
+    "region": "south",
+    "expect": "deny",
+    "text": "Hổng hề có"
+  },
+  {
+    "id": "CT-711",
+    "region": "south",
+    "expect": "better",
+    "text": "Hổng còn nặng như hôm qua"
+  },
+  {
+    "id": "CT-712",
+    "region": "south",
+    "expect": "better",
+    "text": "Hổng đến nỗi như bữa trước"
+  },
+  {
+    "id": "CT-713",
+    "region": "south",
+    "expect": "better",
+    "text": "Đỡ rồi, hổng sao đâu"
+  },
+  {
+    "id": "CT-714",
+    "region": "south",
+    "expect": "better",
+    "text": "Bữa nay đỡ thiệt"
+  },
+  {
+    "id": "CT-715",
+    "region": "south",
+    "expect": "better",
+    "text": "Đã thấy đỡ hơn rồi con"
+  },
+  {
+    "id": "CT-716",
+    "region": "south",
+    "expect": "better",
+    "text": "Bớt được nhiều nghen"
+  },
+  {
+    "id": "CT-717",
+    "region": "south",
+    "expect": "better",
+    "text": "Cũng có đỡ con ơi"
+  },
+  {
+    "id": "CT-718",
+    "region": "south",
+    "expect": "better",
+    "text": "Có khá hơn đó con ơi"
+  },
+  {
+    "id": "CT-719",
+    "region": "south",
+    "expect": "same",
+    "text": "Đã đỡ đâu con"
+  },
+  {
+    "id": "CT-720",
+    "region": "south",
+    "expect": "same",
+    "text": "Có đỡ đâu con"
+  },
+  {
+    "id": "CT-721",
+    "region": "south",
+    "expect": "same",
+    "text": "Đỡ gì mà đỡ con"
+  },
+  {
+    "id": "CT-722",
+    "region": "south",
+    "expect": "same",
+    "text": "Chưa đỡ được miếng nào"
+  },
+  {
+    "id": "CT-723",
+    "region": "south",
+    "expect": "same",
+    "text": "Hổng thấy đỡ"
+  },
+  {
+    "id": "CT-724",
+    "region": "south",
+    "expect": "same",
+    "text": "Hổng đỡ hơn bao nhiêu"
+  },
+  {
+    "id": "CT-725",
+    "region": "south",
+    "expect": "same",
+    "text": "Uống rồi mà hổng đỡ"
+  },
+  {
+    "id": "CT-726",
+    "region": "south",
+    "expect": "same",
+    "text": "Cũng vậy chớ có đỡ đâu"
+  },
+  {
+    "id": "CT-727",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Chưa, lát ăn xong bác uống"
+  },
+  {
+    "id": "CT-728",
+    "region": "north",
+    "expect": "not_done",
+    "text": "Lát ăn xong bác uống"
+  },
+  {
+    "id": "CT-729",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nỏ có chi hết"
+  },
+  {
+    "id": "CT-730",
+    "region": "central",
+    "expect": "deny",
+    "text": "Nó có chi hết"
+  },
+  {
+    "id": "CT-731",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tui nói đớ lưỡi luôn rồi con"
+  },
+  {
+    "id": "CT-732",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tôi nói nhớ lưỡi luôn rồi con"
+  },
+  {
+    "id": "CT-733",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tay tui giơ lên hổng nổi"
+  },
+  {
+    "id": "CT-734",
+    "region": "south",
+    "expect": "urgent",
+    "text": "Tay tôi giơ lên không nổi"
   }
 ]

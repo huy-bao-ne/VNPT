@@ -4,7 +4,8 @@
 import { inspect, normalize } from '../dialogue.js'
 import { symptomsIn } from './risk.js'
 import { rehearAnswer } from './hearing.js'
-import { emphatic, meaning, namesSymptom } from './meaning.js'
+import { emphatic, meaning, namesSymptom, tidy } from './meaning.js'
+import { withoutSoothing } from './polarity.js'
 
 export const ANSWERS = {
   confirm: 'Xác nhận',
@@ -226,15 +227,28 @@ export function readAnswer(text) {
   const again = rehearAnswer(text)
   return again && heardAs(again)
 }
+const NO_MEDICINE =
+  /(?<!\p{L})(?:không|chưa|chẳng)(?: (?:có|còn))+(?: \p{L}+)? thuốc(?! (?:gì|nào) hết)/u
 function heardAs(text) {
   if (!/[\p{L}\d]/u.test(text || '')) return null
   const strong = inspect(text).risk === 'other' && emphatic(text)
+  // “Mới uống xong thì chóng mặt”: triệu chứng quan trọng hơn lời đáp, để bộ luật chung đọc nguyên văn.
+  if (['confirm', 'not_done'].includes(strong) && symptomsIn(text).some((id) => id !== 'worse'))
+    return null
   if (strong) return make(strong)
+  const line = tidy(text)
+  // “Không có thuốc uống” là thiếu thuốc, không phải “không” hay “có uống”.
+  if (NO_MEDICINE.test(line)) return null
+  const core = withoutSoothing(line)
+  if (core !== line && inspect(text).risk === 'other' && text.length <= 80) {
+    const kept = heardAs(core)
+    if (kept) return kept
+  }
   const known = byRule(text)
   if (known) return known
   if (inspect(text).risk !== 'other' || text.length > 80) return null
-  const line = text.normalize('NFC').toLowerCase()
-  const guess = normalize(line) === line ? null : meaning(line)
+  const spoken = text.normalize('NFC').toLowerCase()
+  const guess = normalize(spoken) === spoken ? null : meaning(spoken)
   if (!guess) return null
   // “Mệt chút thôi, không sao” là một lời kể, không phải câu phủ định.
   const told = symptomsIn(text).some((id) => id !== 'worse')

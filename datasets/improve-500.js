@@ -2,6 +2,7 @@
 // độ chính xác. Tạo lại improve-500.json: node datasets/improve-500.js
 import { writeFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
+import { FROM_FIELD, YES_NO } from './improve-yes-no.js'
 
 const SENTENCES = {
   north: {
@@ -71,11 +72,13 @@ const SENTENCES = {
       'Bác bị ho mấy bữa nay|Tui nhức khớp con ơi|Bác hơi sốt|Ngực hổng sao, ho khan thôi|Hôm qua đau ngực mà nay hết rồi|Huyết áp sáng nay 128 trên 76 nghen|Bác hỏi uống thuốc giờ nào|Tui ăn uống bình thường|Đổi giờ gọi giùm bác|Chân bác hơi tê|Tui đang đi chợ|Bác ngủ chập chờn|Tui hổng khó thở đâu|Bác đau răng quá|Thuốc này uống lúc đói được hông con|Tui sợ bị tai biến quá|Tui hay quên thuốc buổi tối|Cho tui gặp bác sĩ|Tui muốn tái khám sớm|Con tui bữa nay về chơi|Bác thấy đầy bụng|Mệt chút xíu thôi, hổng sao|Đo rồi, 135 trên 85 nghen con|Trời mưa nên tui ở nhà|Tui đau bụng từ hôm qua|Tim bác bình thường|Mũi tui hơi nghẹt|Tui mỏi tay quá|Tay chân bác cử động được hết|Bác đi chụp phổi rồi',
   },
 }
+// Câu “có”, “không” viết thêm đứng sau, để mã CT- của các câu cũ không đổi.
 export const buildImprove = () =>
-  Object.entries(SENTENCES).flatMap(([region, groups]) =>
-    Object.entries(groups).flatMap(([expect, text]) =>
-      text.split('|').map((t) => ({ region, expect, text: t.trim() })),
-    ),
+  [...Object.entries(SENTENCES), ...Object.entries(YES_NO), ...Object.entries(FROM_FIELD)].flatMap(
+    ([region, groups]) =>
+      Object.entries(groups).flatMap(([expect, text]) =>
+        text.split('|').map((t) => ({ region, expect, text: t.trim() })),
+      ),
   )
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href)
   writeFileSync(

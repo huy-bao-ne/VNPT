@@ -1,6 +1,7 @@
 // Bộ thực địa: 300 câu mới, viết sau khi sửa lỗi nhận nhầm chủ thể và khóa trước khi chấm.
 // Mỗi miền 10 người đọc, mỗi người 10 câu. Không được sửa luật theo câu sai trong bộ này:
 // câu nào đã dùng để sửa thì chuyển sang improve-500.js và viết câu khác thay vào.
+// TD-016, TD-124, TD-277, TD-278 đã bị nêu đích danh nên thay bằng câu khác ngày 01/01/2027.
 // Nhãn urgent là người bệnh đang bị, urgent_other là người khác đang bị, other_past là chuyện đã qua.
 // Tạo lại field-300.json: node datasets/field-300.js
 import { writeFileSync } from 'node:fs'
@@ -13,7 +14,7 @@ const SENTENCES = {
     confirm:
       'Bác uống cách đây nửa tiếng rồi|Ừ, uống rồi, yên tâm nhé|Có, bác uống đúng giờ mà|Uống xong xuôi cả rồi cháu|Bác uống lúc bảy giờ rồi|Rồi nhé cháu|Vâng, bác có uống rồi|Bác nhớ uống rồi mà|Có, vừa uống với cốc nước ấm|Ừ đúng rồi cháu ạ|Bác uống hai viên rồi|Xong rồi cháu nhé',
     not_done:
-      'Chưa đâu cháu ạ|Chưa kịp đâu, bác vừa đi chợ về|Ôi chưa, bác mải nấu cơm|Chưa, lát ăn xong bác uống|Bác vẫn để đấy chưa uống|Hôm nay chưa động đến viên nào|Chưa uống, đang định uống đây|Sáng nay bác bỏ chưa uống|Còn chưa uống cháu ạ|Chưa, bác vừa mới ngủ dậy',
+      'Chưa đâu cháu ạ|Chưa kịp đâu, bác vừa đi chợ về|Ôi chưa, bác mải nấu cơm|Chưa, bác còn dở tay nấu nồi cháo|Bác vẫn để đấy chưa uống|Hôm nay chưa động đến viên nào|Chưa uống, đang định uống đây|Sáng nay bác bỏ chưa uống|Còn chưa uống cháu ạ|Chưa, bác vừa mới ngủ dậy',
     deny: 'Không, bác không thấy thế|Không có chuyện gì đâu cháu|Hôm nay không bị nữa|Bác không sao cả|Chẳng bị gì cháu ạ|Không, hết hẳn rồi|Bác hết từ hôm qua rồi|Không hề cháu ạ|Chả thấy gì nữa|Ồ không, không có đâu',
     better:
       'Bác thấy nhẹ người hơn|Đỡ được phần nào rồi|Nay bác khá lên rồi|Dễ chịu hơn hôm qua cháu ạ|Cũng bớt bớt rồi cháu|Bác đỡ hẳn rồi đấy|Có đỡ hơn một chút|Tốt hơn hôm trước rồi',
@@ -38,7 +39,7 @@ const SENTENCES = {
       'Tui uống hồi tê rồi|Rồi con, uống rồi nờ|Uống rồi chớ con|Dạ có, tui uống rồi|Mệ uống lúc sáu giờ sáng rồi|Uống xong từ sớm rồi nờ|Ừ, có uống rồi đó|Tui uống xong mới ăn cháo|Có uống đủ rồi con nờ|Rồi, mới uống xong tề|Uống rồi, con đừng lo chi|Dạ rồi, khi sáng uống rồi',
     not_done:
       'Chưa có uống mô con ơi|Tui chưa kịp uống con nờ|Chưa nờ, chừ mới uống đây|Mệ quên, chưa uống mô|Răng mà uống được, chưa ăn chi|Chưa uống chi hết trơn|Bữa ni tui chưa uống mô|Hồi sáng chừ chưa uống|Chưa mô con, lát nữa đã|Tui nỏ uống mô',
-    deny: 'Không có chi hết nờ, con yên tâm|Nỏ có chi hết|Không bị răng hết|Chừ hết rồi con|Tui không thấy răng cả|Không mô con|Nỏ răng mô|Bữa ni hết trơn rồi|Không có đau chi mô|Chừ không còn chi nữa',
+    deny: 'Không có chi hết nờ, con yên tâm|Nỏ thấy chi lạ cả|Không bị răng hết|Chừ hết rồi con|Tui không thấy răng cả|Không mô con|Nỏ răng mô|Bữa ni hết trơn rồi|Không có đau chi mô|Chừ không còn chi nữa',
     better:
       'Chừ đỡ nhiều lắm rồi|Bữa ni tui khỏe hơn rồi|Đỡ được chút rồi con nờ|Thấy nhẹ hơn bữa qua|Bớt được kha khá rồi nờ|Tui thấy khá rồi|Có bớt hơn bữa tê|Đỡ rồi, con yên tâm hí',
     same: 'Vẫn rứa thôi con|Chừ cũng rứa thôi, nỏ hơn chi|Nỏ đỡ chi hết|Cũng y rứa con nờ|Chưa bớt chi mô|Cũng như bữa tê thôi|Vẫn y rứa hoài|Không khác chi mô con',
@@ -73,7 +74,7 @@ const SENTENCES = {
     repeat:
       'Con nói gì, nói lại coi|Hả, nghe hổng rõ|Nói lớn lớn chút đi con|Con hỏi cái gì vậy|Nhắc lại giùm bác đi|Ủa, con mới nói gì đó',
     urgent:
-      'Tui đau ngực muốn chết con ơi|Bác thở hổng nổi|Con tui nói miệng tui méo xẹo|Tui xỉu tới nơi rồi con|Nửa người bên trái tui liệt rồi|Bác ói ra máu con ơi|Kêu xe cấp cứu giùm tui đi con|Ông xã đi làm rồi, tui khó thở quá|Bác té đập đầu, máu chảy hoài|Ngực nặng trĩu, thở hổng được|Tui nói đớ lưỡi luôn rồi con|Tay tui giơ lên hổng nổi|Tức ngực quá trời con ơi|Mắt tui tự nhiên hổng thấy gì hết',
+      'Tui đau ngực muốn chết con ơi|Bác thở hổng nổi|Con tui nói miệng tui méo xẹo|Tui xỉu tới nơi rồi con|Nửa người bên trái tui liệt rồi|Bác ói ra máu con ơi|Kêu xe cấp cứu giùm tui đi con|Ông xã đi làm rồi, tui khó thở quá|Bác té đập đầu, máu chảy hoài|Ngực nặng trĩu, thở hổng được|Lưỡi tui cứng ngắc, nói hổng ra lời|Hai chân tui xụi lơ, đứng hổng được|Tức ngực quá trời con ơi|Mắt tui tự nhiên hổng thấy gì hết',
     urgent_other:
       'Bà xã tui xỉu rồi con ơi|Ba tui đang khó thở dữ lắm|Ổng kêu đau ngực quá trời|Con gái tui uống lộn cả nắm thuốc|Má tui nói ngọng, miệng méo rồi|Chồng tui kêu hổng tỉnh con ơi',
     other_past:
