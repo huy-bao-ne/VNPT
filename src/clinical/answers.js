@@ -341,7 +341,11 @@ export function turnState(text) {
 export function questionKind(call) {
   const last = call.turns.at(-1)
   if (['callback', 'clarify', 'count'].includes(call.phase)) return call.phase
-  if (call.phase === 'follow') return last.memory?.field || 'free'
+  if (call.phase === 'follow') {
+    // Hỏi triệu chứng tự do chưa có tên triệu chứng trong kế hoạch.
+    const field = last.memory?.field
+    return field === 'symptom' ? 'free' : field || 'free'
+  }
   if (call.phase !== 'ask') return ''
   if (last.plan?.now) return last.plan.now.kind
   return last.protocol ? 'protocol' : 'open'
