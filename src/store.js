@@ -1,3 +1,4 @@
+import { recordWork } from './case-work.js'
 import { contextDetail } from './conversation.js'
 import { parseDay, valuesOf, wellnessView } from './clinical/wellness.js'
 import { randomInt } from 'node:crypto'
@@ -816,7 +817,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   const demoAdmin = { sub: 'Quản trị viên', role: 'admin' }
   function take(id, now, actor = demoDoctor) {
     expect(getCase(id)?.status === 'new', 'Ca này đã được nhận hoặc không tồn tại.', 409)
-    run("UPDATE cases SET status='taken',taken=? WHERE id=?", now, id)
+    const claimed = db.prepare("UPDATE cases SET status='taken',taken=? WHERE id=? AND status='new'").run(now,id)
+    expect(claimed.changes === 1, 'Ca đã được tiếp nhận.', 409)
     event(id, now, 'take', actor.sub + ' tiếp nhận')
     audit(now, actor.sub, actor.role, 'cases:write', 'take_case', `CA-${id}`, 'Tiếp nhận xử lý ca')
   }
@@ -2580,7 +2582,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         )
         return { id }
       }),
-    addCaseNote: (id, note, actor) =>
+    addCaseNote: (id, note, actor, work) =>
       tx(() => {
         expect(getCase(id)?.status === 'taken', 'Chỉ ghi hỗ trợ cho ca đang xử lý.', 409)
         expect(
@@ -2588,7 +2590,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           'Nhập ghi chú từ 1 đến 500 ký tự.',
         )
         const now = clock()
-        event(id, now, 'support', actor.sub + ' · ' + note.trim())
+        recordWork({all,expect,event,id,now,work})
+        const label = work ? {assign:'Phân công',refer:'Chuyển bác sĩ',review_due:'Hẹn theo dõi',result:'Kết quả'}[work.kind] + ' · ' : ''
+        event(id, now, 'support', actor.sub + ' · ' + label + note.trim())
         audit(
           now,
           actor.sub,

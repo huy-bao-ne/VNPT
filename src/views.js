@@ -1,3 +1,5 @@
+import { analytics } from './analytics.js'
+import { doctors, journal } from './case-work.js'
 import { hospital } from './hospital.js'
 import { readMemory } from './clinical/memory.js'
 import { wellnessView } from './clinical/wellness.js'
@@ -78,7 +80,9 @@ export function createViews(db, clock = Date.now) {
   const getPerson = (id) => one('SELECT * FROM people WHERE id=?', id)
 
   const caseFields = `cases.*,
-    (SELECT actor FROM audit_log WHERE target='CA-' || cases.id AND action='take_case' ORDER BY id DESC LIMIT 1) AS owner,
+    (SELECT note FROM events WHERE caseId=cases.id AND action='review_due' ORDER BY id DESC LIMIT 1) AS "reviewAt",
+    COALESCE((SELECT note FROM events WHERE caseId=cases.id AND action IN ('assign','refer') ORDER BY id DESC LIMIT 1),
+    (SELECT actor FROM audit_log WHERE target='CA-' || cases.id AND action='take_case' ORDER BY id DESC LIMIT 1)) AS owner,
     (SELECT action FROM events WHERE caseId=cases.id AND action IN ('manual','confirm') ORDER BY id DESC LIMIT 1) AS resolution`
 
   function attachSummary(item) {
@@ -224,6 +228,7 @@ export function createViews(db, clock = Date.now) {
       : null
     return {
       person: enrichedPerson,
+      journal: journal(all,id),
       visitWeeks,
       separatedStores: { d1, d2 },
       wellness: wellnessView(db, id, proto?.cusumH),
@@ -659,7 +664,10 @@ export function createViews(db, clock = Date.now) {
       const latest =
         person &&
         one('SELECT id,phase FROM calls WHERE person=? ORDER BY id DESC LIMIT 1', person.id)
+      const sample = params.agenda === true && person && PROFILES_60.find(p=>p.id===person.id && p.name===person.name)
       return {
+        agenda: sample ? { person: sample.id, med:sample.med, schedule: describeMedication(sample).dosageText,
+          days:sample.days, calls:all('SELECT created,phase FROM calls WHERE person=? ORDER BY id DESC LIMIT 10',person.id) } : undefined,
         people,
         calls,
         missedId: latest?.phase === 'missed' ? latest.id : null,
@@ -670,6 +678,7 @@ export function createViews(db, clock = Date.now) {
     }
     // Trang lịch sử không hiển thị nguy cơ nên bỏ qua bước tính.
     const risk = page === 'history' ? null : riskBoard()
+    if (page === 'analytics') return {groups:analytics(all,risk,params.from,params.until,clock())}
     const table = page === 'history' ? 'calls' : page === 'people' ? 'people' : 'cases'
     const args = [],
       where = []
@@ -893,6 +902,7 @@ export function createViews(db, clock = Date.now) {
         queueTotal: risk.queue.length,
         work: riskWork(),
       },
+      staff: page === 'home' || page === 'cases' ? doctors(all) : undefined,
       dashboard: page === 'home' && ['day', 'week', 'month'].includes(params.dashboard)
         ? dashboard(risk, params.dashboard) : undefined,
       briefing: page === 'home' ? briefing(6, risk) : undefined,

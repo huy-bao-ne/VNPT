@@ -1,3 +1,4 @@
+import { demo } from './src/demo-worker.js'
 import { writeSummary } from './src/clinical/report.js'
 import { outsideText, spokenText } from './src/clinical/memory.js'
 import { generateAnswer } from './src/knowledge.js'
@@ -516,6 +517,7 @@ async function receive(req, limit) {
 // Ba cổng có địa chỉ riêng, trang gốc để chọn cổng.
 const PAGES = {
   '/': '/home.html',
+  '/demo': '/demo.html',
   '/doctor': '/index.html',
   '/admin': '/index.html',
   '/patient': '/patient.html',
@@ -526,6 +528,8 @@ for (const name of [
   'index.html',
   'app.js',
   'hospital.js',
+  'patient360.js', 'case-work.js', 'analytics.js', 'suite.css',
+  'patient-comfort.js', 'patient-comfort.css', 'demo.html', 'demo.js',
   'hospital.css',
   'patient.html',
   'patient.js',
@@ -761,13 +765,16 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/alerts') return send(200, await read('alerts', []), url)
       if (url === '/api/revision') return send(200, { revision }, '/api/revision')
       if (url === '/api/state') {
+        if (['analytics','demo'].includes(params.page) && actor.role !== 'doctor')
+          return send(403, {error:'Chỉ dành cho bác sĩ.'}, url)
+        if (params.page === 'demo') return send(200, await demo(Number(params.scenario)), url)
         const voiceInfo = voice.info()
         // Vai trò quyết định gói dữ liệu, không để trình duyệt tự chọn gói của vai khác.
         const scoped =
           actor.role === 'admin'
             ? { page: 'ops' }
             : actor.role === 'patient'
-              ? { page: 'phone', person: params.person }
+              ? { page: 'phone', person: params.person, agenda: localDemo }
               : params.page === 'ops'
                 ? { ...params, page: 'home' }
                 : params
@@ -1620,7 +1627,7 @@ const server = http.createServer(async (req, res) => {
           case 'cases/note': {
             return send(
               200,
-              await mutate('addCaseNote', [id, data.note, { sub: actor.sub, role: actor.role }]),
+              await mutate('addCaseNote', [id, data.note, { sub: actor.sub, role: actor.role }, data.work]),
               '/api/cases/note',
             )
           }

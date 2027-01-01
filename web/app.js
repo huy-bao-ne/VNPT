@@ -1,3 +1,6 @@
+import { profileTabs, restoreTabs } from './patient360.js'
+import { workflow, bindWork } from './case-work.js'
+import { analyticsPage } from './analytics.js'
 import { createDashboard } from './hospital.js'
 import { diary, dailySummary } from './wellness.js'
 import { mountPrescription, copyPrescription } from './prescription.js'
@@ -103,6 +106,7 @@ const ROLES = {
     group: 'Chăm sóc người bệnh',
     nav: [
       ['home', 'LayoutDashboard', 'Tổng quan'],
+      ['analytics', 'Activity', 'Phân tích'],
       ['people', 'Users', 'Người bệnh'],
       ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
       ['rx', 'Pill', 'Đối chiếu đơn thuốc'],
@@ -1058,9 +1062,11 @@ function renderQueue() {
 function render() {
   chrome()
   watchAgents(page === 'agents')
+  if(page==='analytics' && session.role==='doctor') return analyticsPage(api,esc)
   if (page === 'patient-profile') {
     keepChart(() => {
       $('main').innerHTML = renderPatientProfilePage(subViewData)
+      restoreTabs()
     })
     return
   }
@@ -1208,7 +1214,8 @@ function rows() {
     return `<button class="case-row ${selected === c.id ? 'chosen' : ''}" aria-pressed="${selected === c.id}" data-do="select" data-id="${c.id}">
       ${avatar(p)}
       <span class="case-line"><b>${esc(p.name)}</b>${badge(c)}</span>
-      <span class="problem">${esc(c.issue)}</span>
+      <span class="problem">${esc(c.issue)}${c.status==='taken' && c.owner?' · '+esc(c.owner):''}</span>
+      ${c.reviewAt&&c.status==='taken'?`<span class="case-line ${Date.parse(c.reviewAt)<Date.now()?'danger':''}">Hẹn theo dõi · ${when(Date.parse(c.reviewAt))}</span>`:''}
       <span class="case-line meta"><span class="st-${c.status}">${states[c.status]}</span><span>${when(c.closed || c.created)}</span></span>
       </button>`
   }
@@ -1360,6 +1367,7 @@ function detail() {
     <div class="detail-body">
       <div class="case-topic">${badge(c)}<h2>${esc(c.issue)}</h2></div>
       <div class="case-time">${icon('Clock3', 16)} <span>${status}</span><span>${stamp}</span></div>
+      ${workflow(c,data.staff||[],esc)}
       <div id="live-contact">${contactPanel(c, contacts.get(c.id))}</div>
 
       <section class="detail-section patient-section">
@@ -1821,7 +1829,6 @@ function renderPatientProfilePage(payload) {
         <div class="dossier-head"><b>${icon('MessageSquareText', 16)} Lịch sử trò chuyện AI gần đây (${callHistory.length} lượt)</b><small>Bấm vào từng lượt để xem nguyên văn</small></div>
         <div class="dossier-calls">
           ${callHistory
-            .slice(0, 6)
             .map(
               (cl) => `<button class="list" data-do="call" data-id="${cl.id}">
                 <span>
@@ -1836,6 +1843,7 @@ function renderPatientProfilePage(payload) {
       </section>`
     : ''
 
+  const tabs = profileTabs(payload,esc)
   return `<div class="ehr-page">
     <div class="ehr-page-head">
       <div class="ehr-back-wrap">
@@ -1852,6 +1860,9 @@ function renderPatientProfilePage(payload) {
       </div>
     </div>
 
+    ${tabs.nav}
+    ${tabs.start(0)}
+    ${tabs.info}
     ${reportCard(payload.report, p, viewHelpers)}
 
     <section class="card dossier-hero">
@@ -1885,12 +1896,20 @@ function renderPatientProfilePage(payload) {
     }
     ${riskCard(payload.risk)}
     ${memorySection(payload.memory, id)}
+    ${vitalsBlock}
+    </div>
+    ${tabs.start(1)}
     ${admissionsSection}
-    ${encountersTable}
-    <div class="dossier-two-col">
-      <div>${medDetailSection}</div>
+    ${encountersTable || empty('Chưa có lịch sử khám')}
+    </div>
+    ${tabs.start(2)}
+    ${medDetailSection}
+    <section class="suite"><h2>Tuân thủ theo lời kể</h2>${['week','month'].map((k,i)=>{const a=payload.report?.current?.adherence?.[k];return a?`<p>${i?30:7} ngày · Đã dùng ${a.took} · Quên ${a.missed} · Không đề cập ${a.silent}</p>`:''}).join('')}</section>
+    </div>
+    ${tabs.start(3)}
+    ${tabs.charts}
+    <div>
       <div style="display:grid;gap:14px;align-content:start">
-        ${vitalsBlock}
         ${dailySummary(wellness, id, viewHelpers)}
         <div class="device-box">
           <small><b>Chế độ mở rộng (G2):</b> Mô phỏng nhận số đo từ máy đo huyết áp hoặc đồng hồ thông minh tại nhà</small>
@@ -1901,8 +1920,9 @@ function renderPatientProfilePage(payload) {
         </div>
       </div>
     </div>
-    <div class="dossier-two-col">
-      <div>${recentCallsHtml}</div>
+    </div>
+    ${tabs.start(4)}<div class="dossier-two-col">
+      <div>${recentCallsHtml || empty("Chưa có cuộc gọi")}</div>
       <div>
         <section class="dossier-section">
           <div class="dossier-head"><b>${icon('Inbox', 16)} Lịch sử ca mở trên CareLoop (${total})</b><small>Bấm để mở nhật ký chi tiết ca</small></div>
@@ -1910,7 +1930,8 @@ function renderPatientProfilePage(payload) {
           ${offset ? btn('more', 'Trang trước', 'ChevronLeft', 'link', id + '-' + (offset - 20)) : ''}${offset + 20 < total ? btn('more', 'Xem thêm', 'ChevronRight', 'link', id + '-' + (offset + 20)) : ''}
         </section>
       </div>
-    </div>
+    </div></div>
+    ${tabs.start(5)}${tabs.journal}</div>
   </div>`
 }
 // Chỉ hỏi những mục mà cuộc gọi, phân loại nguy cơ và ước tính thuốc cần dùng.
@@ -2282,6 +2303,7 @@ function drawAgents() {
     }, REPLAY_BEAT)
 }
 async function refresh(partial = false) {
+  if (partial && ($('[data-work][open]') || document.activeElement?.matches('[data-find]'))) return
   if (partial && editingSchedule()) return
   if (
     partial &&
@@ -3668,6 +3690,7 @@ async function signIn() {
 }
 try {
   session = await signIn()
+  if(session.role==='doctor') bindWork(api,()=>refresh(true),toast)
   await refresh()
   await loadAlarms()
   setInterval(deadline, 1000)

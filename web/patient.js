@@ -1,3 +1,4 @@
+import { comfort, connection } from './patient-comfort.js'
 // Luồng 2 · Điện thoại cho Người cao tuổi (/patient)
 // Thiết kế tối giản theo nguyên tắc tiếp cận người lớn tuổi:
 // - Chữ lớn (18–24px), độ tương phản cao, mỗi bước chỉ 1 câu hỏi lớn + 2 đến 4 nút bấm khổng lồ.
@@ -574,6 +575,7 @@ async function syncState() {
   const initial = state.call
   const data = await api('state?page=phone&person=' + state.personId)
   if (ticket !== syncId || initial !== state.call) return
+  state.agenda = data.agenda ? {...data.agenda,calls:data.agenda.calls.map(c=>({...c,label:END_LABELS[c.phase]||'Đang kết nối'}))}:null
   state.botReady = data.testBotReady
   state.missedId = data.missedId
   state.limits = data.monitor
@@ -678,6 +680,7 @@ function render() {
   if (!state.session?.role) return renderLogin()
   const p = currentPerson()
   if (!p) return
+  comfort(state,esc)
   syncMonitor()
   updateLab()
   renderDrawer()
@@ -1359,11 +1362,12 @@ async function boot() {
       if (!state.session?.role || state.busy || document.hidden) return
       try {
         const rev = await api('revision')
+        connection(false)
         if (!state.busy && rev.revision !== state.revision) {
           await syncState()
           render()
         }
-      } catch {}
+      } catch { connection(true) }
     }, 2500)
   } catch {
     $('#app').innerHTML =
