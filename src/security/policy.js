@@ -11,6 +11,7 @@ const RULES = [
   ['GET', /^\/api\/models$/, ['system:read', 'records:clinical']],
   ['POST', /^\/api\/models\/(export|[\w-]{36}\/(label|remove))$/, ['clinical:review']],
   ['POST', /^\/api\/services\/\w+\/test$/, ['system:manage']],
+  ['POST', /^\/api\/agents\/sync$/, ['system:manage']],
   ['POST', /^\/api\/quality(\/[\w-]+\/remove)?$/, ['system:manage']],
   ['POST', /^\/api\/field(\/[\w-]{36}\/(start|finish|rate|withdraw))?$/, ['system:manage']],
   ['GET', /^\/api\/(vnpt|governance)$/, ['system:read', 'records:clinical']],

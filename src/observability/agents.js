@@ -6,6 +6,7 @@ import { createTrace, describeStep, runAgent, stamp } from '../agents/agent.js'
 import { describeAgents } from '../agents/registry.js'
 import { active } from '../clinical/phases.js'
 import { percentiles } from './metrics.js'
+import { createOutbox } from './outbox.js'
 
 export const KINDS = {
   start: 'Mở phiên',
@@ -31,9 +32,14 @@ export const outcomeOf = ({ phase, priority }) =>
 const round = (ms) => Math.round(ms * 100) / 100
 const QUIET = 30 * 60000
 
-export function createAgentMonitor({ read, write, now = Date.now }) {
+export function createAgentMonitor({ read, write, now = Date.now, retry }) {
   const sessions = new Map()
-  const waiting = new Map()
+  const outbox = createOutbox((rows) => write('saveAgentRuns', [rows]), {
+    now,
+    // Mất hẳn kết nối thì trang không tải lại được, nên cảnh báo đi theo dòng trực tiếp.
+    changed: (sync) => emit({ type: 'sync', sync }),
+    ...retry,
+  })
   const listeners = new Set()
   const safe = (work) => {
     try {
@@ -67,7 +73,7 @@ export function createAgentMonitor({ read, write, now = Date.now }) {
         run.steps.push(row)
         emit({ type: 'step', session: sid, run: id, turn, kind, step: row })
         // Bước chạy sau khi lượt đã xong, như phiếu tóm tắt và mô hình đối chiếu.
-        if (run.outcome) waiting.set(id, run)
+        if (run.outcome) outbox.put(run)
       })
     const listen = { start, end: keep }
     const trace = createTrace(listen)
@@ -111,26 +117,41 @@ export function createAgentMonitor({ read, write, now = Date.now }) {
           run.urgent = result.priority === 0
           run.open = active.includes(result.phase)
           run.outcome = outcomeOf(result)
-          waiting.set(id, run)
+          outbox.put(run)
           emit({ type: 'finish', session: sid, run: id })
         })
       },
     }
   }
 
-  async function flush() {
-    const rows = [...waiting.values()]
-    waiting.clear()
-    if (rows.length) await write('saveAgentRuns', [rows])
-  }
-  async function page(session) {
-    await flush()
-    const { rows, chosen } = await read('agentRuns', [session])
-    return { agents: withStats(describeAgents(), rows), sessions: listSessions(rows), ...chosen }
+  // Lượt chưa ghi được vẫn hiện trên trang, lấy từ bộ nhớ.
+  async function page(wanted) {
+    await outbox.flush()
+    const { rows: stored, chosen } = await read('agentRuns', [wanted])
+    const unsaved = outbox.rows()
+    const rows = mergeRuns(stored, unsaved).sort((a, b) => b.at - a.at || b.seq - a.seq)
+    const session =
+      wanted && unsaved.some((r) => r.session === wanted)
+        ? wanted
+        : chosen.session === wanted || !unsaved.length
+          ? chosen.session
+          : rows[0].session
+    const same = (r) => r.session === session
+    const runs = mergeRuns(chosen.session === session ? chosen.runs : rows, unsaved)
+      .filter(same)
+      .sort((a, b) => a.seq - b.seq)
+    return {
+      agents: withStats(describeAgents(), rows),
+      sessions: listSessions(rows),
+      session,
+      runs,
+      sync: outbox.state(),
+    }
   }
   return {
     begin,
-    flush,
+    flush: outbox.flush,
+    sync: outbox.state,
     page,
     listen(send) {
       listeners.add(send)
@@ -139,6 +160,9 @@ export function createAgentMonitor({ read, write, now = Date.now }) {
   }
 }
 
+const mergeRuns = (stored, unsaved) => [
+  ...new Map([...stored, ...unsaved].map((r) => [r.id, r])).values(),
+]
 // Số liệu từng Agent trong các lượt gần đây.
 export function withStats(agents, rows) {
   const steps = Map.groupBy(

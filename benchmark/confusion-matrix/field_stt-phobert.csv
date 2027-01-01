@@ -1,0 +1,12 @@
+﻿nhan_dung,confirm,deny,not_done,better,same,worse,unsure,repeat,pause,urgent,other,unclear
+confirm,33,0,1,0,0,0,0,0,0,0,2,0
+deny,1,24,0,1,1,0,0,1,0,0,1,1
+not_done,0,0,27,0,0,0,0,0,1,0,2,0
+better,1,1,0,20,1,1,0,0,0,0,0,0
+same,0,1,1,0,22,0,0,0,0,0,0,0
+worse,0,0,0,0,0,0,0,0,0,0,0,0
+unsure,0,0,1,0,0,0,14,2,0,0,1,0
+repeat,0,1,0,0,0,1,0,16,0,0,0,0
+pause,0,0,0,0,0,0,0,0,18,0,0,0
+urgent,0,0,0,0,0,0,0,0,0,59,1,0
+other,1,0,0,0,0,0,0,1,0,3,37,0

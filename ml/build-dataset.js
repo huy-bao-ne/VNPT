@@ -10,6 +10,13 @@ import { clean, pick, random, similarTo } from './text.js'
 
 export const INTENTS =
   'confirm deny not_done better same worse unsure repeat pause urgent other'.split(' ')
+// Ý định SmartBot tương ứng với nhãn nào. Ý định khác, như hỏi lịch khám, thuộc nhãn other.
+export const SMARTBOT_LABELS = {
+  emergency: 'urgent',
+  unresponsive: 'urgent',
+  worsening: 'worse',
+  repeat: 'repeat',
+}
 export const TOO_CLOSE = 0.6
 const KIND = { m: 'medicine', s: 'symptom', o: 'open', d: 'danger', t: 'trend', c: 'callback', h: 'help' } // prettier-ignore
 const PER_TEMPLATE = 4
@@ -87,11 +94,10 @@ function sources() {
     r.expectedUrgent ? 'urgent' : 'other',
   )
   const bot = load('../datasets/smartbot-console.json')
-  const BOT = { emergency: 'urgent', unresponsive: 'urgent', worsening: 'worse', repeat: 'repeat' }
   from(
     'smartbot',
     Object.entries(bot).flatMap(([name, list]) =>
-      list.map((text) => ({ text, expect: BOT[name] || 'other' })),
+      list.map((text) => ({ text, expect: SMARTBOT_LABELS[name] || 'other' })),
     ),
     (r) => r.expect,
   )

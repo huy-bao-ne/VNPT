@@ -3,11 +3,60 @@ import { workerData } from 'node:worker_threads'
 import { readFileSync } from 'node:fs'
 const { url, initialize, flag, port } = workerData
 pg.types.setTypeParser(20, Number)
-const client = new pg.Client({
-  connectionString: url,
-  connectionTimeoutMillis: 5000,
-  statement_timeout: 10000,
-})
+// Mất kết nối thì nối lại ở giao dịch kế tiếp. Giao dịch đang dở phải hỏng trọn vẹn:
+// nối lại giữa chừng sẽ làm phần còn lại được ghi riêng lẻ, thiếu nửa đầu.
+let client = null
+let alive = false
+let inside = false
+async function open() {
+  const next = new pg.Client({
+    connectionString: url,
+    connectionTimeoutMillis: 5000,
+    statement_timeout: 10000,
+  })
+  const drop = () => {
+    if (client === next) alive = false
+  }
+  next.on('error', drop)
+  next.on('end', drop)
+  client = next
+  try {
+    await next.connect()
+  } catch (e) {
+    next.end().catch(() => {})
+    throw e
+  }
+  alive = true
+}
+const PATH = 'SET search_path TO careloop, public'
+async function query(sql, values) {
+  const opening = sql.startsWith('BEGIN')
+  const closing = sql === 'ROLLBACK' || sql === 'COMMIT'
+  if (opening) inside = false
+  if (!alive) {
+    if (sql === 'ROLLBACK') {
+      inside = false
+      return { rows: [], rowCount: 0 }
+    }
+    if (inside) {
+      if (closing) inside = false
+      throw Error('Mất kết nối giữa giao dịch')
+    }
+    await open()
+    await client.query(PATH)
+  }
+  try {
+    const result = await client.query(dialect(sql), values)
+    if (opening) inside = true
+    return result
+  } catch (e) {
+    // Lỗi câu lệnh thì kết nối còn dùng được. Lỗi khác là đã mất kết nối.
+    if (!e.severity || ['FATAL', 'PANIC'].includes(e.severity)) alive = false
+    throw e
+  } finally {
+    if (closing) inside = false
+  }
+}
 const names = new Map(
   [
     'callId',
@@ -70,17 +119,17 @@ function dialect(sql) {
   return sql
 }
 try {
-  await client.connect()
+  await open()
   if (initialize)
     await client.query(readFileSync(new URL('../deploy/sql/runtime.sql', import.meta.url), 'utf8'))
-  await client.query('SET search_path TO careloop, public')
+  await client.query(PATH)
   send({ ready: true })
 } catch (e) {
   send({ error: 'PostgreSQL: ' + e.message })
 }
 port.on('message', async ({ sql, values }) => {
   try {
-    const result = await client.query(dialect(sql), values)
+    const result = await query(sql, values)
     const rows = (result.rows || []).map((row) =>
       Object.fromEntries(Object.entries(row).map(([k, v]) => [names.get(k) || k, v])),
     )

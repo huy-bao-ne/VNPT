@@ -28,4 +28,12 @@ flowchart LR
 - **Vết không chứa dữ liệu người bệnh.** `report` chỉ trả về câu soạn sẵn và con số. Không đưa lời nói, tên, thuốc, số đo, mã cuộc gọi hay mã người bệnh vào đây.
 - **PhoBERT và XLM-R không phải Agent.** Chúng chạy sau khi người bệnh đã nhận câu trả lời.
 
+## Khi cơ sở dữ liệu lỗi
+
+Vết chờ trong [hàng ghi](../observability/outbox.js) và chỉ được bỏ khi cơ sở dữ liệu xác nhận đã lưu đúng phiên bản đó. Ghi lỗi thì thử lại sau 2, 4, 8 giây, tối đa 60 giây, tổng cộng 8 lần rồi ngừng. Có lượt mới thì thử thêm một lần sau 60 giây, hoặc bấm **Thử lưu lại** trên trang giám sát. Hàng ghi giữ tối đa 5.000 lượt trong bộ nhớ, nên **tắt máy chủ trước khi lưu xong thì các lượt đang chờ bị mất**. Trang luôn báo khi lịch sử chưa đồng bộ.
+
+Với PostgreSQL, kết nối bị ngắt được nối lại ở giao dịch kế tiếp. Giao dịch đang dở thì hỏng trọn vẹn và người gọi nhận lỗi.
+
+## Giới hạn thời gian
+
 Chỉ A2 và A3 bị cắt khi quá giờ, vì hai Agent này chờ mô hình hoặc dịch vụ ngoài. Các Agent còn lại chạy liền mạch, vượt thời gian tối đa thì được đếm vào mục “quá thời gian” trên trang giám sát.

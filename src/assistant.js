@@ -135,6 +135,11 @@ const botIntents = new Map([
   ['hoi_lieu', 'dose'],
   ['trieu_chung', 'symptom'],
 ])
+// Tên ý định trên console có thể là tiếng Việt, đưa về tên dùng trong mã.
+export const botIntent = (raw) => {
+  const key = normalize(raw || '').replace(/[ -]+/g, '_')
+  return botIntents.get(key) ?? key
+}
 
 // Lời đáp ngắn, câu đã lưu từ SmartBot, hoặc câu trả lời đúng điều vừa hỏi.
 export function understood(call, text) {
@@ -184,8 +189,7 @@ export async function chat(
         senderId: 'cl-' + crypto.randomUUID(),
         timeoutMs: 2000,
       })
-      const key = normalize(result.intent || '').replace(/[ -]+/g, '_')
-      const intent = botIntents.get(key) ?? key
+      const intent = botIntent(result.intent)
       if (
         Object.hasOwn(smartBotRoutes, intent) ||
         ((labels.includes(intent) || extraBotLabels.has(intent)) && intent !== 'unknown')

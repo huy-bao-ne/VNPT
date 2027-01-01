@@ -16,7 +16,8 @@ const url = new URL(process.env.DATABASE_URL)
 const redisUrl = new URL(process.env.REDIS_URL)
 for (const endpoint of [url, redisUrl]) assert.equal(endpoint.hostname, '127.0.0.1')
 const id = 'test_' + randomUUID().replaceAll('-', '')
-const admin = new pg.Client({ connectionString: url.href })
+const control = new pg.Client({ connectionString: url.href })
+const admin = control
 await admin.connect()
 await admin.query('CREATE DATABASE ' + id)
 url.pathname = '/' + id
@@ -78,7 +79,7 @@ async function start(block) {
   console.log(block, line)
   return line.split(' ')[1]
 }
-const db = new pg.Client({ connectionString: url.href })
+let db = new pg.Client({ connectionString: url.href })
 const redis = new Redis(redisUrl.href)
 try {
   await db.connect()
@@ -418,9 +419,35 @@ try {
   assert.doesNotMatch(saved, /1954|ăn uống|Vẫn vậy/)
   token = doctor
   await api('agents', null, 403)
-  token = admin
   token = doctor
   console.log('Shadow Mode on PostgreSQL passed')
+  // PostgreSQL mất kết nối trong lúc một cuộc gọi đang diễn ra, rồi hoạt động lại.
+  const cutoff = await api('calls', { person: 2 }, 201)
+  const before = (await db.query('SELECT count(*)::int AS n FROM agent_runs')).rows[0].n
+  const gone = new Promise((done) => db.on('error', done))
+  await control.query(`ALTER DATABASE ${id} WITH ALLOW_CONNECTIONS false`)
+  await control.query(
+    'SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname=$1 AND pid<>pg_backend_pid()',
+    [id],
+  )
+  await gone
+  await api(`calls/${cutoff.id}/turn`, { text: '5', version: 1 }, 500)
+  // Để qua ít nhất một nhịp ghi lịch sử trong lúc cơ sở dữ liệu còn hỏng.
+  await new Promise((r) => setTimeout(r, 3000))
+  await control.query(`ALTER DATABASE ${id} WITH ALLOW_CONNECTIONS true`)
+  const resent = await api(`calls/${cutoff.id}/turn`, { text: '5', version: 1 })
+  assert.equal(resent.priority, 0)
+  db = new pg.Client({ connectionString: url.href })
+  db.on('error', () => {})
+  await db.connect()
+  token = admin
+  assert.equal((await api('agents/sync', {})).ok, true)
+  const after = (await db.query('SELECT data FROM agent_runs ORDER BY at,seq')).rows
+  // Mở phiên, lượt hỏng và lượt gửi lại đều còn trong lịch sử.
+  assert(after.length >= before + 2, `${before} → ${after.length}`)
+  assert(after.some((r) => r.data.includes('Lỗi, chưa lưu được lượt này')))
+  token = doctor
+  console.log('PostgreSQL outage and recovery passed')
   // Stop the AI worker without stopping the gateway or the emergency service.
   const ai = children[2]
   const stopped = once(ai, 'exit')

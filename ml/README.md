@@ -2,6 +2,8 @@
 
 Thử xem một mô hình học máy có hiểu lời đáp của người bệnh tốt hơn bộ luật hiện tại không. **Trợ lý vẫn trả lời bằng bộ luật.** PhoBERT và XLM-RoBERTa chỉ chạy song song để đối chiếu, xem [AI Service](../ai-service/README.md).
 
+So cùng VNPT SmartBot và VNPT GenAI ở [VNPT AI Benchmark](../benchmark/README.md).
+
 ## Kết quả hiện có
 
 Xem [results/REPORT.md](results/REPORT.md) để có Accuracy, Macro F1, Precision và Recall từng nhãn, Confusion Matrix, điểm theo miền và thời gian trên CPU.

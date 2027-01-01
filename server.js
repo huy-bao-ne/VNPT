@@ -196,10 +196,7 @@ const field = createField({
   flush: saveTimings,
 })
 setInterval(saveTimings, 2000).unref()
-setInterval(
-  () => agents.flush().catch((e) => console.error('Chưa lưu được vết Agent:', e.message)),
-  2000,
-).unref()
+setInterval(agents.flush, 2000).unref()
 setInterval(async () => {
   try {
     for (const id of await write('ringOut', [])) {
@@ -295,6 +292,8 @@ function openAgentStream(res) {
   res.write('retry: 2000\n\n')
   agentStreams.add(res)
   const stop = agents.listen((event) => res.write('data: ' + JSON.stringify(event) + '\n\n'))
+  if (!agents.sync().ok)
+    res.write('data: ' + JSON.stringify({ type: 'sync', sync: agents.sync() }) + '\n\n')
   const beat = setInterval(() => res.write(': giữ kết nối\n\n'), 20000)
   const timer = setTimeout(() => res.end(), 600000)
   for (const t of [beat, timer]) t.unref()
@@ -1512,6 +1511,10 @@ const server = http.createServer(async (req, res) => {
         return send(200, out, '/api/field/:id/' + step)
       }
 
+      if (url === '/api/agents/sync') {
+        await agents.flush({ force: true })
+        return send(200, agents.sync(), url)
+      }
       const serviceMatch = url.match(/^\/api\/services\/(\w+)\/test$/)
       if (serviceMatch) {
         const key = serviceMatch[1]

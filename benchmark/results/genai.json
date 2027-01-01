@@ -1,0 +1,22 @@
+{
+ "method": "genai",
+ "name": "VNPT GenAI",
+ "state": "not_configured",
+ "note": "Tài khoản VNPT hiện chưa được cấp GenAI",
+ "supported": [
+  "confirm",
+  "deny",
+  "not_done",
+  "better",
+  "same",
+  "worse",
+  "unsure",
+  "repeat",
+  "pause",
+  "urgent",
+  "other"
+ ],
+ "total": 930,
+ "updated": null,
+ "rows": []
+}

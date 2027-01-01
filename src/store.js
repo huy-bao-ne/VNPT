@@ -1454,7 +1454,10 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   // Vết Agent chỉ giữ 30 ngày và 5.000 lượt. Lượt có thêm bước đến muộn thì ghi đè.
   function saveAgentRuns(rows) {
     return tx(() => {
-      for (const { id, session, seq, at, ...data } of rows)
+      for (const { id, session, seq, at, ...data } of rows) {
+        // Lần ghi đến muộn không được đè phiên bản mới hơn của cùng một lượt.
+        const old = one('SELECT data FROM agent_runs WHERE id=?', id)
+        if (old && (JSON.parse(old.data).rev || 0) > (data.rev || 0)) continue
         run(
           `INSERT INTO agent_runs(id,session,seq,at,data) VALUES(?,?,?,?,?)
            ON CONFLICT(id) DO UPDATE SET data=excluded.data`,
@@ -1464,6 +1467,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           at,
           JSON.stringify(data),
         )
+      }
       run('DELETE FROM agent_runs WHERE at<?', clock() - 30 * dayMs)
       run(
         'DELETE FROM agent_runs WHERE id NOT IN (SELECT id FROM agent_runs ORDER BY at DESC,seq DESC LIMIT 5000)',

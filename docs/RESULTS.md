@@ -6,27 +6,28 @@
 
 Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm phổ biến trên Linux và macOS. Trên Windows có thể dùng `npm.cmd`.
 
-| Lệnh                       | Phạm vi                                                                                                                                    |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm test`                 | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp.                                                                                        |
-| `npm run test:eval`        | Đánh giá các kịch bản trên bộ dữ liệu mẫu.                                                                                                 |
-| `npm run test:ui`          | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                                                       |
-| `npm run test:calls`       | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập. Nên chạy riêng, vì kịch bản đo thời gian thật nên máy bận sẽ báo lỗi. |
-| `npm run test:models`      | Mở tab So sánh mô hình với mô hình giả, rồi tắt dịch vụ. Kiểm tra cả quyền của bác sĩ và quản trị viên.                                    |
-| `npm run test:models:live` | Đo PhoBERT và XLM-R bằng trọng số thật, rồi tắt dịch vụ giữa cuộc gọi. Cần [AI Service](../ai-service/README.md).                          |
-| `npm run test:agents`      | Mở trang Giám sát Multi-Agent với GenAI và mô hình giả: đèn trực tiếp, hết hạn mức, câu khẩn, phát lại, khổ điện thoại.                    |
-| `npm run test:memory`      | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                                                            |
-| `npm run test:report`      | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu.                                  |
-| `npm run test:e2e`         | Chạy sáu kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                                                    |
-| `npm run test:e2e:repeat`  | Chạy sáu kịch bản 10 lần liên tiếp, dừng ở lần lỗi đầu tiên.                                                                               |
-| `npm run test:e2e:live`    | Chạy lại sáu kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                                                          |
-| `npm run test:pace`        | Bốn điện thoại gọi cùng lúc trong khi bác sĩ tạo báo cáo, rồi in độ trễ từng công đoạn.                                                    |
-| `npm run test:pace:live`   | Đo lại như trên với VNPT thật. Có dùng hạn mức.                                                                                            |
-| `npm run test:barge`       | Người bệnh nói chen khi trợ lý đang đọc, với sáu kiểu phòng và tiếng loa vọng vào micro. Thêm `:live` để dùng VNPT thật.                   |
-| `npm run voice:score`      | Chấm khả năng nghe hiểu trên [bộ 300 câu thực địa](../datasets/README.md#bộ-300-câu-thực-địa). Có dùng API thật.                           |
-| `npm run test:load`        | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                                                         |
-| `npm run test:smartbot`    | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                                                      |
-| `npm run test:vnpt`        | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                                                        |
+| Lệnh                         | Phạm vi                                                                                                                                                        |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                   | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp.                                                                                                            |
+| `npm run test:eval`          | Đánh giá các kịch bản trên bộ dữ liệu mẫu.                                                                                                                     |
+| `npm run test:ui`            | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                                                                           |
+| `npm run test:calls`         | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập. Nên chạy riêng, vì kịch bản đo thời gian thật nên máy bận sẽ báo lỗi.                     |
+| `npm run test:models`        | Mở tab So sánh mô hình với mô hình giả, rồi tắt dịch vụ. Kiểm tra cả quyền của bác sĩ và quản trị viên.                                                        |
+| `npm run test:models:live`   | Đo PhoBERT và XLM-R bằng trọng số thật, rồi tắt dịch vụ giữa cuộc gọi. Cần [AI Service](../ai-service/README.md).                                              |
+| `npm run test:agents`        | Mở trang Giám sát Multi-Agent với GenAI và mô hình giả: đèn trực tiếp, hết hạn mức, câu khẩn, phát lại, mất kết nối cơ sở dữ liệu rồi lưu lại, khổ điện thoại. |
+| `npm run test:memory`        | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                                                                                |
+| `npm run test:report`        | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu.                                                      |
+| `npm run test:e2e`           | Chạy sáu kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                                                                        |
+| `npm run test:e2e:repeat`    | Chạy sáu kịch bản 10 lần liên tiếp, dừng ở lần lỗi đầu tiên.                                                                                                   |
+| `npm run test:e2e:live`      | Chạy lại sáu kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                                                                              |
+| `npm run test:pace`          | Bốn điện thoại gọi cùng lúc trong khi bác sĩ tạo báo cáo, rồi in độ trễ từng công đoạn.                                                                        |
+| `npm run test:pace:live`     | Đo lại như trên với VNPT thật. Có dùng hạn mức.                                                                                                                |
+| `npm run test:barge`         | Người bệnh nói chen khi trợ lý đang đọc, với sáu kiểu phòng và tiếng loa vọng vào micro. Thêm `:live` để dùng VNPT thật.                                       |
+| `npm run voice:score`        | Chấm khả năng nghe hiểu trên [bộ 300 câu thực địa](../datasets/README.md#bộ-300-câu-thực-địa). Có dùng API thật.                                               |
+| `npm run test:load`          | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                                                                             |
+| `npm run test:smartbot`      | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                                                                          |
+| `npm run benchmark:smartbot` | Đo SmartBot thật trên 930 câu, chạy tiếp được khi hết hạn mức. Các lệnh còn lại ở [VNPT AI Benchmark](../benchmark/README.md).                                 |
+| `npm run test:vnpt`          | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                                                                            |
 
 ## Đọc kết quả đúng phạm vi
 

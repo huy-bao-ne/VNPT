@@ -2269,7 +2269,15 @@ function editingSchedule() {
     (document.activeElement === input || input.value !== scheduleQuery)
   )
 }
-const watchAgents = liveAgents({ paint: drawAgents, reload: () => refresh(true) })
+const watchAgents = liveAgents({
+  paint: drawAgents,
+  reload: () => refresh(true),
+  sync: showSync,
+})
+function showSync(sync) {
+  if (subViewData?.agents) subViewData.sync = sync
+  drawAgents()
+}
 let replayTimer = 0
 function drawAgents() {
   if (page === 'agents' && subViewData?.agents) paintAgents($('main'), subViewData, viewHelpers)
@@ -2807,6 +2815,14 @@ async function run(action, id) {
     case 'agent-step': {
       moveRun(subViewData, Number(id))
       drawAgents()
+      break
+    }
+    case 'agent-sync': {
+      const sync = await api('agents/sync', {})
+      showSync(sync)
+      toast(
+        sync.failures ? 'Chưa lưu được, dữ liệu vẫn được giữ lại.' : 'Đã lưu các lượt đang chờ.',
+      )
       break
     }
     case 'agent-play': {

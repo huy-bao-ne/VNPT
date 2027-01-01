@@ -43,7 +43,17 @@ export function turnClock(save) {
   async function flush() {
     const rows = [...open.values()]
     open.clear()
-    if (rows.length) await save(rows)
+    if (!rows.length) return
+    try {
+      await save(rows)
+    } catch (e) {
+      // Ghi lỗi thì đưa lại hàng chờ. Số đo mới hơn của cùng lượt được giữ.
+      for (const row of rows) {
+        const key = row.callId + ':' + row.turn
+        if (open.has(key) || open.size < 2000) open.set(key, { ...row, ...open.get(key) })
+      }
+      throw e
+    }
   }
   return { note, heard, flush }
 }

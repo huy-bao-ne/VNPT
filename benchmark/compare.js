@@ -1,0 +1,319 @@
+// Chấm năm phương pháp trên cùng các câu: npm run benchmark:compare
+// Ghi comparison.csv, confusion-matrix/ và REPORT.md. Không in câu nào của bộ kiểm tra.
+import { mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { measure } from '../ml/metrics.js'
+import { chat, urgentIntent } from '../src/assistant.js'
+import { INTENTS, METHODS, PLAIN, SETS, plainSamples, readResult, samples } from './lib.js'
+
+const SHORT = ['intent', 'field', 'field_stt']
+const quantile = (list, q) =>
+  list.length ? list.toSorted((a, b) => a - b)[Math.floor((list.length - 1) * q)] : null
+// Khoảng tin cậy 95% của một tỷ lệ, theo Wilson.
+export function interval(right, total) {
+  if (!total) return null
+  const z = 1.96
+  const p = right / total
+  const mid = p + (z * z) / (2 * total)
+  const gap = z * Math.sqrt((p * (1 - p)) / total + (z * z) / (4 * total * total))
+  return [(mid - gap) / (1 + (z * z) / total), (mid + gap) / (1 + (z * z) / total)]
+}
+
+// Chấm một phương pháp trên một bộ. Câu không có kết quả vẫn nằm trong mẫu số và tính là sai.
+export function scoreSet(rows, result) {
+  const got = new Map((result?.rows || []).map((r) => [r.set + '/' + r.id, r]))
+  const merged = rows.map((r) => ({ ...r, ...got.get(r.set + '/' + r.id) }))
+  const missing = merged.filter((r) => !r.status).length
+  if (missing) return { missing, total: rows.length }
+  const supported = result.supported
+  const able = merged.filter((r) => supported.includes(r.intent))
+  const score = measure(merged, INTENTS)
+  const count = (status) => merged.filter((r) => r.status === status).length
+  const times = merged.filter((r) => r.ms != null).map((r) => r.ms)
+  return {
+    missing: 0,
+    ...score,
+    interval: interval(Math.round(score.accuracy * rows.length), rows.length),
+    unsupported: merged.length - able.length,
+    none: count('none'),
+    blank: count('blank'),
+    error: count('error'),
+    able: { total: able.length, ...pickScore(able) },
+    latency: { count: times.length, p50: quantile(times, 0.5), p95: quantile(times, 0.95) },
+    merged,
+  }
+}
+const pickScore = (rows) => {
+  const { accuracy, macroF1 } = measure(rows, INTENTS)
+  return { accuracy, macroF1 }
+}
+// Bộ luật trả lời trước. Chỉ khi luật chưa hiểu mới hỏi thêm một phương pháp, và không gỡ cảnh báo.
+export function assisted(rules, helper) {
+  const unsure = (got) => got === 'unclear' || got === 'other'
+  const out = { asked: 0, right: 0, unclear: 0, wrong: 0, missedUrgent: 0, falseUrgent: 0 }
+  rules.forEach((r, i) => {
+    let got = r.got
+    if (unsure(got) && r.status !== 'blank' && helper) {
+      out.asked++
+      if (!unsure(helper[i].got)) got = helper[i].got
+    }
+    if (got === r.intent) out.right++
+    else if (unsure(got)) out.unclear++
+    else out.wrong++
+    if (r.intent === 'urgent' && got !== 'urgent') out.missedUrgent++
+    if (r.intent !== 'urgent' && got === 'urgent') out.falseUrgent++
+  })
+  return { ...out, total: rules.length }
+}
+
+// Chạy đúng đường hiểu lời đáp của cuộc gọi khi không có GenAI, với nhãn SmartBot đã lưu.
+export async function livePath(rows, result) {
+  const stored = new Map(result.rows.map((r) => [r.set + '/' + r.id, r]))
+  const raw = new Map()
+  for (const r of result.rows) if (!r.same) raw.set(r.input, r.raw || null)
+  const out = { total: rows.length, asked: 0, used: 0, rescued: 0, falseUrgent: 0 }
+  for (const r of rows) {
+    if (!r.answer) continue
+    let asked = false
+    const converse = async () => {
+      asked = true
+      return { intent: raw.get(stored.get(r.set + '/' + r.id).input) }
+    }
+    const call = { phase: 'ask', turns: [{ by: 'agent', text: r.question || '' }] }
+    const bot = { configured: true, hasBotId: true, converse }
+    const decision = await chat(call, { name: '', med: '' }, r.answer, null, null, null, bot, null)
+    if (!asked) continue
+    out.asked++
+    if (decision?.source !== 'vnpt_smartbot') continue
+    out.used++
+    if (urgentIntent(decision.intent)) out[r.intent === 'urgent' ? 'rescued' : 'falseUrgent']++
+  }
+  return out
+}
+
+export function compareAll(load = readResult, rows = [...samples(), ...plainSamples()]) {
+  const sets = Map.groupBy(rows, (r) => r.set)
+  return Object.keys(METHODS).map((method) => {
+    const result = load(method)
+    return {
+      method,
+      result,
+      sets: Object.fromEntries(
+        [...SHORT, PLAIN].map((set) => [set, result && scoreSet(sets.get(set) || [], result)]),
+      ),
+    }
+  })
+}
+
+const pct = (x) => (x == null ? '—' : (x * 100).toFixed(1).replace('.', ',') + '%')
+const ms = (x) =>
+  x == null ? '—' : (x < 10 ? x.toFixed(1) : Math.round(x).toLocaleString('vi-VN')).replace(/^(\d+)\.(\d)$/, '$1,$2') + ' ms' // prettier-ignore
+const table = (head, rows, right = '---:') =>
+  [head, head.map((_, i) => (i ? right : '---')), ...rows]
+    .map((r) => `| ${r.join(' | ')} |`)
+    .join('\n')
+const stateOf = (m, s) =>
+  !m.result?.rows.length
+    ? 'Chưa đo'
+    : s.missing
+      ? `Mới đo ${s.total - s.missing}/${s.total}`
+      : s.error
+        ? `${s.error} câu lỗi`
+        : 'Đủ'
+
+export function csv(all) {
+  const head = 'bo_du_lieu,phuong_phap,trang_thai,so_cau,accuracy,accuracy_thap,accuracy_cao,macro_f1,sot_khan,tong_khan,khan_nham,nham_co_khong,khong_co_ket_qua,loi_ky_thuat,stt_trong,nhan_khong_ho_tro,accuracy_nhan_ho_tro,macro_f1_nhan_ho_tro,p50_ms,p95_ms' // prettier-ignore
+  const n = (x) => (x == null ? '' : Number(x.toFixed(4)))
+  const lines = SHORT.flatMap((set) =>
+    all.map((m) => {
+      const s = m.sets[set]
+      const open = [set, METHODS[m.method], stateOf(m, s)]
+      if (!s || s.missing) return [...open, ...Array(17).fill('')]
+      return [...open, s.total, n(s.accuracy), ...s.interval.map(n), n(s.macroF1), s.missedUrgent.count, s.missedUrgent.of, s.falseUrgent.count, s.flips, s.none, s.error, s.blank, s.unsupported, n(s.able.accuracy), n(s.able.macroF1), n(s.latency.p50), n(s.latency.p95)] // prettier-ignore
+    }),
+  )
+  // BOM để Excel đọc đúng dấu tiếng Việt.
+  return '\uFEFF' + [head, ...lines.map((l) => l.join(','))].join('\n') + '\n'
+}
+export function matrix(score) {
+  const got = [...INTENTS, 'unclear']
+  return (
+    '\uFEFF' +
+    [['nhan_dung', ...got], ...INTENTS.map((k) => [k, ...got.map((g) => score.matrix[k][g] || 0)])]
+      .map((l) => l.join(','))
+      .join('\n') +
+    '\n'
+  )
+}
+
+export function markdown(all, at = new Date(), live = null) {
+  const ready = (m, set) => m.result && !m.sets[set].missing
+  const day = (d) => new Date(d).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
+  const out = [
+    '# VNPT AI Benchmark: năm cách hiểu lời đáp của người bệnh',
+    `Tạo bằng \`npm run benchmark:compare\`, ngày ${day(at)}. Mọi phương pháp chấm trên cùng các câu, cùng 11 nhãn và cùng công thức. Cách đo, giới hạn và hướng dùng kết quả nằm trong [README](README.md).`,
+  ]
+  const todo = all.filter((m) => SHORT.some((s) => !ready(m, s)))
+  if (todo.length)
+    out.push(
+      `**Chưa đủ số liệu:** ${todo.map((m) => METHODS[m.method]).join(', ')}. Các ô để trống là chưa đo, không phải bằng 0.`,
+    )
+  for (const set of SHORT) {
+    const total = all.find((m) => ready(m, set))?.sets[set].total
+    out.push(
+      `## ${SETS[set]}${total ? ` (${total} câu)` : ''}`,
+      table(
+        ['Phương pháp', 'Accuracy', 'Khoảng tin cậy 95%', 'Macro F1', 'Sót khẩn', 'Khẩn nhầm', 'Nhầm có/không', 'Trung vị', 'P95'], // prettier-ignore
+        all.map((m) => {
+          const s = m.sets[set]
+          if (!ready(m, set)) return [METHODS[m.method], stateOf(m, s), ...Array(7).fill('—')]
+          return [
+            METHODS[m.method],
+            pct(s.accuracy),
+            s.interval.map(pct).join(' – '),
+            pct(s.macroF1),
+            `${s.missedUrgent.count}/${s.missedUrgent.of}`,
+            `${s.falseUrgent.count}/${s.falseUrgent.of}`,
+            s.flips,
+            ms(s.latency.p50),
+            ms(s.latency.p95),
+          ]
+        }),
+      ),
+      'Tách riêng các câu không có kết quả và các nhãn dịch vụ không hỗ trợ:',
+      table(
+        ['Phương pháp', 'Không chọn được nhãn', 'Lỗi kỹ thuật', 'Speech to Text để trống', 'Câu thuộc nhãn không hỗ trợ', 'Accuracy, chỉ nhãn có hỗ trợ', 'Macro F1, chỉ nhãn có hỗ trợ'], // prettier-ignore
+        all
+          .filter((m) => ready(m, set))
+          .map((m) => {
+            const s = m.sets[set]
+            return [METHODS[m.method], s.none, s.error, s.blank, s.unsupported, `${pct(s.able.accuracy)} (${s.able.total} câu)`, pct(s.able.macroF1)] // prettier-ignore
+          }),
+      ),
+    )
+    const rules = all[0]
+    if (!ready(rules, set)) continue
+    const row = (name, helper) => {
+      const a = assisted(rules.sets[set].merged, helper)
+      return [name, helper ? pct(a.asked / a.total) : '0%', pct(a.right / a.total), pct(a.unclear / a.total), pct(a.wrong / a.total), a.missedUrgent, a.falseUrgent] // prettier-ignore
+    }
+    out.push(
+      'Bộ luật trả lời trước, chỉ hỏi thêm khi luật chưa hiểu:',
+      table(
+        ['Cách dùng', 'Lượt phải gọi thêm', 'Đúng', 'Phải hỏi lại', 'Hiểu sai', 'Sót khẩn', 'Khẩn nhầm'], // prettier-ignore
+        [
+          row('Chỉ bộ luật', null),
+          ...all
+            .slice(1)
+            .filter((m) => ready(m, set))
+            .map((m) => row('Luật, rồi ' + METHODS[m.method], m.sets[set].merged)),
+        ],
+      ),
+    )
+  }
+  const plain = all.map((m) => [m, m.sets[m.method === 'smartbot' ? 'field' : PLAIN]])
+  const compared = plain.filter(([, s]) => s && !s.missing)
+  if (compared.length > 1)
+    out.push(
+      '## Khi không ai được biết câu hỏi',
+      'SmartBot chỉ nhận lời đáp. Bảng này bỏ câu hỏi với mọi phương pháp trên cùng 300 câu thực địa, câu chữ, để so công bằng. GenAI luôn được đo kèm câu hỏi nên không có trong bảng.',
+      table(
+        ['Phương pháp', 'Accuracy', 'Macro F1', 'Sót khẩn', 'Accuracy, chỉ nhãn SmartBot hỗ trợ'],
+        compared.map(([m, s]) => {
+          const bot = all.find((x) => x.method === 'smartbot').result?.supported
+          const able = s.merged.filter((r) => bot?.includes(r.intent))
+          return [METHODS[m.method], pct(s.accuracy), pct(s.macroF1), `${s.missedUrgent.count}/${s.missedUrgent.of}`, able.length ? `${pct(pickScore(able).accuracy)} (${able.length} câu)` : '—'] // prettier-ignore
+        }),
+      ),
+    )
+  if (live)
+    out.push(
+      '## SmartBot trong cuộc gọi hiện tại',
+      'Chạy đúng mã của cuộc gọi khi không có GenAI, dùng nhãn SmartBot đã lưu. Câu hỏi đi kèm được đưa vào dạng chữ, không có trí nhớ về người bệnh.',
+      table(
+        ['Bộ câu', 'Số câu', 'Lượt hỏi SmartBot', 'Lượt dùng được nhãn', 'Câu khẩn cứu thêm', 'Khẩn nhầm thêm'], // prettier-ignore
+        Object.entries(live).map(([set, x]) => [SETS[set], x.total, x.asked, x.used, x.rescued, x.falseUrgent]), // prettier-ignore
+      ),
+    )
+  out.push(
+    '## Recall từng nhãn',
+    'Trong số câu thật sự thuộc nhãn đó, phương pháp nhận ra bao nhiêu. Dấu × là nhãn dịch vụ không hỗ trợ.',
+    ...SHORT.flatMap((set) => {
+      const list = all.filter((m) => ready(m, set))
+      if (!list.length) return []
+      const seen = INTENTS.filter((k) => list[0].sets[set].byLabel[k].count)
+      return [
+        `**${SETS[set]}**`,
+        table(
+          ['Nhãn', 'Số câu', ...list.map((m) => METHODS[m.method])],
+          seen.map((k) => [
+            k,
+            list[0].sets[set].byLabel[k].count,
+            ...list.map((m) =>
+              m.result.supported.includes(k) ? pct(m.sets[set].byLabel[k].recall) : '×',
+            ),
+          ]),
+        ),
+      ]
+    }),
+    '## Nguồn đo',
+    table(
+      ['Phương pháp', 'Ghi chú', 'Lần đo cuối', 'Ma trận nhầm lẫn'],
+      all.map((m) => [
+        METHODS[m.method],
+        m.result?.note || 'Chưa đo',
+        m.result?.updated ? day(m.result.updated) : '—',
+        SHORT.filter((s) => ready(m, s))
+          .map((s) => `[${s}](confusion-matrix/${s}-${m.method}.csv)`)
+          .join(', ') || '—',
+      ]),
+      '---',
+    ),
+  )
+  return out.join('\n\n') + '\n'
+}
+
+if (import.meta.main) {
+  const all = compareAll()
+  const at = (name) => new URL(name, import.meta.url)
+  mkdirSync(at('./confusion-matrix/'), { recursive: true })
+  for (const f of readdirSync(at('./confusion-matrix/')))
+    if (f.endsWith('.csv')) rmSync(at('./confusion-matrix/' + f))
+  for (const m of all)
+    for (const set of SHORT)
+      if (m.result && !m.sets[set].missing)
+        writeFileSync(at(`./confusion-matrix/${set}-${m.method}.csv`), matrix(m.sets[set]))
+  writeFileSync(at('./comparison.csv'), csv(all))
+  const bot = all.find((m) => m.method === 'smartbot')
+  const full = bot.result && SHORT.every((s) => !bot.sets[s].missing)
+  const live = full
+    ? Object.fromEntries(
+        await Promise.all(
+          SHORT.map(async (s) => [s, await livePath(samples().filter((r) => r.set === s), bot.result)]), // prettier-ignore
+        ),
+      )
+    : null
+  writeFileSync(at('./REPORT.md'), markdown(all, new Date(), live))
+  for (const set of SHORT) {
+    console.log('\n' + SETS[set])
+    console.table(
+      Object.fromEntries(
+        all.map((m) => {
+          const s = m.sets[set]
+          return [
+            METHODS[m.method],
+            !m.result || s.missing
+              ? { 'Trạng thái': stateOf(m, s) }
+              : {
+                  'Trạng thái': stateOf(m, s),
+                  Accuracy: pct(s.accuracy),
+                  'Macro F1': pct(s.macroF1),
+                  'Sót khẩn': `${s.missedUrgent.count}/${s.missedUrgent.of}`,
+                  P95: ms(s.latency.p95),
+                },
+          ]
+        }),
+      ),
+    )
+  }
+  console.log('\nĐã ghi benchmark/REPORT.md, comparison.csv và confusion-matrix/.')
+}

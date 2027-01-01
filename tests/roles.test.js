@@ -37,6 +37,7 @@ test('Ba luồng bác sĩ, quản trị viên và người bệnh có quyền t�
     ['GET', '/api/quality', 0, 1, 0],
     ['GET', '/api/agents', 0, 1, 0],
     ['GET', '/api/agents/stream', 0, 1, 0],
+    ['POST', '/api/agents/sync', 0, 1, 0],
     ['POST', '/api/quality', 0, 1, 0],
     ['POST', '/api/quality/00000000-0000-4000-8000-000000000000/remove', 0, 1, 0],
     ['GET', '/api/models', 1, 1, 0],

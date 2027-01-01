@@ -103,7 +103,7 @@ export function renderAgentsPage(data, helpers) {
   const label = (s) =>
     `${s.id.slice(0, 6).toUpperCase()} · ${time(s.at)} · ${s.turns} lượt · ${esc(s.outcome)}`
   const listed = sessions.some((s) => s.id === session)
-  return `<div class="agents-page">
+  return `<div class="agents-page"><div id="agent-sync">${syncNote(data.sync, helpers)}</div>
     <section class="card" aria-label="Sơ đồ Agent">
       <div class="panel-title"><h2>Luồng Agent</h2><div id="agent-now" role="status"></div></div>
       <div class="detail-body">
@@ -135,6 +135,26 @@ export function renderAgentsPage(data, helpers) {
   </div>`
 }
 
+// Báo rõ khi lịch sử chưa lưu xong, để không ai tưởng bản đang xem đã đủ và bền.
+function syncNote(sync, { icon, btn, time }) {
+  if (!sync || sync.ok) return ''
+  const parts = []
+  if (sync.waiting)
+    parts.push(
+      `${sync.waiting} lượt đang giữ tạm trong bộ nhớ${sync.since ? ' từ ' + time(sync.since) : ''}. ${
+        sync.retryAt
+          ? 'Hệ thống sẽ tự thử lại.'
+          : 'Đã thử nhiều lần không được nên tạm ngừng tự thử.'
+      } Tắt máy chủ trước khi lưu xong thì các lượt này mất.`,
+    )
+  if (sync.lost) parts.push(`${sync.lost} lượt cũ đã bị bỏ vì hàng chờ đầy.`)
+  return `<section class="card agent-sync" role="alert">${icon('TriangleAlert', 20)}<div><b>${
+    sync.waiting ? 'Lịch sử Agent chưa đồng bộ' : 'Lịch sử Agent bị thiếu'
+  }</b><p>${parts.join(' ')} Cuộc gọi và hồ sơ người bệnh được lưu riêng, không nằm trong hàng chờ này.</p></div>${
+    sync.waiting ? btn('agent-sync', 'Thử lưu lại', 'RefreshCw', 'btn') : ''
+  }</section>`
+}
+
 // Chỉ vẽ lại phần đổi theo thời gian, để nút đang bấm không mất tiêu điểm.
 export function paintAgents(root, data, helpers) {
   const at = (id) => root.querySelector('#' + id)
@@ -145,6 +165,12 @@ export function paintAgents(root, data, helpers) {
   const put = (id, html) => {
     const el = at(id)
     if (el && el.innerHTML !== html) el.innerHTML = html
+  }
+  // Chỉ vẽ lại khi trạng thái đổi, để nút đang bấm không mất tiêu điểm.
+  const note = JSON.stringify(data.sync)
+  if (at('agent-sync') && at('agent-sync').dataset.state !== note) {
+    at('agent-sync').dataset.state = note
+    at('agent-sync').innerHTML = syncNote(data.sync, helpers)
   }
   put(
     'agent-now',
@@ -308,7 +334,7 @@ export function moveRun(data, by) {
 }
 
 // Nhận từng bước qua kênh trực tiếp và cho hiện lần lượt, mỗi nhịp một bước.
-export function liveAgents({ paint, reload }) {
+export function liveAgents({ paint, reload, sync }) {
   let source, timer, later
   const queue = []
   function show(e) {
@@ -360,6 +386,7 @@ export function liveAgents({ paint, reload }) {
     source = new EventSource('/api/agents/stream?portal=admin')
     source.onmessage = (m) => {
       const e = JSON.parse(m.data)
+      if (e.type === 'sync') return sync(e.sync)
       // Đang phát lại hoặc đang xem một phiên khác thì không chen vào.
       if (agentsView.replay || (agentsView.session && agentsView.session !== e.session)) return
       if (e.type !== 'finish') agentsView.run = ''

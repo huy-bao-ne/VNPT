@@ -977,7 +977,13 @@ paths:
             schema: { type: string, format: uuid },
           }
       responses:
-        '200': { description: 'agents, sessions, session, runs và shadow' }
+        '200': { description: 'agents, sessions, session, runs, shadow và sync là trạng thái đồng bộ lịch sử' }
+  /api/agents/sync:
+    post:
+      summary: Thử ghi lại ngay các lượt Agent chưa lưu được
+      security: [{ bearerAuth: ['system:manage'] }]
+      responses:
+        '200': { description: 'ok, waiting, failures, since, retryAt và lost' }
   /api/agents/stream:
     get:
       summary: Kênh trực tiếp báo từng bước khi Agent chạy

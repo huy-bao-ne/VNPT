@@ -205,6 +205,8 @@ flowchart LR
   G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
 ```
 
+[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 22,0% và sót 18/60 câu khẩn, chủ yếu vì kho ý định hiện tại chỉ phủ 4 trong 11 nhãn. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
+
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 
 ## Mã nguồn
@@ -219,7 +221,7 @@ Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop.
 | Hội thoại  | [Mười Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                 |
 | Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
 | Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                        |
-| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                                                                       |
+| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [VNPT AI Benchmark](benchmark/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                            |
 
 </details>
 

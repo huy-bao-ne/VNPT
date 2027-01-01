@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { chromium } from 'playwright-core'
 
 const folder = mkdtempSync(join(tmpdir(), 'careloop-agents-'))
@@ -144,6 +145,31 @@ try {
   await page.locator('#agent-session').selectOption({ index: 3 })
   await page.locator('.agent-history', { hasText: 'Lượt 2' }).waitFor()
 
+  // Cơ sở dữ liệu từ chối ghi lịch sử Agent: trang báo rõ, vẫn thấy lượt mới, rồi lưu đủ khi có lại.
+  const db = new DatabaseSync(join(folder, 'thu.sqlite'))
+  db.exec(
+    "CREATE TRIGGER chan BEFORE INSERT ON agent_runs BEGIN SELECT RAISE(ABORT,'thử mất kết nối'); END",
+  )
+  const count = () => db.prepare('SELECT count(*) AS n FROM agent_runs').get().n
+  const kept = count()
+  call = await post('calls', { person: 9 })
+  call = await post(`calls/${call.id}/turn`, { text: '1957', version: call.turns.length })
+  // Cảnh báo phải tự hiện, không cần tải lại trang.
+  const note = page.locator('.agent-sync')
+  await note.waitFor()
+  assert.match(await note.innerText(), /chưa đồng bộ[\s\S]*2 lượt đang giữ tạm/)
+  const retry = page.getByRole('button', { name: 'Thử lưu lại' })
+  await retry.click()
+  await page.getByText('Chưa lưu được, dữ liệu vẫn được giữ lại.').waitFor()
+  assert.equal(count(), kept)
+  await shot('unsynced')
+  db.exec('DROP TRIGGER chan')
+  // Nhịp tự thử lại có thể lưu xong ngay trước khi bấm.
+  await retry.click({ timeout: 3000 }).catch(() => {})
+  await note.waitFor({ state: 'detached' })
+  assert.equal(count(), kept + 2)
+  db.close()
+
   // Không lộ dữ liệu người bệnh và không tràn ngang trên điện thoại.
   const text = await page.locator('main').innerText()
   assert.doesNotMatch(text, /1957|1962|con trai|đau ngực|undefined|NaN|\[object/i)
@@ -154,7 +180,9 @@ try {
   }
   await shot('phone')
   assert.deepEqual(errors, [])
-  console.log('Đạt: đèn trực tiếp, bảng, dòng thời gian, phát lại và khổ điện thoại.')
+  console.log(
+    'Đạt: đèn trực tiếp, bảng, dòng thời gian, phát lại, mất kết nối rồi lưu lại và khổ điện thoại.',
+  )
 } finally {
   await browser?.close()
   fake.close().closeAllConnections()

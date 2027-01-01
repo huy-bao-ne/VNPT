@@ -187,6 +187,8 @@ Bật [AI Service](../ai-service/README.md) trước, đợi dòng trạng thái
 4. Nói “Tự nhiên đau ngực quá”. A3 chuyển đỏ, A10 mở ca khẩn, A2 ghi **Không cần chạy** vì không phải chờ GenAI.
 5. Bấm **Phát lại phiên** để xem lại từ đầu. Chọn phiên cũ ở ô **Phiên gọi**.
 
+Nếu cơ sở dữ liệu không ghi được, trang hiện **Lịch sử Agent chưa đồng bộ** kèm số lượt đang giữ tạm và nút **Thử lưu lại**.
+
 Trang không có tên, lời nói, tên thuốc hay số đo, vì quản trị viên không có quyền đọc hồ sơ. Căn cứ được ghi ở dạng “Khớp luật dấu hiệu khẩn”. Câu nói gốc nằm trong hồ sơ ở cổng bác sĩ.
 
 ## Thử nghiệm thực địa với người thật
