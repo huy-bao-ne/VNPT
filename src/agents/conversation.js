@@ -17,6 +17,7 @@ const MEANING = {
   xin_chao: 'Chào hỏi',
   emergency: 'Nghi tình huống khẩn',
   unresponsive: 'Nghi người bệnh không đáp ứng',
+  check_emergency: 'Nhãn khẩn chưa có căn cứ trong lời nói, hỏi xác minh',
   confirm: 'Người bệnh đồng ý, hỏi xác nhận',
   deny: 'Người bệnh phủ định, hỏi xác nhận',
   not_done: 'Chưa thực hiện, hỏi lý do',

@@ -5,6 +5,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { dirname, join } from 'node:path'
 import { PROFILES_60 } from '../datasets/profiles-60.js'
 import { dialogueBranch, urgentIntent } from './assistant.js'
+import { normalizeSpeech } from './clinical/speech-normalizer.js'
 import { dialect, greeting, question, step, normalize } from './dialogue.js'
 import {
   askAgain,
@@ -1072,7 +1073,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         c.phase === 'verify' || signal || urgentIntent(decision?.intent)
           ? null
           : confirmed(c, text) || readAnswer(text) || botAnswer(c, decision, text)
-      const said = plainAnswer(c, answer, dialect(text))
+      // Luật đọc câu đã chuẩn hóa. Lời gốc và bản chuẩn hóa đều được lưu để đối chiếu.
+      const clean = c.phase === 'verify' ? null : normalizeSpeech(text)
+      const said = plainAnswer(c, answer, clean ? clean.text : dialect(text))
       const aside = sideReply(c, answer, heard)
       const rules = () => step(c, p, said, signal, readingStatus, medicineCallback)
       const base =
@@ -1186,6 +1189,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...msg('user', verifying ? '[Đã ẩn câu trả lời xác minh]' : text),
           signal,
           ...(answer ? { answer: answer.intent, ...(answer.check ? { guess: true } : {}) } : {}),
+          ...(clean?.changes.length ? { clean: clean.text } : {}),
           ...(heard.interrupted ? { interrupted: true } : {}),
           ...(next.observation ? { observation: { ...next.observation, at: now } } : {}),
           ...(verifying ? { verified: ['ask', 'callback'].includes(next.phase) } : {}),

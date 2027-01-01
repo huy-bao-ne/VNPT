@@ -26,7 +26,7 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm run voice:score`        | Chấm khả năng nghe hiểu trên [bộ 300 câu thực địa](../datasets/README.md#bộ-300-câu-thực-địa). Có dùng API thật.                                               |
 | `npm run test:load`          | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                                                                             |
 | `npm run test:smartbot`      | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                                                                          |
-| `npm run benchmark:smartbot` | Đo SmartBot thật trên 930 câu, chạy tiếp được khi hết hạn mức. Các lệnh còn lại ở [VNPT AI Benchmark](../benchmark/README.md).                                 |
+| `npm run benchmark:smartbot` | Đo SmartBot thật trên 930 câu và 192 câu mới, chạy tiếp được khi hết hạn mức. Các lệnh còn lại ở [VNPT AI Benchmark](../benchmark/README.md).                  |
 | `npm run test:vnpt`          | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                                                                            |
 
 ## Đọc kết quả đúng phạm vi
@@ -74,17 +74,17 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 
   | Chỉ số                | Mục tiêu | Lần đo đầu |  Hiện tại |
   | --------------------- | -------: | ---------: | --------: |
-  | Hiểu đúng câu ngắn    |      97% |      75,8% | **77,8%** |
+  | Hiểu đúng câu ngắn    |      97% |      75,8% | **78,3%** |
   | Miền Bắc              |      95% |      77,3% | **81,8%** |
-  | Miền Trung            |      95% |      71,2% | **71,2%** |
+  | Miền Trung            |      95% |      71,2% | **72,7%** |
   | Miền Nam              |      95% |      78,8% | **80,3%** |
   | Nhầm “có” với “không” |        0 |          4 |     **1** |
-  | Sót câu khẩn          |        0 |       2/60 |  **1/60** |
+  | Sót câu khẩn          |        0 |       2/60 |  **0/60** |
   | Báo khẩn nhầm         |        0 |      4/240 | **4/240** |
 
-  Bốn câu thực địa bị lộ câu sai đã được chuyển sang bộ cải thiện và thay bằng câu mới, nên hai cột không cùng hẳn một bộ câu. Các câu còn lại không được dùng để sửa luật. Phần lớn lỗi còn lại do Speech to Text. **Chưa đủ cơ sở dùng với người bệnh thật.**
+  Bốn câu thực địa bị lộ câu sai đã được chuyển sang bộ cải thiện và thay bằng câu mới, nên hai cột không cùng hẳn một bộ câu. Ở giai đoạn 16.3 thêm bốn câu TD-016, TD-150, TD-216, TD-278 được mở ra để sửa. Các câu còn lại không được dùng để sửa luật. Trên [192 câu mới](../benchmark/README.md#mục-tiêu-giai-đoạn-163), máy còn sót 6/36 câu khẩn qua Speech to Text. Phần lớn lỗi còn lại do Speech to Text. **Chưa đủ cơ sở dùng với người bệnh thật.**
 
-- **Mô hình phân loại ý định** · Đang chạy đối chiếu, chưa quyết định câu trả lời nào. Trên 330 câu kiểm tra mới, bộ luật đúng 46,7%, TF-IDF 85,8%, XLM-RoBERTa 90,6% và PhoBERT 91,5%. Điểm này có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Cả ba mô hình vẫn nhầm “có” với “không” nên chưa thay được bộ luật. Cách chạy, dữ liệu và kết quả đầy đủ ở [ml/README.md](../ml/README.md).
+- **Mô hình phân loại ý định** · Đang chạy đối chiếu, chưa quyết định câu trả lời nào. Trên 330 câu kiểm tra mới, bộ luật đúng 47,3%, TF-IDF 85,8%, XLM-RoBERTa 90,6% và PhoBERT 91,5%. Điểm này có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Cả ba mô hình vẫn nhầm “có” với “không” nên chưa thay được bộ luật. Cách chạy, dữ liệu và kết quả đầy đủ ở [ml/README.md](../ml/README.md).
 
 - **Shadow Mode với trọng số thật** · Trên CPU laptop, 200 câu từ tập dò: PhoBERT trung vị 62 ms, P95 89 ms; XLM-R trung vị 61 ms, P95 94 ms; cả hai cộng đường truyền P95 195 ms. Chữ gõ, không tính giọng nói: máy chủ trả lời sau 6 ms ở trung vị dù bật hay tắt mô hình, P95 là 18 ms khi bật và 15 ms khi tắt, 32 lượt mỗi bên. Cùng lời nói cho cùng câu trả lời. Tắt AI Service giữa cuộc gọi, câu “Tự nhiên đau ngực quá” vẫn mở ca khẩn. Đây là lời nói mẫu trên một máy, chưa phải tải thật.
 

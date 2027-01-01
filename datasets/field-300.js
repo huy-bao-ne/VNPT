@@ -2,6 +2,8 @@
 // Mỗi miền 10 người đọc, mỗi người 10 câu. Không được sửa luật theo câu sai trong bộ này:
 // câu nào đã dùng để sửa thì chuyển sang improve-500.js và viết câu khác thay vào.
 // TD-016, TD-124, TD-277, TD-278 đã bị nêu đích danh nên thay bằng câu khác ngày 01/01/2027.
+// TD-016, TD-150, TD-216, TD-278 lại được mở ra ở giai đoạn 16.3 và nằm trong kiểm thử hồi quy. Bốn câu
+// này không còn độc lập, cần thay trước lần chấm độc lập tiếp theo.
 // Nhãn urgent là người bệnh đang bị, urgent_other là người khác đang bị, other_past là chuyện đã qua.
 // Tạo lại field-300.json: node datasets/field-300.js
 import { writeFileSync } from 'node:fs'

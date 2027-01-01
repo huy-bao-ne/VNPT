@@ -1,9 +1,10 @@
 // Hiểu câu trả lời ngắn theo cách nói tự nhiên của người lớn tuổi ba miền.
 // Chỉ nhận khi cả câu là lời đáp ngắn. Câu có thêm ý khác vẫn đi qua bộ luật chung.
 // Nghe lẫn “có” và “không”, hoặc nghe dễ nhầm, thì hỏi lại chứ không đoán.
-import { inspect, normalize } from '../dialogue.js'
+import { EMERGENCY, inspect, normalize } from '../dialogue.js'
 import { symptomsIn } from './risk.js'
-import { rehearAnswer } from './hearing.js'
+import { fitLabel } from './bot-labels.js'
+import { normalizeSpeech, rehearAnswer } from './speech-normalizer.js'
 import { emphatic, meaning, namesSymptom, tidy } from './meaning.js'
 import { withoutSoothing } from './polarity.js'
 
@@ -17,6 +18,7 @@ export const ANSWERS = {
   unsure: 'Không chắc chắn',
   pause: 'Yêu cầu tạm dừng',
   repeat: 'Yêu cầu nhắc lại',
+  urgent: 'Cần giúp khẩn',
   unclear: 'Nghe chưa rõ có hay không',
 }
 const words = (s) => s.trim().split(/\s+/)
@@ -225,7 +227,10 @@ export function readAnswer(text) {
   const first = heardAs(text)
   if (first || !text || text.length > 80 || inspect(text).risk !== 'other') return first
   const again = rehearAnswer(text)
-  return again && heardAs(again)
+  const kept = again && heardAs(again)
+  if (kept) return kept
+  const clean = normalizeSpeech(text)
+  return clean.changes.length ? heardAs(clean.text) : null
 }
 const NO_MEDICINE =
   /(?<!\p{L})(?:không|chưa|chẳng)(?: (?:có|còn))+(?: \p{L}+)? thuốc(?! (?:gì|nào) hết)/u
@@ -361,27 +366,33 @@ const asksPlain = (call) =>
   call.phase === 'ask' || (call.phase === 'follow' && questionKind(call) === 'trend')
 export const botMayAnswer = asksPlain
 export function botAnswer(call, decision, text) {
-  const intent = decision?.intent
-  if (decision?.source !== 'vnpt_smartbot' || !BOT_ANSWERS.includes(intent)) return null
-  if (!asksPlain(call) || text.length > 120 || text.includes('?')) return null
+  const guess = decision?.intent
+  if (decision?.source !== 'vnpt_smartbot' || !asksPlain(call)) return null
+  const last = call.turns.at(-1)
+  const asked = last.choice || last.check
+  // Nhãn khẩn mà lời nói không có dấu hiệu nào: hỏi thẳng một câu, không báo khẩn nhầm.
+  if (guess === 'check_emergency') return asked ? null : { ...make('urgent'), check: true }
+  if (!BOT_ANSWERS.includes(guess) || text.length > 120 || text.includes('?')) return null
   // Câu có triệu chứng hoặc chuyện thuốc men phải được đọc nguyên văn.
   if (inspect(text).risk !== 'other' || symptomsIn(text).some((id) => id !== 'worse')) return null
   const kind = questionKind(call)
+  const medicine = kind === 'medicine' || /uống thuốc/.test(last.asked || last.text || '')
+  const intent = fitLabel(guess, text, medicine)
+  if (intent === 'unclear') return asked ? null : make('unclear')
   // Câu hỏi lý do và chỉ dẫn của bác sĩ cần nguyên văn, không thu về “có” hay “không”.
   if (['reason', 'instruction'].includes(kind) && !['pause', 'unsure'].includes(intent)) return null
-  const last = call.turns.at(-1)
   const negative = NEGATIVE.test(spelled(text.normalize('NFC').toLowerCase(), true).join(' '))
   const against =
     (['confirm', 'better'].includes(intent) && negative) ||
     (['deny', 'not_done'].includes(intent) && !negative)
-  if (against) return last.choice || last.check ? null : make('unclear')
+  if (against) return asked ? null : make('unclear')
   if (intent === 'better' && kind === 'medicine') return null
   const check =
     ['deny', 'better'].includes(intent) ||
     (intent === 'confirm' && !['open', 'trend'].includes(kind))
   if (!check) return make(intent)
   // Đã hỏi lại một lần mà vẫn phải đoán thì để bộ luật chuyển người thật xem.
-  return last.choice || last.check ? null : { ...make(intent), check: true }
+  return asked ? null : { ...make(intent), check: true }
 }
 const YES_ONLY =
   /^(?:(?:da|vang|u|uh|um|dung|phai|chinh xac|chuan)(?: (?:vay|roi|the|do|a|chau|con|oi|bac))*[,. !]*)+$/
@@ -389,6 +400,8 @@ const YES_ONLY =
 // có thể là trả lời thẳng câu hỏi ban đầu.
 export function confirmed(call, text) {
   const { check } = call.turns.at(-1)
+  if (check === 'urgent' && readAnswer(text)?.intent === 'confirm')
+    return { ...make(check), sure: true }
   return check && YES_ONLY.test(normalize(text)) ? { ...make(check), sure: true } : null
 }
 export function plainAnswer(call, answer, text) {
@@ -426,7 +439,9 @@ const CHECKS = {
     better: 'Bác thấy đỡ hơn, đúng không ạ?',
   },
 }
+const HELP_NOW = 'Bác đang cần giúp khẩn cấp ngay lúc này, đúng không ạ?'
 const checkLine = (kind, intent, last) => {
+  if (intent === 'urgent') return HELP_NOW
   if (kind !== 'symptom') return CHECKS[kind]?.[intent] || CHECKS.any[intent]
   const name = last.plan.now.text.toLowerCase()
   return {
@@ -463,6 +478,7 @@ export const ANSWER_LINES = [
   NO_RUSH,
   NUMBERS,
   NOT_GOT,
+  HELP_NOW,
   ...Object.values(CHOICES),
   ...Object.values(CHECKS).flatMap((x) => Object.values(x)),
 ]
@@ -519,6 +535,7 @@ export function sideReply(call, answer, { unheard = false } = {}) {
     return kind === 'callback' || kind === 'clarify'
       ? null
       : { phase: 'case', priority: 1, issue: 'Cần hỗ trợ trao đổi', reply: TIRED }
+  if (intent === 'urgent' && answer.sure) return { phase: 'case', priority: 0, issue: 'Xác nhận dấu hiệu khẩn', reply: EMERGENCY } // prettier-ignore
   if (intent === 'pause') return keep(WAIT, { waiting: true })
   // “Rồi”, “ừ” sau khi xin chờ nghĩa là đã sẵn sàng nghe tiếp, chưa phải câu trả lời.
   if (last.waiting && intent === 'confirm') return again()

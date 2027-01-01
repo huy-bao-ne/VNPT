@@ -10,7 +10,10 @@ const SAME = [
   [/(?<!\p{L})(?:té|ngã|trượt chân)(?!\p{L})/gu, 'ngã'],
   [/(?<!\p{L})(?:bể|vỡ|toác|lủng)(?= đầu)/gu, 'vỡ'],
   [/hết (?=nổi|được)/gu, 'không '],
-  [/(?<!\p{L})(?:bỗng nhiên|bỗng|đột ngột|bất ngờ|tự dưng|tự nhiên)(?!\p{L})/gu, 'đột nhiên'],
+  [
+    /(?<!\p{L})(?:bỗng nhiên|bỗng dưng|bỗng|đột ngột|bất ngờ|tự dưng|tự nhiên)(?!\p{L})/gu,
+    'đột nhiên',
+  ],
 ]
 const CANT = 'không(?: \\S+){0,2} (?:được|nổi|lên|ra|vào|kịp)'
 // [tên, vế A, vế B, số chữ cái tối đa xen giữa]
@@ -46,7 +49,12 @@ const PAIRS = [
     'đột nhiên(?: \\S+){0,2} không(?: \\S+){0,3} (?:được|nổi|lên)|đột nhiên(?: \\S+){0,2} yếu',
     10,
   ],
-  ['mat thi luc', 'mắt', 'không (?:nhìn )?(?:thấy|còn thấy)|tối sầm|mờ (?:hẳn|hết)|mù', 16],
+  [
+    'mat thi luc',
+    'mắt',
+    'không (?:nhìn )?(?:thấy|còn thấy)(?! (?:mờ|đau|sao|khó|bị|nhức|cộm|mỏi|ngứa|khác))|tối sầm|mờ (?:hẳn|hết)|mù',
+    24,
+  ],
   ['sap ngat', 'sắp|muốn|suýt', 'ngất|xỉu|ngã(?: ra| xuống| quỵ)?(?= |,|$)', 6],
   [
     'bat tinh',
@@ -77,9 +85,9 @@ const PAIRS = [
   ],
   [
     'uong qua lieu',
-    'uống (?:\\S+ )?(?:nhầm|lộn|quá liều|một lúc|một lần)',
-    'cả (?:vỉ|nắm|lọ|hộp|chai|hũ)|nguyên (?:vỉ|nắm|lọ|hộp|chai|hũ)|chục viên|quá liều',
-    12,
+    '(?:lỡ|trót)(?: \\S+)? uống|uống (?:\\S+ )?(?:nhầm|lộn|quá liều|một lúc|một lần)',
+    '(?:cả|nguyên) (?:vỉ|nắm|lọ|hộp|chai|hũ)|chục viên|quá liều',
+    24,
   ],
   ['tim', '(?<!đau )tim', 'đập loạn|loạn xạ|ngừng|thắt|nhói', 16],
 ]
@@ -114,7 +122,9 @@ export function dangers(text, seen = () => {}) {
   for (const [name, re] of [...RULES, ...ALONE])
     for (const m of line.matchAll(re)) {
       if (NOT_BEFORE.test(line.slice(0, m.index))) continue
-      if (INSIDE.test(m[1] || '')) continue
+      // “Uống một lúc hết cả vỉ”: “hết” ở đây là uống sạch, không phải hết bệnh.
+      const inside = name === 'uong qua lieu' ? (m[1] || '').replace(/hết/g, '') : m[1] || ''
+      if (INSIDE.test(inside)) continue
       if (NOT_AFTER.test(line.slice(m.index + m[0].length))) continue
       seen(line, m.index + m[0].length)
       if (!found.includes(name)) found.push(name)

@@ -1,6 +1,6 @@
 import { parseBloodPressure } from './cusum.js'
 import { dangers } from './clinical/danger.js'
-import { rehearDanger } from './clinical/hearing.js'
+import { dialect, normalizeSpeech } from './clinical/speech-normalizer.js'
 import { forOther, otherAt, otherWhen } from './clinical/subject.js'
 
 // Các mẫu câu cho buổi diễn thử, chưa được thẩm định lâm sàng.
@@ -11,28 +11,7 @@ export const question =
 export const lowMedQuestion = (med) =>
   `Cảm ơn bác. Hôm nay bác thấy trong người thế nào ạ? Theo lịch cấp đơn, thuốc ${med} có thể sắp vơi — lát nữa bác kiểm giúp cháu còn mấy viên nhé.`
 export const callback = 'Bác đã nhận được sự hỗ trợ từ phòng khám chưa ạ?'
-// “Hổng đau”, “nỏ có”, “hông biết” đều là “không”. Riêng “hông” còn là một phần cơ thể nên chỉ đổi
-// khi đứng đầu câu hoặc trước động từ: “đau hông” vẫn giữ nguyên.
-const DIALECT = [
-  [/(?<!\p{L})(h)ổng(?!\p{L})/giu, 'không'],
-  [/(?<!\p{L})(n)ỏ(?!\p{L})/giu, 'không'],
-  [
-    /(?<!\p{L}|(?:bên|cái|vùng|phần|đau|khớp) )(h)ông(?=\s+(?:có|bị|đau|khó|thở|thấy|biết|nhớ|rõ|sao|được|đỡ|bớt|uống|cần|còn|chắc|nghe|dậy|tỉnh|nổi|cầm)(?!\p{L}))/giu,
-    'không',
-  ],
-  [/(?<=^|[,.!?]\s*)(h)ông(?=\s*(?:$|[,.!?]|con|cháu|đâu))/giu, 'không'],
-]
-// Chữ có dấu phân biệt được “xỉu” với “chút xíu”, nên xử lý trước khi bỏ dấu.
-DIALECT.push(
-  [/(?<!(?:ngất|chết) )(?<!\p{L})(x)ỉu(?!\p{L})/giu, 'ngất xỉu'],
-  [/(?<!\p{L})(n)gất(?! xỉu)(?!\p{L})/giu, 'ngất xỉu'],
-)
-export const dialect = (text) =>
-  DIALECT.reduce(
-    (s, [re, to]) =>
-      s.replace(re, (_, h) => (h === h.toUpperCase() ? to[0].toUpperCase() + to.slice(1) : to)),
-    text.normalize('NFC'),
-  )
+export { dialect }
 export const normalize = (text) =>
   dialect(text).toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim()
 
@@ -108,6 +87,8 @@ const PAIN =
 const WHERE = 'Bác đau ở đâu ạ? Có phải bác đang đau ngực hay khó thở không ạ?'
 
 const ASK_OTHER = 'Ngay lúc này'
+export const EMERGENCY =
+  'Nếu cần cấp cứu tại Việt Nam, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
 const EMERGENCY_OTHER =
   'Nếu người đó cần cấp cứu, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
 const speak = (who) => (/^(?:ổng|bả|ông|bà|người|hàng xóm)/.test(who) ? 'người đó' : who + ' bác')
@@ -116,13 +97,17 @@ const CHEST = /\bnguc\b/
 const CALM =
   /\b(?:khong|chua|chang|het|khoi|bot|binh thuong|hoi xua|nam ngoai|nam truoc|thang truoc|chup|phim|quang|phau thuat|mo nguc)\b/
 
+const SEVERITY = { urgent: 2, unclear: 1 }
 export function inspect(text) {
   const line = normalize(text)
   if (PAIN.test(line)) return { risk: 'unclear', symptoms: [] }
+  // Xét câu gốc trước rồi xét lại câu đã chuẩn hóa. Lấy kết quả nặng hơn, nên chuẩn hóa chỉ
+  // thêm được cảnh báo, không gỡ được cảnh báo của câu gốc.
   let found = detect(text, line)
-  if (found.risk === 'other') {
-    const again = rehearDanger(text)
-    if (again) found = detect(again, normalize(again))
+  if (found.risk !== 'urgent') {
+    const clean = normalizeSpeech(text)
+    const again = clean.changes.length ? detect(clean.text, normalize(clean.text)) : found
+    if ((SEVERITY[again.risk] || 0) > (SEVERITY[found.risk] || 0)) found = again
   }
   // Nhắc tới ngực mà chưa rõ chuyện gì, có thể do nghe nhầm: hỏi lại chứ không bỏ qua.
   return found.risk === 'other' && CHEST.test(line) && !CALM.test(line) && !/đỡ/i.test(text)
@@ -344,7 +329,7 @@ export function step(
       priority === 0
         ? who
           ? EMERGENCY_OTHER
-          : 'Nếu cần cấp cứu tại Việt Nam, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
+          : EMERGENCY
         : 'Cháu đã ghi nhận để bác sĩ kiểm tra và liên hệ lại với bác ạ.',
   })
   if (risk === 'urgent') {

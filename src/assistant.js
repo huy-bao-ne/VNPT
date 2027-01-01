@@ -4,6 +4,8 @@ import { normalize, screen, feelsWell } from './dialogue.js'
 import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
 import { BOT_ANSWERS, botMayAnswer, readAnswer } from './clinical/answers.js'
+import { fitLabel } from './clinical/bot-labels.js'
+import { normalizeSpeech } from './clinical/speech-normalizer.js'
 import { estimateMedication } from './cusum.js'
 
 // Each prediction chooses a reviewed dialogue branch. Generated prose is never spoken directly.
@@ -130,7 +132,13 @@ export const smartBotRoutes = Object.freeze({
   pause: 'Chờ người bệnh, giữ nguyên câu đang hỏi',
 })
 // Mọi ý định được phép đi tiếp, dù đến từ luật, SmartBot hay mô hình.
-export const KNOWN_INTENTS = new Set([...labels, ...extraBotLabels, ...Object.keys(smartBotRoutes)])
+// check_emergency không có trên console: là nhãn khẩn của SmartBot mà lời nói chưa có căn cứ.
+export const KNOWN_INTENTS = new Set([
+  ...labels,
+  ...extraBotLabels,
+  ...Object.keys(smartBotRoutes),
+  'check_emergency',
+])
 export const urgentIntent = (intent) => intent === 'emergency' || intent === 'unresponsive'
 const botIntents = new Map([
   ['nhac_lai', 'repeat'],
@@ -176,6 +184,8 @@ export async function chat(
   // Bộ điều phối đã đối chiếu rồi thì dùng luôn kết quả đó.
   const note = checked === undefined ? backgroundCheck(call, person, text) : checked
   // “Hổng có” là lời đáp, không để việc so khớp từ gán cho một ý định khác.
+  // SmartBot đọc câu đã chuẩn hóa. Lời gốc vẫn được lưu trong cuộc gọi.
+  const clean = normalizeSpeech(text).text
   const local = {
     intent: readAnswer(text) ? 'unknown' : infer(text),
     source: 'local',
@@ -188,22 +198,25 @@ export async function chat(
       ? { ...local, intent: saved, source: 'smartbot_snapshot' }
       : null
   // Câu đã có sẵn nghĩa thì trả lời ngay trên máy chủ, không chờ dịch vụ ngoài.
-  if (understood(call, text)) return offline ?? local
+  if (understood(call, text) || understood(call, clean)) return offline ?? local
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
   if (trend && (!smartBot?.configured || !smartBot.hasBotId)) return null
   // SmartBot đứng trước GenAI. Không có GenAI thì cuộc gọi vẫn chạy đủ.
   if (local.intent === 'unknown' && smartBot?.configured && smartBot.hasBotId) {
     try {
       const result = await smartBot.converse({
-        text,
+        text: clean,
         person,
         senderId: 'cl-' + crypto.randomUUID(),
         timeoutMs: 2000,
       })
-      const intent = botIntent(result.intent)
+      const label = botIntent(result.intent)
+      // Bảy nhãn lời đáp ngắn được kiểm cùng câu hỏi trong botAnswer.
+      const intent = BOT_ANSWERS.includes(label) ? label : fitLabel(label, text)
       if (trend)
         return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'vnpt_smartbot' } : null
       if (
+        intent === 'check_emergency' ||
         Object.hasOwn(smartBotRoutes, intent) ||
         ((labels.includes(intent) || extraBotLabels.has(intent)) && intent !== 'unknown')
       )

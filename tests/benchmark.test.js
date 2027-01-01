@@ -7,6 +7,9 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import {
   INTENTS,
+  botSamples,
+  cleanSamples,
+  inputOfText,
   METHODS,
   SETS,
   measureAll,
@@ -201,26 +204,30 @@ test('Hỏi thêm dịch vụ chỉ khi luật chưa hiểu, và không gỡ đ�
 })
 
 test('Đường gọi thật chỉ hỏi SmartBot khi luật không nhận ra gì', async () => {
+  const mew = 'Con mèo nhà bên kêu suốt'
+  const near = 'Nguy tới nơi rồi con'
   const rows = [
-    { set: 'intent', id: 'a', question: '', answer: 'Con mèo nhà bên kêu suốt', intent: 'other' },
+    { set: 'intent', id: 'a', question: '', answer: mew, intent: 'other' },
     { set: 'intent', id: 'b', question: '', answer: 'Tôi đau ngực quá', intent: 'urgent' },
+    { set: 'intent', id: 'c', question: '', answer: near, intent: 'urgent' },
   ]
-  const result = {
-    rows: [
-      { set: 'intent', id: 'a', input: 'x', raw: 'emergency' },
-      { set: 'intent', id: 'b', input: 'y', raw: 'stable' },
-    ],
-  }
-  assert.deepEqual(await livePath(rows, result), {
-    total: 2,
-    asked: 1,
-    used: 1,
-    checked: 0,
-    direct: 0,
-    directWrong: 0,
-    rescued: 0,
-    falseUrgent: 1,
-  })
+  const of = (text) => ({ set: 'intent', input: inputOfText(text), raw: 'emergency' })
+  // Nhãn khẩn cho chuyện thường ngày thì hỏi lại, cho lời kêu thì báo khẩn.
+  const out = await livePath(rows, { rows: [of(mew), of(near)] })
+  assert.deepEqual(
+    [out.total, out.urgent, out.asked, out.checked, out.rescued, out.missed, out.falseUrgent],
+    [3, 2, 2, 1, 1, 0, 0],
+  )
+  // Câu chưa đo thì báo lỗi, không lặng lẽ tính là không có nhãn.
+  await assert.rejects(livePath(rows, { rows: [] }), /Chưa đo SmartBot/)
+})
+
+test('Câu chuẩn hóa chỉ được đo thêm khi khác câu gốc', () => {
+  const rows = [
+    { set: 'x', id: '1', answer: 'Hổng có' },
+    { set: 'x', id: '2', answer: 'Không có' },
+  ]
+  assert.deepEqual(cleanSamples(rows), [{ set: 'x_clean', id: '1', answer: 'Không có' }])
 })
 
 test('Kết quả trong kho khớp bộ câu hiện tại và không chứa câu nói', () => {
@@ -231,8 +238,10 @@ test('Kết quả trong kho khớp bộ câu hiện tại và không chứa câu
     Object.keys(SETS).map((k) => list.filter((r) => r.set === k).length),
     [330, 300, 300],
   )
-  const ids = new Set([...list, ...plain].map((r) => r.set + '/' + r.id))
-  const long = [...new Set(list.map((r) => r.answer).filter((x) => x.length > 12))]
+  const ids = new Set([...list, ...plain, ...botSamples()].map((r) => r.set + '/' + r.id))
+  const long = [
+    ...new Set([...list, ...botSamples()].map((r) => r.answer).filter((x) => x.length > 12)),
+  ]
   for (const method of Object.keys(METHODS)) {
     const result = readResult(method)
     if (!result) continue

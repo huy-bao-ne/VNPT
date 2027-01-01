@@ -100,13 +100,16 @@ Khi hiểu lời đáp, mỗi lượt đi theo thứ tự này:
 
 ```mermaid
 flowchart LR
-  S["SmartVoice STT"] --> U{"Khẩn cấp?"}
-  U -->|Khẩn cấp| O["🚨 Mở ca ngay"]
-  U -->|Thông thường| R["Bộ luật<br/>và ngữ cảnh"]
+  S["SmartVoice STT"] --> N["Chuẩn hóa<br/>lời nói"]
+  N --> U{"Có dấu hiệu khẩn?<br/>câu gốc và câu chuẩn hóa"}
+  U -->|Có| O["🚨 Mở ca ngay"]
+  U -->|Không| R["Bộ luật<br/>và ngữ cảnh"]
   R -->|Đã hiểu| P["Chọn phản hồi"]
   R -->|Chưa hiểu| B["VNPT SmartBot"]
-  B -->|Đủ tin cậy| P
-  B -->|Không chắc chắn| Q["Hỏi lại<br/>người bệnh"]
+  B --> K{"Nhãn khớp<br/>lời nói?"}
+  K -->|Khớp| P
+  K -->|Mơ hồ| Q["Hỏi lại<br/>người bệnh"]
+  K -->|Dấu hiệu khẩn| O
   P --> T["SmartVoice TTS"]
   Q --> T
   R -.-> M["PhoBERT, XLM-R<br/>Shadow Mode"]
@@ -115,6 +118,8 @@ flowchart LR
 ```
 
 SmartBot không gửi kèm độ tin cậy, nên CareLoop tự đặt điều kiện. Nhãn có thể làm bác sĩ yên tâm nhầm (đồng ý, không có, đỡ hơn) phải được người bệnh xác nhận rồi mới ghi vào hồ sơ. Nhãn trái với chữ “không”, “chưa” trong câu thì bị bỏ.
+
+[Lớp chuẩn hóa](src/clinical/speech-normalizer.js) sửa chữ nghe nhầm và tiếng địa phương, ví dụ “thở hỏng nổi” thành “thở không nổi”. Lời gốc luôn được lưu và hiện cạnh câu đã sửa. Chuẩn hóa chỉ thêm được cảnh báo khẩn, không gỡ được.
 
 Mỗi lượt nói đi qua [mười Agent](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 
@@ -196,12 +201,13 @@ Muốn nói chuyện bằng giọng VNPT thì xem [cách cấu hình khóa và c
 | ------------------------------------------------- | ---------------: | -------------: | :-: |
 | Trả lời sau khi người bệnh nói xong, trung vị/P95 | 1.500 / 3.000 ms | 750 / 2.342 ms | ✅  |
 | Hiểu đúng câu ngắn, câu chữ                       |              97% |          91,9% | ❌  |
-| Hiểu đúng câu ngắn, qua VNPT Speech to Text       |              97% |          77,8% | ❌  |
+| Hiểu đúng câu ngắn, qua VNPT Speech to Text       |              97% |          78,3% | ❌  |
 | Sót câu khẩn, câu chữ                             |                0 |           0/60 | ✅  |
-| Sót câu khẩn, qua VNPT Speech to Text             |                0 |           1/60 | ❌  |
+| Sót câu khẩn, qua VNPT Speech to Text             |                0 |           0/60 | ✅  |
+| Sót câu khẩn, 192 câu mới qua Speech to Text      |                0 |           6/36 | ❌  |
 | Báo khẩn nhầm, qua VNPT Speech to Text            |                0 |          4/240 | ❌  |
 
-Các dòng hiểu lời nói đo trên 300 câu thực địa ba miền, viết riêng và khóa trước khi chấm. Phần lớn lỗi còn lại do Speech to Text nghe sai, nhiều nhất ở tiếng miền Trung. [Xem đầy đủ số đo, cách đo và giới hạn](docs/RESULTS.md).
+Các dòng hiểu lời nói đo trên 300 câu thực địa ba miền, viết riêng và khóa trước khi chấm. Con số 0/60 có một câu đã được dùng để sửa luật, nên dòng 192 câu mới phản ánh đúng hơn khả năng thật. Phần lớn lỗi còn lại do Speech to Text nghe sai, nhiều nhất ở tiếng miền Trung. [Xem đầy đủ số đo, cách đo và giới hạn](docs/RESULTS.md).
 
 ### Mô hình đang thử nghiệm
 
@@ -209,8 +215,8 @@ Nhóm đã huấn luyện ba mô hình phân loại ý định và so với bộ
 
 | Bộ câu                                | Bộ luật |    TF-IDF |   PhoBERT | XLM-RoBERTa |
 | ------------------------------------- | ------: | --------: | --------: | ----------: |
-| 330 câu mới, đúng                     |   46,7% |     85,8% | **91,5%** |       90,6% |
-| 300 câu thực địa qua VNPT, đúng       |   83,3% | **93,3%** |     90,0% |       91,3% |
+| 330 câu mới, đúng                     |   47,3% |     85,8% | **91,5%** |       90,6% |
+| 300 câu thực địa qua VNPT, đúng       |   84,0% | **93,3%** |     90,0% |       91,3% |
 | Nhầm “có” với “không” trên 735 câu dò |   **0** |        34 |        19 |          22 |
 
 Mô hình hiểu nhiều cách nói hơn nhưng còn nhầm “có” với “không”, nên bộ luật vẫn giữ quyền cảnh báo. Điểm trên 330 câu mới có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. [Xem cách huấn luyện và so sánh đầy đủ](ml/README.md).
@@ -225,7 +231,7 @@ flowchart LR
   G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
 ```
 
-[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 61,7% sau khi kho ý định có đủ 11 nhãn, trước đó là 22,0%. SmartBot vẫn sót 22/60 câu khẩn nên không được quyết định khẩn. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
+[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 61,7% sau khi kho ý định có đủ 11 nhãn, trước đó là 22,0%. SmartBot vẫn sót 22/60 câu khẩn nên không được quyết định khẩn. Trên [192 câu mới](benchmark/REPORT.md#mục-tiêu-giai-đoạn-163) chưa dùng để sửa luật, cả hệ thống còn sót 6/36 câu khẩn qua Speech to Text. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
 
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 

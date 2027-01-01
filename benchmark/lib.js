@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { INTENTS } from '../ml/build-dataset.js'
 import { evalSets } from '../ml/eval-sets.js'
+import { normalizeSpeech } from '../src/clinical/speech-normalizer.js'
 
 export { INTENTS }
 export const SETS = {
@@ -24,9 +25,38 @@ export const samples = () => evalSets().filter((r) => Object.hasOwn(SETS, r.set)
 export const PLAIN = 'field_plain'
 export const plainSamples = () => evalSets().filter((r) => r.set === PLAIN)
 
+// Bộ câu mới giai đoạn 16.3, khóa trước khi sửa mã. Chỉ dùng cho bộ luật và SmartBot.
+export const FRESH = {
+  fresh: 'Câu mới 16.3, câu chữ',
+  fresh_stt: 'Câu mới 16.3, qua VNPT Speech to Text',
+}
+const data = (name) => JSON.parse(readFileSync(new URL('../datasets/' + name, import.meta.url)))
+export function freshSamples() {
+  const rows = data('fresh-192.json').map(({ id, question, text, expect, region }) => ({ set: 'fresh', id, question, answer: text, intent: expect, region })) // prettier-ignore
+  const { heard } = data('fresh-192-heard.json')
+  return [...rows, ...rows.map((r) => ({ ...r, set: 'fresh_stt', answer: heard[r.id] || '' }))]
+}
+// SmartBot trong cuộc gọi nhận câu đã chuẩn hóa, nên các câu bị đổi phải được đo riêng.
+export const CLEAN = '_clean'
+export const cleanSamples = (rows) =>
+  rows
+    .map((r) => ({
+      ...r,
+      set: r.set + CLEAN,
+      answer: normalizeSpeech(r.answer).text,
+      raw: r.answer,
+    }))
+    .filter((r) => r.answer !== r.raw)
+    .map(({ raw, ...r }) => r)
+export const botSamples = () => {
+  const rows = [...samples(), ...freshSamples()]
+  return [...rows, ...cleanSamples(rows)]
+}
+
 const here = new URL('./results/', import.meta.url)
 const hash = (...parts) =>
   createHash('sha256').update(JSON.stringify(parts)).digest('hex').slice(0, 12)
+export const inputOfText = (text) => hash(text)
 export const fileOf = (method, folder = here) => new URL(method + '.json', folder)
 export function readResult(method, folder = here) {
   const file = fileOf(method, folder)

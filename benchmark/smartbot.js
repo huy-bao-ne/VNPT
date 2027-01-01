@@ -3,7 +3,7 @@
 import { SMARTBOT_LABELS } from '../ml/build-dataset.js'
 import { botIntent } from '../src/assistant.js'
 import { createVnptSmartBot } from '../src/vnpt/smartbot.js'
-import { measureAll, options } from './lib.js'
+import { botSamples, measureAll, options } from './lib.js'
 
 // fallback là SmartBot báo không hiểu, nên tính là không có kết quả chứ không phải nhãn other.
 export const labelOf = (intent) => {
@@ -29,6 +29,7 @@ if (import.meta.main) {
     supported: SUPPORTED,
     note: 'Chỉ gửi lời đáp, không kèm câu hỏi',
     inputOf: (r) => [r.answer],
+    rows: botSamples(),
     parallel: 2,
     ...options(),
   })

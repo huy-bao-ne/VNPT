@@ -9,6 +9,11 @@ export const SETS = {
     rows: load('voice-test-300.json'),
   },
   field: { name: 'Bộ thực địa', independent: true, rows: load('field-300.json') },
+  fresh: {
+    name: 'Bộ câu mới giai đoạn 16.3',
+    independent: true,
+    rows: load('fresh-192.json'),
+  },
   improve: { name: 'Bộ cải thiện', independent: false, rows: load('improve-500.json') },
   old: { name: 'Bộ 300 câu cũ', independent: false, rows: load('voice-300.json') },
 }

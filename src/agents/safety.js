@@ -43,5 +43,8 @@ export const screened = (risk) => ({
   decision:
     { urgent: 'Phát hiện nguy cơ, báo khẩn ngay', unclear: 'Có dấu hiệu cần hỏi rõ' }[risk] ||
     'Không có dấu hiệu khẩn',
-  basis: [risk === 'urgent' ? 'Khớp luật dấu hiệu khẩn' : 'Đã so với luật dấu hiệu khẩn'],
+  basis: [
+    risk === 'urgent' ? 'Khớp luật dấu hiệu khẩn' : 'Đã so với luật dấu hiệu khẩn',
+    'Xét cả câu gốc và câu đã chuẩn hóa',
+  ],
 })
