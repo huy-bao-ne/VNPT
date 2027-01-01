@@ -103,7 +103,8 @@ const INSIDE = /(?<!\p{L})(?:không|chưa|hết|bình thường|đỡ|vẫn (?:t
 const ELSEWHERE =
   /(?<!\p{L})(?:xét nghiệm|thử máu|lấy máu|mỡ máu|đường máu|chụp|siêu âm|đọc (?:thấy|báo)|trên (?:tivi|báo|mạng)|nghe nói|phim|bài tập|tập thở)(?!\p{L})/u
 
-export function dangers(text) {
+// seen nhận vị trí của từng dấu hiệu, để nơi gọi biết dấu hiệu đó của ai.
+export function dangers(text, seen = () => {}) {
   let line = text.normalize('NFC').toLowerCase()
   for (const [from, to] of SAME) line = line.replace(from, to)
   if (ELSEWHERE.test(line)) return []
@@ -113,6 +114,7 @@ export function dangers(text) {
       if (NOT_BEFORE.test(line.slice(0, m.index))) continue
       if (INSIDE.test(m[1] || '')) continue
       if (NOT_AFTER.test(line.slice(m.index + m[0].length))) continue
+      seen(line, m.index + m[0].length)
       if (!found.includes(name)) found.push(name)
     }
   return found

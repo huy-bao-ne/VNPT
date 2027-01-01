@@ -6783,3 +6783,152 @@ details.briefing .brief-reasons {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* Trang Thử nghiệm thực địa */
+.field-page h3 {
+  margin: 18px 0 10px;
+  font-size: 15px;
+}
+.field-page th small {
+  display: block;
+  margin-top: 2px;
+  color: #52657e;
+  font-weight: 400;
+}
+.field-page td small {
+  color: #52657e;
+}
+.field-page .group th {
+  padding-top: 16px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.mark-bar {
+  display: inline-block;
+  width: 130px;
+  height: 8px;
+  margin-right: 10px;
+  border-radius: 4px;
+  background: #e6ecf4;
+  overflow: hidden;
+}
+.mark-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: #07685e;
+}
+.field-tasks {
+  display: grid;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+.field-tasks li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.field-tasks b {
+  color: var(--ink);
+}
+.field-tasks p {
+  max-width: 68ch;
+  margin: 5px 0 0;
+  color: #52657e;
+  line-height: 1.55;
+}
+.field-tasks .field-seen {
+  color: var(--ink);
+}
+.field-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#field-rate fieldset {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 20px;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+}
+#field-rate legend {
+  float: left;
+  padding: 0;
+  font-weight: 550;
+}
+#field-rate .actions {
+  margin-top: 14px;
+}
+.marks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.marks small {
+  width: 84px;
+  color: #52657e;
+}
+.marks small:first-child {
+  text-align: right;
+}
+.marks label {
+  position: relative;
+  cursor: pointer;
+}
+.marks input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.marks span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #b9c6d8;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.marks input:checked + span {
+  border-color: #07685e;
+  background: #07685e;
+  color: #fff;
+}
+.marks input:focus-visible + span {
+  outline: 3px solid #9cc2ff;
+  outline-offset: 2px;
+}
+@media (max-width: 900px) {
+  .field-page td[colspan],
+  .field-page .group th,
+  .field-trial td {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 760px) {
+  .field-tasks li,
+  #field-rate fieldset {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .marks {
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .marks small {
+    width: 54px;
+    font-size: 12px;
+  }
+  .marks span {
+    width: 40px;
+  }
+}

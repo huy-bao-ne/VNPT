@@ -4,9 +4,10 @@ const CALL = ['cases:write', 'patient:call']
 const RULES = [
   ['POST', /^\/api\/knowledge$/, CALL],
   ['GET', /^\/metrics$/, ['system:read']],
-  ['GET', /^\/api\/(status|services|quality|datasets|benchmark|vault)$/, ['system:read']],
+  ['GET', /^\/api\/(status|services|quality|field|datasets|benchmark|vault)$/, ['system:read']],
   ['POST', /^\/api\/services\/\w+\/test$/, ['system:manage']],
   ['POST', /^\/api\/quality(\/[\w-]+\/remove)?$/, ['system:manage']],
+  ['POST', /^\/api\/field(\/[\w-]{36}\/(start|finish|rate|withdraw))?$/, ['system:manage']],
   ['GET', /^\/api\/(vnpt|governance)$/, ['system:read', 'records:clinical']],
   ['GET', /^\/api\/(state|revision)$/, ['cases:read', 'system:read', 'patient:call']],
   ['GET', /^\/api\/(alerts|stream)$/, ['cases:read']],

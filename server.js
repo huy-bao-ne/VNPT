@@ -46,6 +46,7 @@ import {
   getDatasetsCatalog,
 } from './src/observability/benchmark.js'
 import { createVnptEcosystem } from './src/vnpt/ecosystem.js'
+import { createField } from './src/quality/field.js'
 import { createQuality } from './src/quality/index.js'
 import { createServiceMonitor, serviceList, tracedAi } from './src/observability/services.js'
 import { turnClock } from './src/observability/turns.js'
@@ -168,6 +169,13 @@ const voiceOf = (data) => ({
 const clock = turnClock((rows) => write('recordTimings', [rows]))
 const saveTimings = () =>
   clock.flush().catch((e) => console.error('Chưa lưu được thời gian lượt nói:', e.message))
+const field = createField({
+  read,
+  write,
+  quality,
+  ring: (person) => startCallSession(person, null, null, false, true),
+  flush: saveTimings,
+})
 setInterval(saveTimings, 2000).unref()
 setInterval(async () => {
   try {
@@ -444,6 +452,7 @@ for (const name of [
   'report.js',
   'services.js',
   'quality.js',
+  'field.js',
   'style.css',
   'logo.svg',
 ]) {
@@ -647,6 +656,7 @@ const server = http.createServer(async (req, res) => {
         const { total } = await read('turnTimings', [])
         return send(200, { ...(await quality.page(params.run)), total }, url)
       }
+      if (url === '/api/field') return send(200, await field.page(), url)
       if (url === '/api/stream') return openStream(req, res)
       if (url === '/api/alerts') return send(200, await read('alerts', []), url)
       if (url === '/api/revision') return send(200, { revision }, '/api/revision')
@@ -1381,6 +1391,17 @@ const server = http.createServer(async (req, res) => {
       const qualityRun = url.match(/^\/api\/quality\/([\w-]{36})\/remove$/)
       if (qualityRun)
         return send(200, await quality.remove(qualityRun[1], admin), '/api/quality/:id/remove')
+
+      if (url === '/api/field') return send(201, await field.create(data, admin), url)
+      const fieldMatch = url.match(/^\/api\/field\/([\w-]{36})\/(start|finish|rate|withdraw)$/)
+      if (fieldMatch) {
+        const [, trial, step] = fieldMatch
+        const out =
+          step === 'withdraw'
+            ? await field.withdraw(trial, admin)
+            : await field[step](trial, data, admin)
+        return send(200, out, '/api/field/:id/' + step)
+      }
 
       const serviceMatch = url.match(/^\/api\/services\/(\w+)\/test$/)
       if (serviceMatch) {

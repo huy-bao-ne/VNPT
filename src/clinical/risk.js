@@ -1,6 +1,7 @@
 import { inspect, normalize } from '../dialogue.js'
 import { analyzeReadings } from '../cusum.js'
 import { urgentSigns } from '../medications.js'
+import { isForOther } from './subject.js'
 
 // Phân loại nguy cơ bốn mức từ triệu chứng, bệnh nền, lịch sử hội thoại và số đo.
 // Đây là quy tắc cố định nên mỗi mức đều kèm lý do và nguồn, không phải điểm số của mô hình.
@@ -148,6 +149,7 @@ function aboutOthers(part) {
 
 export function symptomsIn(text) {
   const found = new Set()
+  if (isForOther(text)) return []
   // “Đỡ mệt” và “do mệt” giống nhau khi bỏ dấu nên đổi trước.
   const raw = text.normalize('NFC').toLowerCase().replaceAll('đỡ', 'bớt')
   for (const clause of raw.split(/[,.!?;]|(?<!\p{L})(?:nhưng|tuy nhiên)(?!\p{L})/u)) {
@@ -163,6 +165,8 @@ export function symptomsIn(text) {
 
 // Tên vấn đề trong tiêu đề ca, để biết hai ca có nói về cùng một chuyện hay không.
 export function problemsOf(issue = '') {
+  // Ca báo thay người khác không được gộp vào ca của chính người bệnh.
+  if (isForOther(issue)) return ['other:' + normalize(issue)]
   const text = normalize(issue || '')
   const keys = symptomsIn(issue || '')
   if (/huyet ap/.test(text)) keys.push('vitals')
@@ -229,6 +233,15 @@ export function classifyRisk({
 
   // 1. Dấu hiệu khẩn: ca khẩn chưa đóng, lời kể khẩn chưa có ai xử lý.
   for (const c of known.filter((x) => x.priority === 0)) {
+    if (isForOther(c.issue)) {
+      if (c.isOpen)
+        add('history', 1, `${c.issue}. Không phải triệu chứng của người bệnh.`, {
+          caseId: c.id,
+          quote: c.quote,
+          at: c.created,
+        })
+      continue
+    }
     if (c.isOpen)
       add('symptom', 3, `Ca khẩn đang mở: ${c.issue}`, {
         key: 'danger',

@@ -36,7 +36,8 @@ const DEVICES = {
   phone: 'điện thoại',
   speaker: 'loa ngoài',
   headset: 'tai nghe',
-  computer: 'máy tính',
+  laptop: 'máy tính xách tay',
+  computer: 'máy tính để bàn',
 }
 const STATUS = {
   wrong: ['bad', 'Vẫn sai'],

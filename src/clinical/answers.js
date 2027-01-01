@@ -358,7 +358,7 @@ const CHOICES = {
   danger: 'Bác có bị dấu hiệu nào vừa kể không ạ?',
   trend: 'Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?',
   callback: 'Bác đã được hỗ trợ rồi hay là chưa ạ?',
-  clarify: 'Chuyện đó đang xảy ra với bác lúc này, đúng hay không đúng ạ?',
+  clarify: 'Chuyện đó đang xảy ra ngay lúc này, đúng hay không đúng ạ?',
 }
 const WAIT = 'Dạ, bác cứ từ từ ạ. Cháu chờ bác.'
 const UNCLEAR = 'Cháu nghe chưa rõ.'

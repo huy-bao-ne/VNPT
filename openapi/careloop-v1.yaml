@@ -907,6 +907,40 @@ paths:
       responses:
         '200': { description: Đã xóa }
         '404': { description: Không có lần chấm này }
+  /api/field:
+    get:
+      summary: Báo cáo thực nghiệm và các phiên trải nghiệm của người tham gia
+      description: >
+        Chỉ có mã người tham gia, nhóm tuổi, thiết bị, số đo và điểm chấm. Không có tên hay lời nói.
+        Giọng máy không được tính vào báo cáo.
+      security: [{ bearerAuth: ['system:read'] }]
+      responses:
+        '200': { description: 'codes là 30 mã, trials là các phiên, report là bảng tổng hợp' }
+    post:
+      summary: Mở phiên cho một người đã đồng ý tham gia
+      security: [{ bearerAuth: ['system:manage'] }]
+      responses:
+        '201': { description: Đã mở phiên }
+        '400': { description: Thiếu thông tin hoặc chưa xác nhận đồng ý }
+        '409': { description: Mã này đã có phiên }
+  /api/field/{id}/{step}:
+    post:
+      summary: Bắt đầu một việc, ghi kết quả, chấm điểm hoặc rút đồng ý
+      description: >
+        Việc auto làm điện thoại của hồ sơ mẫu đổ chuông. withdraw xóa phiên và mọi câu đã chấm của mã đó.
+      security: [{ bearerAuth: ['system:manage'] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+        - {
+            name: step,
+            in: path,
+            required: true,
+            schema: { type: string, enum: [start, finish, rate, withdraw] },
+          }
+      responses:
+        '200': { description: Phiên sau khi cập nhật }
+        '404': { description: Không có phiên này }
+        '409': { description: Cuộc gọi vẫn đang diễn ra hoặc chưa làm xong ba việc }
   /api/prescriptions/image/{personId}:
     get:
       summary: Đọc ảnh PNG của đơn mẫu giả lập

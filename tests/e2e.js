@@ -303,23 +303,28 @@ try {
         // Chờ câu trả lời của lượt trước phát xong hẳn rồi mới nói.
         await page.waitForTimeout(400)
         const before = await page.locator('.mini-log .user').count()
-        await page.evaluate(
-          (sound) => window.playSound(sound),
-          LIVE ? voices[key] : pitch(Object.keys(SAY).indexOf(key)),
-        )
         turn++
-        notes.push('nói “' + SAY[key] + '”')
-        await page
-          .waitForFunction(
-            (n) =>
-              document.querySelectorAll('.mini-log .user').length > n ||
-              document.querySelector('.result-card'),
-            before,
-            { timeout: 12000 },
+        // VNPT thật đôi khi không nghe ra câu rất ngắn. Trợ lý xin nói lại thì nói lại như người thật.
+        for (let left = LIVE ? 2 : 0; ; left--) {
+          await page.evaluate(
+            (sound) => window.playSound(sound),
+            LIVE ? voices[key] : pitch(Object.keys(SAY).indexOf(key)),
           )
-          .catch(() => {
+          notes.push('nói “' + SAY[key] + '”')
+          const answered = await page
+            .waitForFunction(
+              (n) =>
+                document.querySelectorAll('.mini-log .user').length > n ||
+                document.querySelector('.result-card'),
+              before,
+              { timeout: 12000 },
+            )
+            .catch(() => null)
+          if (answered) break
+          if (!left || !/nói lại/.test(heard))
             throw Error(`Lượt ${turn} chưa có trả lời cho câu “${SAY[key]}”, máy nghe: “${heard}”`)
-          })
+          say(`   nói “${SAY[key]}” → VNPT không nghe rõ, nói lại`)
+        }
         if (LIVE) say(`   nói “${SAY[key]}” → VNPT nghe “${heard}”`)
       },
     }

@@ -318,19 +318,57 @@ try {
   await click('Xóa lần chấm này')
   await check('Đã xóa lần chấm.')
   await snapshotQuality()
+
+  // Thử nghiệm thực địa: mở phiên, máy tự gọi, ghi ba việc, chấm điểm, rồi rút đồng ý.
+  await click('Thử nghiệm thực địa')
+  await page.getByText('0/30 người').first().waitFor()
+  assert.match(await page.locator('.field-page').innerText(), /Chưa có dữ liệu/)
+  await page.locator('#field-form [name=code]').selectOption('T03')
+  await page.fill('#field-form [name=person]', '58')
+  for (const [name, value] of [
+    ['ageGroup', '60-69'],
+    ['device', 'laptop'],
+    ['noise', 'fan'],
+    ['consent', 'signed'],
+  ])
+    await page.locator(`#field-form [name=${name}]`).selectOption(value)
+  await click('Mở phiên')
+  await check('Phiên T03')
+  for (const task of ['auto', 'advice', 'barge']) {
+    const line = page.locator(`[data-task=${task}]`)
+    await line.getByRole('button', { name: 'Bắt đầu' }).click()
+    await line.getByRole('button', { name: 'Không làm được' }).click()
+    await line.getByRole('button', { name: 'Làm lại' }).waitFor()
+  }
+  for (const box of await page.locator('#field-rate fieldset').all())
+    await box.locator('label').nth(3).click()
+  await page.setViewportSize({ width: 390, height: 844 })
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (process.env.SHOTS)
+    await page.screenshot({ path: 'test-results/field-mobile.png', fullPage: true })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  if (process.env.SHOTS) await page.screenshot({ path: 'test-results/field.png', fullPage: true })
+  await click('Lưu điểm')
+  await check('Đã lưu điểm của T03.')
+  assert.equal(await page.locator('.field-marks tbody tr').count(), 6)
+  if (process.env.SHOTS)
+    await page.screenshot({ path: 'test-results/field-report.png', fullPage: true })
+  page.once('dialog', (d) => d.accept())
+  await click('Rút đồng ý')
+  await check('Đã xóa dữ liệu của T03.')
   await click('Dữ liệu & Đo kiểm')
   await check('Ma trận 27 thành phần chức năng (4 khối chạy MVP)')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   // Thu giọng thật: phải có thư mục, đồng ý, nhóm tuổi và thiết bị thì mới ghi âm được.
-  await click('Kho dữ liệu (18 bộ)')
+  await click('Kho dữ liệu (19 bộ)')
   await page.evaluate(() => {
     window.showDirectoryPicker = () => navigator.storage.getDirectory()
   })
-  await click('Thu 300 câu trả lời')
-  assert.match(await page.locator('#line option').first().textContent(), /KT-\d{3}/)
+  await click('Thu 300 câu thực địa')
+  assert.match(await page.locator('#line option').first().textContent(), /TD-\d{3}/)
   const canRecord = () => page.locator('#listen-line').isEnabled()
   await page.locator('#choose-folder').click()
-  await page.getByText('0/300 lượt · Bộ câu trả lời').waitFor()
+  await page.getByText('0/300 lượt · Bộ thực địa').waitFor()
   for (const [id, value] of [
     ['#consent', 'signed'],
     ['#age-group', '80+'],

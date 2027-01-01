@@ -418,6 +418,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
 
     -- Kết quả chấm khả năng nghe hiểu. Chỉ có mã câu, mã người đọc và chữ máy nghe được
     CREATE TABLE IF NOT EXISTS quality_runs(id TEXT PRIMARY KEY,at BIGINT NOT NULL,data TEXT NOT NULL);
+    -- Phiên trải nghiệm thực địa. Chỉ có mã người tham gia, số đo và điểm chấm, không có tên hay lời nói
+    CREATE TABLE IF NOT EXISTS field_trials(id TEXT PRIMARY KEY,code TEXT NOT NULL UNIQUE,at BIGINT NOT NULL,data TEXT NOT NULL);
 
     -- R1 view table + full-text lookup
     CREATE TABLE IF NOT EXISTS people(
@@ -1321,6 +1323,59 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       )
     })
   }
+  // Phiên trải nghiệm thực địa: mỗi mã người tham gia chỉ có một phiên.
+  function saveFieldTrial(data, actor, action) {
+    return tx(() => {
+      const old = one('SELECT data FROM field_trials WHERE id=?', data.id)
+      const version = old ? JSON.parse(old.data).version : 0
+      expect(data.version === version + 1, 'Phiên vừa được sửa ở nơi khác. Tải lại trang.', 409)
+      if (old) run('UPDATE field_trials SET data=? WHERE id=?', JSON.stringify(data), data.id)
+      else {
+        expect(!!profile(data.person), 'Không có hồ sơ mẫu mang số này.')
+        expect(
+          !one('SELECT id FROM field_trials WHERE code=?', data.code),
+          'Mã này đã có phiên. Chọn mã khác.',
+          409,
+        )
+        run(
+          'INSERT INTO field_trials(id,code,at,data) VALUES(?,?,?,?)',
+          data.id,
+          data.code,
+          data.at,
+          JSON.stringify(data),
+        )
+      }
+      audit(clock(), actor.sub, actor.role, 'system:manage', 'field_trial', data.code, action)
+    })
+  }
+  function removeFieldTrial(id, code, actor) {
+    return tx(() => {
+      expect(one('SELECT id FROM field_trials WHERE id=?', id), 'Không có phiên này.', 404)
+      run('DELETE FROM field_trials WHERE id=?', id)
+      for (const row of all('SELECT id,data FROM quality_runs')) {
+        const data = JSON.parse(row.data)
+        if (data.source !== 'people') continue
+        const rows = data.rows.filter((r) => r.speakerId !== code)
+        if (rows.length === data.rows.length) continue
+        if (rows.length)
+          run(
+            'UPDATE quality_runs SET data=? WHERE id=?',
+            JSON.stringify({ ...data, rows }),
+            row.id,
+          )
+        else run('DELETE FROM quality_runs WHERE id=?', row.id)
+      }
+      audit(
+        clock(),
+        actor.sub,
+        actor.role,
+        'system:manage',
+        'field_withdraw',
+        code,
+        'Rút đồng ý, xóa phiên và các câu đã chấm',
+      )
+    })
+  }
   function removeQualityRun(id, actor) {
     return tx(() => {
       expect(one('SELECT id FROM quality_runs WHERE id=?', id), 'Không có lần chấm này.', 404)
@@ -2058,6 +2113,8 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     recordTimings,
     saveQualityRun,
     removeQualityRun,
+    saveFieldTrial,
+    removeFieldTrial,
     nextLines,
     createPerson,
     noAnswer,

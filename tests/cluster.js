@@ -365,6 +365,20 @@ try {
   const { timing } = await api('services')
   assert(timing.stages.find((s) => s.key === 'db').count > 0, 'Chưa ghi thời gian vào PostgreSQL')
   await api('services/khongco/test', {}, 404)
+  // Phiên thử nghiệm thực địa phải đọc được cuộc gọi và ghi lại đúng trên PostgreSQL.
+  const join = { code: 'N07', ageGroup: '70-79', device: 'phone', noise: 'tv', consent: 'signed' }
+  const trial = await api('field', { ...join, person: 57 }, 201)
+  await api('field', { ...join, person: 58 }, 409)
+  for (const task of ['auto', 'advice', 'barge']) {
+    await api(`field/${trial.id}/start`, { task })
+    const out = await api(`field/${trial.id}/finish`, { task, result: 'failed' })
+    assert.equal(Boolean(out.tasks[task].call), task === 'auto')
+  }
+  const marks = { hear: 4, fast: 4, natural: 3, echo: 5, easy: 4, again: 4 }
+  await api(`field/${trial.id}/rate`, marks)
+  assert.equal((await api('field')).report.ratings.echo.mean, 5)
+  await api(`field/${trial.id}/withdraw`, {})
+  assert.equal((await api('field')).trials.length, 0)
   token = doctor
   // Stop the AI worker without stopping the gateway or the emergency service.
   const ai = children[2]

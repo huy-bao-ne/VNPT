@@ -1,8 +1,8 @@
 // Chấm khả năng nghe hiểu bằng bản thu hoặc giọng máy.
 //   npm run voice:score -- "D:/ban-thu/CareLoop-Answers"   giọng người thật đã thu trong Kho dữ liệu
 //   npm run voice:score -- --synthetic                     giọng máy VNPT, tiếng ồn giả lập
-//   thêm --set=improve hoặc --set=old để giọng máy đọc bộ câu khác
-// Kết quả ghi vào careloop-quality.json, tải lên ở Đánh giá chất lượng AI trong cổng quản trị viên.
+//   thêm --set=field, --set=improve hoặc --set=old để giọng máy đọc bộ câu khác
+// Kết quả ghi vào careloop-quality.json hoặc careloop-quality-<bộ>.json, tải lên ở Đánh giá chất lượng AI trong cổng quản trị viên.
 // Chỉ gửi tới VNPT những bản thu mà người tham gia đã đồng ý cho gửi. Kết quả giọng máy luôn ghi rõ
 // là giọng máy và không thay cho giọng người thật.
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
@@ -201,7 +201,9 @@ async function main() {
   console.log(
     `Lật nghĩa có/không ${report.flipped} · Sót dấu hiệu khẩn ${report.missedUrgent}/${report.urgent} · Báo khẩn nhầm ${report.falseUrgent}`,
   )
-  for (const key of ['region', 'noise', 'distance'])
+  for (const key of ['region', 'ageGroup', 'device', 'noise', 'distance'].filter(
+    (k) => Object.keys(report[k]).length,
+  ))
     console.log(
       key,
       Object.entries(report[key])

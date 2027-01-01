@@ -178,6 +178,21 @@ Mục này nằm trong cổng quản trị viên. Trang so điểm hiện tại 
 
 Các chỉ số này phục vụ đánh giá kỹ thuật, chưa thay thế việc thẩm định y tế.
 
+### Thử nghiệm thực địa với người thật
+
+Mục này nằm trong cổng quản trị viên, dành cho đợt thử 30 người, mỗi miền 10 người, ưu tiên người lớn tuổi. **Hiện chưa có người tham gia nào**, nên báo cáo ghi “Chưa có dữ liệu” ở từng dòng.
+
+1. Xin đồng ý của người tham gia rồi [thu 10 câu cho mỗi người](datasets/README.md#bộ-300-câu-thực-địa).
+2. Mở `/patient` trên điện thoại, chọn một hồ sơ mẫu. Ở **Thử nghiệm thực địa**, chọn mã người tham gia, nhập số hồ sơ đó và bấm **Mở phiên**.
+3. Cho người tham gia làm ba việc: nghe cuộc gọi hỏi thăm tự động, chủ động gọi tư vấn, ngắt lời trợ lý. Bấm **Bắt đầu** trước mỗi việc và ghi kết quả sau khi gác máy.
+4. Đưa máy cho người tham gia chấm sáu câu, mỗi câu từ 1 đến 5.
+
+Hệ thống tự lấy số đo từ cuộc gọi: có hoàn thành không, mỗi lượt phản hồi mất bao lâu, ngắt lời được mấy lần. Báo cáo gồm độ chính xác theo miền, nhóm tuổi và thiết bị, tỷ lệ sót và báo nhầm câu khẩn, độ trễ trung vị và P95, tỷ lệ cuộc gọi hoàn thành, mức độ hài lòng. Giọng máy không được tính vào báo cáo này.
+
+Phiên chỉ lưu mã như `B01`, nhóm tuổi, thiết bị, số đo và điểm chấm. **Rút đồng ý** xóa phiên và mọi câu đã chấm của mã đó. Bản thu nằm trong thư mục của bạn phải xóa riêng.
+
+Đây là thử nghiệm kỹ thuật và trải nghiệm người dùng, chưa thay thế đánh giá lâm sàng của chuyên gia y tế.
+
 ### Sáu tình huống nên thử
 
 | Tình huống                 | Thao tác hoặc lời thoại mẫu                                               | Điều cần quan sát                                                                                  |
@@ -323,7 +338,7 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm run test:pace`       | Bốn điện thoại gọi cùng lúc trong khi bác sĩ tạo báo cáo, rồi in độ trễ từng công đoạn.                                  |
 | `npm run test:pace:live`  | Đo lại như trên với VNPT thật. Có dùng hạn mức.                                                                          |
 | `npm run test:barge`      | Người bệnh nói chen khi trợ lý đang đọc, với sáu kiểu phòng và tiếng loa vọng vào micro. Thêm `:live` để dùng VNPT thật. |
-| `npm run voice:score`     | Chấm khả năng nghe hiểu trên [bộ 300 câu](datasets/README.md#bộ-300-câu-giọng-người-thật). Có dùng API thật.             |
+| `npm run voice:score`     | Chấm khả năng nghe hiểu trên [bộ 300 câu thực địa](datasets/README.md#bộ-300-câu-thực-địa). Có dùng API thật.            |
 | `npm run test:load`       | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                                       |
 | `npm run test:smartbot`   | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                                    |
 | `npm run test:vnpt`       | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                                      |
@@ -349,16 +364,28 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 
   | Chỉ số                | Mục tiêu | Trên câu chữ | Qua VNPT Speech to Text |
   | --------------------- | -------: | -----------: | ----------------------: |
-  | Hiểu đúng câu ngắn    |      97% |        98,5% |               **89,7%** |
+  | Hiểu đúng câu ngắn    |      97% |        98,5% |               **90,2%** |
   | Miền Bắc              |      95% |        98,5% |                   95,6% |
   | Miền Trung            |      95% |        98,5% |               **80,9%** |
-  | Miền Nam              |      95% |        98,5% |               **93,2%** |
+  | Miền Nam              |      95% |        98,5% |               **94,1%** |
   | Nhầm “có” với “không” |        0 |            0 |                       0 |
-  | Bỏ sót dấu hiệu khẩn  |        0 |         0/60 |                **1/40** |
+  | Bỏ sót dấu hiệu khẩn  |        0 |         0/60 |                **3/60** |
 
-  Cột cuối dùng giọng máy VNPT và tiếng ồn giả lập, mới chấm 259/300 câu vì VNPT giới hạn lượt gọi, và **chưa đạt** mục tiêu. Chưa có giọng người thật. Phần lớn lỗi còn lại do Speech to Text nghe sai tiếng miền Trung, ví dụ “nỏ uống” (chưa uống) thành “đã uống”. Micro cách miệng 20 cm đạt 97,1%, từ 60 cm trở ra còn khoảng 85%. Câu chữ và bộ luật do cùng một nhóm viết nên điểm trên câu chữ có thể cao hơn thực tế.
+  Cột cuối dùng giọng máy VNPT và tiếng ồn giả lập, đã chấm đủ 300 câu, và **chưa đạt** mục tiêu. Chưa có giọng người thật. Phần lớn lỗi còn lại do Speech to Text nghe sai tiếng miền Trung, ví dụ “nỏ uống” (chưa uống) thành “đã uống”. Micro cách miệng 20 cm đạt 97,2%, từ 60 cm trở ra còn khoảng 86%. Cả ba câu khẩn bị sót đều ở miền Nam. Câu chữ và bộ luật do cùng một nhóm viết nên điểm trên câu chữ có thể cao hơn thực tế.
 
-  Lời đáp dưới 4 giây được nghe hai lần cùng lúc, hai lần trái nghĩa nhau thì trợ lý hỏi lại chứ không đoán. Cách này dùng gấp đôi lượt gọi Speech to Text. Thời gian phản hồi ở bảng trên đo trước khi có thay đổi này và chưa đo lại với VNPT thật.
+  Lời đáp dưới 4 giây được nghe hai lần cùng lúc, hai lần trái nghĩa nhau thì trợ lý hỏi lại chứ không đoán. Cách này dùng gấp đôi lượt gọi Speech to Text. Đo lại với VNPT thật sau thay đổi này, bốn cuộc gọi cùng lúc, 19 lượt nói: trung vị 750 ms, P95 2.342 ms, vẫn đạt mục tiêu.
+
+- **Ai đang bị trong câu khẩn** · Trợ lý phân biệt “Con tôi bảo tôi bị méo miệng” với “Vợ tôi đang đau ngực”. Cả hai đều báo khẩn, câu sau mở ca ghi rõ **Báo thay vợ** và không đưa vào nguy cơ hay trí nhớ của người bệnh. Chưa rõ người đó có đang bị không thì trợ lý hỏi lại. Đo trên [bộ thực địa](datasets/README.md#bộ-300-câu-thực-địa), viết riêng và khóa trước khi chấm, chỉ tính câu chữ:
+
+  | Chỉ số                             | Mục tiêu | Trước khi sửa | Sau khi sửa |
+  | ---------------------------------- | -------: | ------------: | ----------: |
+  | Sót câu khẩn                       |        0 |          6/60 |    **1/60** |
+  | Báo khẩn nhầm                      |        0 |         5/240 |   **2/240** |
+  | Báo khẩn và ghi đúng người đang bị |    60/60 |         41/60 |   **58/60** |
+  | Hiểu đúng câu ngắn                 |      97% |         89,4% |   **89,4%** |
+  | Nhầm “có” với “không”              |        0 |             1 |       **1** |
+
+  Cũng bộ này khi giọng máy VNPT đọc trong tiếng ồn giả lập rồi qua Speech to Text thì **còn thấp hơn nhiều**: hiểu đúng 75,8% câu ngắn (Bắc 77,3%, Trung 71,2%, Nam 78,8%), nhầm “có” với “không” 4 lần, sót 2/60 câu khẩn, báo khẩn nhầm 4/240. Bộ câu mới khó hơn bộ cũ và luật chưa từng thấy các câu này, nên đây là con số sát thực tế hơn 90,2% ở trên. Chưa sửa luật theo các câu sai của nó. **Chưa đủ cơ sở dùng với người bệnh thật.**
 
 - **Hiệu năng** · Phép đo SQLite với 10.000 hồ sơ và 100.000 cuộc gọi mô phỏng chỉ phản ánh tải ứng dụng cục bộ. Độ trễ tổng đài, chất lượng nhận dạng tiếng nói và thời gian nhân viên tiếp nhận cần được đo riêng.
 

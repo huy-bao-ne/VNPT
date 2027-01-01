@@ -114,10 +114,17 @@ const groups = [
   ),
   dataset(
     'voice_test',
-    'Câu trả lời cần thu giọng thật',
+    'Bộ kiểm tra độc lập thứ nhất',
     'voice-test-300.json',
     data.VOICE_TEST,
-    'Bộ kiểm tra độc lập: 100 câu mỗi miền, chia theo tiếng ồn và khoảng cách micro. Không dùng để sửa luật. Chưa có bản ghi nào.',
+    '100 câu mỗi miền, chia theo tiếng ồn và khoảng cách micro. Không dùng để sửa luật. Mới chấm bằng giọng máy.',
+  ),
+  dataset(
+    'field_300',
+    'Câu thực địa cần thu giọng thật',
+    'field-300.json',
+    data.FIELD_300,
+    '30 người, mỗi miền 10 người, mỗi người 10 câu. Viết và khóa sau khi sửa lỗi chủ thể, không dùng để sửa luật. Chưa có bản ghi nào.',
     'Kế hoạch',
   ),
   dataset(

@@ -20,6 +20,7 @@ import {
   renderVnptPage,
 } from './portal-views.js'
 import { qualityView, renderQualityPage } from './quality.js'
+import { fieldView, renderFieldPage } from './field.js'
 import { renderServicesPage } from './services.js'
 import { memoryCard, memoryForm, openSources } from './memory.js'
 import {
@@ -109,6 +110,7 @@ const ROLES = {
       ['home', 'Activity', 'Giám sát'],
       ['roster', 'Users', 'Ca trực & Đầu số'],
       ['quality', 'ScanSearch', 'Đánh giá chất lượng AI'],
+      ['field', 'ClipboardCheck', 'Thử nghiệm thực địa'],
       ['services', 'HeartPulse', 'Trạng thái dịch vụ'],
       ['vnpt', 'Radio', 'Dịch vụ VNPT AI'],
       ['vault', 'ShieldCheck', 'Bảo mật & Ghi âm'],
@@ -127,6 +129,7 @@ const SUBPAGES = [
   'governance',
   'roster',
   'quality',
+  'field',
   'services',
   'vnpt',
   'vault',
@@ -1076,7 +1079,7 @@ function render() {
     : ['benchmark', 'datasets'].includes(page)
       ? `<div class="call-subtabs" role="tablist" aria-label="Công cụ dữ liệu và đo kiểm">
           ${btn('go', 'Đo kiểm độ chính xác', 'ListChecks', 'subtab' + (page === 'benchmark' ? ' active' : ''), 'benchmark')}
-          ${btn('go', 'Kho dữ liệu (18 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
+          ${btn('go', 'Kho dữ liệu (19 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
           ${btn('monitor', 'Vận hành máy chủ', 'Activity', 'subtab')}
         </div>`
       : ''
@@ -1107,11 +1110,13 @@ function render() {
                   ? renderPrescriptionPage(subViewData, viewHelpers)
                   : page === 'quality'
                     ? renderQualityPage(subViewData, viewHelpers)
-                    : page === 'services'
-                      ? renderServicesPage(subViewData, viewHelpers)
-                      : page === 'vnpt'
-                        ? renderVnptPage(subViewData, viewHelpers)
-                        : renderBenchmarkPage(subViewData, viewHelpers)
+                    : page === 'field'
+                      ? renderFieldPage(subViewData, viewHelpers)
+                      : page === 'services'
+                        ? renderServicesPage(subViewData, viewHelpers)
+                        : page === 'vnpt'
+                          ? renderVnptPage(subViewData, viewHelpers)
+                          : renderBenchmarkPage(subViewData, viewHelpers)
     const opened = $('.slow-turns')?.open
     $('main').innerHTML = headerHtml + callSubTabs + bodyHtml
     if (opened && $('.slow-turns')) $('.slow-turns').open = true
@@ -2696,6 +2701,58 @@ async function run(action, id) {
       )
       break
     }
+    case 'field-open': {
+      fieldView.open = id
+      render()
+      $(
+        id ? '[aria-label="Phiên đang mở"]' : '[aria-label="Mở phiên trải nghiệm"]',
+      )?.scrollIntoView({
+        block: 'start',
+      })
+      break
+    }
+    case 'field-create':
+    case 'field-rate': {
+      const form = $(action === 'field-rate' ? '#field-rate' : '#field-form')
+      const body = Object.fromEntries(new FormData(form))
+      const trial = await api(
+        action === 'field-rate' ? 'field/' + fieldView.open + '/rate' : 'field',
+        body,
+      )
+      fieldView.open = action === 'field-rate' ? '' : trial.id
+      await refresh()
+      toast(
+        action === 'field-rate'
+          ? 'Đã lưu điểm của ' + trial.code + '.'
+          : 'Đã mở phiên ' + trial.code + '.',
+      )
+      break
+    }
+    case 'field-start':
+      await api('field/' + fieldView.open + '/start', { task: id })
+      await refresh()
+      toast(id === 'auto' ? 'Đang gọi tới điện thoại.' : 'Đã bắt đầu. Làm xong thì ghi kết quả.')
+      break
+    case 'field-finish': {
+      const [task, result] = id.split(':')
+      await api('field/' + fieldView.open + '/finish', { task, result })
+      await refresh()
+      break
+    }
+    case 'field-withdraw': {
+      const code = subViewData.trials.find((t) => t.id === id)?.code
+      if (
+        !confirm(
+          `Xóa phiên ${code} và mọi câu đã chấm của mã này? Không thể hoàn tác. Bản thu trong thư mục của bạn phải xóa riêng.`,
+        )
+      )
+        break
+      await api('field/' + id + '/withdraw', {})
+      if (fieldView.open === id) fieldView.open = ''
+      await refresh()
+      toast('Đã xóa dữ liệu của ' + code + '.')
+      break
+    }
     case 'quality-more': {
       qualityView.limit += 25
       render()
@@ -3356,6 +3413,8 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'dispatch115-form')
     return dispatch('confirm-dispatch115', e.target.dataset.id)
   if (e.target.id === 'person-form') return dispatch('save-person', '')
+  if (e.target.id === 'field-form') return dispatch('field-create', '')
+  if (e.target.id === 'field-rate') return dispatch('field-rate', '')
   if (e.target.id === 'boost-staff-form') return dispatch('confirm-boost-staff', '')
   if (e.target.id === 'daily-entry') return dispatch('daily-save', e.target.dataset.id)
   if (e.target.id === 'proto-form') return dispatch('saveproto', e.target.dataset.id)
@@ -3403,7 +3462,7 @@ async function uploadQuality(input) {
     try {
       body = JSON.parse(await file.text())
     } catch {
-      throw Error('Tệp không phải JSON. Hãy chọn careloop-quality.json.')
+      throw Error('Tệp không phải JSON. Hãy chọn tệp careloop-quality do lệnh voice:score tạo ra.')
     }
     toast('Đang chấm, mất vài giây…')
     const out = await api('quality', body)

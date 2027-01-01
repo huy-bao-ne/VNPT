@@ -2,7 +2,7 @@
 
 **Trạng thái hiện tại** — Đã chuẩn bị dữ liệu mô phỏng, kịch bản và biểu mẫu. Còn thiếu giọng người tham gia có đồng ý, hội thoại đóng vai đã thu, tín hiệu qua đường điện thoại và kết quả quan sát thực tế. Không có phép đo mới nào trong đợt cập nhật này.
 
-## 18 nhóm trong Kho dữ liệu
+## 19 nhóm trong Kho dữ liệu
 
 | Tệp                                                      | Số mục | Điều cần phân biệt                                                                                                                                                                                                          |
 | -------------------------------------------------------- | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,14 +20,15 @@
 | [summaries-60.json](summaries-60.json)                   |     60 | 30 cặp phiếu đúng và phiếu cài lỗi. Sáu loại lỗi về số đo, số lượng, ý nghĩa, phủ định, lời trích và chỉ mục lượt.                                                                                                          |
 | [speaker-plan-10.json](speaker-plan-10.json)             |     10 | Vị trí dự kiến cho người từ 60 tuổi. Tạm phân bổ Bắc 4, Trung 3, Nam 3. Chưa có người đăng ký.                                                                                                                              |
 | [voice-plan-200.json](voice-plan-200.json)               |    200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ.                                                                      |
-| [voice-test-300.json](voice-test-300.json)               |    300 | Bộ kiểm tra độc lập, 100 câu mỗi miền. Đây là bộ cần thu bằng giọng người thật. Chưa có bản ghi nào.                                                                                                                        |
+| [voice-test-300.json](voice-test-300.json)               |    300 | Bộ kiểm tra độc lập thứ nhất, 100 câu mỗi miền. Mới chấm bằng giọng máy.                                                                                                                                                    |
+| [field-300.json](field-300.json)                         |    300 | Bộ thực địa, 30 người, mỗi người 10 câu. Đây là bộ cần thu bằng giọng người thật. Chưa có bản ghi nào.                                                                                                                      |
 | [improve-500.json](improve-500.json)                     |    513 | Bộ cải thiện. Câu dùng để sửa luật nghe hiểu, ưu tiên miền Trung. Không dùng làm điểm đánh giá.                                                                                                                             |
 | [voice-300.json](voice-300.json)                         |    300 | Bộ 300 câu cũ. Đã dùng để sửa luật nên nay thuộc nhóm cải thiện.                                                                                                                                                            |
 | [short-answers.json](short-answers.json)                 |    432 | Lời đáp ngắn đã gắn nhãn, dùng để viết và giữ bộ luật. Người viết luật cũng viết câu nên không phải bộ đánh giá độc lập.                                                                                                    |
 
 Hai tệp âm thanh do VNPT Text to Speech đọc, không phải giọng người thật. [voice-check.wav](voice-check.wav) là câu mẫu để kiểm tra kết nối. [voice-lead.wav](voice-lead.wav) là câu dẫn “Dạ cháu ơi, bác trả lời là” ghép trước lời đáp ngắn, vì VNPT Speech to Text hay trả rỗng hoặc nghe nhầm khi chỉ có một vài tiếng.
 
-Tổng cộng 2.435 mục mẫu và 510 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
+Tổng cộng 2.735 mục mẫu và 510 mục kế hoạch. Các mục có liên hệ với nhau. Không suy diễn thành số người, số mẫu độc lập hoặc số lần đo thành công. Các tệp gốc được giữ nguyên. Lệnh `node datasets/prepare.js` tái tạo sáu tệp JSON bổ sung và bốn biểu mẫu trắng. Luôn lưu phiếu đã điền ngoài thư mục mã nguồn.
 
 ## Thu giọng
 
@@ -37,28 +38,28 @@ Bấm ghi âm, đọc lời giả lập, dừng, nghe lại rồi lưu. Mỗi l�
 
 Thu giọng qua micro không tái tạo đường truyền điện thoại, không đo được thời điểm kết thúc lời hay độ trễ đầu cuối. Không dùng số lượt WAV để kết luận về khả năng nghe hiểu, khả năng sử dụng hoặc tỷ lệ phát hiện ca khẩn.
 
-## Bộ 300 câu giọng người thật
+## Bộ 300 câu thực địa
 
-Bộ [voice-test-300.json](voice-test-300.json) kiểm tra trợ lý có hiểu đúng lời đáp của người lớn tuổi ba miền hay không. Mỗi miền 100 câu, chia cho năm người, mỗi người 20 câu. Mỗi miền có 20 câu chứa dấu hiệu khẩn.
+Bộ [field-300.json](field-300.json) kiểm tra trợ lý có hiểu đúng lời đáp của người lớn tuổi ba miền hay không. Mỗi miền 10 người, mỗi người 10 câu. Mỗi miền có 20 câu khẩn: 14 câu người bệnh đang bị, 6 câu người khác đang bị. Mã người đọc là `B01` đến `B10`, `T01` đến `T10`, `N01` đến `N10`, dùng chung với phiên trải nghiệm.
 
-| Điều kiện         | Cách thu                                                                 |
-| ----------------- | ------------------------------------------------------------------------ |
-| Môi trường        | Phòng yên tĩnh, bật quạt, bật tivi. Mỗi loại khoảng một phần ba          |
-| Khoảng cách micro | 20 cm, 60 cm và 2 m                                                      |
-| Thiết bị          | Micro điện thoại, loa ngoài, tai nghe, máy tính. Chọn trong màn hình thu |
-| Nhóm tuổi         | 60 đến 69, 70 đến 79, từ 80. Chọn trong màn hình thu                     |
-| Người đọc         | Từ 60 tuổi, sống lâu năm ở đúng miền, có cả nam và nữ                    |
+| Điều kiện         | Cách thu                                                            |
+| ----------------- | ------------------------------------------------------------------- |
+| Môi trường        | Phòng yên tĩnh, bật quạt, bật tivi. Mỗi loại khoảng một phần ba     |
+| Khoảng cách micro | 20 cm, 60 cm hoặc 2 m. Mỗi người giữ một khoảng cách                |
+| Thiết bị          | Điện thoại, loa ngoài, tai nghe, máy tính xách tay, máy tính để bàn |
+| Nhóm tuổi         | Dưới 60, 60 đến 69, 70 đến 79, từ 80. Ưu tiên từ 60                 |
+| Người đọc         | Từ 18 tuổi, sống lâu năm ở đúng miền, có cả nam và nữ               |
 
 1. Xin đồng ý trước khi thu. Nói rõ bản thu dùng để làm gì, lưu ở đâu, ai được nghe, khi nào xóa và người tham gia có thể rút lại bất cứ lúc nào.
 2. Hỏi riêng việc gửi bản thu tới VNPT Speech to Text. Chỉ đánh dấu ô này khi người tham gia đồng ý.
-3. Vào **Kho dữ liệu**, chọn **Thu 300 câu trả lời**, làm theo phần chuẩn bị của từng câu. Nên nghe câu hỏi rồi đáp tự nhiên, không đọc đều đều.
+3. Vào **Kho dữ liệu**, chọn **Thu 300 câu thực địa**, làm theo phần chuẩn bị của từng câu. Nên nghe câu hỏi rồi đáp tự nhiên, không đọc đều đều.
 4. Chấm điểm bằng lệnh dưới đây. Bản thu chưa được phép gửi sẽ bị bỏ qua và đếm riêng.
 
 ```bash
 npm run voice:score -- "D:/ban-thu/CareLoop-Answers"
 ```
 
-Chấm xong, mở **Đánh giá chất lượng AI** trong cổng quản trị viên, bấm **Tải kết quả bản thu** và chọn tệp `careloop-quality.json`. Tệp này chỉ có mã câu, mã người đọc và chữ máy nghe được, không có âm thanh. Máy chủ tự chấm lại nên không dùng điểm ghi sẵn trong tệp.
+Chấm xong, mở **Đánh giá chất lượng AI** trong cổng quản trị viên, bấm **Tải kết quả bản thu** và chọn tệp `careloop-quality-field.json`. Điểm theo miền, nhóm tuổi và thiết bị hiện ở **Thử nghiệm thực địa**. Tệp này chỉ có mã câu, mã người đọc và chữ máy nghe được, không có âm thanh. Máy chủ tự chấm lại nên không dùng điểm ghi sẵn trong tệp.
 
 Lệnh in tỷ lệ hiểu đúng theo miền, môi trường và khoảng cách, số lần lật nghĩa “có” và “không”, số dấu hiệu khẩn bị sót. Kết quả nằm cạnh bản thu vì có lời nói của người tham gia. VNPT giới hạn số lượt gọi, nên lệnh chạy khoảng 60 câu mỗi phút và chạy lại thì chấm tiếp từ chỗ dừng. Thêm `--synthetic` để thử bằng giọng máy, kết quả đó không thay cho giọng người thật.
 
@@ -72,8 +73,9 @@ Với 300 câu và 60 câu khẩn, kết quả 0 ca sót vẫn chỉ cho biết 
 | Cải thiện | Tìm lỗi, sửa luật, giữ cho lỗi cũ không quay lại | Có                                  |
 
 - Lệnh `voice:score` chỉ in điểm tổng của bộ kiểm tra, không in câu sai. Trang quản trị viên có hiện từng câu để xem lại, người sửa luật không nên dùng phần đó.
-- Câu kiểm tra nào đã dùng để sửa luật thì chuyển sang [improve-500.js](improve-500.js) và viết câu khác thay vào [voice-test-300.js](voice-test-300.js). Kiểm thử tự động báo lỗi nếu hai bộ trùng câu.
-- Hai bộ do cùng một nhóm viết. Muốn điểm khách quan hơn, nhờ người ngoài nhóm ở từng miền viết lại bộ kiểm tra.
+- Có hai bộ kiểm tra: [voice-test-300.js](voice-test-300.js) viết trước và [field-300.js](field-300.js) viết sau khi sửa lỗi nhận nhầm người đang bị.
+- Câu kiểm tra nào đã dùng để sửa luật thì chuyển sang [improve-500.js](improve-500.js) và viết câu khác thay vào. Kiểm thử tự động báo lỗi nếu các bộ trùng câu.
+- Các bộ do cùng một nhóm viết. Muốn điểm khách quan hơn, nhờ người ngoài nhóm ở từng miền viết lại bộ kiểm tra.
 
 ## Phiếu thu thập còn trống
 

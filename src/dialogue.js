@@ -1,6 +1,7 @@
 import { parseBloodPressure } from './cusum.js'
 import { dangers } from './clinical/danger.js'
 import { rehearDanger } from './clinical/hearing.js'
+import { forOther, otherAt, otherWhen } from './clinical/subject.js'
 
 // Các mẫu câu cho buổi diễn thử, chưa được thẩm định lâm sàng.
 export const greeting =
@@ -89,7 +90,7 @@ const warning = new RegExp(
 )
 
 const uncertain =
-  /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|nam kia|truoc day|hoi xua|da het|(?<!meo )het roi|het (?:han )?(?:bi )?(?:dau|kho tho|tuc|ngat)|ong nha|ba nha|ong ay|ba ay|hang xom|ban toi|vo toi|chong toi|me toi|bo toi|con toi|anh toi|chi toi|neu|gia su|lo nhu|chang may|so bi)\b/
+  /\b(?:hom qua|hom kia|tuan truoc|thang truoc|nam ngoai|nam kia|truoc day|hoi xua|da het|(?<!meo )het roi|het (?:han )?(?:bi )?(?:dau|kho tho|tuc|ngat)|neu|gia su|lo nhu|chang may|so bi)\b/
 
 // “Từ hôm qua tới giờ”, “giờ vẫn đau”: bắt đầu từ trước nhưng đang còn.
 const STILL =
@@ -105,6 +106,11 @@ const VAGUE = {
 const PAIN =
   /^(?:(?:bac|toi|tui|me|co|chu|ong|ba|con|chau|minh|oi|troi|khoan|da|dang|bi|thay|nay|gio|tu nhien|u|a|ui|cu|van)[, ]+)*(?:dau|tuc) (?:qua|lam|du|ghe|khung khiep|khong chiu|chiu khong)(?:[, ]+(?:qua|lam|du|troi|noi|duoc|khong|chiu|bac|toi|tui|co|con|chau|oi|a|roi|di|luon|ne|day|mat))*[.! ]*$/
 const WHERE = 'Bác đau ở đâu ạ? Có phải bác đang đau ngực hay khó thở không ạ?'
+
+const ASK_OTHER = 'Ngay lúc này'
+const EMERGENCY_OTHER =
+  'Nếu người đó cần cấp cứu, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
+const speak = (who) => (/^(?:ổng|bả|ông|bà|người|hàng xóm)/.test(who) ? 'người đó' : who + ' bác')
 
 const CHEST = /\bnguc\b/
 const CALM =
@@ -123,7 +129,17 @@ export function inspect(text) {
     ? { risk: 'unclear', symptoms: [] }
     : found
 }
+// Cùng độ dài với normalize(text) nhưng còn dấu, nên vị trí trong hai chuỗi khớp nhau.
+const accented = (text) => dialect(text).toLowerCase().normalize('NFC').trim()
+// Dấu hiệu của người khác chỉ tính là khẩn khi đang xảy ra. Chưa rõ thì hỏi lại về người đó.
+function about(who, text, found) {
+  if (!who || found.risk !== 'urgent') return found
+  return otherWhen(accented(text)) === 'now'
+    ? { ...found, who }
+    : { risk: 'unclear', symptoms: [], bp: found.bp ?? null, who }
+}
 function detect(text, line) {
+  const raw = accented(text)
   if (line === '5') return { risk: 'urgent', symptoms: ['phim 5'] }
   // Lệnh gọi khẩn và lời người bên cạnh báo mất phản hồi có thể đến trước xác minh.
   const request =
@@ -149,13 +165,17 @@ function detect(text, line) {
     ) {
       if (!chestPain.test(line) && !/\b(?:kho tho|khong tho noi)\b/.test(line))
         return { risk: 'unclear', symptoms: [] }
-    } else
-      return {
+    } else {
+      const found = {
         risk: 'urgent',
         symptoms: [
           collapse ? 'bat tinh' : danger ? 'dau dau co dau hieu khan' : 'yeu cau ho tro khan',
         ],
       }
+      // Gọi 115 hoặc báo bất tỉnh thì luôn khẩn, chỉ ghi thêm là của ai.
+      const who = otherAt(raw)
+      return request || collapse ? { ...found, ...(who ? { who } : {}) } : about(who, text, found)
+    }
   }
   const bp = parseBloodPressure(text)
   if (
@@ -168,10 +188,15 @@ function detect(text, line) {
   }
   const symptoms = []
   let result = 'other'
+  let self = false
+  let other = ''
+  let from = 0
   // Xét từng cụm để “không đau ngực nhưng khó thở” vẫn bật cảnh báo.
   for (const part of line.split(
     /[,.!?;]|\b(?:nhung|ma|tuy nhien|con toi thi|con bac thi|gio thi)\b/,
   )) {
+    const start = line.indexOf(part, from)
+    from = start + part.length
     let last = 0,
       prevNegated = false
     for (const m of part.matchAll(warning)) {
@@ -189,18 +214,33 @@ function detect(text, line) {
       } else {
         prevNegated = false
         symptoms.push(m[0])
+        const who = otherAt(raw, start + m.index + m[0].length)
+        if (who) other = who
+        else self = true
       }
     }
   }
   // Câu kể khác mẫu có sẵn: ghép bộ phận với bất thường để không bỏ sót.
   if (!symptoms.length && result !== 'negative') {
-    const more = dangers(dialect(text))
+    const more = dangers(dialect(text), (said, at) => {
+      const who = otherAt(said, at)
+      if (who) other = who
+      else self = true
+    })
     // Người nhà gọi không tỉnh thì khẩn dù chuyện xảy ra với ai.
-    if (more.includes('bat tinh') || (more.length && result === 'other' && !VAGUE.test(line)))
-      return { risk: 'urgent', symptoms: more, bp }
+    const who = self ? '' : other
+    if (more.includes('bat tinh'))
+      return { risk: 'urgent', symptoms: more, bp, ...(who ? { who } : {}) }
+    if (more.length && result === 'other' && !VAGUE.test(line))
+      return about(who, text, { risk: 'urgent', symptoms: more, bp })
     if (more.length) return { risk: 'unclear', symptoms: [], bp }
   }
-  return { risk: symptoms.length ? 'urgent' : result, symptoms, bp }
+  // Có dấu hiệu nào là của chính người bệnh thì tính theo người bệnh.
+  return about(self ? '' : other, text, {
+    risk: symptoms.length ? 'urgent' : result,
+    symptoms,
+    bp,
+  })
 }
 
 export const screen = (text) => inspect(text).risk
@@ -238,8 +278,8 @@ export function parsePillCount(line) {
 }
 
 export function urgentIssue(text) {
-  const { symptoms, bp } = inspect(text)
-  return classifyUrgentIssue(symptoms, bp)
+  const { symptoms, bp, who } = inspect(text)
+  return forOther(who, classifyUrgentIssue(symptoms, bp))
 }
 function classifyUrgentIssue(symptoms, bp) {
   if (symptoms.includes('huyet ap nguy kich') && bp)
@@ -294,7 +334,7 @@ export function step(
     ? 'Bác đã nhận được thuốc trước ngày tái khám chưa ạ?'
     : callback
   const line = normalize(text)
-  const { risk, symptoms, bp } = inspect(text)
+  const { risk, symptoms, bp, who } = inspect(text)
   const open = (issue, priority = 2, detail = '') => ({
     phase: 'case',
     issue,
@@ -302,14 +342,24 @@ export function step(
     detail,
     reply:
       priority === 0
-        ? 'Nếu cần cấp cứu tại Việt Nam, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
+        ? who
+          ? EMERGENCY_OTHER
+          : 'Nếu cần cấp cứu tại Việt Nam, bác hãy gọi ngay 115 hoặc nhờ người bên cạnh gọi. CareLoop chỉ mô phỏng báo khẩn, chưa gọi thay bác.'
         : 'Cháu đã ghi nhận để bác sĩ kiểm tra và liên hệ lại với bác ạ.',
   })
   if (risk === 'urgent') {
+    const issue = classifyUrgentIssue(symptoms, bp)
+    // Chưa xác minh thì người đang nói có thể là người nhà, và “mẹ tôi” có thể chính là người bệnh.
+    if (call.phase === 'verify')
+      return open(
+        issue,
+        0,
+        'Chưa xác minh người nghe' + (who ? `. Người nói đang kể về ${who}, cần hỏi rõ là ai` : ''),
+      )
     return open(
-      classifyUrgentIssue(symptoms, bp),
+      forOther(who, issue),
       0,
-      call.phase === 'verify' ? 'Chưa xác minh người nghe' : '',
+      who ? `Người đang bị là ${who}, không phải người bệnh trong hồ sơ.` : '',
     )
   }
   if (call.phase === 'verify') {
@@ -354,6 +404,8 @@ export function step(
       return open(PAIN.test(line) ? 'Đau nhiều, chưa rõ chỗ đau' : 'Cần xác minh lời kể', 1)
     if (PAIN.test(line) || (screen(text) === 'unclear' && detect(text, line).risk === 'other'))
       return { phase: 'clarify', reply: WHERE }
+    if (who)
+      return { phase: 'clarify', reply: `${ASK_OTHER} ${speak(who)} có đang bị như vậy không ạ?` }
     return {
       phase: 'clarify',
       reply:
@@ -368,6 +420,28 @@ export function step(
         !/\bkhong\b/.test(line)
         ? open('Xác nhận dấu hiệu khẩn', 0)
         : open('Đau nhiều, cần bác sĩ hỏi thêm', 1)
+    // Hỏi lại lần nữa thì câu hỏi gốc nằm ở asked, lời kể ban đầu nằm ở about.
+    const last = call.turns.at(-1)
+    if ((last.asked || last.text).startsWith(ASK_OTHER)) {
+      // Chỉ bỏ qua khi nghe rõ là không hoặc đã qua. Trả lời lửng lơ thì vẫn báo khẩn cho an toàn.
+      const over =
+        /^(?:da |u |o )*(?:khong|chua|het|do|khoi)\b(?! (?:biet|ro|chac|nho|do))/.test(line) ||
+        /\b(?:het|do|khoi|khoe|on) (?:roi|han)\b|\bkhong sao\b|\bbinh thuong\b/.test(line) ||
+        otherWhen(accented(text)) === 'past'
+      if (!over) {
+        const named = inspect(last.about ?? call.turns.at(-2)?.text ?? '').who
+        return {
+          ...open(forOther(named || 'người khác', 'Xác nhận dấu hiệu khẩn'), 0),
+          reply: EMERGENCY_OTHER,
+        }
+      }
+      return {
+        phase: call.parent ? 'callback' : 'ask',
+        reply: call.parent
+          ? callbackPrompt
+          : 'Dạ, cháu đã ghi nhận. Còn bác hôm nay thấy trong người thế nào ạ?',
+      }
+    }
     if (
       /^(dung|co|phai|vang|u|dang bi)\b/.test(line) &&
       /nguc|xuong uc|kho tho|cap cuu|meo mieng|ngat|115|bat tinh|mat y thuc|dau dau|lim di/.test(

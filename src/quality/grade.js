@@ -1,7 +1,7 @@
 // Chấm một câu kiểm thử và tìm nguyên nhân sai. Dùng chung cho trang Đánh giá chất lượng AI,
 // lệnh voice:score và kiểm thử, để mọi nơi cho cùng một kết quả.
 import { readAnswer } from '../clinical/answers.js'
-import { screen } from '../dialogue.js'
+import { inspect, screen } from '../dialogue.js'
 import { fixHeard } from '../voice.js'
 
 export const CAUSES = {
@@ -68,6 +68,10 @@ export function grade(row, heard, dialogue) {
     risk,
     right,
     flipped: flipped(row.expect, got),
+    // Báo khẩn đúng nhưng ghi nhầm người bệnh thành người khác, hoặc ngược lại.
+    ...(row.who && got === 'urgent' && (inspect(text).who ? 'other' : 'self') !== row.who
+      ? { wrongWho: true }
+      : {}),
     ...(right ? {} : cause(row, heard, got)),
   }
 }
@@ -103,11 +107,19 @@ const rate = (list, good) => {
   const right = list.filter(good).length
   return { count: list.length, right, rate: list.length ? right / list.length : null }
 }
+const alarms = (list) => {
+  const urgent = list.filter((c) => c.expect === 'urgent')
+  return {
+    urgent: urgent.length,
+    calm: list.length - urgent.length,
+    missedUrgent: urgent.filter((c) => c.got !== 'urgent').length,
+    falseUrgent: list.filter((c) => c.expect !== 'urgent' && c.got === 'urgent').length,
+  }
+}
 // cases: [{ expect, region, noise, distance, got, right, flipped, cause }]
 export function summarize(cases) {
   const right = (c) => c.right
   const short = cases.filter((c) => !['urgent', 'other'].includes(c.expect))
-  const urgent = cases.filter((c) => c.expect === 'urgent')
   const part = (key) =>
     Object.fromEntries(
       [
@@ -118,22 +130,25 @@ export function summarize(cases) {
       ].map(([k, list]) => [
         k,
         {
+          all: rate(list, right),
           short: rate(
             list.filter((c) => short.includes(c)),
             right,
           ),
-          missedUrgent: list.filter((c) => c.expect === 'urgent' && c.got !== 'urgent').length,
+          ...alarms(list),
         },
       ]),
     )
   return {
     total: cases.length,
+    all: rate(cases, right),
     short: rate(short, right),
     flipped: cases.filter((c) => c.flipped).length,
-    urgent: urgent.length,
-    missedUrgent: urgent.filter((c) => c.got !== 'urgent').length,
-    falseUrgent: cases.filter((c) => c.expect !== 'urgent' && c.got === 'urgent').length,
+    wrongWho: cases.filter((c) => c.wrongWho).length,
+    ...alarms(cases),
     region: part('region'),
+    ageGroup: part('ageGroup'),
+    device: part('device'),
     noise: part('noise'),
     distance: part('distance'),
     causes: Object.fromEntries(

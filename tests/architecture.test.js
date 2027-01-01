@@ -60,7 +60,7 @@ test('Danh mục dữ liệu, các phép đo văn bản và chuỗi giả lập'
   assert.equal(report.ablation40.careLoopCorrect, 40)
   assert(report.ablation40.careLoopCorrect > report.ablation40.baselineCorrect)
   assert.equal(ARCHITECTURE_27.length, 27)
-  assert.equal(getDatasetsCatalog().datasets.length, 18)
+  assert.equal(getDatasetsCatalog().datasets.length, 19)
   assert.equal(VN_DISEASES_VIMEDICAL.length, 40)
   assert(
     VN_DISEASES_VIMEDICAL.every(

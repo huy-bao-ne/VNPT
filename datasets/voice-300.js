@@ -89,7 +89,7 @@ export const DISTANCES = {
 export const READERS = 5
 const CODE = { north: 'B', central: 'T', south: 'N' }
 
-export function buildRows(sentences, prefix) {
+export function buildRows(sentences, prefix, readers = READERS) {
   const rows = []
   for (const [region, groups] of Object.entries(sentences)) {
     let n = 0
@@ -100,13 +100,13 @@ export function buildRows(sentences, prefix) {
         const distance = Object.keys(DISTANCES)[Math.floor(n / 3) % 3]
         rows.push({
           id: prefix + String(rows.length + 1).padStart(3, '0'),
-          speakerId: CODE[region] + '0' + ((n % READERS) + 1),
+          speakerId: CODE[region] + String((n % readers) + 1).padStart(2, '0'),
           region,
           expect: label,
           urgent: label === 'urgent',
           noise,
           distance,
-          question: QUESTION[label],
+          question: QUESTION[label] || QUESTION.other,
           text: sentence,
         })
         n++

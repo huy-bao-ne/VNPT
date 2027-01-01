@@ -1,18 +1,12 @@
 import { recordVoice } from './voice-client.js'
+import { AGES, DEVICES } from './field.js'
 let directory, plan, slots, recorder, preview, validated, objectURL, corpora, mode, toVnpt
 const MODES = {
   roleplay: { folder: 'CareLoop-Roleplay', title: 'Thu giọng đóng vai' },
   sentences: { folder: 'CareLoop-Sentences', title: 'Thu câu nói theo vùng' },
-  answers: { folder: 'CareLoop-Answers', title: 'Thu 300 câu trả lời' },
+  answers: { folder: 'CareLoop-Answers', title: 'Thu 300 câu thực địa' },
 }
 const NOISES = { quiet: 'phòng yên tĩnh', fan: 'bật quạt', tv: 'bật tivi' }
-const AGES = { '60-69': '60 đến 69 tuổi', '70-79': '70 đến 79 tuổi', '80+': 'Từ 80 tuổi' }
-const DEVICES = {
-  phone: 'Micro điện thoại',
-  speaker: 'Điện thoại bật loa ngoài',
-  headset: 'Tai nghe có micro',
-  computer: 'Micro máy tính',
-}
 const choice = (id, label, options, picked) =>
   `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${Object.entries(
     options,
@@ -43,11 +37,11 @@ export function renderDataRoom(ctx, { esc, icon, btn }) {
  <section class="card data-banner">
   <div><small>ĐỀ ÁN · MỤC 4.3 VÀ 6.1</small><h2>Hồ sơ và dữ liệu hội thoại</h2>
   <p>${list.length} bộ dữ liệu · ${ctx.totalRecords - ctx.planned} mục mẫu và mô phỏng · ${ctx.planned} mục kế hoạch</p></div>
-  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 300 câu trả lời', 'Mic', 'btn', 'answers')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div>
+  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 300 câu thực địa', 'Mic', 'btn', 'answers')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div>
  </section>
  <section class="card data-notice">
  ${icon('AudioLines', 22)}<div><b>Giọng thật cần thu riêng</b>
- <p>10 người từ 60 tuổi · 3 vùng giọng · 40 hội thoại · 200 lượt nói. Không tính văn bản hoặc âm mẫu vào tiến độ. Bản thu nằm trong thư mục do bạn chọn.</p></div>
+ <p>Bộ thực địa cần 30 người, mỗi miền 10 người, mỗi người 10 câu, ưu tiên người lớn tuổi. Bộ đóng vai cần 10 người từ 60 tuổi. Không tính văn bản hoặc âm mẫu vào tiến độ. Bản thu nằm trong thư mục do bạn chọn.</p></div>
  </section>
  ${groups
    .map(
@@ -159,7 +153,7 @@ async function write(folder, name, value) {
 export async function capture({ api, modal, esc }, nextMode) {
   if (!corpora) {
     const [a, b, c, d] = await Promise.all(
-      ['voice_plan', 'speaker_plan', 'sentences_450', 'voice_test'].map((name) =>
+      ['voice_plan', 'speaker_plan', 'sentences_450', 'field_300'].map((name) =>
         api('datasets?name=' + name),
       ),
     )
@@ -220,7 +214,7 @@ export async function capture({ api, modal, esc }, nextMode) {
     const totalDialogs = [...completed].filter((id) =>
       plan.filter((r) => r.dialogueId === id).every((r) => present.has(r.id)),
     ).length
-    root.innerHTML = `<div class="data-notice"><div><b>${directory ? present.size + '/' + plan.length + ' lượt' + (roleplay ? ' · ' + totalDialogs + '/40 hội thoại đủ 5 lượt' : answers ? ' · Bộ câu trả lời' : ' · Bộ câu S2') : 'Chưa chọn thư mục lưu'}</b>
+    root.innerHTML = `<div class="data-notice"><div><b>${directory ? present.size + '/' + plan.length + ' lượt' + (roleplay ? ' · ' + totalDialogs + '/40 hội thoại đủ 5 lượt' : answers ? ' · Bộ thực địa' : ' · Bộ câu S2') : 'Chưa chọn thư mục lưu'}</b>
  <p>Chỉ đọc lời giả lập. WAV và thông tin đồng ý được lưu cục bộ dưới dạng tệp chưa mã hóa. Chọn thư mục riêng, không đồng bộ lên mạng. Không lưu tên thật.</p></div>
  <button class="btn" id="choose-folder">${directory ? 'Đổi thư mục' : 'Chọn thư mục'}</button></div>
  <div class="data-search">
@@ -228,7 +222,7 @@ export async function capture({ api, modal, esc }, nextMode) {
  <select aria-label="Lượt nói" id="line">${items.map((p) => `<option value="${p.id}" ${p.id === turnId ? 'selected' : ''}>${present.has(p.id) ? '✓ ' : ''}${answers ? p.id + ' · ' + NOISES[p.noise] + ' · ' + DISTANCES[p.distance] : p.dialogueId + ' · Lượt ' + p.turn}</option>`).join('')}</select></div>
  <div class="script"><small>${esc(speaker)} · ${directory ? done + '/' + items.length + ' lượt · ' : ''}${{ natural: 'Đọc tự nhiên', slow: 'Đọc chậm', pause: 'Nói ngập ngừng' }[turn.pace]}</small>
  ${answers ? `<p><b>Chuẩn bị:</b> ${NOISES[turn.noise]}, micro cách miệng ${DISTANCES[turn.distance]}</p>` : ''}<p>${esc(turn.question)}</p><h3>${esc(turn.text)}</h3></div>
- <label class="consent-box">Người tham gia từ 60 tuổi đã đồng ý và có thể dừng bất kỳ lúc nào.
+ <label class="consent-box">Người tham gia ${answers ? 'từ 18 tuổi' : 'từ 60 tuổi'} đã đồng ý và có thể dừng bất kỳ lúc nào.
  <select id="consent" aria-label="Hình thức đồng ý"><option value="">Chưa xác nhận</option><option value="signed">Đã có phiếu ký</option><option value="recorded">Đã có bản ghi đồng ý</option></select></label>
  ${
    answers

@@ -83,7 +83,8 @@ export function factsIn(text, person = {}) {
   const facts = new Map()
   const add = (f) => facts.set(f.topic, f)
   const danger = inspect(text)
-  if (danger.risk === 'urgent' && !danger.symptoms.includes('huyet ap nguy kich')) {
+  // Chuyện của người khác không được ghi vào trí nhớ về người bệnh.
+  if (danger.risk === 'urgent' && !danger.who && !danger.symptoms.includes('huyet ap nguy kich')) {
     const label = urgentIssue(text)
     if (label !== 'Yêu cầu hỗ trợ khẩn')
       add({ kind: 'symptom', topic: 'danger:' + normalize(label), text: label, status: 'open' })

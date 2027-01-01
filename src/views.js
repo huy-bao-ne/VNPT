@@ -919,6 +919,31 @@ export function createViews(db, clock = Date.now) {
         Date.now() - 7 * 86400000,
       ),
     )
+  const fieldTrials = () =>
+    all('SELECT data FROM field_trials ORDER BY at DESC,id').map((r) => JSON.parse(r.data))
+  // Các cuộc gọi của một hồ sơ mẫu trong lúc thử nghiệm. Chỉ trả số đếm và mili giây, bỏ hết lời nói.
+  const trialCalls = (person, from, to) =>
+    all(
+      'SELECT id,phase,turns FROM calls WHERE person=? AND created>=? AND created<=? ORDER BY id DESC LIMIT 10',
+      person,
+      from,
+      to,
+    ).map((c) => {
+      const turns = JSON.parse(c.turns)
+      const said = turns.filter((t) => t.by === 'user' && t.verified === undefined)
+      const timing = all('SELECT total,cut FROM turn_timing WHERE callId=? ORDER BY turn', c.id)
+      const ms = (key) => timing.map((t) => t[key]).filter((x) => x != null)
+      return {
+        id: c.id,
+        phase: c.phase,
+        ring: Boolean(turns[0]?.ring),
+        advice: Boolean(turns[0]?.advice),
+        spoken: said.length,
+        interrupted: said.filter((t) => t.interrupted).length,
+        totals: ms('total'),
+        cuts: ms('cut'),
+      }
+    })
   const qualityRuns = () =>
     all('SELECT data FROM quality_runs ORDER BY at DESC,id').map((r) => JSON.parse(r.data))
   return {
@@ -938,5 +963,7 @@ export function createViews(db, clock = Date.now) {
     vnptOverview,
     turnTimings,
     qualityRuns,
+    fieldTrials,
+    trialCalls,
   }
 }

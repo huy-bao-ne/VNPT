@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { Worker } from 'node:worker_threads'
 import { SETS, caseById } from '../../datasets/quality-sets.js'
+import { AGES, DEVICES } from './field.js'
 import { summarize } from './grade.js'
 
 const fault = (status, message) => Object.assign(Error(message), { status })
@@ -15,8 +16,6 @@ export const SOURCES = {
 }
 const NOISE = ['quiet', 'fan', 'tv']
 const DISTANCE = ['near', 'arm', 'far']
-const AGES = ['60-69', '70-79', '80+']
-const DEVICES = ['phone', 'speaker', 'headset', 'computer']
 const MAX_ROWS = 2000
 
 // Chấm một lượt tốn vài giây nên chạy ở luồng riêng, không làm chậm cuộc gọi.
@@ -71,17 +70,19 @@ export function createQuality({ read, write }) {
   const graded = new Map()
   // Bộ luật không đổi khi máy chủ đang chạy, nên mỗi lần chấm chỉ cần chấm lại một lần.
   function gradeNow(run) {
-    if (!graded.has(run.id)) {
+    // Rút đồng ý làm một lần chấm ngắn đi, nên số câu cũng nằm trong khóa.
+    const key = run.id + ':' + run.rows.length
+    if (!graded.has(key)) {
       const job = gradeApart(
         run.rows.map((r) => ({
           row: caseById(r.id),
           ...(r.heard === undefined ? {} : { heard: r.heard }),
         })),
       )
-      graded.set(run.id, job)
-      job.catch(() => graded.delete(run.id))
+      graded.set(key, job)
+      job.catch(() => graded.delete(key))
     }
-    return graded.get(run.id)
+    return graded.get(key)
   }
   async function all() {
     const mine = (await read('qualityRuns', [])).map((r) => ({ ...r, mine: true }))
@@ -95,6 +96,18 @@ export function createQuality({ read, write }) {
     was.right ? (now.right ? 'right' : 'broken') : now.right ? 'fixed' : 'wrong'
 
   return {
+    // Mọi câu do người tham gia đọc trong một bộ. Tải lên nhiều lần thì lấy lần mới nhất của từng câu.
+    async people(set) {
+      const latest = new Map()
+      for (const run of (await all()).sort((a, b) => b.at - a.at))
+        if (run.set === set && run.source === 'people')
+          for (const row of run.rows) {
+            const key = row.speakerId + '/' + row.id
+            const { expect, region } = caseById(row.id)
+            if (!latest.has(key)) latest.set(key, { ...row, expect, region })
+          }
+      return [...latest.values()]
+    },
     async page(wanted) {
       const runs = await all()
       const list = await Promise.all(
@@ -157,7 +170,6 @@ export function createQuality({ read, write }) {
     },
     async remove(id, actor) {
       await write('removeQualityRun', [id, actor])
-      graded.delete(id)
       return { removed: true }
     },
   }
