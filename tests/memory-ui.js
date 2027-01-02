@@ -114,6 +114,7 @@ try {
     document.body.append(b)
   }, PATIENT)
   await doctor.evaluate(() => document.querySelector('#open-profile').click())
+  await doctor.locator('.ehr-page .suite-tabs [data-pt="4"]').click()
   const card = doctor.locator('.ehr-page .memory-card')
   await card.waitFor()
   const center = (page) =>
