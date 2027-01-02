@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { chromium } from 'playwright-core'
+import { openTabs } from './open-tabs.js'
 
 const folder = mkdtempSync(join(tmpdir(), 'careloop-agents-'))
 let genAi = 'ok'
@@ -67,12 +68,14 @@ try {
   }
   await post('auth/token', { role: 'patient' })
 
-  browser = await chromium.launch({
-    ...(process.env.BROWSER_PATH
-      ? { executablePath: process.env.BROWSER_PATH }
-      : { channel: process.env.BROWSER_CHANNEL || 'msedge' }),
-    headless: true,
-  })
+  browser = openTabs(
+    await chromium.launch({
+      ...(process.env.BROWSER_PATH
+        ? { executablePath: process.env.BROWSER_PATH }
+        : { channel: process.env.BROWSER_CHANNEL || 'msedge' }),
+      headless: true,
+    }),
+  )
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   page.setDefaultTimeout(8000)
   const errors = []
@@ -84,7 +87,7 @@ try {
   await page.goto(base + '/admin')
   await page.locator('nav').getByText('Giám sát Multi-Agent').click()
   await page.getByText('Chưa có phiên nào.').waitFor()
-  assert.equal(await page.locator('#agent-rows tr').count(), 14)
+  assert.equal(await page.locator('#agent-rows tr').count(), 15)
   await shot('empty')
 
   // Đèn phải sáng trong lúc lượt nói còn đang chạy, không phải chờ trang tải lại.

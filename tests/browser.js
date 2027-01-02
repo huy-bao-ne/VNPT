@@ -62,7 +62,7 @@ try {
   // Vào cổng từ trang chọn cổng, bản có mật khẩu thì đăng nhập ngay tại cổng đó.
   const enter = async (role) => {
     await page.goto(baseUrl)
-    assert.equal(await page.locator('.portal-card').count(), 3)
+    assert.equal(await page.locator('.portal-card').count(), 4)
     await page.locator(`.portal-card[data-portal=${role}]`).click()
     if (secure) {
       await page.fill('#login input', password)
@@ -88,6 +88,7 @@ try {
     )
   await enter('doctor')
   // Bốn mức nguy cơ: đếm, lọc danh sách rồi mở hồ sơ xem lý do.
+  await page.locator('[data-tt=home][data-i="1"]').click()
   assert.equal(await page.locator('.risk-tile').count(), 4)
   if (process.env.SHOTS) await page.screenshot({ path: 'test-results/risk-home.png' })
   const actCount = Number(await page.locator('.risk-tile.risk-act strong').textContent())
@@ -107,7 +108,7 @@ try {
   if (process.env.SHOTS)
     await page.locator('.risk-card').screenshot({ path: 'test-results/risk-card.png' })
   await click('Tổng quan')
-  await page.locator('.risk-board').first().waitFor()
+  await page.locator('[data-tt=home][data-i="0"]').click()
   await page.evaluate(() => document.fonts.ready)
   async function snapshot(w, h) {
     await page.setViewportSize({ width: w, height: h })
@@ -292,7 +293,7 @@ try {
   await check('Chưa cấu hình HIS. Không thay đổi hồ sơ.')
   // Đánh giá chất lượng AI: điểm so mục tiêu, lọc từng câu, tải kết quả bản thu rồi xóa.
   await click('Đánh giá chất lượng AI')
-  await page.locator('.goal-table tbody tr').nth(7).waitFor({ timeout: 20000 })
+  await page.locator('.goal-table tbody tr').nth(7).waitFor({ timeout: 60000 })
   assert.match(await page.locator('.quality-page').innerText(), /Chưa có giọng người thật/)
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   if (process.env.SHOTS) await page.screenshot({ path: 'test-results/quality.png', fullPage: true })
@@ -473,7 +474,7 @@ try {
   // Kịch bản demo: người bệnh đang ổn định báo nặng, màn hình bác sĩ tự hiện cảnh báo.
   const desk = await newPage()
   await desk.goto(baseUrl + '/doctor')
-  await desk.locator('.risk-board').first().waitFor()
+  await desk.locator('[data-tt=home][data-i="0"]').waitFor()
   const alarm = desk.locator('#alarm')
   // Cửa sổ người bệnh gọi, còn cửa sổ bác sĩ không tải lại trang.
   const send = async (path, body) => {

@@ -109,7 +109,21 @@ test('SmartBot thử lại nằm trong cùng hạn chờ, không làm lượt n�
   assert.ok(performance.now() - from < 400)
 })
 test('Giữ được kết nối lâu hơn mặc định và hạn chờ vẫn chạy', async () => {
-  assert.equal(await keepConnections(), true)
+  await fetch('data:,').then((r) => r.text())
+  const key = Symbol.for('undici.globalDispatcher.1')
+  const initial = globalThis[key]
+  try {
+    if (initial?.constructor.name === 'EnvHttpProxyAgent') {
+      // Giữ nguyên kết nối qua proxy của môi trường.
+      assert.equal(await keepConnections(), false)
+      assert.equal(globalThis[key], initial)
+    } else {
+      assert.equal(await keepConnections(), true)
+      assert.notEqual(globalThis[key], initial)
+    }
+  } finally {
+    globalThis[key] = initial
+  }
   await assert.rejects(
     new Promise((_, no) => {
       const s = deadline(20)

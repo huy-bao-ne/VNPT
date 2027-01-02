@@ -105,7 +105,7 @@ try {
 
   // Bác sĩ: xem diễn biến ba ngày và lần về đúng câu nói gốc.
   const doctor = await open('/doctor', { width: 1440, height: 1000 })
-  await doctor.locator('.risk-board').first().waitFor()
+  await doctor.locator('[data-tt=home][data-i="0"]').waitFor()
   await doctor.evaluate((id) => {
     const b = document.createElement('button')
     b.dataset.do = 'person'

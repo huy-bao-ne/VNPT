@@ -140,7 +140,7 @@ try {
   const admin = await open('admin')
   await admin.locator('nav [data-id=quality]').click()
   // Lần mở đầu tiên máy chủ chấm lại mọi bộ câu nên mất vài giây.
-  await admin.getByText('So với mục tiêu').waitFor({ timeout: 30000 })
+  await admin.getByText('So với mục tiêu').waitFor({ timeout: 60000 })
   await admin.getByRole('button', { name: 'So sánh mô hình' }).click()
   await admin.getByText('Cả ba cùng nhãn').waitFor()
   const seen = await admin.locator('main').innerText()

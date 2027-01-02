@@ -1,0 +1,60 @@
+{
+  "at": "2027-01-02",
+  "set": "medication-500",
+  "lasaAlert": {
+    "n": 130,
+    "ok": 116
+  },
+  "lasaCaught": {
+    "n": 130,
+    "ok": 129
+  },
+  "mismatchAlert": {
+    "n": 70,
+    "ok": 53
+  },
+  "precision": {
+    "n": 169,
+    "ok": 169
+  },
+  "falseMatch": 0,
+  "matched": {
+    "n": 140,
+    "ok": 104
+  },
+  "askedAgain": {
+    "n": 60,
+    "ok": 56
+  },
+  "unknown": {
+    "n": 30,
+    "ok": 29
+  },
+  "quiet": {
+    "n": 30,
+    "ok": 27
+  },
+  "urgentFirst": {
+    "n": 40,
+    "ok": 40
+  },
+  "wrongDrug": 200,
+  "p50": 4.452200000000175,
+  "p95": 11.146799999999985,
+  "heard": {
+    "names": 211,
+    "rightPrescription": {
+      "AMBIGUOUS": 127,
+      "MATCHED": 14,
+      "SILENT": 66,
+      "MISMATCH": 1,
+      "UNVERIFIED": 3
+    },
+    "otherPrescription": {
+      "MISMATCH": 155,
+      "AMBIGUOUS": 1228,
+      "SILENT": 642,
+      "UNVERIFIED": 30
+    }
+  }
+}

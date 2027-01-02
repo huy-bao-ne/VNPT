@@ -1,0 +1,44 @@
+{
+  "at": "2027-01-02",
+  "set": "medication-500",
+  "lasaAlert": {
+    "n": 130,
+    "ok": 116
+  },
+  "lasaCaught": {
+    "n": 130,
+    "ok": 129
+  },
+  "mismatchAlert": {
+    "n": 70,
+    "ok": 49
+  },
+  "precision": {
+    "n": 165,
+    "ok": 165
+  },
+  "falseMatch": 0,
+  "matched": {
+    "n": 140,
+    "ok": 104
+  },
+  "askedAgain": {
+    "n": 60,
+    "ok": 56
+  },
+  "unknown": {
+    "n": 30,
+    "ok": 29
+  },
+  "quiet": {
+    "n": 30,
+    "ok": 28
+  },
+  "urgentFirst": {
+    "n": 40,
+    "ok": 40
+  },
+  "wrongDrug": 200,
+  "p50": 4.497199999999793,
+  "p95": 10.557399999999916
+}

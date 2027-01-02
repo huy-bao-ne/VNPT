@@ -57,6 +57,7 @@ try {
   page.setDefaultTimeout(15000)
   await page.goto(baseUrl + '/doctor')
   const board = page.locator('#hospital')
+  await page.locator('[data-tt=home][data-i="1"]').click()
   await board.waitFor()
   for (const width of [1440, 1024, 768, 390, 320]) {
     await page.setViewportSize({ width, height: 930 })

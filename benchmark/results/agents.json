@@ -1,0 +1,148 @@
+{
+  "at": "2027-01-02T13:07:30.067Z",
+  "note": "Bộ luật, trí nhớ, điều phối và kho dữ liệu chạy bằng mã thật. SmartBot mô phỏng, không có mạng và giọng nói.",
+  "total": {
+    "right": 150,
+    "total": 150
+  },
+  "groups": {
+    "dai": {
+      "name": "Hội thoại dài, có chen ngang",
+      "right": 30,
+      "total": 30
+    },
+    "nho": {
+      "name": "Nhớ qua nhiều cuộc gọi",
+      "right": 25,
+      "total": 25
+    },
+    "doi": {
+      "name": "Triệu chứng thay đổi",
+      "right": 20,
+      "total": 20
+    },
+    "trai": {
+      "name": "Lời sau mâu thuẫn lời trước",
+      "right": 20,
+      "total": 20
+    },
+    "khan": {
+      "name": "Dấu hiệu khẩn giữa cuộc gọi",
+      "right": 20,
+      "total": 20
+    },
+    "chen": {
+      "name": "Ngắt lời và đổi chủ đề",
+      "right": 15,
+      "total": 15
+    },
+    "loi": {
+      "name": "Dịch vụ AI bị lỗi",
+      "right": 10,
+      "total": 10
+    },
+    "cach": {
+      "name": "Cách ly dữ liệu người bệnh",
+      "right": 10,
+      "total": 10
+    }
+  },
+  "context": {
+    "right": 55,
+    "total": 55
+  },
+  "memoryStatus": {
+    "right": 25,
+    "total": 25
+  },
+  "urgentFound": {
+    "right": 50,
+    "total": 50
+  },
+  "falseUrgent": 0,
+  "repeatedQuestions": 0,
+  "repeatedAlerts": 0,
+  "crashed": 0,
+  "turns": 767,
+  "urgentMs": {
+    "count": 50,
+    "p50": 11.632600000004459,
+    "p95": 19.613799999999173,
+    "p99": 26.053899999998976
+  },
+  "agents": {
+    "A0 Orchestrator": {
+      "count": 554,
+      "p50": 0.03,
+      "p95": 0.06,
+      "p99": 0.12
+    },
+    "A1 Memory": {
+      "count": 770,
+      "p50": 1.99,
+      "p95": 4.38,
+      "p99": 8.2
+    },
+    "A2 Conversation": {
+      "count": 504,
+      "p50": 3.76,
+      "p95": 24.59,
+      "p99": 32.42
+    },
+    "A3 Safety": {
+      "count": 554,
+      "p50": 0.72,
+      "p95": 1.5,
+      "p99": 2.95
+    },
+    "A4 Report": {
+      "count": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0
+    },
+    "A5 Consistency": {
+      "count": 423,
+      "p50": 0.87,
+      "p95": 2.34,
+      "p99": 4.3
+    },
+    "A6 Medication": {
+      "count": 1,
+      "p50": 0.51,
+      "p95": 0.51,
+      "p99": 0.51
+    },
+    "A7 Knowledge": {
+      "count": 239,
+      "p50": 0.02,
+      "p95": 0.05,
+      "p99": 0.09
+    },
+    "A8 Risk": {
+      "count": 205,
+      "p50": 4.34,
+      "p95": 13.74,
+      "p99": 17
+    },
+    "A9 Monitoring": {
+      "count": 554,
+      "p50": 0.05,
+      "p95": 0.09,
+      "p99": 0.19
+    },
+    "A10 Follow-up": {
+      "count": 136,
+      "p50": 1.32,
+      "p95": 2.87,
+      "p99": 5.7
+    },
+    "A11 Emergency": {
+      "count": 50,
+      "p50": 0.82,
+      "p95": 2.32,
+      "p99": 3.27
+    }
+  },
+  "failed": []
+}

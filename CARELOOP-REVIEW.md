@@ -16,12 +16,12 @@
 | So với mức thường ngày | Lịch sử số đo, CUSUM, nhập số đo thiết bị, hồ sơ mẫu | Cần ngưỡng được đơn vị y tế duyệt và nguồn dữ liệu thiết bị có xác thực |
 | Thuốc và tái khám | Ước tính số viên, hỏi đếm lại, đối chiếu tên, chuyển ca, gọi xác nhận đã có thuốc | Cần đơn và ngày hẹn từ HIS, quy trình xác minh đã lĩnh thuốc để đối chiếu tỷ lệ phát hiện |
 | Khẩn cấp | Quy tắc ưu tiên, thông báo mô phỏng, người trực dự phòng, nhật ký nhận ca | Chưa chứng minh hai đường báo độc lập khi hạ tầng lỗi. Cần xác nhận giao nhận thực từ tổng đài và người trực |
-| Điều dưỡng xử lý | Hàng đợi, câu gốc, kho âm thanh mã hóa, bàn giao, đóng ca theo xác nhận hoặc lý do | Kiểm tra quyền truy cập, lưu và hủy ghi âm trên môi trường triển khai. Không phải mọi lượt nhập chữ đều có âm thanh |
+| Điều dưỡng xử lý | Hàng đợi, câu gốc, bàn giao, đóng ca theo lời xác nhận. Nghe ghi âm và đóng ca kèm lý do là việc của bác sĩ | Kiểm tra quyền truy cập, lưu và hủy ghi âm trên môi trường triển khai. Không phải mọi lượt nhập chữ đều có âm thanh |
 | Quy mô, dữ liệu và vận hành | SQLite demo, cấu hình PostgreSQL và Redis, phân quyền và nhật ký | Lịch vẫn đọc metadata toàn danh sách khi làm mới bộ nhớ đệm. Cần đo tải, thử phục hồi và xác minh nơi lưu trữ trước khi dùng dữ liệu thật |
 
 ## Quy tắc mới trong bản rà soát
 
-- Ca Sắp hết thuốc chỉ tự đóng khi lời xác nhận nói rõ đã có hoặc nhận thuốc. Câu chung chung sẽ được hỏi lại. Điều dưỡng vẫn có thể đóng thủ công kèm lý do.
+- Ca Sắp hết thuốc chỉ tự đóng khi lời xác nhận nói rõ đã có hoặc nhận thuốc. Câu chung chung sẽ được hỏi lại. Bác sĩ vẫn có thể đóng thủ công kèm lý do.
 - Bảng bàn giao tra cuộc gọi gần nhất bằng mã ca. Nếu chưa được giúp, không bắt máy, xác minh thất bại, phát sinh ca khác hoặc cuộc gọi kết thúc mà ca vẫn mở, nhân viên có thể tiếp tục xử lý.
 - S1 chuyển điều dưỡng khi nhỡ cả hôm qua và hôm nay theo giờ Việt Nam trong cùng chuỗi. Giữ quy tắc bổ sung của demo là bốn lần nhỡ liên tiếp. Ghi đúng lý do và dùng lại ca mất liên lạc đang mở. Nếu đang gọi xác nhận thì gắn với ca gốc.
 - Tổng quan tính tỷ lệ xác nhận trên tất cả ca đóng trong 24 giờ bằng sự kiện đóng cuối cùng. Ca thiếu bằng chứng vẫn nằm trong mẫu số.

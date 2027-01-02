@@ -2,6 +2,7 @@ import { educationalTurn } from './knowledge.js'
 import { followConversation, contextDetail } from './conversation.js'
 import { CHECK_NOW, contextOf, feelsWell, normalize, nothingNow, screen } from './dialogue.js'
 import { isActive } from './clinical/subject.js'
+import { symptomsIn } from './clinical/risk.js'
 import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
 import { BOT_ANSWERS, botMayAnswer, readAnswer } from './clinical/answers.js'
@@ -155,7 +156,16 @@ const botIntents = new Map([
   ['gap_dieu_duong', 'human'],
   ['hoi_lieu', 'dose'],
   ['trieu_chung', 'symptom'],
+  ['medication_missing', 'medicine'],
+  ['medication_side_effect', 'symptom'],
+  ['medication_dose_confusion', 'dose'],
 ])
+// Nhãn về tên thuốc: SmartBot chỉ cho biết người bệnh đang nói chuyện tên thuốc, A12 mới đối chiếu.
+const MEDICINE_TALK = new Set(
+  'name unknown mismatch confusion correction possible_error multiple'
+    .split(' ')
+    .map((x) => 'medication_' + x),
+)
 // Tên ý định trên console có thể là tiếng Việt, đưa về tên dùng trong mã.
 export const botIntent = (raw) => {
   const key = normalize(raw || '').replace(/[ -]+/g, '_')
@@ -220,6 +230,14 @@ export async function chat(
         timeoutMs: 2000,
       })
       const label = botIntent(result.intent)
+      if (MEDICINE_TALK.has(label))
+        return trend
+          ? null
+          : {
+              ...local,
+              source: 'vnpt_smartbot',
+              medicineTalk: label === 'medication_possible_error' ? 'error' : 'name',
+            }
       // Bảy nhãn lời đáp ngắn được kiểm cùng câu hỏi trong botAnswer.
       const fitted = BOT_ANSWERS.includes(label) ? label : fitLabel(label, text)
       // SmartBot nghe thấy từ nguy hiểm trong chuyện cũ hay lời phủ định: hỏi thẳng, chưa mở ca.
@@ -422,7 +440,8 @@ export function dialogueBranch(c, p, text, base, decision, consult = educational
     case 'xin_chao':
       return ask('Cháu chào bác. Hôm nay bác cần phòng khám hỗ trợ gì ạ?')
     case 'fallback':
-      if (c.turns.at(-1)?.decision?.intent === 'fallback') return base
+      // Người bệnh vừa kể một triệu chứng thì giữ cách xử lý của bộ luật, không bỏ qua lời kể.
+      if (c.turns.at(-1)?.decision?.intent === 'fallback' || symptomsIn(text).length) return base
       return ask('Cháu chưa nghe rõ ý bác. Bác nói lại giúp cháu hoặc yêu cầu gặp bác sĩ nhé.')
     case 'identity':
       return ask(

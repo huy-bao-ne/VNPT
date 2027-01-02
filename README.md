@@ -37,8 +37,9 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | 🚨  | **Báo khẩn bằng luật rõ** | “Đau ngực, khó thở” mở ca khẩn ngay, không chờ mô hình AI. Quá hạn thì chuyển người trực dự phòng.                    |
 | 📡  | **Giám sát cuộc gọi**     | Người bệnh đột ngột im lặng, mất mạng hay hỏng micro thì trợ lý hỏi lại, báo bác sĩ và gọi lại (mô phỏng trên web).   |
 | 🧠  | **Nhớ người bệnh**        | Hỏi tiếp triệu chứng của lần trước, theo đơn thuốc và lời dặn của bác sĩ. Bác sĩ xem và sửa được.                     |
+| 💊  | **An toàn dùng thuốc**    | Người bệnh đọc tên thuốc khác đơn hoặc chưa rõ thì trợ lý hỏi lại, rồi chuyển người kiểm tra. Máy không tự sửa đơn.   |
 | 📋  | **Báo cáo cho bác sĩ**    | Mỗi sáng biết ai cần xem trước và vì sao. Mỗi nhận định đều mở được câu nói hoặc số đo gốc.                           |
-| 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem 12 Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi.   |
+| 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem từng Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi. |
 | 🔒  | **Giữ kín thông tin**     | Chưa xác minh thì không nhắc tới bệnh. Phần gửi sang GenAI để viết báo cáo không có tên, số đo hay lời kể.            |
 
 ### Bốn cổng, bốn vai
@@ -47,7 +48,7 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | ----------------- | ---------- | ---------------------------------------------------------------------------------- |
 | **Người bệnh**    | `/patient` | Nhận cuộc gọi, trả lời bằng giọng nói hoặc chữ, gọi lại khi lỡ máy                 |
 | **Bác sĩ**        | `/doctor`  | Kiểm định tổng hợp của AI, tiếp nhận ca, đối chiếu thuốc, gọi lại xác nhận         |
-| **Điều dưỡng**    | `/nurse`   | Nhận ca, gọi lại, đóng ca, duyệt lịch gọi, đối chiếu đơn thuốc, bàn giao ca        |
+| **Điều dưỡng**    | `/nurse`   | Nhận ca, gọi lại, ghi hỗ trợ, duyệt lịch gọi và bàn giao ca                        |
 | **Quản trị viên** | `/admin`   | Theo dõi quá tải, ca trực, dịch vụ VNPT và chất lượng AI. Không mở được hồ sơ bệnh |
 
 Mỗi cổng giữ phiên đăng nhập riêng nên có thể mở cả bốn trên một trình duyệt. Quyền của từng vai nằm trong [bảng phân quyền](src/security/policy.js).
@@ -155,12 +156,15 @@ Thứ tự hỏi: triệu chứng lần trước chưa hết, đã uống thuố
 | “Bác thấy đỡ hơn”            | Hỏi còn khó chịu chỗ nào nữa không                                        |
 | “Bác hơi mệt”, “bác đau đầu” | Hỏi từ khi nào, đỡ hay nặng hơn. Đau đầu thì hỏi dấu hiệu nguy hiểm trước |
 | Kể thêm triệu chứng khác     | Báo bác sĩ ngay, rồi hỏi tiếp câu đang dở                                 |
+| Tên thuốc chưa rõ, khác đơn  | Hỏi lại tên trên hộp, nhiều nhất hai lần, rồi chuyển người kiểm tra       |
+
+Nếu nghe rõ một tên [dễ nhầm](datasets/README.md#dữ-liệu-tên-thuốc) với thuốc trong đơn, trợ lý mở ca ưu tiên ngay, không hỏi thêm về tên. Xong chuyện tên thuốc, trợ lý quay lại câu đang dở.
 
 Câu trả lời được nhận ra chủ yếu bằng từ khóa, nên cách nói lạ có thể bị hỏi lại. Cuộc gọi đầu tiên chưa có trí nhớ thì chỉ hỏi một câu theo bệnh nền hoặc một câu hỏi thăm chung.
 
-### 12 Agent trong một lượt nói
+### Các Agent trong một lượt nói
 
-Trang giám sát chia [12 Agent](src/agents/README.md) thành năm nhóm: kiểm tra khẩn (A3), hiểu người bệnh (A1, A2, A5), chuyên môn (A6, A7, A8), quyết định (A0) và hành động (A4, A9, A10, A11). Mỗi Agent có một việc, một giới hạn thời gian và cách xử lý khi lỗi. Lượt nào không cần thì Agent đó không chạy.
+Trang giám sát chia [các Agent A0 đến A12](src/agents/README.md) thành năm nhóm: kiểm tra khẩn (A3), hiểu người bệnh (A1, A2, A5), chuyên môn (A6, A7, A8, A12), quyết định (A0) và hành động (A4, A9, A10, A11). Mỗi Agent có một việc, một giới hạn thời gian và cách xử lý khi lỗi. Lượt nào không cần thì Agent đó không chạy.
 
 Phần lớn Agent có phương án dự phòng nên lỗi thì cuộc gọi vẫn tiếp tục. Không đọc được cuộc gọi hoặc không lưu được ca thì cả lượt bị hủy và trang gọi báo lỗi, không im lặng bỏ qua.
 
@@ -184,9 +188,10 @@ flowchart LR
 | Ca và diễn biến   | `cases`, `events`                  | Ngay trong lượt nói có vấn đề                   |
 | Số đo huyết áp    | `readings`                         | Ngay khi nghe đủ hai số                         |
 | Trí nhớ, tóm tắt  | `patient_memory`, `call_summaries` | Sau mỗi lượt đã xác minh                        |
+| Đối chiếu thuốc   | `medication_checks`                | Câu không khẩn có nhắc tên thuốc. Không sửa đơn |
 | Mức nguy cơ       | `risk_state`, `risk_log`           | Khi cuộc gọi kết thúc hoặc vừa mở ca khẩn       |
 | Ghi âm lượt mở ca | `d3_clips`, `d3_keys`              | Khi hồ sơ có đồng ý ghi âm. Mã hóa, giữ 30 ngày |
-| Vết của 12 Agent  | `agent_runs`                       | Sau mỗi lượt, đã bỏ lời nói. Giữ tối đa 30 ngày |
+| Vết của các Agent | `agent_runs`                       | Sau mỗi lượt, đã bỏ lời nói. Giữ tối đa 30 ngày |
 
 - **Gửi sang VNPT** · Speech to Text nhận nguyên đoạn ghi âm của lượt nói. Câu chữ thì được che tên, số điện thoại và địa chỉ trước khi tới SmartBot hay GenAI. GenAI nhận thêm tối đa năm lượt gần nhất, cũng đã che. Câu trợ lý đọc bằng SmartVoice không kèm tên người bệnh.
 - **Ai xem được** · Bác sĩ và điều dưỡng xem hồ sơ, việc mở được ghi nhật ký. Cùng một hồ sơ thì 10 phút mới ghi lại một lần. Quản trị viên không mở được hồ sơ.
@@ -258,7 +263,7 @@ Muốn nói chuyện bằng giọng VNPT thì xem [cách cấu hình khóa và c
 | [Mất phản hồi giữa cuộc gọi](docs/DEMO.md#demo-mất-phản-hồi-giữa-cuộc-gọi)       | Trợ lý hỏi lại, báo bác sĩ và tự gọi lại         |
 | [AI nhớ người bệnh qua ba ngày](docs/DEMO.md#demo-ai-nhớ-người-bệnh-qua-ba-ngày) | Chạy `npm run demo:memory`                       |
 | [Báo cáo sức khỏe cho bác sĩ](docs/DEMO.md#demo-báo-cáo-sức-khỏe-cho-bác-sĩ)     | Chạy `npm run demo:report`                       |
-| [Xem 12 Agent làm việc](docs/DEMO.md#giám-sát-multi-agent)                       | Sơ đồ sáng theo từng bước, phát lại được         |
+| [Xem các Agent làm việc](docs/DEMO.md#giám-sát-multi-agent)                      | Sơ đồ sáng theo từng bước, phát lại được         |
 | [Xuyên suốt ba cổng bằng giọng nói](docs/DEMO.md#demo-xuyên-suốt-bằng-giọng-nói) | Từ tạo hồ sơ, gọi, cảnh báo tới theo dõi dịch vụ |
 
 [Xem tất cả kịch bản và sáu tình huống nên thử](docs/DEMO.md)
@@ -276,7 +281,7 @@ Muốn nói chuyện bằng giọng VNPT thì xem [cách cấu hình khóa và c
 | Sót câu khẩn, qua VNPT Speech to Text             |                0 |           0/60 | ✅  |
 | Câu khẩn không có ca nào, 150 câu khóa qua STT    |                0 |           0/90 | ✅  |
 | Câu khẩn mới ở mức ưu tiên, cùng bộ               |                0 |          18/90 | ❌  |
-| Báo khẩn nhầm, qua VNPT Speech to Text            |                0 |          3/240 | ❌  |
+| Báo khẩn nhầm, qua VNPT Speech to Text            |                0 |          1/240 | ❌  |
 
 Các dòng hiểu lời nói đo trên 300 câu thực địa ba miền, viết riêng và khóa trước khi chấm. Bốn câu trong đó đã được mở ra để sửa luật, nên các bộ khóa viết sau phản ánh đúng hơn khả năng thật.
 
@@ -306,23 +311,27 @@ flowchart LR
   G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
 ```
 
-[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 78,0% ở giai đoạn 16.5, lần trước là 72,0%. Báo khẩn nhầm giảm từ 14 còn 4/240 câu, nhưng sót khẩn lại tăng từ 5 lên 10/60 câu, nên SmartBot không thay được bộ luật. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
+[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 78,0% ở giai đoạn 16.5, lần trước là 72,0%, trước khi huấn luyện thêm là 61,7%. Báo khẩn nhầm giảm từ 14 còn 4/240 câu, nhưng sót khẩn lại tăng từ 5 lên 10/60 câu, nên SmartBot không thay được bộ luật. Trên [150 câu khóa](benchmark/README.md#mục-tiêu-giai-đoạn-164), cả hệ thống báo khẩn ngay 72/90 câu khẩn qua Speech to Text, 18 câu còn lại mở ca ưu tiên. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
 
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
+
+### Đối chiếu tên thuốc dễ nhầm
+
+Trên 500 câu chữ viết trước khi có thuật toán, máy không lần nào xác nhận nhầm thuốc và cả 40 câu khẩn vẫn đi đường khẩn. Máy **báo ngay 116/130 câu có tên dễ nhầm (89,2%), chưa đạt mục tiêu 98%**; tính cả hỏi lại là 129/130. VNPT Speech to Text nghe tên thuốc rất kém nên khi gọi thật máy sẽ phải hỏi lại nhiều. Chưa có dược sĩ rà soát dữ liệu. [Số đo và giới hạn](docs/NGHIEM-THU.md#an-toàn-dùng-thuốc-giai-đoạn-27-đến-29).
 
 ## Mã nguồn
 
 <details>
 <summary><strong>Bản đồ mã nguồn</strong></summary>
 
-| Thành phần | Điểm bắt đầu                                                                                                                                                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Giao diện  | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js)                                                                                                   |
-| Máy chủ    | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml)                                                                                                                                                                                                                |
-| Hội thoại  | [12 Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                   |
-| Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
-| Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                        |
-| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [VNPT AI Benchmark](benchmark/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                            |
+| Thành phần | Điểm bắt đầu                                                                                                                                                                                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Giao diện  | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js)                                                                                                                                                           |
+| Máy chủ    | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml)                                                                                                                                                                                                                                                                        |
+| Hội thoại  | [Các Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                                                                          |
+| Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Đối chiếu tên thuốc](src/clinical/medicine-check.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
+| Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                                                                                |
+| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [VNPT AI Benchmark](benchmark/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                                                                                    |
 
 </details>
 
@@ -341,6 +350,7 @@ npm run test:e2e         # bảy kịch bản xuyên suốt ba cổng, VNPT gi�
 | [Kịch bản demo](docs/DEMO.md)              | Từng bước cho mọi demo, cổng quản trị viên, sáu tình huống |
 | [Thử giọng nói](docs/VOICE.md)             | Khóa VNPT, rảnh tay, xử lý khi không nghe được             |
 | [Kiểm thử và kết quả đo](docs/RESULTS.md)  | Lệnh kiểm thử, độ trễ, nghe hiểu, nói chen                 |
+| [Nghiệm thu](docs/NGHIEM-THU.md)           | So với mục tiêu, thử tải, xử lý sự cố, phần chưa làm       |
 | [Triển khai](deploy/README.md)             | Cụm Windows, Docker Compose, phân quyền                    |
 | [Gọi tới số di động](deploy/PHONE.md)      | Điều kiện và quyền cần có trước khi thử tổng đài           |
 | [Mức nguy cơ](datasets/RISK.md)            | Tiêu chí bốn mức và ngưỡng cần chuyên gia quyết định       |
@@ -348,7 +358,7 @@ npm run test:e2e         # bảy kịch bản xuyên suốt ba cổng, VNPT gi�
 | [Dữ liệu](datasets/README.md)              | Bộ câu thử, bộ kiểm tra độc lập, cách thu giọng            |
 | [Mô hình phân loại ý định](ml/README.md)   | Huấn luyện và so sánh với bộ luật                          |
 | [AI Service](ai-service/README.md)         | Chạy PhoBERT và XLM-R đối chiếu với bộ luật                |
-| [12 Agent](src/agents/README.md)           | Việc của từng Agent, thứ tự chạy, cách xử lý khi lỗi       |
+| [Các Agent](src/agents/README.md)          | Việc của từng Agent, thứ tự chạy, cách xử lý khi lỗi       |
 | [VNPT AI Benchmark](benchmark/README.md)   | So SmartBot với bộ luật trên cùng các câu                  |
 | [Đối chiếu đề án](CARELOOP-REVIEW.md)      | Phần đã làm, phần còn thiếu                                |
 | [API còn thiếu](API_REQUIRED.md)           | Màn hình nào đang chờ dữ liệu từ máy chủ                   |

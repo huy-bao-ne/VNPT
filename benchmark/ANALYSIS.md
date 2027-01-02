@@ -117,7 +117,8 @@ Mã thật của cuộc gọi: chuẩn hóa lời nói, ngữ cảnh, luật kh�
 
 | Cuộc cùng lúc | Speech to Text, P50 / P95 | Xử lý lượt nói, P50 / P95 | Text to Speech, P50 / P95 | Tổng, P50 / P95 | Lỗi |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| 10 | 635 ms / 726 ms | 36 ms / 333 ms | 7 ms / 523 ms | 989 ms / 1.476 ms | 0,8% |
-| 25 | 637 ms / 723 ms | 17 ms / 327 ms | 3 ms / 467 ms | 879 ms / 1.326 ms | 0,3% |
-| 50 | 622 ms / 712 ms | 20 ms / 327 ms | 4 ms / 437 ms | 763 ms / 1.151 ms | 0,3% |
-| 100 | 625 ms / 804 ms | 36 ms / 350 ms | 10 ms / 389 ms | 767 ms / 1.160 ms | 0,3% |
+| 1 | 631 ms / 741 ms | 39 ms / 600 ms | 424 ms / 435 ms | 1.104 ms / 1.776 ms | 0,0% |
+| 10 | 622 ms / 707 ms | 13 ms / 346 ms | 4 ms / 514 ms | 864 ms / 1.201 ms | 0,0% |
+| 25 | 604 ms / 712 ms | 18 ms / 331 ms | 2 ms / 402 ms | 742 ms / 1.123 ms | 0,0% |
+| 50 | 602 ms / 711 ms | 19 ms / 357 ms | 3 ms / 442 ms | 764 ms / 1.179 ms | 0,0% |
+| 100 | 684 ms / 1.211 ms | 76 ms / 396 ms | 24 ms / 343 ms | 929 ms / 1.396 ms | 0,0% |

@@ -97,9 +97,10 @@ try {
     ['governance', { protocol: { code: 'THA-v2.1' } }],
   ])
     assert.equal((await ask(nurse, 'POST', path, body))[0], 403, path)
-  assert.equal((await ask(nurse, 'GET', 'vnpt'))[0], 200)
+  assert.equal((await ask(nurse, 'GET', 'vnpt'))[0], 403)
   const closing = { note: 'Đã gọi lại, bác đã đỡ.' }
-  assert.equal((await ask(nurse, 'POST', `cases/${caseId}/close`, closing))[0], 200)
+  assert.equal((await ask(nurse, 'POST', `cases/${caseId}/close`, closing))[0], 403)
+  assert.equal((await ask(doctor, 'POST', `cases/${caseId}/close`, closing))[0], 200)
 
   // Hai phiên cùng mở, không phiên nào thay phiên kia.
   assert.equal((await ask(doctor, 'GET', 'session'))[1].role, 'doctor')

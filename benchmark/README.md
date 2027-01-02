@@ -130,6 +130,8 @@ npm run benchmark:compare    # chấm điểm, ghi REPORT.md, không gọi dịc
 npm run benchmark:analysis   # ghi ANALYSIS.md theo nhãn, vùng miền và loại lỗi
 npm run benchmark:context    # chấm phần hiểu ngữ cảnh trên 120 câu
 npm run benchmark:load       # thử tải với VNPT mô phỏng, không tốn hạn mức
+npm run benchmark:agents     # 150 kịch bản nhiều Agent, SmartBot mô phỏng
+npm run benchmark:medication # đối chiếu tên thuốc trên 500 câu khóa
 ```
 
 - **Tiến độ được lưu sau từng câu** vào `results/`. Chạy lại lệnh thì câu đã xong không bị gọi lại.

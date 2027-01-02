@@ -248,10 +248,12 @@ async function level(users) {
     seconds,
     ...count,
     errorRate: count.requests ? count.errors / count.requests : 0,
+    timeouts: Object.entries(kinds).reduce((n, [k, v]) => n + (/TimeoutError/.test(k) ? v : 0), 0),
+    requestsPerSecond: Math.round((count.requests / seconds) * 10) / 10,
     ms: Object.fromEntries(
       Object.entries(times).map(([k, v]) => [
         k,
-        { n: v.length, p50: pct(v, 0.5), p95: pct(v, 0.95), max: pct(v, 1) },
+        { n: v.length, p50: pct(v, 0.5), p95: pct(v, 0.95), p99: pct(v, 0.99), max: pct(v, 1) },
       ]),
     ),
     // 100% là một nhân bận hoàn toàn.
@@ -274,7 +276,7 @@ for (const users of levels) {
   const row = await level(users)
   rows.push(row)
   console.log(
-    `${users} cuộc: nghe ${row.ms.stt.p50}/${row.ms.stt.p95} · hiểu ${row.ms.turn.p50}/${row.ms.turn.p95} · đọc ${row.ms.tts.p50}/${row.ms.tts.p95} · tổng ${row.ms.total.p50}/${row.ms.total.p95} ms · CPU ${row.cpu.p50}/${row.cpu.max}% · RAM ${row.ramMb.max} MB · lỗi ${row.errors}/${row.requests} · bận ${row.busy} · ${JSON.stringify(row.checked)}`,
+    `${users} cuộc: nghe ${row.ms.stt.p50}/${row.ms.stt.p95} · hiểu ${row.ms.turn.p50}/${row.ms.turn.p95} · đọc ${row.ms.tts.p50}/${row.ms.tts.p95} · tổng ${row.ms.total.p50}/${row.ms.total.p95}/${row.ms.total.p99} ms · ${row.requestsPerSecond} yêu cầu/giây · quá giờ ${row.timeouts} · CPU ${row.cpu.p50}/${row.cpu.max}% · RAM ${row.ramMb.max} MB · lỗi ${row.errors}/${row.requests} · bận ${row.busy} · ${JSON.stringify(row.checked)}`,
   )
   if (Object.keys(row.kinds).length) console.log(row.kinds)
   if (row.complaints) console.log(row.complaints, row.firstComplaints)

@@ -11,6 +11,7 @@ import {
 import { analyticsPage } from './analytics.js'
 import { createDashboard } from './hospital.js'
 import { diary, dailySummary } from './wellness.js'
+import { medicineDetail, renderMedicinePage } from './medicine.js'
 import { frameLine, tabAt, tabBar, tabPane } from './frame.js'
 import { mountPrescription, copyPrescription } from './prescription.js'
 import { browse, capture, renderDataRoom } from './data-room.js'
@@ -134,6 +135,7 @@ const ROLES = {
       ['people', 'Users', 'Người bệnh'],
       ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
       ['rx', 'Pill', 'Đối chiếu đơn thuốc'],
+      ['medsafe', 'ShieldCheck', 'An toàn dùng thuốc'],
       ['governance', 'Stethoscope', 'Phác đồ & Câu hỏi AI'],
       ['models', 'ScanSearch', 'So sánh mô hình AI'],
     ],
@@ -144,14 +146,14 @@ const ROLES = {
     label: 'Điều dưỡng',
     initials: 'ĐD',
     symbol: 'HeartPulse',
-    work: 'Tiếp nhận ca, gọi lại, đóng ca và đối chiếu đơn thuốc. Việc kiểm định AI, duyệt phác đồ và xóa hồ sơ do bác sĩ thực hiện.',
+    work: 'Tiếp nhận ca, gọi lại, ghi hỗ trợ và bàn giao cho bác sĩ. Việc kiểm định AI, duyệt phác đồ và xóa hồ sơ do bác sĩ thực hiện.',
     homeTitle: 'Ca cần gọi',
     group: 'Gọi và chăm sóc',
     nav: [
       ['home', 'PhoneCall', 'Ca cần gọi'],
       ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
       ['people', 'Users', 'Người bệnh'],
-      ['rx', 'Pill', 'Đối chiếu đơn thuốc'],
+      ['medsafe', 'ShieldCheck', 'An toàn dùng thuốc'],
       ['handover', 'ArrowLeftRight', 'Bàn giao ca'],
     ],
   },
@@ -193,6 +195,7 @@ document.title = 'CareLoop · ' + ROLES[PORTAL].portal
 const SUBPAGES = [
   'schedule',
   'rx',
+  'medsafe',
   'governance',
   'roster',
   'quality',
@@ -1391,19 +1394,21 @@ function render() {
                 ? renderRosterPage(subViewData, viewHelpers)
                 : page === 'rx'
                   ? renderPrescriptionPage(subViewData, viewHelpers)
-                  : page === 'quality'
-                    ? renderQualityPage(subViewData, viewHelpers)
-                    : page === 'models'
-                      ? renderModelsPage(subViewData, viewHelpers)
-                      : page === 'agents'
-                        ? renderAgentsPage(subViewData, viewHelpers)
-                        : page === 'field'
-                          ? renderFieldPage(subViewData, viewHelpers)
-                          : page === 'services'
-                            ? renderServicesPage(subViewData, viewHelpers)
-                            : page === 'vnpt'
-                              ? renderVnptPage(subViewData, viewHelpers)
-                              : renderBenchmarkPage(subViewData, viewHelpers)
+                  : page === 'medsafe'
+                    ? renderMedicinePage(subViewData, viewHelpers)
+                    : page === 'quality'
+                      ? renderQualityPage(subViewData, viewHelpers)
+                      : page === 'models'
+                        ? renderModelsPage(subViewData, viewHelpers)
+                        : page === 'agents'
+                          ? renderAgentsPage(subViewData, viewHelpers)
+                          : page === 'field'
+                            ? renderFieldPage(subViewData, viewHelpers)
+                            : page === 'services'
+                              ? renderServicesPage(subViewData, viewHelpers)
+                              : page === 'vnpt'
+                                ? renderVnptPage(subViewData, viewHelpers)
+                                : renderBenchmarkPage(subViewData, viewHelpers)
     const opened = $('.slow-turns')?.open
     const openIds = [...document.querySelectorAll('.agent-list details[open]')].map((d) => d.id)
     $('#content').innerHTML = callSubTabs + bodyHtml
@@ -1577,7 +1582,7 @@ function actions(c, p) {
       .filter((key) => key !== p.next)
       .map((key) => step(key, 'btn'))
       .join('') +
-    btn('manual', 'Đóng ca có lý do', '', 'link', c.id)
+    (isNurse() ? '' : btn('manual', 'Đóng ca có lý do', '', 'link', c.id))
   )
 }
 const progressOf = (c) => caseProgress(c, caseEvents.get(c.id), caseCalls.get(c.id))
@@ -1723,11 +1728,12 @@ function detail() {
   const progress = progressOf(c)
   dockHtml = dockBody(c, progress)
   const folded = $('#vital-details')?.dataset.id === String(c.id) && !$('#vital-details').open
-  const clipBadge = c.audioClip
-    ? c.audioClip.destroyedAt
-      ? `<div class="d3-pill shredded">${icon('ShieldCheck', 14)} Kho D3: Đã hủy khóa C3 (${esc(c.audioClip.clipId)})</div>`
-      : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} ${c.audioClip.origin === 'microphone' ? 'Nghe bản ghi micro' : 'Âm mẫu mô phỏng'} (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
-    : ''
+  const clipBadge =
+    !isNurse() && c.audioClip
+      ? c.audioClip.destroyedAt
+        ? `<div class="d3-pill shredded">${icon('ShieldCheck', 14)} Kho D3: Đã hủy khóa C3 (${esc(c.audioClip.clipId)})</div>`
+        : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} ${c.audioClip.origin === 'microphone' ? 'Nghe bản ghi micro' : 'Âm mẫu mô phỏng'} (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
+      : ''
   // Cùng một ca thì giữ nội dung đã tải trong lúc chờ bản mới, để trang không giật mỗi lần cập nhật.
   const kept =
     shownCase === c.id
@@ -2023,6 +2029,10 @@ function modal(title, body, cls = '') {
   dialog.innerHTML = `<div class="panel-title"><h2>${title}</h2>${ib('dismiss', 'X', 'Đóng')}</div><div class="modal-body">${body}<div class="feedback" role="status"></div></div>`
   dialog.scrollTop = 0
   if (!dialog.open) dialog.showModal()
+}
+async function medicineModal(id) {
+  const item = await api('medication-checks/' + id)
+  modal('Đối chiếu thuốc TH-' + id, medicineDetail(item, { ...viewHelpers, canReview: !isNurse() }))
 }
 async function timeline(id) {
   const { item: c, person: p, events } = await api('cases/' + id)
@@ -2851,7 +2861,7 @@ async function refresh(partial = false, leaveCase = false) {
             ? 'quality?run=' + encodeURIComponent(qualityView.run)
             : page === 'agents' && agentsView.session
               ? 'agents?session=' + encodeURIComponent(agentsView.session)
-              : { rx: 'vnpt', roster: 'governance' }[page] || page,
+              : { rx: 'vnpt', roster: 'governance', medsafe: 'medication-checks' }[page] || page,
       ),
     )
   } else if (page === 'patient-profile' && profileView.id) {
@@ -3681,6 +3691,34 @@ async function run(action, id) {
       toast('Đã cập nhật đơn cho ' + pid(person))
       break
     }
+    case 'medcheck':
+      await medicineModal(n)
+      break
+    case 'med-take':
+    case 'med-doctor':
+    case 'med-pharmacist': {
+      const step =
+        action === 'med-take' ? { action: 'take' } : { action: 'send', to: action.slice(4) }
+      await api('medication-checks/' + n, step)
+      await refresh(true)
+      await medicineModal(n)
+      toast(step.to ? 'Đã chuyển việc' : 'Đã nhận xử lý')
+      break
+    }
+    case 'med-save': {
+      const form = new FormData($('#med-form'))
+      const verdict = form.get('verdict')
+      await api('medication-checks/' + n, {
+        action: verdict ? 'verify' : 'note',
+        verdict,
+        name: form.get('name') || '',
+        note: form.get('note'),
+      })
+      await refresh(true)
+      await medicineModal(n)
+      toast(verdict ? 'Đã lưu kết luận' : 'Đã lưu ghi chú')
+      break
+    }
     case 'playclip':
       await playEncryptedClip(id)
       break
@@ -4042,10 +4080,10 @@ async function run(action, id) {
         'Dùng thử CareLoop',
         `<ol>${(isNurse()
           ? [
-              '<b>Ca cần gọi:</b> Nhận ca, gọi lại xác nhận, ghi hỗ trợ, đóng ca có lý do, nghe ghi âm và điều phối xe cấp cứu 115 (mô phỏng).',
+              '<b>Ca cần gọi:</b> Nhận ca, gọi lại xác nhận, ghi hỗ trợ và điều phối xe cấp cứu 115 (mô phỏng).',
               '<b>Cuộc gọi AI:</b> Xem lịch gọi, 4 bậc gọi nhỡ S1, duyệt cuộc trợ lý xin gọi thêm và xem hàng đợi gọi lại.',
               '<b>Người bệnh:</b> Tìm hồ sơ, lọc người sắp hết thuốc hoặc sắp tới ngày khám, thêm người bệnh.',
-              '<b>Đối chiếu đơn thuốc:</b> Chọn ảnh mẫu, đọc chữ và xác nhận sau khi đã đối chiếu. Phần Thuốc tới ngày khám cho biết ai sắp hết thuốc để gọi nhắc.',
+              'Bác sĩ phụ trách đối chiếu đơn thuốc, nghe ghi âm và đóng ca.',
               '<b>Bàn giao ca:</b> Đánh dấu việc đã nói rõ và gửi lời nhắn vào nhật ký các ca đang xử lý.',
               'Bác sĩ duyệt phác đồ, kiểm định AI, sửa trí nhớ của trợ lý và xóa hồ sơ.',
             ]
@@ -4197,6 +4235,7 @@ document.addEventListener('submit', (e) => {
   if (e.target.id === 'support') return dispatch('save-note', e.target.dataset.id)
   if (e.target.id === 'report-form') return dispatch('report-save', '')
   if (e.target.id === 'memory-form') return dispatch('memory-save', e.target.dataset.id)
+  if (e.target.id === 'med-form') return dispatch('med-save', e.target.dataset.id)
   if (e.target.id === 'erase') return dispatch('save-erase', e.target.dataset.id)
   if (e.target.id === 'ai-review-form') return dispatch('save-ai-review', e.target.dataset.id)
   if (e.target.id === 'dispatch115-form')

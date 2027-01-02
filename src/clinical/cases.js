@@ -12,6 +12,7 @@ const SAME_BY_NAME = [
   'nhac lich hen',
   'can tu van chuyen mon',
   'yeu cau ho tro khan',
+  'can xac minh thuoc',
 ]
 
 // Nơi duy nhất ghi ca vào kho, dùng chung cho cuộc gọi, thiết bị đo và bộ xử lý nguy cơ.

@@ -11,7 +11,7 @@ import { createViews } from '../src/views.js'
 const day = 86400000
 const can = (method, url) => requiredScopes(method, url).some((s) => ROLE_SCOPES.nurse.includes(s))
 
-test('Điều dưỡng xử lý ca và đối chiếu đơn thuốc, không làm thay việc của bác sĩ', () => {
+test('Điều dưỡng tiếp nhận và ghi hỗ trợ, không làm thay việc của bác sĩ', () => {
   for (const [method, url] of [
     ['GET', '/api/state'],
     ['GET', '/api/alerts'],
@@ -24,6 +24,9 @@ test('Điều dưỡng xử lý ca và đối chiếu đơn thuốc, không làm
     ['POST', '/api/cases/1/ack'],
     ['POST', '/api/cases/1/note'],
     ['POST', '/api/cases/1/dispatch-115'],
+  ])
+    assert.equal(can(method, url), true, method + ' ' + url)
+  for (const [method, url] of [
     ['POST', '/api/cases/1/close'],
     ['GET', '/api/audio/CLIP-1'],
     ['GET', '/api/vnpt'],
@@ -31,9 +34,6 @@ test('Điều dưỡng xử lý ca và đối chiếu đơn thuốc, không làm
     ['POST', '/api/prescriptions/ocr'],
     ['POST', '/api/vnpt/smartreader/scan'],
     ['POST', '/api/vnpt/smartreader/confirm'],
-  ])
-    assert.equal(can(method, url), true, method + ' ' + url)
-  for (const [method, url] of [
     ['POST', '/api/cases/1/ai-review'],
     ['POST', '/api/people/1/report/review'],
     ['POST', '/api/people/1/memory'],
@@ -286,4 +286,41 @@ test('Xóa theo yêu cầu khi trang bác sĩ đang mở: tên biến mất ngay
     .get()
   assert(quiet, 'dữ liệu mẫu cần một người chưa có cuộc gọi')
   erase(quiet.id)
+})
+
+test('Hồ sơ vừa xóa biến khỏi mọi danh sách ngay, không chờ bản nhớ tạm hết hạn', () => {
+  const store = createStore(':memory:')
+  const views = createViews(store.db)
+  const { name } = store.profile(9)
+  const pages = () => JSON.stringify(['home', 'cases', 'people', 'calls'].map((page) => views.state({ page, dashboard: 'day' }))) // prettier-ignore
+  assert.ok(pages().includes(name))
+  // Người này đang ở nhóm cần can thiệp, rồi nhiều thay đổi của người khác đến sau.
+  const now = Date.now()
+  const read = store.db.prepare(
+    "INSERT INTO readings(person,at,sys,dia,source) VALUES(?,?,?,?,'call')",
+  )
+  for (let i = 5; i > 0; i--) read.run(9, now - i * 3600000, 192, 118)
+  store.db.prepare('UPDATE calls SET created=created-86400000 WHERE person=9').run()
+  const add = store.db.prepare(
+    "INSERT INTO calls(person,created,phase,turns) VALUES(40,0,'done','[]')",
+  )
+  const log = store.db.prepare(
+    "INSERT INTO events(caseId,at,action,note) SELECT max(id),0,'support','' FROM cases WHERE person<>9",
+  )
+  for (let i = 0; i < 60; i++) {
+    add.run()
+    log.run()
+    read.run(40, now, 125, 80)
+  }
+  for (const c of store.db
+    .prepare("SELECT id,status FROM cases WHERE person=9 AND status<>'closed'")
+    .all()) {
+    if (c.status === 'new') store.take(c.id)
+    store.close(c.id, 'Đã liên hệ và xử lý xong.')
+  }
+  for (let i = 0; i < 60; i++) log.run()
+  assert.ok(pages().includes(name))
+  store.erasePerson(9, name, { sub: 'BS. Kiểm thử', role: 'doctor' })
+  assert.ok(!pages().includes(name))
+  store.db.close()
 })

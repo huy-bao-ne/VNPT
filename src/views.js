@@ -32,6 +32,7 @@ import { buildBriefing, readReport, startOfDay } from './clinical/report.js'
 
 // Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
 import { POLICY } from './security/retention.js'
+import { medicineViews } from './clinical/medicine-store.js'
 
 const RETENTION = POLICY.map(({ sql, ...rule }) => rule)
 const CLINICAL_AUDITS = new Set([
@@ -239,7 +240,7 @@ export function createViews(db, clock = Date.now) {
       : null
     return {
       person: enrichedPerson,
-      journal: journal(all,id),
+      journal: journal(all, id),
       visitWeeks,
       separatedStores: { d1, d2 },
       wellness: wellnessView(db, id, proto?.cusumH),
@@ -678,10 +679,23 @@ export function createViews(db, clock = Date.now) {
       const latest =
         person &&
         one('SELECT id,phase FROM calls WHERE person=? ORDER BY id DESC LIMIT 1', person.id)
-      const sample = params.agenda === true && person && PROFILES_60.find(p=>p.id===person.id && p.name===person.name)
+      const sample =
+        params.agenda === true &&
+        person &&
+        PROFILES_60.find((p) => p.id === person.id && p.name === person.name)
       return {
-        agenda: sample ? { person: sample.id, med:sample.med, schedule: describeMedication(sample).dosageText,
-          days:sample.days, calls:all('SELECT created,phase FROM calls WHERE person=? ORDER BY id DESC LIMIT 10',person.id) } : undefined,
+        agenda: sample
+          ? {
+              person: sample.id,
+              med: sample.med,
+              schedule: describeMedication(sample).dosageText,
+              days: sample.days,
+              calls: all(
+                'SELECT created,phase FROM calls WHERE person=? ORDER BY id DESC LIMIT 10',
+                person.id,
+              ),
+            }
+          : undefined,
         people,
         calls,
         missedId: latest?.phase === 'missed' ? latest.id : null,
@@ -692,7 +706,8 @@ export function createViews(db, clock = Date.now) {
     }
     // Trang lịch sử không hiển thị nguy cơ nên bỏ qua bước tính.
     const risk = page === 'history' ? null : riskBoard()
-    if (page === 'analytics') return {groups:analytics(all,risk,params.from,params.until,clock())}
+    if (page === 'analytics')
+      return { groups: analytics(all, risk, params.from, params.until, clock()) }
     const table = page === 'history' ? 'calls' : page === 'people' ? 'people' : 'cases'
     const args = [],
       where = []
@@ -921,8 +936,10 @@ export function createViews(db, clock = Date.now) {
         work: riskWork(),
       },
       staff: page === 'home' || page === 'cases' ? doctors(all) : undefined,
-      dashboard: page === 'home' && ['day', 'week', 'month'].includes(params.dashboard)
-        ? dashboard(risk, params.dashboard) : undefined,
+      dashboard:
+        page === 'home' && ['day', 'week', 'month'].includes(params.dashboard)
+          ? dashboard(risk, params.dashboard)
+          : undefined,
       briefing: page === 'home' ? briefing(6, risk) : undefined,
       voiceBrandname: brandRow?.value || 'BV_NGOAITRU',
       people: [...peopleMap.values()].map((p) => {
@@ -1009,6 +1026,7 @@ export function createViews(db, clock = Date.now) {
     )
   return {
     ...scheduleReader(db, all, revision),
+    ...medicineViews(db),
     state,
     alerts,
     reportDraft,

@@ -578,8 +578,14 @@ for (const name of [
   'index.html',
   'app.js',
   'hospital.js',
-  'patient360.js', 'case-work.js', 'analytics.js', 'suite.css',
-  'patient-comfort.js', 'patient-comfort.css', 'demo.html', 'demo.js',
+  'patient360.js',
+  'case-work.js',
+  'analytics.js',
+  'suite.css',
+  'patient-comfort.js',
+  'patient-comfort.css',
+  'demo.html',
+  'demo.js',
   'hospital.css',
   'patient.html',
   'patient.js',
@@ -598,6 +604,7 @@ for (const name of [
   'quality.js',
   'models.js',
   'agents.js',
+  'medicine.js',
   'field.js',
   'frame.js',
   'style.css',
@@ -653,6 +660,10 @@ files.set('/icons.js', ['text/javascript', 'export default ' + JSON.stringify(sv
 
 const server = http.createServer(async (req, res) => {
   let caller = null
+  // Mã này nằm trong phản hồi và trong nhật ký lỗi, để dò một lần hỏng mà không cần lời nói hay tên.
+  const requestId = randomUUID()
+  res.setHeader('X-Request-Id', requestId)
+  res.setHeader('Referrer-Policy', 'no-referrer')
   const send = (status, obj, routeTag = 'api') => {
     if ([429, 503].includes(status)) res.setHeader('Retry-After', '1')
     metrics.recordHttp(req.method, routeTag, status)
@@ -678,6 +689,17 @@ const server = http.createServer(async (req, res) => {
     const parsed = new URL(req.url, 'http://localhost')
     const url = parsed.pathname
     const params = Object.fromEntries(parsed.searchParams)
+    // Cho công cụ giám sát: chỉ báo sống hay chết, không có số liệu, cấu hình hay người bệnh.
+    if (req.method === 'GET' && url === '/health') return send(200, { ok: true }, url)
+    if (req.method === 'GET' && url === '/ready') {
+      const alive = (work) =>
+        Promise.race([work, new Promise((_, no) => setTimeout(no, 2000, Error('chậm')).unref())])
+          .then(() => true)
+          .catch(() => false)
+      const [reads, writes] = await Promise.all([alive(read('ping', [])), alive(write('ping', []))])
+      const ok = reads && writes
+      return send(ok ? 200 : 503, { ok, database: ok ? 'ok' : 'down' }, url)
+    }
     if (req.method === 'GET' && url === '/api/session') {
       let actor
       try {
@@ -825,8 +847,8 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/alerts') return send(200, await read('alerts', []), url)
       if (url === '/api/revision') return send(200, { revision }, '/api/revision')
       if (url === '/api/state') {
-        if (['analytics','demo'].includes(params.page) && actor.role !== 'doctor')
-          return send(403, {error:'Chỉ dành cho bác sĩ.'}, url)
+        if (['analytics', 'demo'].includes(params.page) && actor.role !== 'doctor')
+          return send(403, { error: 'Chỉ dành cho bác sĩ.' }, url)
         if (params.page === 'demo') return send(200, await demo(Number(params.scenario)), url)
         const voiceInfo = voice.info()
         // Vai trò quyết định gói dữ liệu, không để trình duyệt tự chọn gói của vai khác.
@@ -1012,6 +1034,15 @@ const server = http.createServer(async (req, res) => {
           await read('reportVersion', [Number(version[1]), Number(version[2])]),
           '/api/people/:id/reports/:id',
         )
+      if (url === '/api/medication-checks')
+        return send(200, await read('medicationChecks', []), url)
+      const drugView = url.match(/^\/api\/medication-checks\/(\d+)$/)
+      if (drugView) {
+        const item = await read('medicationCheck', [Number(drugView[1])])
+        if (!item) return send(404, { error: 'Không tìm thấy lần đối chiếu thuốc.' }, url)
+        seen('people', item.person, actor)
+        return send(200, item, '/api/medication-checks/:id')
+      }
       const shared = url.match(/^\/api\/people\/(\d+)\/memory$/)
       if (shared) {
         const memory = await read('sharedMemory', [Number(shared[1])])
@@ -1556,6 +1587,13 @@ const server = http.createServer(async (req, res) => {
         return send(200, out, '/api/operations/boost-staff')
       }
 
+      const drugMatch = url.match(/^\/api\/medication-checks\/(\d+)$/)
+      if (drugMatch) {
+        const staff = { sub: actor.sub, role: actor.role }
+        const out = await mutate('medicationAct', [Number(drugMatch[1]), data, staff])
+        return send(200, out, '/api/medication-checks/:id')
+      }
+
       const taskMatch = url.match(/^\/api\/risk-tasks\/(\d+)$/)
       if (taskMatch) {
         const doctor = { sub: actor.sub, role: actor.role }
@@ -1714,7 +1752,12 @@ const server = http.createServer(async (req, res) => {
           case 'cases/note': {
             return send(
               200,
-              await mutate('addCaseNote', [id, data.note, { sub: actor.sub, role: actor.role }, data.work]),
+              await mutate('addCaseNote', [
+                id,
+                data.note,
+                { sub: actor.sub, role: actor.role },
+                data.work,
+              ]),
               '/api/cases/note',
             )
           }
@@ -1759,7 +1802,7 @@ const server = http.createServer(async (req, res) => {
     send(404, { error: 'Không tìm thấy.' }, 'not_found')
   } catch (err) {
     if (err instanceof SyntaxError) return send(400, { error: 'JSON không hợp lệ.' }, 'bad_json')
-    if (!err.status) console.error(err.message)
+    if (!err.status) console.error(JSON.stringify({ level: 'error', request: requestId.slice(0, 8), method: req.method, path: (req.url || '').split('?')[0].replace(/\d+/g, ':id'), message: err.message })) // prettier-ignore
     send(
       err.status || 500,
       { error: err.status ? err.message : 'Không xử lý được yêu cầu.' },

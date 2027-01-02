@@ -135,6 +135,21 @@ Với 300 câu và 60 câu khẩn, kết quả 0 ca sót vẫn chỉ cho biết 
 - 221 câu cuối của bộ cải thiện nằm ở [improve-yes-no.js](improve-yes-no.js), viết riêng để tìm chỗ nhầm “có” với “không”, như “đã uống đâu” hay “uống rồi chứ sao chưa”. Bốn câu thực địa TD-016, TD-124, TD-277, TD-278 đã lộ câu sai nên được chuyển sang đây và thay bằng câu mới. Ở giai đoạn 16.3, bốn câu TD-016, TD-150, TD-216, TD-278 lại được mở ra để sửa và chưa thay, nên không còn độc lập.
 - Các bộ do cùng một nhóm viết. Muốn điểm khách quan hơn, nhờ người ngoài nhóm ở từng miền viết lại bộ kiểm tra.
 
+## Dữ liệu tên thuốc
+
+Chưa dược sĩ nào rà soát các tệp này. Chỉ [lasa-pairs.js](lasa-pairs.js) được dùng để báo tên dễ nhầm.
+
+| Tệp                                                  | Số mục | Nguồn và cách dùng                                                                                        |
+| ---------------------------------------------------- | -----: | --------------------------------------------------------------------------------------------------------- |
+| [medicines.json](medicines.json)                     |    933 | Tên, hoạt chất, hàm lượng, dạng bào chế, số đăng ký. Lấy từ dữ liệu công khai của Cục Quản lý Dược.       |
+| [lasa-pairs.js](lasa-pairs.js)                       |    124 | 71 cặp khác tên, 53 cặp cùng tên khác hàm lượng. Mỗi cặp dẫn nguồn FDA, MHRA hoặc danh mục của bệnh viện. |
+| [lasa-suggested.json](lasa-suggested.json)           |     63 | **Máy gợi ý theo độ giống âm, chờ dược sĩ.** Không dùng để cảnh báo.                                      |
+| [medicine-variants.json](medicine-variants.json)     |  3.500 | Cách đọc sinh theo quy tắc, không phải lời người thật.                                                    |
+| [medication-heard.json](medication-heard.json)       |    211 | Lời VNPT Speech to Text nghe được từ giọng máy VNPT.                                                      |
+| [medication-dev.json](medication-dev.json)           |  2.000 | Câu sinh theo mẫu để chỉnh ngưỡng. Không dùng làm điểm đánh giá.                                          |
+| [medication-500.json](medication-500.json)           |    500 | Bộ khóa, viết trước thuật toán. Chỉ xem tổng số, không mở câu sai.                                        |
+| [smartbot-medication.json](smartbot-medication.json) |    148 | Mười ý định SmartBot về thuốc, đã kiểm tra trùng. Tệp import ở [smartbot-import-29](smartbot-import-29/). |
+
 ## Phiếu thu thập còn trống
 
 - [Giọng qua điện thoại](forms/phone-sentences.csv) dùng cùng mã CAU-1 đến CAU-450. Tách lời nhận dạng khỏi văn bản chuẩn.

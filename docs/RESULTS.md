@@ -11,13 +11,14 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm test`                   | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp.                                                                                                            |
 | `npm run test:eval`          | Đánh giá các kịch bản trên bộ dữ liệu mẫu.                                                                                                                     |
 | `npm run test:security`      | Kiểm tra quyền của điều dưỡng, nhật ký xem hồ sơ và xóa dữ liệu theo yêu cầu trên trình duyệt thật.                                                            |
+| `npm run test:medicine`      | Mở trang An toàn dùng thuốc trên trình duyệt thật: điều dưỡng nhận, ghi chú và chuyển việc, bác sĩ ghi kết luận, năm khổ màn hình.                             |
 | `npm run test:ui`            | **Đang hỏng.** Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                                                            |
 | `npm run test:calls`         | **Đang hỏng.** Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập. Nên chạy riêng, vì kịch bản đo thời gian thật nên máy bận sẽ báo lỗi.      |
 | `npm run test:models`        | **Đang hỏng.** Mở tab So sánh mô hình với mô hình giả, rồi tắt dịch vụ. Kiểm tra cả quyền của bác sĩ và quản trị viên.                                         |
 | `npm run test:models:live`   | Đo PhoBERT và XLM-R bằng trọng số thật, rồi tắt dịch vụ giữa cuộc gọi. Cần [AI Service](../ai-service/README.md).                                              |
 | `npm run test:agents`        | Mở trang Giám sát Multi-Agent với GenAI và mô hình giả: đèn trực tiếp, hết hạn mức, câu khẩn, phát lại, mất kết nối cơ sở dữ liệu rồi lưu lại, khổ điện thoại. |
-| `npm run test:memory`        | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                                                                                |
-| `npm run test:report`        | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu.                                                      |
+| `npm run test:memory`        | **Đang hỏng.** Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                                                                 |
+| `npm run test:report`        | **Đang hỏng.** Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu.                                       |
 | `npm run test:e2e`           | Chạy bảy kịch bản xuyên suốt cổng người bệnh, bác sĩ và quản trị viên bằng micro giả lập và VNPT giả.                                                          |
 | `npm run test:e2e:repeat`    | Chạy bảy kịch bản 10 lần liên tiếp, dừng ở lần lỗi đầu tiên.                                                                                                   |
 | `npm run test:e2e:live`      | Chạy lại bảy kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                                                                              |
@@ -32,7 +33,7 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm run benchmark:smartbot` | Đo SmartBot thật trên 930 câu và bốn bộ khóa 192, 150, 120, 300 câu, chạy tiếp được khi hết hạn mức. Lệnh khác ở [VNPT AI Benchmark](../benchmark/README.md).  |
 | `npm run test:vnpt`          | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                                                                            |
 
-**Ba lệnh đang hỏng** dừng giữa chừng vì kịch bản thử chưa theo kịp giao diện mới, gồm thanh chuyển trang và cổng điều dưỡng. Cần sửa kịch bản trước khi tin kết quả của chúng.
+**Năm lệnh đang hỏng** dừng giữa chừng vì kịch bản thử chưa bấm mở phần đang đóng trên giao diện mới, như thanh chuyển trang và nhóm mục ở cổng quản trị. Cần sửa kịch bản trước khi tin kết quả của chúng.
 
 ## Đọc kết quả đúng phạm vi
 
