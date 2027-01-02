@@ -1,5 +1,7 @@
 # Kho tra cứu y tế CareLoop
 
+[← Về trang chính](../README.md)
+
 Dùng cho thử nghiệm với hồ sơ giả. Chưa thẩm định lâm sàng. Không dùng để loại trừ bệnh, quyết định điều trị hay điều phối cấp cứu.
 
 ## Trải nghiệm

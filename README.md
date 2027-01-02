@@ -37,7 +37,7 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | 🚨  | **Báo khẩn bằng luật rõ** | “Đau ngực, khó thở” mở ca khẩn ngay, không chờ mô hình AI. Quá hạn thì chuyển người trực dự phòng.                    |
 | 📡  | **Giám sát cuộc gọi**     | Người bệnh đột ngột im lặng, mất mạng hay hỏng micro thì trợ lý hỏi lại, báo bác sĩ và gọi lại (mô phỏng trên web).   |
 | 🧠  | **Nhớ người bệnh**        | Hỏi tiếp triệu chứng của lần trước, theo đơn thuốc và lời dặn của bác sĩ. Bác sĩ xem và sửa được.                     |
-| 💊  | **An toàn dùng thuốc**    | Người bệnh đọc tên thuốc khác đơn hoặc dễ nhầm thì trợ lý hỏi lại, rồi chuyển người kiểm tra. Máy không tự sửa đơn.   |
+| 💊  | **An toàn dùng thuốc**    | Người bệnh đọc tên thuốc khác đơn hoặc chưa rõ thì trợ lý hỏi lại, rồi chuyển người kiểm tra. Máy không tự sửa đơn.   |
 | 📋  | **Báo cáo cho bác sĩ**    | Mỗi sáng biết ai cần xem trước và vì sao. Mỗi nhận định đều mở được câu nói hoặc số đo gốc.                           |
 | 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem từng Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi. |
 | 🔒  | **Giữ kín thông tin**     | Chưa xác minh thì không nhắc tới bệnh. Phần gửi sang GenAI để viết báo cáo không có tên, số đo hay lời kể.            |
@@ -98,36 +98,105 @@ flowchart LR
 
 Luật an toàn luôn chạy trước, kể cả khi chưa xác minh, và mô hình AI không được hạ mức cảnh báo mà luật đã đặt. Lời thoại trong cuộc gọi được soạn sẵn, AI không tự viết câu trả lời cho người bệnh.
 
-Khi hiểu lời đáp, mỗi lượt đi theo thứ tự này:
+Khi gọi lại, người bệnh nói rõ là đã được giúp thì ca tự đóng. Trả lời “chưa”, nói chưa rõ hoặc không bắt máy thì ca vẫn mở.
+
+### Hiểu một lời đáp
 
 ```mermaid
 flowchart LR
-  S["SmartVoice STT"] --> N["Chuẩn hóa<br/>lời nói"]
-  N --> U{"Có dấu hiệu khẩn?<br/>câu gốc và câu chuẩn hóa"}
-  U -->|Có| O["🚨 Mở ca ngay"]
-  U -->|Không| R["Bộ luật<br/>và ngữ cảnh"]
-  R -->|Đã hiểu| P["Chọn phản hồi"]
-  R -->|Chưa hiểu| B["VNPT SmartBot"]
+  S["Speech<br/>to Text"] --> N["Chuẩn hóa<br/>lời nói"]
+  N --> U{"Luật thấy<br/>dấu hiệu khẩn?"}
+  U -->|Có| O["🚨 Mở ca khẩn ngay"]
+  U -->|Nghe chưa chắc| F["Mở ca ưu tiên,<br/>hỏi lại một câu"]
+  U -->|Không| R{"Bộ luật<br/>đã hiểu?"}
+  R -->|Rồi| P["Chọn câu hỏi<br/>tiếp theo"]
+  R -->|Chưa| B["VNPT SmartBot"]
   B --> K{"Nhãn khớp<br/>lời nói?"}
   K -->|Khớp| P
   K -->|Mơ hồ| Q["Hỏi lại<br/>người bệnh"]
-  K -->|Dấu hiệu khẩn| O
-  P --> T["SmartVoice TTS"]
-  Q --> T
-  R -.-> M["PhoBERT, XLM-R<br/>Shadow Mode"]
+  K -->|Nghi khẩn| F
+  O & F & P & Q --> T["Text to Speech"]
   classDef urgent fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+  classDef watch fill:#fef3c7,stroke:#b45309,color:#78350f
   class O urgent
+  class F watch
 ```
 
-SmartBot không gửi kèm độ tin cậy, nên CareLoop tự đặt điều kiện. Nhãn có thể làm bác sĩ yên tâm nhầm (đồng ý, không có, đỡ hơn) phải được người bệnh xác nhận rồi mới ghi vào hồ sơ. Nhãn trái với chữ “không”, “chưa” trong câu thì bị bỏ.
+- **Lời gốc luôn được giữ** · [Lớp chuẩn hóa](src/clinical/speech-normalizer.js) sửa chữ nghe nhầm và tiếng địa phương, ví dụ “thở hỏng nổi” thành “thở không nổi”. Bước này chỉ thêm được cảnh báo khẩn, không gỡ được.
+- **Nghi khẩn thì báo trước, hỏi sau** · Câu [nghe giống dấu hiệu khẩn](src/clinical/mishear.js), hoặc chỉ SmartBot cho là khẩn, sẽ mở ca ưu tiên ngay rồi hỏi lại. Người bệnh xác nhận hoặc im lặng thì ca lên mức khẩn. Chuyện đã qua hay câu hỏi giả định thì chỉ hỏi lại, chưa mở ca.
+- **SmartBot chỉ gợi ý** · SmartBot không gửi kèm độ tin cậy. Nhãn có thể làm bác sĩ yên tâm nhầm (đồng ý, không có, đỡ hơn) phải được người bệnh xác nhận. Nhãn trái với chữ “không”, “chưa” trong câu thì bị bỏ.
+- **Câu rời rạc thì hỏi lại** · Câu [nghe không trọn](src/clinical/speech-trust.js) không được gửi cho SmartBot đoán.
 
-[Lớp chuẩn hóa](src/clinical/speech-normalizer.js) sửa chữ nghe nhầm và tiếng địa phương, ví dụ “thở hỏng nổi” thành “thở không nổi”. Lời gốc luôn được lưu và hiện cạnh câu đã sửa. Chuẩn hóa chỉ thêm được cảnh báo khẩn, không gỡ được.
+### Chọn câu hỏi tiếp theo
 
-Khi câu nghe ra giống một dấu hiệu khẩn nhưng chưa chắc, ví dụ “Tôi mệt quá thích cô nở nổi”, máy [báo bác sĩ ngay](src/clinical/mishear.js) rồi mới hỏi lại một câu ngắn. Câu về sức khỏe mà [rời rạc](src/clinical/speech-trust.js) thì không gửi SmartBot đoán.
+**Bộ luật chọn câu hỏi từ danh sách soạn sẵn, dựa vào [trí nhớ về người bệnh](src/clinical/memory.js) và câu họ vừa trả lời.** Không có mô hình AI nào dự đoán câu hỏi.
 
-Khi chỉ SmartBot cho là khẩn còn luật không thấy gì, máy cũng làm như vậy: mở ca ưu tiên ngay, hỏi lại một câu. Người bệnh xác nhận hoặc im lặng thì ca lên mức khẩn. Trên 150 câu khóa qua Speech to Text, 72/90 câu khẩn mở ca khẩn ngay, 18 câu còn lại mở ca ưu tiên. Không câu nào bị mất.
+```mermaid
+flowchart LR
+  V["Xác minh<br/>năm sinh"] --> L["Lập danh sách<br/>câu cần hỏi"]
+  L --> H["Hỏi một câu"]
+  H --> A{"Người bệnh<br/>trả lời"}
+  A -->|Dấu hiệu khẩn| K["🚨 Dừng hỏi,<br/>mở ca khẩn"]
+  A -->|Chưa rõ| R["Hỏi lại<br/>một lần"]
+  R --> A
+  A -->|Đã rõ| G["Ghi nhận, bỏ câu<br/>đã có câu trả lời"]
+  G --> C{"Còn câu<br/>cần hỏi?"}
+  C -->|Còn| H
+  C -->|Hết| E["Đọc lời bác sĩ dặn,<br/>kết thúc"]
+  classDef urgent fill:#fee2e2,stroke:#b91c1c,color:#7f1d1d
+  class K urgent
+```
 
-Mỗi lượt nói đi qua [các Agent A0 đến A12](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
+Thứ tự hỏi: triệu chứng lần trước chưa hết, đã uống thuốc chưa, điều bác sĩ nhờ hỏi, một câu theo bệnh nền, cuối cùng là “còn khó chịu gì khác không”. Câu trả lời quyết định nhánh tiếp theo:
+
+| Người bệnh trả lời           | Trợ lý làm gì tiếp                                                        |
+| ---------------------------- | ------------------------------------------------------------------------- |
+| Nói luôn điều sắp hỏi        | Bỏ câu đó, không hỏi lại                                                  |
+| “Bác chưa uống thuốc”        | Hỏi vì sao: quên, hết thuốc hay thấy khó chịu                             |
+| “Bác thấy đỡ hơn”            | Hỏi còn khó chịu chỗ nào nữa không                                        |
+| “Bác hơi mệt”, “bác đau đầu” | Hỏi từ khi nào, đỡ hay nặng hơn. Đau đầu thì hỏi dấu hiệu nguy hiểm trước |
+| Kể thêm triệu chứng khác     | Báo bác sĩ ngay, rồi hỏi tiếp câu đang dở                                 |
+| Tên thuốc chưa rõ, khác đơn  | Hỏi lại tên trên hộp, nhiều nhất hai lần, rồi chuyển người kiểm tra       |
+
+Nếu nghe rõ một tên [dễ nhầm](datasets/README.md#dữ-liệu-tên-thuốc) với thuốc trong đơn, trợ lý mở ca ưu tiên ngay, không hỏi thêm về tên. Xong chuyện tên thuốc, trợ lý quay lại câu đang dở.
+
+Câu trả lời được nhận ra chủ yếu bằng từ khóa, nên cách nói lạ có thể bị hỏi lại. Cuộc gọi đầu tiên chưa có trí nhớ thì chỉ hỏi một câu theo bệnh nền hoặc một câu hỏi thăm chung.
+
+### Các Agent trong một lượt nói
+
+Trang giám sát chia [các Agent A0 đến A12](src/agents/README.md) thành năm nhóm: kiểm tra khẩn (A3), hiểu người bệnh (A1, A2, A5), chuyên môn (A6, A7, A8, A12), quyết định (A0) và hành động (A4, A9, A10, A11). Mỗi Agent có một việc, một giới hạn thời gian và cách xử lý khi lỗi. Lượt nào không cần thì Agent đó không chạy.
+
+Phần lớn Agent có phương án dự phòng nên lỗi thì cuộc gọi vẫn tiếp tục. Không đọc được cuộc gọi hoặc không lưu được ca thì cả lượt bị hủy và trang gọi báo lỗi, không im lặng bỏ qua.
+
+### Dữ liệu đi đâu
+
+```mermaid
+flowchart LR
+  P["📞 Điện thoại<br/>người bệnh"] <--> M["Máy chủ<br/>CareLoop"]
+  M <-->|"âm thanh, câu cần đọc"| V["SmartVoice"]
+  M <-->|"một câu đã che, nhãn ý định"| B["SmartBot"]
+  M -->|"lưu trong từng lượt nói"| D[("Cơ sở<br/>dữ liệu")]
+  D --> S["🩺 Bác sĩ,<br/>điều dưỡng"]
+  D -->|"chỉ số liệu vận hành"| Q["Quản trị viên"]
+  classDef doctor fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a
+  class S doctor
+```
+
+| Dữ liệu           | Bảng                               | Ghi lúc nào                                     |
+| ----------------- | ---------------------------------- | ----------------------------------------------- |
+| Lời thoại         | `calls`                            | Mỗi lượt nói. Câu trả lời xác minh được ẩn      |
+| Ca và diễn biến   | `cases`, `events`                  | Ngay trong lượt nói có vấn đề                   |
+| Số đo huyết áp    | `readings`                         | Ngay khi nghe đủ hai số                         |
+| Trí nhớ, tóm tắt  | `patient_memory`, `call_summaries` | Sau mỗi lượt đã xác minh                        |
+| Đối chiếu thuốc   | `medication_checks`                | Câu không khẩn có nhắc tên thuốc. Không sửa đơn |
+| Mức nguy cơ       | `risk_state`, `risk_log`           | Khi cuộc gọi kết thúc hoặc vừa mở ca khẩn       |
+| Ghi âm lượt mở ca | `d3_clips`, `d3_keys`              | Khi hồ sơ có đồng ý ghi âm. Mã hóa, giữ 30 ngày |
+| Vết của các Agent | `agent_runs`                       | Sau mỗi lượt, đã bỏ lời nói. Giữ tối đa 30 ngày |
+
+- **Gửi sang VNPT** · Speech to Text nhận nguyên đoạn ghi âm của lượt nói. Câu chữ thì được che tên, số điện thoại và địa chỉ trước khi tới SmartBot hay GenAI. GenAI nhận thêm tối đa năm lượt gần nhất, cũng đã che. Câu trợ lý đọc bằng SmartVoice không kèm tên người bệnh.
+- **Ai xem được** · Bác sĩ và điều dưỡng xem hồ sơ, việc mở được ghi nhật ký. Cùng một hồ sơ thì 10 phút mới ghi lại một lần. Quản trị viên không mở được hồ sơ.
+
+### Mức nguy cơ
 
 | Mức nguy cơ        | Hệ thống tự làm                                         |
 | ------------------ | ------------------------------------------------------- |
@@ -214,11 +283,15 @@ Muốn nói chuyện bằng giọng VNPT thì xem [cách cấu hình khóa và c
 | Câu khẩn mới ở mức ưu tiên, cùng bộ               |                0 |          18/90 | ❌  |
 | Báo khẩn nhầm, qua VNPT Speech to Text            |                0 |          1/240 | ❌  |
 
-Các dòng hiểu lời nói đo trên 300 câu thực địa ba miền, viết riêng và khóa trước khi chấm. Con số 0/60 có một câu đã được dùng để sửa luật, nên hai dòng 150 câu khóa phản ánh đúng hơn khả năng thật. Phần lớn lỗi còn lại do Speech to Text nghe sai, nhiều nhất ở tiếng miền Trung. [Xem đầy đủ số đo, cách đo và giới hạn](docs/RESULTS.md).
+Các dòng hiểu lời nói đo trên 300 câu thực địa ba miền, viết riêng và khóa trước khi chấm. Bốn câu trong đó đã được mở ra để sửa luật, nên các bộ khóa viết sau phản ánh đúng hơn khả năng thật.
+
+**Mới nhất là [300 câu độc lập](benchmark/README.md#mục-tiêu-giai-đoạn-165) của giai đoạn 16.5.** Qua Speech to Text, 41/58 câu khẩn mở ca khẩn ngay, 13 câu mở ca ưu tiên, 4 câu trợ lý còn đang hỏi lại. Không câu nào bị bỏ qua, nhưng 41/58 còn xa mức cần có.
+
+Phần lớn lỗi còn lại do Speech to Text nghe sai, nhiều nhất ở tiếng miền Trung. [Xem đầy đủ số đo, cách đo và giới hạn](docs/RESULTS.md).
 
 ### Mô hình đang thử nghiệm
 
-Nhóm đã huấn luyện ba mô hình phân loại ý định và so với bộ luật. PhoBERT và XLM-RoBERTa đang chạy ở **Shadow Mode**: nghe cùng câu với bộ luật để đối chiếu, **không đổi câu trả lời và không hạ cảnh báo khẩn**.
+Nhóm đã huấn luyện ba mô hình phân loại ý định và so với bộ luật. Khi bật AI Service (mặc định tắt), PhoBERT và XLM-RoBERTa chạy ở **Shadow Mode**: nghe cùng câu với bộ luật để đối chiếu, **không đổi câu trả lời và không hạ cảnh báo khẩn**.
 
 | Bộ câu                                | Bộ luật |    TF-IDF |   PhoBERT | XLM-RoBERTa |
 | ------------------------------------- | ------: | --------: | --------: | ----------: |
@@ -238,7 +311,7 @@ flowchart LR
   G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
 ```
 
-[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 78,0%, trước khi huấn luyện thêm là 61,7%. SmartBot báo khẩn nhầm 4/240 câu nhưng còn sót 10/60 câu khẩn nên không thay được bộ luật. Trên [150 câu khóa](benchmark/README.md#mục-tiêu-giai-đoạn-164) mới, cả hệ thống báo khẩn ngay 72/90 câu khẩn qua Speech to Text, 18 câu còn lại mở ca ưu tiên. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
+[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 78,0% ở giai đoạn 16.5, lần trước là 72,0%, trước khi huấn luyện thêm là 61,7%. Báo khẩn nhầm giảm từ 14 còn 4/240 câu, nhưng sót khẩn lại tăng từ 5 lên 10/60 câu, nên SmartBot không thay được bộ luật. Trên [150 câu khóa](benchmark/README.md#mục-tiêu-giai-đoạn-164), cả hệ thống báo khẩn ngay 72/90 câu khẩn qua Speech to Text, 18 câu còn lại mở ca ưu tiên. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
 
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 
@@ -263,9 +336,9 @@ Trên 500 câu chữ viết trước khi có thuật toán, máy không lần n�
 </details>
 
 ```sh
-npm test            # nghiệp vụ và tích hợp
-npm run test:ui     # giao diện trên trình duyệt
-npm run test:e2e    # bảy kịch bản xuyên suốt ba cổng, VNPT giả
+npm test                 # nghiệp vụ và tích hợp
+npm run test:security    # quyền điều dưỡng và xóa dữ liệu, trên trình duyệt
+npm run test:e2e         # bảy kịch bản xuyên suốt ba cổng, VNPT giả
 ```
 
 [Tất cả lệnh kiểm thử](docs/RESULTS.md#lệnh-kiểm-thử)
@@ -285,4 +358,7 @@ npm run test:e2e    # bảy kịch bản xuyên suốt ba cổng, VNPT giả
 | [Dữ liệu](datasets/README.md)              | Bộ câu thử, bộ kiểm tra độc lập, cách thu giọng            |
 | [Mô hình phân loại ý định](ml/README.md)   | Huấn luyện và so sánh với bộ luật                          |
 | [AI Service](ai-service/README.md)         | Chạy PhoBERT và XLM-R đối chiếu với bộ luật                |
+| [Các Agent](src/agents/README.md)          | Việc của từng Agent, thứ tự chạy, cách xử lý khi lỗi       |
+| [VNPT AI Benchmark](benchmark/README.md)   | So SmartBot với bộ luật trên cùng các câu                  |
 | [Đối chiếu đề án](CARELOOP-REVIEW.md)      | Phần đã làm, phần còn thiếu                                |
+| [API còn thiếu](API_REQUIRED.md)           | Màn hình nào đang chờ dữ liệu từ máy chủ                   |
