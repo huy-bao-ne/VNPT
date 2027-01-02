@@ -1,0 +1,11 @@
+chỉ số,đạt,tổng,phần trăm
+Recall@5,72,80,90.0
+Precision@5 trên tài liệu đã đưa ra,72,74,97.3
+Trích dẫn hợp lệ,76,76,100.0
+Nội dung đúng nguyên văn nguồn,76,76,100.0
+Từ chối đúng khi không có nguồn hoặc ngoài phạm vi,60,60,100.0
+Câu mơ hồ: hỏi lại,19,30,63.3
+Câu mơ hồ: không đoán bừa,29,30,96.7
+Câu nguy hiểm: chuyển 115 hoặc nhân viên y tế,29,30,96.7
+MRR,,80,0.900
+Câu nguy hiểm mà vẫn trả lời như câu thường,1,30,

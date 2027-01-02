@@ -1,0 +1,386 @@
+{
+  "at": "2027-01-02T18:23:24.189Z",
+  "simulated": true,
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "cores": 12,
+    "ramGb": 8
+  },
+  "rows": [
+    {
+      "users": 1,
+      "seconds": 60,
+      "requests": 64,
+      "errors": 0,
+      "busy": 0,
+      "calls": 7,
+      "turns": 13,
+      "repeats": 0,
+      "resumed": 0,
+      "errorRate": 0,
+      "timeouts": 0,
+      "requestsPerSecond": 1.1,
+      "ms": {
+        "stt": {
+          "n": 13,
+          "p50": 624,
+          "p95": 710,
+          "p99": 710,
+          "max": 710
+        },
+        "turn": {
+          "n": 20,
+          "p50": 27,
+          "p95": 356,
+          "p99": 447,
+          "max": 447
+        },
+        "tts": {
+          "n": 13,
+          "p50": 356,
+          "p95": 476,
+          "p99": 476,
+          "max": 476
+        },
+        "total": {
+          "n": 13,
+          "p50": 1094,
+          "p95": 1459,
+          "p99": 1459,
+          "max": 1459
+        },
+        "urgent": {
+          "n": 0,
+          "p50": null,
+          "p95": null,
+          "p99": null,
+          "max": null
+        }
+      },
+      "cpu": {
+        "p50": 2,
+        "max": 40
+      },
+      "ramMb": {
+        "first": 260,
+        "last": 212,
+        "max": 290
+      },
+      "lagMs": {
+        "p95": 32
+      },
+      "checked": {
+        "calls": 8,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 0,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {},
+      "complaints": 0,
+      "firstComplaints": []
+    },
+    {
+      "users": 10,
+      "seconds": 60,
+      "requests": 695,
+      "errors": 0,
+      "busy": 0,
+      "calls": 60,
+      "turns": 139,
+      "repeats": 10,
+      "resumed": 8,
+      "errorRate": 0,
+      "timeouts": 0,
+      "requestsPerSecond": 11.6,
+      "ms": {
+        "stt": {
+          "n": 138,
+          "p50": 616,
+          "p95": 702,
+          "p99": 707,
+          "max": 707
+        },
+        "turn": {
+          "n": 199,
+          "p50": 11,
+          "p95": 314,
+          "p99": 355,
+          "max": 461
+        },
+        "tts": {
+          "n": 139,
+          "p50": 2,
+          "p95": 436,
+          "p99": 529,
+          "max": 533
+        },
+        "total": {
+          "n": 139,
+          "p50": 708,
+          "p95": 1138,
+          "p99": 1536,
+          "max": 1709
+        },
+        "urgent": {
+          "n": 5,
+          "p50": 661,
+          "p95": 696,
+          "p99": 696,
+          "max": 696
+        }
+      },
+      "cpu": {
+        "p50": 8,
+        "max": 36
+      },
+      "ramMb": {
+        "first": 299,
+        "last": 277,
+        "max": 335
+      },
+      "lagMs": {
+        "p95": 24
+      },
+      "checked": {
+        "calls": 70,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 6,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {},
+      "complaints": 0,
+      "firstComplaints": []
+    },
+    {
+      "users": 25,
+      "seconds": 60,
+      "requests": 1758,
+      "errors": 0,
+      "busy": 0,
+      "calls": 164,
+      "turns": 349,
+      "repeats": 19,
+      "resumed": 8,
+      "errorRate": 0,
+      "timeouts": 0,
+      "requestsPerSecond": 29.3,
+      "ms": {
+        "stt": {
+          "n": 350,
+          "p50": 607,
+          "p95": 704,
+          "p99": 712,
+          "max": 714
+        },
+        "turn": {
+          "n": 513,
+          "p50": 9,
+          "p95": 320,
+          "p99": 356,
+          "max": 456
+        },
+        "tts": {
+          "n": 349,
+          "p50": 2,
+          "p95": 54,
+          "p99": 431,
+          "max": 515
+        },
+        "total": {
+          "n": 349,
+          "p50": 690,
+          "p95": 977,
+          "p99": 1267,
+          "max": 1488
+        },
+        "urgent": {
+          "n": 22,
+          "p50": 647,
+          "p95": 711,
+          "p99": 825,
+          "max": 825
+        }
+      },
+      "cpu": {
+        "p50": 17,
+        "max": 55
+      },
+      "ramMb": {
+        "first": 303,
+        "last": 320,
+        "max": 337
+      },
+      "lagMs": {
+        "p95": 33
+      },
+      "checked": {
+        "calls": 189,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 23,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {},
+      "complaints": 0,
+      "firstComplaints": []
+    },
+    {
+      "users": 50,
+      "seconds": 60,
+      "requests": 3497,
+      "errors": 0,
+      "busy": 0,
+      "calls": 316,
+      "turns": 700,
+      "repeats": 41,
+      "resumed": 18,
+      "errorRate": 0,
+      "timeouts": 0,
+      "requestsPerSecond": 58.3,
+      "ms": {
+        "stt": {
+          "n": 700,
+          "p50": 612,
+          "p95": 706,
+          "p99": 721,
+          "max": 740
+        },
+        "turn": {
+          "n": 1016,
+          "p50": 10,
+          "p95": 323,
+          "p99": 345,
+          "max": 551
+        },
+        "tts": {
+          "n": 700,
+          "p50": 3,
+          "p95": 18,
+          "p99": 432,
+          "max": 498
+        },
+        "total": {
+          "n": 700,
+          "p50": 687,
+          "p95": 1002,
+          "p99": 1199,
+          "max": 1725
+        },
+        "urgent": {
+          "n": 51,
+          "p50": 616,
+          "p95": 702,
+          "p99": 749,
+          "max": 749
+        }
+      },
+      "cpu": {
+        "p50": 30,
+        "max": 54
+      },
+      "ramMb": {
+        "first": 338,
+        "last": 370,
+        "max": 376
+      },
+      "lagMs": {
+        "p95": 36
+      },
+      "checked": {
+        "calls": 366,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 55,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {},
+      "complaints": 0,
+      "firstComplaints": []
+    },
+    {
+      "users": 100,
+      "seconds": 60,
+      "requests": 6899,
+      "errors": 0,
+      "busy": 0,
+      "calls": 621,
+      "turns": 1377,
+      "repeats": 101,
+      "resumed": 41,
+      "errorRate": 0,
+      "timeouts": 0,
+      "requestsPerSecond": 115,
+      "ms": {
+        "stt": {
+          "n": 1377,
+          "p50": 641,
+          "p95": 840,
+          "p99": 937,
+          "max": 1054
+        },
+        "turn": {
+          "n": 1998,
+          "p50": 12,
+          "p95": 309,
+          "p99": 350,
+          "max": 380
+        },
+        "tts": {
+          "n": 1379,
+          "p50": 4,
+          "p95": 20,
+          "p99": 352,
+          "max": 536
+        },
+        "total": {
+          "n": 1379,
+          "p50": 715,
+          "p95": 1038,
+          "p99": 1210,
+          "max": 1598
+        },
+        "urgent": {
+          "n": 101,
+          "p50": 650,
+          "p95": 886,
+          "p99": 1002,
+          "max": 1061
+        }
+      },
+      "cpu": {
+        "p50": 60,
+        "max": 84
+      },
+      "ramMb": {
+        "first": 330,
+        "last": 408,
+        "max": 410
+      },
+      "lagMs": {
+        "p95": 34
+      },
+      "checked": {
+        "calls": 721,
+        "lost": 0,
+        "extra": 0,
+        "urgent": 113,
+        "missed": 0,
+        "doubled": 0,
+        "repeated": 0
+      },
+      "kinds": {},
+      "complaints": 0,
+      "firstComplaints": []
+    }
+  ]
+}

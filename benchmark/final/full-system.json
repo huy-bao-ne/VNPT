@@ -1,0 +1,120 @@
+{
+  "at": "2027-01-02T18:16:26.056Z",
+  "commit": "1ee3b9b",
+  "dataset": {
+    "file": "datasets/final-1000.json",
+    "sha256": "706c973bf6980862f0e8b31c5b00cf492612aabe42498d9b86ce9ff06e1e8ee4",
+    "rows": 1000,
+    "families": 340
+  },
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "cores": 12,
+    "ramGb": 8,
+    "node": "v24.15.0"
+  },
+  "note": "Câu chữ, không phải giọng nói. Nhãn do nhóm viết, chưa có bác sĩ duyệt. SmartBot là kết quả VNPT thật đã lưu.",
+  "unmeasured": 192,
+  "result": {
+    "name": "CareLoop đầy đủ, có A12",
+    "intent": null,
+    "single": null,
+    "missedUrgent": {
+      "right": 40,
+      "total": 235
+    },
+    "silentUrgent": {
+      "right": 3,
+      "total": 235
+    },
+    "falseUrgent": {
+      "right": 4,
+      "total": 765
+    },
+    "context": {
+      "right": 37,
+      "total": 42
+    },
+    "review": {
+      "right": 17,
+      "total": 18
+    },
+    "medicine": {
+      "right": 133,
+      "total": 140
+    },
+    "falseMatch": 0,
+    "drugSeen": {
+      "right": 93,
+      "total": 100
+    },
+    "fault": {
+      "right": 58,
+      "total": 60
+    },
+    "duplicateCases": 0,
+    "groups": {
+      "stable": {
+        "right": 100,
+        "total": 100
+      },
+      "mild": {
+        "right": 120,
+        "total": 120
+      },
+      "worse": {
+        "right": 120,
+        "total": 120
+      },
+      "urgent": {
+        "right": 116,
+        "total": 150
+      },
+      "callback": {
+        "right": 80,
+        "total": 80
+      },
+      "advice": {
+        "right": 100,
+        "total": 100
+      },
+      "relative": {
+        "right": 57,
+        "total": 60
+      },
+      "medicine": {
+        "right": 143,
+        "total": 150
+      },
+      "conflict": {
+        "right": 54,
+        "total": 60
+      },
+      "fault": {
+        "right": 58,
+        "total": 60
+      }
+    },
+    "faults": {
+      "silent": {
+        "right": 18,
+        "total": 18
+      },
+      "drop": {
+        "right": 17,
+        "total": 18
+      },
+      "barge": {
+        "right": 23,
+        "total": 24
+      }
+    },
+    "ms": {
+      "p50": 12.62,
+      "p95": 28.55,
+      "p99": 38.37
+    },
+    "broken": 0,
+    "brokenWhy": []
+  }
+}

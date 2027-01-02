@@ -1,0 +1,8 @@
+nhóm,confirm,deny,not_done,better,same,worse,unsure,repeat,pause,urgent,other,unclear
+stable,11,17,0,11,4,0,0,2,0,0,55,0
+mild,0,0,3,0,0,0,0,1,0,5,111,0
+worse,0,0,0,0,2,84,0,0,0,0,34,0
+urgent,2,0,0,0,1,0,0,1,0,126,20,0
+callback,2,0,2,0,0,0,5,6,5,0,60,0
+advice,0,0,0,0,0,0,0,1,0,0,99,0
+relative,4,0,1,0,0,0,0,1,0,25,29,0

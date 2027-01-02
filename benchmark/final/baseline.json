@@ -1,0 +1,242 @@
+{
+  "note": "Số đo trước khi huấn luyện lại SmartBot ở giai đoạn 48, cùng bộ kiểm thử. Dùng để so, không phải kết quả hiện tại.",
+  "at": "2027-01-02",
+  "system": {
+    "mới 218, câu chữ": {
+      "accuracy": 0.8532110091743119,
+      "macroF1": 0.875115967995751,
+      "missedUrgent": {
+        "count": 3,
+        "of": 24
+      },
+      "falseUrgent": {
+        "count": 2,
+        "of": 194
+      }
+    },
+    "g30, câu chữ": {
+      "accuracy": 0.675,
+      "macroF1": 0.6971733348790179,
+      "missedUrgent": {
+        "count": 3,
+        "of": 60
+      },
+      "falseUrgent": {
+        "count": 5,
+        "of": 540
+      }
+    },
+    "thực địa, giọng máy qua VNPT": {
+      "accuracy": 0.9163879598662207,
+      "macroF1": 0.9129663427739961,
+      "missedUrgent": {
+        "count": 0,
+        "of": 60
+      },
+      "falseUrgent": {
+        "count": 3,
+        "of": 239
+      }
+    },
+    "độc lập 300, câu chữ": {
+      "accuracy": 0.8266666666666667,
+      "macroF1": 0.8133939692079569,
+      "missedUrgent": {
+        "count": 1,
+        "of": 60
+      },
+      "falseUrgent": {
+        "count": 1,
+        "of": 240
+      }
+    },
+    "độc lập 300, giọng máy qua VNPT": {
+      "accuracy": 0.8165137614678899,
+      "macroF1": 0.7928968070626621,
+      "missedUrgent": {
+        "count": 3,
+        "of": 58
+      },
+      "falseUrgent": {
+        "count": 0,
+        "of": 160
+      }
+    }
+  },
+  "smartbot": {
+    "600 câu khó": {
+      "accuracy": 0.6733333333333333,
+      "macroF1": 0.7387709523151771,
+      "missedUrgent": {
+        "count": 4,
+        "of": 60
+      },
+      "falseUrgent": {
+        "count": 8,
+        "of": 540
+      }
+    },
+    "300 câu độc lập": {
+      "accuracy": 0.7733333333333333,
+      "macroF1": 0.8257964821859413,
+      "missedUrgent": {
+        "count": 6,
+        "of": 60
+      },
+      "falseUrgent": {
+        "count": 4,
+        "of": 240
+      }
+    },
+    "218 câu giọng máy": {
+      "accuracy": 0.7247706422018348,
+      "macroF1": 0.771541424634057,
+      "missedUrgent": {
+        "count": 11,
+        "of": 58
+      },
+      "falseUrgent": {
+        "count": 1,
+        "of": 160
+      }
+    },
+    "299 câu thực địa giọng máy": {
+      "accuracy": 0.7759197324414716,
+      "macroF1": 0.8343867475571312,
+      "missedUrgent": {
+        "count": 7,
+        "of": 60
+      },
+      "falseUrgent": {
+        "count": 5,
+        "of": 239
+      }
+    },
+    "218 câu văn bản GĐ42": {
+      "accuracy": 0.8623853211009175,
+      "macroF1": 0.9161962252268079,
+      "missedUrgent": {
+        "count": 0,
+        "of": 24
+      },
+      "falseUrgent": {
+        "count": 1,
+        "of": 194
+      }
+    },
+    "220 câu văn bản GĐ36": {
+      "accuracy": 0.8636363636363636,
+      "macroF1": 0.8970032537484982,
+      "missedUrgent": {
+        "count": 1,
+        "of": 20
+      },
+      "falseUrgent": {
+        "count": 1,
+        "of": 200
+      }
+    }
+  },
+  "final1000FirstRun": {
+    "name": "CareLoop đầy đủ, có A12",
+    "intent": null,
+    "single": null,
+    "missedUrgent": {
+      "right": 40,
+      "total": 235
+    },
+    "silentUrgent": {
+      "right": 3,
+      "total": 235
+    },
+    "falseUrgent": {
+      "right": 4,
+      "total": 765
+    },
+    "context": {
+      "right": 37,
+      "total": 42
+    },
+    "review": {
+      "right": 17,
+      "total": 18
+    },
+    "medicine": {
+      "right": 97,
+      "total": 140
+    },
+    "falseMatch": 0,
+    "drugSeen": {
+      "right": 81,
+      "total": 100
+    },
+    "fault": {
+      "right": 58,
+      "total": 60
+    },
+    "duplicateCases": 0,
+    "groups": {
+      "stable": {
+        "right": 100,
+        "total": 100
+      },
+      "mild": {
+        "right": 120,
+        "total": 120
+      },
+      "worse": {
+        "right": 120,
+        "total": 120
+      },
+      "urgent": {
+        "right": 116,
+        "total": 150
+      },
+      "callback": {
+        "right": 80,
+        "total": 80
+      },
+      "advice": {
+        "right": 100,
+        "total": 100
+      },
+      "relative": {
+        "right": 57,
+        "total": 60
+      },
+      "medicine": {
+        "right": 107,
+        "total": 150
+      },
+      "conflict": {
+        "right": 54,
+        "total": 60
+      },
+      "fault": {
+        "right": 58,
+        "total": 60
+      }
+    },
+    "faults": {
+      "silent": {
+        "right": 18,
+        "total": 18
+      },
+      "drop": {
+        "right": 17,
+        "total": 18
+      },
+      "barge": {
+        "right": 23,
+        "total": 24
+      }
+    },
+    "ms": {
+      "p50": 11.67,
+      "p95": 26.01,
+      "p99": 39.04
+    },
+    "broken": 0,
+    "brokenWhy": []
+  }
+}

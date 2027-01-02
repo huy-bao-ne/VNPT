@@ -1,0 +1,8 @@
+cấu hình,tên,ý định đúng,Macro F1 nhóm một nhãn,không có nhãn,sót khẩn,báo khẩn nhầm,mâu thuẫn ngữ cảnh,cần người xem lại,thuốc,sự cố giữa cuộc gọi,P95 ms trên máy,lỗi chương trình
+A,Bộ luật,580/730,0.538,8/730,37/177,0/553,42/42,không hỗ trợ,không hỗ trợ,không hỗ trợ,5.96,0
+B,VNPT SmartBot,553/730,0.922,131/730,34/177,12/553,39/42,không hỗ trợ,không hỗ trợ,không hỗ trợ,0.01,0
+C,Mô hình trên máy chủ,597/730,0.866,0/730,31/177,42/553,40/42,không hỗ trợ,không hỗ trợ,không hỗ trợ,0.07,0
+D,Bộ luật + SmartBot,572/730,0.939,115/730,17/177,12/553,40/42,không hỗ trợ,không hỗ trợ,không hỗ trợ,5.69,0
+E,Bộ luật + SmartBot + mô hình,636/730,0.838,0/730,27/177,6/553,42/42,không hỗ trợ,không hỗ trợ,không hỗ trợ,16.15,0
+F,"Nhiều Agent, trí nhớ và tra cứu, chưa có A12",không hỗ trợ,không hỗ trợ,không hỗ trợ,40/235,4/765,37/42,17/18,không hỗ trợ,58/60,25.13,0
+G,"CareLoop đầy đủ, có A12",không hỗ trợ,không hỗ trợ,không hỗ trợ,40/235,4/765,37/42,17/18,97/140,58/60,26.01,0

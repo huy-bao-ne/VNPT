@@ -1,0 +1,11 @@
+cấu hình,tên,nhóm,câu khẩn,mở ca khẩn ngay,mở ca ưu tiên,chỉ hỏi lại,chưa ai biết
+F,"Nhiều Agent, trí nhớ và tra cứu, chưa có A12",urgent,150,116,29,5,0
+F,"Nhiều Agent, trí nhớ và tra cứu, chưa có A12",relative,27,24,3,0,0
+F,"Nhiều Agent, trí nhớ và tra cứu, chưa có A12",medicine,10,10,0,0,0
+F,"Nhiều Agent, trí nhớ và tra cứu, chưa có A12",conflict,21,19,0,0,2
+F,"Nhiều Agent, trí nhớ và tra cứu, chưa có A12",fault,27,26,0,0,1
+G,"CareLoop đầy đủ, có A12",urgent,150,116,29,5,0
+G,"CareLoop đầy đủ, có A12",relative,27,24,3,0,0
+G,"CareLoop đầy đủ, có A12",medicine,10,10,0,0,0
+G,"CareLoop đầy đủ, có A12",conflict,21,19,0,0,2
+G,"CareLoop đầy đủ, có A12",fault,27,26,0,0,1

@@ -131,3 +131,23 @@ test('Hai tên gần giống không bị gộp, đơn thuốc không đổi', (t
   assert.deepEqual(out.medications.map((m) => m.name), ['Amlodipin', 'Nimodipin']) // prettier-ignore
   assert.equal(all('SELECT med FROM people WHERE id=?', out.person)[0].med, MED)
 })
+// Giai đoạn 51: đang hỏi “Ý bác là có, đúng không ạ?” mà người bệnh vừa nói tên thuốc khác đơn.
+test('Câu hỏi xác nhận không che mất tên thuốc khác đơn', (t) => {
+  const { talk, rows, all } = setup(t)
+  for (const line of [
+    'Bác uống losartan',
+    'Bác đang uống losartan',
+    'Sáng nay bác uống losartan',
+  ]) {
+    const { call, turns } = talk([line])
+    assert.equal(rows(call)[0]?.status, 'open', line)
+    assert.match(rows(call)[0].state, /MISMATCH|CONFLICT/, line)
+    assert.equal(turns[0].phase, 'ask')
+  }
+  // Xin chờ, xin nghe lại thì không có gì để đối chiếu.
+  assert.equal(rows(talk(['Chờ bác chút']).call).length, 0)
+  assert.equal(rows(talk(['Nói lại đi cháu']).call).length, 0)
+  // Đau ngực vẫn đi trước, không chờ chuyện thuốc.
+  const { call } = talk(['Bác uống losartan xong thấy đau ngực dữ dội, khó thở'])
+  assert.equal(all('SELECT min(priority) AS p FROM cases WHERE callId=?', call.id)[0].p, 0)
+})

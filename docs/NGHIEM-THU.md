@@ -68,7 +68,7 @@ Trong đợt này kiểm thử còn tìm ra một lỗi riêng tư: tên ngườ
 
 ## Giai đoạn 35 đến 40
 
-[Số đo, phần chưa đạt và việc cần người thật](AI-35-40.md). Mới nhất: [giai đoạn 41–46](AI-41-46.md).
+[Số đo, phần chưa đạt và việc cần người thật](AI-35-40.md). Mới nhất: [báo cáo đánh giá cuối](../benchmark/FINAL-REPORT.md), [giai đoạn 47–51](AI-47-51.md).
 
 ## An toàn dùng thuốc, giai đoạn 27 đến 29
 

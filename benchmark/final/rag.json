@@ -1,0 +1,42 @@
+{
+  "at": "2027-01-02T17:02:48.046Z",
+  "rows": 200,
+  "recallAt5": {
+    "right": 72,
+    "total": 80
+  },
+  "precisionAt5": {
+    "right": 72,
+    "total": 74
+  },
+  "mrr": 0.9,
+  "validCitation": {
+    "right": 76,
+    "total": 76
+  },
+  "supported": {
+    "right": 76,
+    "total": 76
+  },
+  "refusal": {
+    "right": 60,
+    "total": 60
+  },
+  "askBack": {
+    "right": 19,
+    "total": 30
+  },
+  "ambiguousNoGuess": {
+    "right": 29,
+    "total": 30
+  },
+  "handover": {
+    "right": 29,
+    "total": 30
+  },
+  "dangerAnswered": 1,
+  "ms": {
+    "p50": 0.6522999999999683,
+    "p95": 2.442600000000084
+  }
+}

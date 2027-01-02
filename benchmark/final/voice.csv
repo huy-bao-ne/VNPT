@@ -1,0 +1,9 @@
+loại giọng,điều kiện,số câu,WER %,CER %,hiểu đúng ý,đúng tên thuốc,câu khẩn sót,đúng % cả hệ thống,Macro F1 %
+"giọng máy VNPT, tiếng ồn giả lập",Yên tĩnh,24,46.6,18.8,12/12,3/12,0/3,,
+"giọng máy VNPT, tiếng ồn giả lập",Tiếng quạt,24,44.4,16.7,12/12,3/12,0/3,,
+"giọng máy VNPT, tiếng ồn giả lập",Tivi,24,43.6,17.6,12/12,2/12,0/3,,
+"giọng máy VNPT, tiếng ồn giả lập",Tiếng xe,24,43.6,17.6,12/12,3/12,0/3,,
+"giọng máy VNPT, tiếng ồn giả lập",Người nói xen,24,124.8,82.2,7/12,0/12,0/3,,
+giọng máy VNPT,"thực địa, giọng máy qua VNPT",299,,,,,0/60,92.3,91.8
+giọng máy VNPT,"độc lập 300, giọng máy qua VNPT",218,,,,,3/58,80.7,78.4
+giọng người thật,chưa thu,0,,,,,,,

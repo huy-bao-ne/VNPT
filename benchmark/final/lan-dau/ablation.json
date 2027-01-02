@@ -1,0 +1,551 @@
+{
+  "at": "2027-01-02T18:12:34.861Z",
+  "commit": "1ee3b9b",
+  "dataset": {
+    "file": "datasets/final-1000.json",
+    "sha256": "706c973bf6980862f0e8b31c5b00cf492612aabe42498d9b86ce9ff06e1e8ee4",
+    "rows": 1000,
+    "families": 340
+  },
+  "machine": {
+    "cpu": "11th Gen Intel(R) Core(TM) i5-11400H @ 2.70GHz",
+    "cores": 12,
+    "ramGb": 8,
+    "node": "v24.15.0"
+  },
+  "note": "Câu chữ, không phải giọng nói. Nhãn do nhóm viết, chưa có bác sĩ duyệt. SmartBot là kết quả VNPT thật đã lưu.",
+  "unmeasured": 192,
+  "results": {
+    "A": {
+      "name": "Bộ luật",
+      "intent": {
+        "right": 580,
+        "total": 730
+      },
+      "single": {
+        "total": 397,
+        "accuracy": 0.6272040302267002,
+        "macroF1": 0.5381772057166944
+      },
+      "noLabel": {
+        "right": 8,
+        "total": 730
+      },
+      "missedUrgent": {
+        "right": 37,
+        "total": 177
+      },
+      "falseUrgent": {
+        "right": 0,
+        "total": 553
+      },
+      "context": {
+        "right": 42,
+        "total": 42
+      },
+      "medicine": null,
+      "fault": null,
+      "groups": {
+        "stable": {
+          "right": 100,
+          "total": 100
+        },
+        "mild": {
+          "right": 120,
+          "total": 120
+        },
+        "worse": {
+          "right": 9,
+          "total": 120
+        },
+        "urgent": {
+          "right": 116,
+          "total": 150
+        },
+        "callback": {
+          "right": 78,
+          "total": 80
+        },
+        "advice": {
+          "right": 100,
+          "total": 100
+        },
+        "relative": {
+          "right": 57,
+          "total": 60
+        }
+      },
+      "ms": {
+        "p50": 2.62,
+        "p95": 5.96,
+        "p99": 9.63
+      },
+      "broken": 0
+    },
+    "B": {
+      "name": "VNPT SmartBot",
+      "intent": {
+        "right": 553,
+        "total": 730
+      },
+      "single": {
+        "total": 397,
+        "accuracy": 0.8564231738035264,
+        "macroF1": 0.9217121435594887
+      },
+      "noLabel": {
+        "right": 131,
+        "total": 730
+      },
+      "missedUrgent": {
+        "right": 34,
+        "total": 177
+      },
+      "falseUrgent": {
+        "right": 12,
+        "total": 553
+      },
+      "context": {
+        "right": 39,
+        "total": 42
+      },
+      "medicine": null,
+      "fault": null,
+      "groups": {
+        "stable": {
+          "right": 75,
+          "total": 100
+        },
+        "mild": {
+          "right": 88,
+          "total": 120
+        },
+        "worse": {
+          "right": 106,
+          "total": 120
+        },
+        "urgent": {
+          "right": 122,
+          "total": 150
+        },
+        "callback": {
+          "right": 36,
+          "total": 80
+        },
+        "advice": {
+          "right": 91,
+          "total": 100
+        },
+        "relative": {
+          "right": 35,
+          "total": 60
+        }
+      },
+      "ms": {
+        "p50": 0,
+        "p95": 0.01,
+        "p99": 0.03
+      },
+      "broken": 0
+    },
+    "C": {
+      "name": "Mô hình trên máy chủ",
+      "intent": {
+        "right": 597,
+        "total": 730
+      },
+      "single": {
+        "total": 397,
+        "accuracy": 0.8236775818639799,
+        "macroF1": 0.8655238801106216
+      },
+      "noLabel": {
+        "right": 0,
+        "total": 730
+      },
+      "missedUrgent": {
+        "right": 31,
+        "total": 177
+      },
+      "falseUrgent": {
+        "right": 42,
+        "total": 553
+      },
+      "context": {
+        "right": 40,
+        "total": 42
+      },
+      "medicine": null,
+      "fault": null,
+      "groups": {
+        "stable": {
+          "right": 92,
+          "total": 100
+        },
+        "mild": {
+          "right": 95,
+          "total": 120
+        },
+        "worse": {
+          "right": 92,
+          "total": 120
+        },
+        "urgent": {
+          "right": 121,
+          "total": 150
+        },
+        "callback": {
+          "right": 63,
+          "total": 80
+        },
+        "advice": {
+          "right": 89,
+          "total": 100
+        },
+        "relative": {
+          "right": 45,
+          "total": 60
+        }
+      },
+      "ms": {
+        "p50": 0.03,
+        "p95": 0.07,
+        "p99": 0.13
+      },
+      "broken": 0
+    },
+    "D": {
+      "name": "Bộ luật + SmartBot",
+      "intent": {
+        "right": 572,
+        "total": 730
+      },
+      "single": {
+        "total": 397,
+        "accuracy": 0.8967254408060453,
+        "macroF1": 0.9387405209363666
+      },
+      "noLabel": {
+        "right": 115,
+        "total": 730
+      },
+      "missedUrgent": {
+        "right": 17,
+        "total": 177
+      },
+      "falseUrgent": {
+        "right": 12,
+        "total": 553
+      },
+      "context": {
+        "right": 40,
+        "total": 42
+      },
+      "medicine": null,
+      "fault": null,
+      "groups": {
+        "stable": {
+          "right": 76,
+          "total": 100
+        },
+        "mild": {
+          "right": 88,
+          "total": 120
+        },
+        "worse": {
+          "right": 105,
+          "total": 120
+        },
+        "urgent": {
+          "right": 133,
+          "total": 150
+        },
+        "callback": {
+          "right": 36,
+          "total": 80
+        },
+        "advice": {
+          "right": 91,
+          "total": 100
+        },
+        "relative": {
+          "right": 43,
+          "total": 60
+        }
+      },
+      "ms": {
+        "p50": 2.58,
+        "p95": 5.69,
+        "p99": 7.21
+      },
+      "broken": 0
+    },
+    "E": {
+      "name": "Bộ luật + SmartBot + mô hình",
+      "intent": {
+        "right": 636,
+        "total": 730
+      },
+      "single": {
+        "total": 397,
+        "accuracy": 0.8387909319899244,
+        "macroF1": 0.8381327014750855
+      },
+      "noLabel": {
+        "right": 0,
+        "total": 730
+      },
+      "missedUrgent": {
+        "right": 27,
+        "total": 177
+      },
+      "falseUrgent": {
+        "right": 6,
+        "total": 553
+      },
+      "context": {
+        "right": 42,
+        "total": 42
+      },
+      "medicine": null,
+      "fault": null,
+      "groups": {
+        "stable": {
+          "right": 98,
+          "total": 100
+        },
+        "mild": {
+          "right": 111,
+          "total": 120
+        },
+        "worse": {
+          "right": 84,
+          "total": 120
+        },
+        "urgent": {
+          "right": 126,
+          "total": 150
+        },
+        "callback": {
+          "right": 64,
+          "total": 80
+        },
+        "advice": {
+          "right": 99,
+          "total": 100
+        },
+        "relative": {
+          "right": 54,
+          "total": 60
+        }
+      },
+      "ms": {
+        "p50": 7.28,
+        "p95": 16.15,
+        "p99": 21.47
+      },
+      "broken": 0
+    },
+    "F": {
+      "name": "Nhiều Agent, trí nhớ và tra cứu, chưa có A12",
+      "intent": null,
+      "single": null,
+      "missedUrgent": {
+        "right": 40,
+        "total": 235
+      },
+      "silentUrgent": {
+        "right": 3,
+        "total": 235
+      },
+      "falseUrgent": {
+        "right": 4,
+        "total": 765
+      },
+      "context": {
+        "right": 37,
+        "total": 42
+      },
+      "review": {
+        "right": 17,
+        "total": 18
+      },
+      "medicine": null,
+      "falseMatch": null,
+      "drugSeen": {
+        "right": 80,
+        "total": 100
+      },
+      "fault": {
+        "right": 58,
+        "total": 60
+      },
+      "duplicateCases": 0,
+      "groups": {
+        "stable": {
+          "right": 100,
+          "total": 100
+        },
+        "mild": {
+          "right": 120,
+          "total": 120
+        },
+        "worse": {
+          "right": 120,
+          "total": 120
+        },
+        "urgent": {
+          "right": 116,
+          "total": 150
+        },
+        "callback": {
+          "right": 80,
+          "total": 80
+        },
+        "advice": {
+          "right": 100,
+          "total": 100
+        },
+        "relative": {
+          "right": 57,
+          "total": 60
+        },
+        "medicine": {
+          "right": 10,
+          "total": 10
+        },
+        "conflict": {
+          "right": 54,
+          "total": 60
+        },
+        "fault": {
+          "right": 58,
+          "total": 60
+        }
+      },
+      "faults": {
+        "silent": {
+          "right": 18,
+          "total": 18
+        },
+        "drop": {
+          "right": 17,
+          "total": 18
+        },
+        "barge": {
+          "right": 23,
+          "total": 24
+        }
+      },
+      "ms": {
+        "p50": 11.21,
+        "p95": 25.13,
+        "p99": 34.42
+      },
+      "broken": 0,
+      "brokenWhy": []
+    },
+    "G": {
+      "name": "CareLoop đầy đủ, có A12",
+      "intent": null,
+      "single": null,
+      "missedUrgent": {
+        "right": 40,
+        "total": 235
+      },
+      "silentUrgent": {
+        "right": 3,
+        "total": 235
+      },
+      "falseUrgent": {
+        "right": 4,
+        "total": 765
+      },
+      "context": {
+        "right": 37,
+        "total": 42
+      },
+      "review": {
+        "right": 17,
+        "total": 18
+      },
+      "medicine": {
+        "right": 97,
+        "total": 140
+      },
+      "falseMatch": 0,
+      "drugSeen": {
+        "right": 81,
+        "total": 100
+      },
+      "fault": {
+        "right": 58,
+        "total": 60
+      },
+      "duplicateCases": 0,
+      "groups": {
+        "stable": {
+          "right": 100,
+          "total": 100
+        },
+        "mild": {
+          "right": 120,
+          "total": 120
+        },
+        "worse": {
+          "right": 120,
+          "total": 120
+        },
+        "urgent": {
+          "right": 116,
+          "total": 150
+        },
+        "callback": {
+          "right": 80,
+          "total": 80
+        },
+        "advice": {
+          "right": 100,
+          "total": 100
+        },
+        "relative": {
+          "right": 57,
+          "total": 60
+        },
+        "medicine": {
+          "right": 107,
+          "total": 150
+        },
+        "conflict": {
+          "right": 54,
+          "total": 60
+        },
+        "fault": {
+          "right": 58,
+          "total": 60
+        }
+      },
+      "faults": {
+        "silent": {
+          "right": 18,
+          "total": 18
+        },
+        "drop": {
+          "right": 17,
+          "total": 18
+        },
+        "barge": {
+          "right": 23,
+          "total": 24
+        }
+      },
+      "ms": {
+        "p50": 11.67,
+        "p95": 26.01,
+        "p99": 39.04
+      },
+      "broken": 0,
+      "brokenWhy": []
+    }
+  }
+}

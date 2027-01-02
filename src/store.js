@@ -1208,7 +1208,10 @@ ${MEDICINE_TABLES}
         !(next.phase === 'case' && next.priority === 0) &&
         !next.probe
       const prior = guarded('đọc lượt thuốc trước', () => medicines.prior(id, c.turns.length - 1))
-      const holding = aside && (!naming || ['repeat', 'pause', 'redo'].includes(answer.intent))
+      // Đang hỏi xác nhận “Ý bác là có” thì vẫn đối chiếu tên thuốc vừa nói. Thuốc khác đơn được chuyển
+      // người kiểm tra, câu hỏi xác nhận giữ nguyên.
+      const holding =
+        aside && (naming ? ['repeat', 'pause', 'redo'].includes(answer.intent) : !aside.check)
       const drug =
         calm && !holding
           ? trace.run(verification, {
