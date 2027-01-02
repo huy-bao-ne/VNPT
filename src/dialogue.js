@@ -147,7 +147,24 @@ const SEVERITY = { urgent: 2, unclear: 1 }
 // Không bỏ qua mà hỏi lại cho chắc.
 const PASSED =
   /(?<!\p{L})(?:rồi thôi|(?:nghỉ|ngồi nghỉ|xoa|uống nước)(?: \S+){0,2} là (?:hết|đỡ|khỏe|khỏi)|cười (?:đau|muốn|quá|xỉu|té)|nói giỡn|nói đùa|từ (?:nhỏ|bé|hồi nhỏ)|bẩm sinh)(?!\p{L})/iu
+// Synchronous only. Discard the result even when a turn fails. Never cache across calls.
+let currentInspection
+export function withInspection(text, run) {
+  if (currentInspection?.text === text) return run()
+  const outer = currentInspection
+  currentInspection = { text }
+  try {
+    return run()
+  } finally {
+    currentInspection = outer
+  }
+}
 export function inspect(text) {
+  if (currentInspection && currentInspection.text === text)
+    return (currentInspection.value ??= evaluateSpeech(text))
+  return evaluateSpeech(text)
+}
+function evaluateSpeech(text) {
   let found = judge(text)
   if (found.risk !== 'urgent') {
     const variant = equivalentSpeech(text)

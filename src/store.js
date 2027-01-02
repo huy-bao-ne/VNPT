@@ -12,7 +12,7 @@ import { normalizeSpeech } from './clinical/speech-normalizer.js'
 import { describeMention } from './clinical/subject.js'
 import { readFrame } from './clinical/frame.js'
 import { speechIssues } from './clinical/speech-trust.js'
-import { contextOf, dialect, greeting, normalize, question, settles, step } from './dialogue.js'
+import { contextOf, dialect, greeting, normalize, question, settles, step, withInspection } from './dialogue.js'
 import {
   askAgain,
   botAnswer,
@@ -2417,7 +2417,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     getCase,
     readings,
     start,
-    respond,
+    respond(id, text, ...args) {
+      return withInspection(typeof text === 'string' ? text.trim() : text, () =>
+        respond(id, text, ...args),
+      )
+    },
     recordTimings,
     saveQualityRun,
     removeQualityRun,

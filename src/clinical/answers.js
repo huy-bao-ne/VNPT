@@ -2,7 +2,7 @@ import { conversationControl } from './discourse.js'
 // Hiểu câu trả lời ngắn theo cách nói tự nhiên của người lớn tuổi ba miền.
 // Chỉ nhận khi cả câu là lời đáp ngắn. Câu có thêm ý khác vẫn đi qua bộ luật chung.
 // Nghe lẫn “có” và “không”, hoặc nghe dễ nhầm, thì hỏi lại chứ không đoán.
-import { EMERGENCY, inspect, normalize } from '../dialogue.js'
+import { EMERGENCY, inspect, normalize, withInspection } from '../dialogue.js'
 import { symptomsIn } from './risk.js'
 import { fitLabel } from './bot-labels.js'
 import { normalizeSpeech, rehearAnswer } from './speech-normalizer.js'
@@ -250,6 +250,9 @@ function toldWrong(text) {
   return words(rest).every((w) => !w || HEAD.has(w) || TAIL.has(w)) || Boolean(readPlain(rest))
 }
 export function readAnswer(text) {
+  return withInspection(text, () => parseAnswer(text))
+}
+function parseAnswer(text) {
   if (toldWrong(text)) return make('redo')
   const fixed = text && text.length <= 120 && inspect(text).risk === 'other' && corrected(text)
   if (fixed) return fixed
