@@ -237,7 +237,12 @@ export function interpret(item, text) {
     const said = text.normalize('NFC').toLowerCase()
     const enough =
       normalize(said) === said ? /\bdu\b/.test(line) : /(?<!\p{L})đủ(?!\p{L})/u.test(said)
-    if (enough || /\bcon nhieu\b|\bkhong thieu\b|^(?:da|vang|co|u)(?: a| chau)*(?: ,|$)/.test(line))
+    if (
+      enough ||
+      /\bcon nhieu\b|\bkhong thieu\b|^(?:da |vang )?(?:van )?con(?: a| chau| ma| oi)*(?: ,|$)|^(?:da|vang|co|u)(?: a| chau)*(?: ,|$)/.test(
+        line,
+      )
+    )
       return { ...fact, text: 'Thuốc còn đủ tới ngày tái khám', status: 'resolved' }
   }
   return null

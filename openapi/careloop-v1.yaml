@@ -41,6 +41,19 @@ components:
 security:
   - bearerAuth: []
 paths:
+  /health:
+    get:
+      summary: Máy chủ còn chạy hay không
+      security: []
+      responses:
+        '200': { description: Còn chạy }
+  /ready:
+    get:
+      summary: Đọc và ghi được cơ sở dữ liệu hay không
+      security: []
+      responses:
+        '200': { description: Sẵn sàng nhận cuộc gọi }
+        '503': { description: Cơ sở dữ liệu không phản hồi trong 2 giây }
   /api/knowledge:
     post:
       summary: Tra cứu thông tin tham khảo, không tạo ca

@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { chromium } from 'playwright-core'
+import { openTabs } from './open-tabs.js'
 
 const folder = mkdtempSync(join(tmpdir(), 'careloop-agents-'))
 let genAi = 'ok'
@@ -67,12 +68,14 @@ try {
   }
   await post('auth/token', { role: 'patient' })
 
-  browser = await chromium.launch({
-    ...(process.env.BROWSER_PATH
-      ? { executablePath: process.env.BROWSER_PATH }
-      : { channel: process.env.BROWSER_CHANNEL || 'msedge' }),
-    headless: true,
-  })
+  browser = openTabs(
+    await chromium.launch({
+      ...(process.env.BROWSER_PATH
+        ? { executablePath: process.env.BROWSER_PATH }
+        : { channel: process.env.BROWSER_CHANNEL || 'msedge' }),
+      headless: true,
+    }),
+  )
   const page = await browser.newPage({ viewport: { width: 1440, height: 960 } })
   page.setDefaultTimeout(8000)
   const errors = []

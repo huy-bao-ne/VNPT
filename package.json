@@ -20,6 +20,8 @@
     "test:e2e": "node tests/e2e.js",
     "test:e2e:repeat": "node tests/repeat.js",
     "test:e2e:live": "node tests/e2e.js --live",
+    "db:backup": "node deploy/backup.js",
+    "benchmark:agents": "node benchmark/agents.js",
     "demo:memory": "node deploy/demo-memory.js",
     "demo:report": "node deploy/demo-report.js",
     "test:load": "node tests/load.js",

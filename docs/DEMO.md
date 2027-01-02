@@ -184,7 +184,7 @@ Bật [AI Service](../ai-service/README.md) trước, đợi dòng trạng thái
 1. Ở cổng quản trị viên, mở **Giám sát Multi-Agent**. Mở `/patient?person=9` ở cửa sổ bên cạnh.
 2. Nhận cuộc gọi, xác minh bằng **1957** rồi trả lời vài câu. Sơ đồ sáng theo từng Agent ngay khi lượt nói đang chạy.
 3. Xem bảng: mỗi Agent ghi rõ dùng **API thật**, **Nội bộ** hay **Dự phòng**, và mất bao lâu. PhoBERT và XLM-R nằm riêng ở phần **Shadow Mode**.
-4. Nói “Tự nhiên đau ngực quá”. A3 chuyển đỏ, A10 mở ca khẩn, A2 ghi **Không cần chạy** vì không phải chờ GenAI.
+4. Nói “Tự nhiên đau ngực quá”. A3 chuyển đỏ, A11 mở ca khẩn, A2 ghi **Không cần chạy** vì không phải chờ GenAI.
 5. Bấm **Phát lại phiên** để xem lại từ đầu. Chọn phiên cũ ở ô **Phiên gọi**.
 
 Nếu cơ sở dữ liệu không ghi được, trang hiện **Lịch sử Agent chưa đồng bộ** kèm số lượt đang giữ tạm và nút **Thử lưu lại**.

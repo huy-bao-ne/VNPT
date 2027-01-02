@@ -1126,7 +1126,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       // Luật đọc câu đã chuẩn hóa. Lời gốc và bản chuẩn hóa đều được lưu để đối chiếu.
       const clean = c.phase === 'verify' ? null : normalizeSpeech(text)
       const said = plainAnswer(c, answer, clean ? clean.text : dialect(text))
-      const aside = sideReply(c, answer, heard)
+      const aside = sideReply(c, answer, { ...heard, text })
       const rules = () => step(c, p, said, signal, readingStatus, medicineCallback)
       const base =
         aside ||

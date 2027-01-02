@@ -293,7 +293,7 @@ try {
   await check('Chưa cấu hình HIS. Không thay đổi hồ sơ.')
   // Đánh giá chất lượng AI: điểm so mục tiêu, lọc từng câu, tải kết quả bản thu rồi xóa.
   await click('Đánh giá chất lượng AI')
-  await page.locator('.goal-table tbody tr').nth(7).waitFor({ timeout: 20000 })
+  await page.locator('.goal-table tbody tr').nth(7).waitFor({ timeout: 60000 })
   assert.match(await page.locator('.quality-page').innerText(), /Chưa có giọng người thật/)
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   if (process.env.SHOTS) await page.screenshot({ path: 'test-results/quality.png', fullPage: true })

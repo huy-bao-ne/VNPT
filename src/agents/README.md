@@ -1,4 +1,4 @@
-# Mười Agent của một cuộc gọi
+# Mười một Agent của một cuộc gọi
 
 Mỗi tệp khai báo một Agent: nhiệm vụ, dữ liệu vào và ra, dịch vụ dùng, thời gian tối đa, phương án khi lỗi và quyền dữ liệu. Agent chỉ bọc các hàm nghiệp vụ đã có, không chứa luật y tế mới.
 
@@ -7,7 +7,7 @@ flowchart LR
   A3["A3 Safety<br/>luật khẩn"] -->|Khẩn| T
   A3 -->|Không khẩn| A1["A1 Context"]
   A1 --> A5["A5 Consistency"] --> P["A2 Conversation<br/>A3 Safety, mô hình"]
-  P --> T["Giao dịch<br/>A7 · A6 · A10 · A8 · A9"]
+  P --> T["Giao dịch<br/>A7 · A6 · A11 · A10 · A8 · A9"]
   T --> R["Trả lời người bệnh"]
   R -.-> A4["A4 Summary"]
   R -.-> S["PhoBERT, XLM-R<br/>Shadow Mode"]
@@ -16,7 +16,7 @@ flowchart LR
 | Tệp                                   | Vai trò                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------- |
 | [agent.js](agent.js)                  | Khuôn khai báo, đo thời gian, cắt khi quá giờ và chuyển sang dự phòng           |
-| [registry.js](registry.js)            | Danh bạ 10 Agent                                                                |
+| [registry.js](registry.js)            | Danh bạ Agent                                                                   |
 | [orchestrator.js](orchestrator.js)    | Chạy A5, A2 và phần mô hình của A3 cho lượt không khẩn                          |
 | [Ghi vết](../observability/agents.js) | Gom các bước của từng lượt, gửi trực tiếp và lưu cho trang Giám sát Multi-Agent |
 
@@ -29,7 +29,7 @@ flowchart LR
 - **Nhãn phải có căn cứ trong lời nói.** [bot-labels.js](../clinical/bot-labels.js) so nhãn với lời vừa nói và câu vừa hỏi, không khớp thì hỏi lại. Lời nói rõ là chuyện thường ngày mà bị gắn nhãn khẩn thì chưa mở ca, chỉ hỏi thẳng “Bác đang cần giúp khẩn cấp ngay lúc này, đúng không ạ?”.
 - **Dấu hiệu khẩn được xét hai lần**, trên câu gốc và câu đã [chuẩn hóa](../clinical/speech-normalizer.js), rồi lấy mức nặng hơn.
 - **Lời nghe nghi là khẩn, hoặc chỉ SmartBot cho là khẩn,** thì mở ca ưu tiên cho bác sĩ trước, hỏi lại sau. Người bệnh xác nhận hoặc im lặng thì nâng lên khẩn. Trả lời “không” thì ca vẫn còn để bác sĩ xem.
-- **Một Agent lỗi không dừng cuộc gọi.** Riêng A10 mở ca thì không được im lặng bỏ qua: ghi ca lỗi thì cả lượt bị hủy và trang gọi nhận thông báo lỗi.
+- **Một Agent lỗi không dừng cuộc gọi.** Riêng A10 (ca thường, ca ưu tiên) và A11 (ca khẩn) thì không được im lặng bỏ qua: ghi ca lỗi thì cả lượt bị hủy và trang gọi nhận thông báo lỗi.
 - **Vết không chứa dữ liệu người bệnh.** `report` chỉ trả về câu soạn sẵn và con số. Không đưa lời nói, tên, thuốc, số đo, mã cuộc gọi hay mã người bệnh vào đây.
 - **PhoBERT và XLM-R không phải Agent.** Chúng chạy sau khi người bệnh đã nhận câu trả lời.
 

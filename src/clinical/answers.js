@@ -449,6 +449,9 @@ export function plainAnswer(call, answer, text) {
   if (!answer) return text
   if (answer.intent === 'redo') return 'Nhắc lại'
   const kind = questionKind(call)
+  // “À mà bác quên chưa uống”: tự sửa lời sau khi câu hỏi về thuốc đã qua.
+  if (answer.intent === 'not_done' && kind !== 'medicine' && /quên/i.test(text.normalize('NFC')))
+    return 'Bác quên uống thuốc'
   // Câu hỏi xen ngang về triệu chứng mới thì kế hoạch đang tạm dừng, không có câu nào đang hỏi dở.
   const asked = kind === 'symptom' && call.turns.at(-1).plan?.now?.text?.toLowerCase()
   if (answer.named && !(asked && text.toLowerCase().includes(asked))) return text
@@ -583,7 +586,7 @@ const goBack = (call) => {
 }
 // Những lời đáp không trả lời câu hỏi: xin chờ, xin nhắc lại, hoặc nghe chưa rõ có hay không.
 // Câu hỏi đang dở được giữ nguyên cùng mọi trạng thái của nó.
-export function sideReply(call, answer, { unheard = false } = {}) {
+export function sideReply(call, answer, { unheard = false, text = '' } = {}) {
   if (!answer || !['ask', 'follow', 'callback', 'clarify', 'count'].includes(call.phase))
     return null
   if (answer.intent === 'redo') return sideReply(goBack(call), make('repeat'))
@@ -601,7 +604,8 @@ export function sideReply(call, answer, { unheard = false } = {}) {
   if (intent === 'urgent' && answer.sure) return { phase: 'case', priority: 0, issue: 'Xác nhận dấu hiệu khẩn', reply: EMERGENCY } // prettier-ignore
   if (intent === 'pause') return keep(WAIT, { waiting: true })
   // “Rồi”, “ừ” sau khi xin chờ nghĩa là đã sẵn sàng nghe tiếp, chưa phải câu trả lời.
-  if (last.waiting && intent === 'confirm') return again()
+  // “Bác uống rồi” thì đã là câu trả lời, không hỏi lại.
+  if (last.waiting && intent === 'confirm' && !/(?:uống|đo|nhận|còn|có)/iu.test(text.normalize('NFC'))) return again() // prettier-ignore
   // Chưa nghe hết câu hỏi mà đã đáp “có” hay “không” thì hỏi lại cho chắc.
   if (unheard && SIDE[intent]) return again()
   // Nhánh theo dõi triệu chứng đã có cách nhắc lại riêng, kèm giới hạn số lần.
@@ -622,7 +626,8 @@ export function sideReply(call, answer, { unheard = false } = {}) {
   const numbers = kind === 'protocol' && /huyết áp.*bao nhiêu/.test(asked)
   if (plain && !answer.named && !last.followed) {
     if (intent === 'better' && !last.plan) return { phase: 'ask', reply: REST, followed: true }
-    if (intent === 'same')
+    // “Thuốc còn đủ không?” – “Vẫn còn” là còn thuốc, không phải bệnh chưa đỡ.
+    if (intent === 'same' && !(/còn đủ/.test(asked) && /còn/iu.test(text.normalize('NFC'))))
       return {
         phase: 'follow',
         topic: 'symptom',

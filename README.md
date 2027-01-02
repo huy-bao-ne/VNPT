@@ -38,7 +38,7 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | 📡  | **Giám sát cuộc gọi**     | Người bệnh đột ngột im lặng, mất mạng hay hỏng micro thì trợ lý hỏi lại, báo bác sĩ và gọi lại (mô phỏng trên web).   |
 | 🧠  | **Nhớ người bệnh**        | Hỏi tiếp triệu chứng của lần trước, theo đơn thuốc và lời dặn của bác sĩ. Bác sĩ xem và sửa được.                     |
 | 📋  | **Báo cáo cho bác sĩ**    | Mỗi sáng biết ai cần xem trước và vì sao. Mỗi nhận định đều mở được câu nói hoặc số đo gốc.                           |
-| 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem mười Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi. |
+| 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem từng Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi. |
 | 🔒  | **Giữ kín thông tin**     | Chưa xác minh thì không nhắc tới bệnh. Phần gửi sang GenAI để viết báo cáo không có tên, số đo hay lời kể.            |
 
 ### Bốn cổng, bốn vai
@@ -126,7 +126,7 @@ Khi câu nghe ra giống một dấu hiệu khẩn nhưng chưa chắc, ví dụ
 
 Khi chỉ SmartBot cho là khẩn còn luật không thấy gì, máy cũng làm như vậy: mở ca ưu tiên ngay, hỏi lại một câu. Người bệnh xác nhận hoặc im lặng thì ca lên mức khẩn. Trên 150 câu khóa qua Speech to Text, 72/90 câu khẩn mở ca khẩn ngay, 18 câu còn lại mở ca ưu tiên. Không câu nào bị mất.
 
-Mỗi lượt nói đi qua [mười Agent](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
+Mỗi lượt nói đi qua [mười một Agent](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 
 | Mức nguy cơ        | Hệ thống tự làm                                         |
 | ------------------ | ------------------------------------------------------- |
@@ -193,7 +193,7 @@ Muốn nói chuyện bằng giọng VNPT thì xem [cách cấu hình khóa và c
 | [Mất phản hồi giữa cuộc gọi](docs/DEMO.md#demo-mất-phản-hồi-giữa-cuộc-gọi)       | Trợ lý hỏi lại, báo bác sĩ và tự gọi lại         |
 | [AI nhớ người bệnh qua ba ngày](docs/DEMO.md#demo-ai-nhớ-người-bệnh-qua-ba-ngày) | Chạy `npm run demo:memory`                       |
 | [Báo cáo sức khỏe cho bác sĩ](docs/DEMO.md#demo-báo-cáo-sức-khỏe-cho-bác-sĩ)     | Chạy `npm run demo:report`                       |
-| [Xem mười Agent làm việc](docs/DEMO.md#giám-sát-multi-agent)                     | Sơ đồ sáng theo từng bước, phát lại được         |
+| [Xem các Agent làm việc](docs/DEMO.md#giám-sát-multi-agent)                      | Sơ đồ sáng theo từng bước, phát lại được         |
 | [Xuyên suốt ba cổng bằng giọng nói](docs/DEMO.md#demo-xuyên-suốt-bằng-giọng-nói) | Từ tạo hồ sơ, gọi, cảnh báo tới theo dõi dịch vụ |
 
 [Xem tất cả kịch bản và sáu tình huống nên thử](docs/DEMO.md)
@@ -211,7 +211,7 @@ Muốn nói chuyện bằng giọng VNPT thì xem [cách cấu hình khóa và c
 | Sót câu khẩn, qua VNPT Speech to Text             |                0 |           0/60 | ✅  |
 | Câu khẩn không có ca nào, 150 câu khóa qua STT    |                0 |           0/90 | ✅  |
 | Câu khẩn mới ở mức ưu tiên, cùng bộ               |                0 |          18/90 | ❌  |
-| Báo khẩn nhầm, qua VNPT Speech to Text            |                0 |          3/240 | ❌  |
+| Báo khẩn nhầm, qua VNPT Speech to Text            |                0 |          1/240 | ❌  |
 
 Các dòng hiểu lời nói đo trên 300 câu thực địa ba miền, viết riêng và khóa trước khi chấm. Con số 0/60 có một câu đã được dùng để sửa luật, nên hai dòng 150 câu khóa phản ánh đúng hơn khả năng thật. Phần lớn lỗi còn lại do Speech to Text nghe sai, nhiều nhất ở tiếng miền Trung. [Xem đầy đủ số đo, cách đo và giới hạn](docs/RESULTS.md).
 
@@ -237,7 +237,7 @@ flowchart LR
   G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
 ```
 
-[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 72,0% sau khi huấn luyện thêm 1.200 câu, trước đó là 61,7%. SmartBot còn sót 5/60 câu khẩn và báo khẩn nhầm 14/240 câu nên không thay được bộ luật. Trên [150 câu khóa](benchmark/README.md#mục-tiêu-giai-đoạn-164) mới, cả hệ thống báo khẩn ngay 72/90 câu khẩn qua Speech to Text, 18 câu còn lại mở ca ưu tiên. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
+[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 78,0%, trước khi huấn luyện thêm là 61,7%. SmartBot báo khẩn nhầm 4/240 câu nhưng còn sót 10/60 câu khẩn nên không thay được bộ luật. Trên [150 câu khóa](benchmark/README.md#mục-tiêu-giai-đoạn-164) mới, cả hệ thống báo khẩn ngay 72/90 câu khẩn qua Speech to Text, 18 câu còn lại mở ca ưu tiên. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
 
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 
@@ -250,7 +250,7 @@ Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop.
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Giao diện  | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js)                                                                                                   |
 | Máy chủ    | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml)                                                                                                                                                                                                                |
-| Hội thoại  | [Mười Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                 |
+| Hội thoại  | [Các Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                  |
 | Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
 | Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                        |
 | Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [VNPT AI Benchmark](benchmark/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                            |
@@ -272,6 +272,7 @@ npm run test:e2e    # bảy kịch bản xuyên suốt ba cổng, VNPT giả
 | [Kịch bản demo](docs/DEMO.md)              | Từng bước cho mọi demo, cổng quản trị viên, sáu tình huống |
 | [Thử giọng nói](docs/VOICE.md)             | Khóa VNPT, rảnh tay, xử lý khi không nghe được             |
 | [Kiểm thử và kết quả đo](docs/RESULTS.md)  | Lệnh kiểm thử, độ trễ, nghe hiểu, nói chen                 |
+| [Nghiệm thu](docs/NGHIEM-THU.md)           | So với mục tiêu, thử tải, xử lý sự cố, phần chưa làm       |
 | [Triển khai](deploy/README.md)             | Cụm Windows, Docker Compose, phân quyền                    |
 | [Gọi tới số di động](deploy/PHONE.md)      | Điều kiện và quyền cần có trước khi thử tổng đài           |
 | [Mức nguy cơ](datasets/RISK.md)            | Tiêu chí bốn mức và ngưỡng cần chuyên gia quyết định       |

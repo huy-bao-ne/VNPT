@@ -287,3 +287,40 @@ test('Xóa theo yêu cầu khi trang bác sĩ đang mở: tên biến mất ngay
   assert(quiet, 'dữ liệu mẫu cần một người chưa có cuộc gọi')
   erase(quiet.id)
 })
+
+test('Hồ sơ vừa xóa biến khỏi mọi danh sách ngay, không chờ bản nhớ tạm hết hạn', () => {
+  const store = createStore(':memory:')
+  const views = createViews(store.db)
+  const { name } = store.profile(9)
+  const pages = () => JSON.stringify(['home', 'cases', 'people', 'calls'].map((page) => views.state({ page, dashboard: 'day' }))) // prettier-ignore
+  assert.ok(pages().includes(name))
+  // Người này đang ở nhóm cần can thiệp, rồi nhiều thay đổi của người khác đến sau.
+  const now = Date.now()
+  const read = store.db.prepare(
+    "INSERT INTO readings(person,at,sys,dia,source) VALUES(?,?,?,?,'call')",
+  )
+  for (let i = 5; i > 0; i--) read.run(9, now - i * 3600000, 192, 118)
+  store.db.prepare('UPDATE calls SET created=created-86400000 WHERE person=9').run()
+  const add = store.db.prepare(
+    "INSERT INTO calls(person,created,phase,turns) VALUES(40,0,'done','[]')",
+  )
+  const log = store.db.prepare(
+    "INSERT INTO events(caseId,at,action,note) SELECT max(id),0,'support','' FROM cases WHERE person<>9",
+  )
+  for (let i = 0; i < 60; i++) {
+    add.run()
+    log.run()
+    read.run(40, now, 125, 80)
+  }
+  for (const c of store.db
+    .prepare("SELECT id,status FROM cases WHERE person=9 AND status<>'closed'")
+    .all()) {
+    if (c.status === 'new') store.take(c.id)
+    store.close(c.id, 'Đã liên hệ và xử lý xong.')
+  }
+  for (let i = 0; i < 60; i++) log.run()
+  assert.ok(pages().includes(name))
+  store.erasePerson(9, name, { sub: 'BS. Kiểm thử', role: 'doctor' })
+  assert.ok(!pages().includes(name))
+  store.db.close()
+})

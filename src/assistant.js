@@ -2,6 +2,7 @@ import { educationalTurn } from './knowledge.js'
 import { followConversation, contextDetail } from './conversation.js'
 import { CHECK_NOW, contextOf, feelsWell, normalize, nothingNow, screen } from './dialogue.js'
 import { isActive } from './clinical/subject.js'
+import { symptomsIn } from './clinical/risk.js'
 import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
 import { BOT_ANSWERS, botMayAnswer, readAnswer } from './clinical/answers.js'
@@ -422,7 +423,8 @@ export function dialogueBranch(c, p, text, base, decision, consult = educational
     case 'xin_chao':
       return ask('Cháu chào bác. Hôm nay bác cần phòng khám hỗ trợ gì ạ?')
     case 'fallback':
-      if (c.turns.at(-1)?.decision?.intent === 'fallback') return base
+      // Người bệnh vừa kể một triệu chứng thì giữ cách xử lý của bộ luật, không bỏ qua lời kể.
+      if (c.turns.at(-1)?.decision?.intent === 'fallback' || symptomsIn(text).length) return base
       return ask('Cháu chưa nghe rõ ý bác. Bác nói lại giúp cháu hoặc yêu cầu gặp bác sĩ nhé.')
     case 'identity':
       return ask(
