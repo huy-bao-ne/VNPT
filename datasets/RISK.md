@@ -1,5 +1,7 @@
 # Phân loại nguy cơ bốn mức
 
+[← Về trang chính](../README.md)
+
 Bản nháp `NC-v0.1` cho hồ sơ mẫu, **chưa được chuyên gia y tế thẩm định**. Không dùng để chẩn đoán, loại trừ cấp cứu hoặc chăm sóc bệnh nhân thật.
 
 ## Bốn mức

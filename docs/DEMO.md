@@ -14,6 +14,8 @@ Mọi hồ sơ, số đo và cuộc gọi dưới đây đều là dữ liệu g
 - [Demo xuyên suốt bằng giọng nói](#demo-xuyên-suốt-bằng-giọng-nói)
 - [Trạng thái dịch vụ](#trạng-thái-dịch-vụ)
 - [Đánh giá chất lượng AI](#đánh-giá-chất-lượng-ai)
+- [So sánh mô hình AI với bộ luật](#so-sánh-mô-hình-ai-với-bộ-luật)
+- [Giám sát Multi-Agent](#giám-sát-multi-agent)
 - [Thử nghiệm thực địa với người thật](#thử-nghiệm-thực-địa-với-người-thật)
 - [Sáu tình huống nên thử](#sáu-tình-huống-nên-thử)
 - [Từ cuộc gọi đến hồ sơ theo dõi](#từ-cuộc-gọi-đến-hồ-sơ-theo-dõi)
@@ -122,7 +124,7 @@ Lệnh này dựng một kho riêng `data/demo-bao-cao.sqlite` với 30 ngày cu
 | Số liệu, xu hướng, bằng chứng             | Máy chủ tính từ cuộc gọi, số đo, [trí nhớ](../src/clinical/memory.js) và [mức nguy cơ](../datasets/RISK.md). Điều bác sĩ đã bỏ khỏi trí nhớ thì không đếm |
 | Câu chữ                                   | VNPT GenAI chỉ nối các nhận định có sẵn thành đoạn văn                                                                                                    |
 | Khi GenAI tắt, lỗi hoặc trả lời sai khuôn | Dùng câu mẫu, báo cáo vẫn đủ nội dung                                                                                                                     |
-| Quyền xem                                 | Chỉ bác sĩ. Quản trị viên không thấy báo cáo cá nhân và danh sách ưu tiên                                                                                 |
+| Quyền                                     | Bác sĩ xem, sửa và xác nhận. Điều dưỡng chỉ xem. Quản trị viên không mở được báo cáo cá nhân và danh sách ưu tiên                                         |
 
 GenAI nhận các mã như `{f1}` kèm chủ đề, ví dụ “báo chóng mặt (số lần)”. Tên, số đo và lời kể không được gửi đi. Câu trả lời chỉ được dùng khi có đủ mọi mã và mọi từ còn lại nằm trong danh sách từ nối cho phép, nên nếu GenAI thêm con số, chẩn đoán hay lời khuyên về thuốc thì hệ thống bỏ câu đó và dùng câu mẫu.
 
@@ -184,7 +186,7 @@ Bật [AI Service](../ai-service/README.md) trước, đợi dòng trạng thái
 1. Ở cổng quản trị viên, mở **Giám sát Multi-Agent**. Mở `/patient?person=9` ở cửa sổ bên cạnh.
 2. Nhận cuộc gọi, xác minh bằng **1957** rồi trả lời vài câu. Sơ đồ sáng theo từng Agent ngay khi lượt nói đang chạy.
 3. Xem bảng: mỗi Agent ghi rõ dùng **API thật**, **Nội bộ** hay **Dự phòng**, và mất bao lâu. PhoBERT và XLM-R nằm riêng ở phần **Shadow Mode**.
-4. Nói “Tự nhiên đau ngực quá”. A3 chuyển đỏ, A10 mở ca khẩn, A2 ghi **Không cần chạy** vì không phải chờ GenAI.
+4. Nói “Tự nhiên đau ngực quá”. A3 chuyển đỏ, A11 mở ca khẩn, A2 ghi **Không cần chạy** vì câu khẩn không chờ dịch vụ ngoài.
 5. Bấm **Phát lại phiên** để xem lại từ đầu. Chọn phiên cũ ở ô **Phiên gọi**.
 
 Nếu cơ sở dữ liệu không ghi được, trang hiện **Lịch sử Agent chưa đồng bộ** kèm số lượt đang giữ tạm và nút **Thử lưu lại**.

@@ -1,6 +1,8 @@
 # Mô hình phân loại ý định
 
-Thử xem một mô hình học máy có hiểu lời đáp của người bệnh tốt hơn bộ luật hiện tại không. **Trợ lý vẫn trả lời bằng bộ luật.** PhoBERT và XLM-RoBERTa chỉ chạy song song để đối chiếu, xem [AI Service](../ai-service/README.md).
+[← Về trang chính](../README.md)
+
+Thử xem một mô hình học máy có hiểu lời đáp của người bệnh tốt hơn bộ luật hiện tại không. **Trợ lý vẫn trả lời bằng bộ luật.** PhoBERT và XLM-RoBERTa chỉ chạy song song để đối chiếu, khi bật [AI Service](../ai-service/README.md).
 
 So cùng VNPT SmartBot và VNPT GenAI ở [VNPT AI Benchmark](../benchmark/README.md).
 
@@ -27,6 +29,7 @@ Xem [results/REPORT.md](results/REPORT.md) để có Accuracy, Macro F1, Precisi
 | Tập dò, nhầm “có” với “không”               |     **0** |        34 |                    19 |                    22 |
 | CPU, trung vị mỗi câu                       |    0,2 ms |   0,02 ms | 63 ms, bản int8 28 ms | 63 ms, bản int8 30 ms |
 
+- **Cột bộ luật là số của lần so sánh mô hình** · Bộ luật đã được sửa thêm sau đó. Nay đúng 47,6% trên bộ kiểm tra mới và 84,3% trên bộ thực địa qua VNPT, không sót câu khẩn nào ở hai bộ này, theo [VNPT AI Benchmark](../benchmark/REPORT.md).
 - **PhoBERT là ứng viên cân bằng nhất** · Đúng nhiều nhất trên bộ kiểm tra mới và tập dò, ba lần huấn luyện cho điểm sát nhau (Macro F1 0,887 ± 0,003, XLM-RoBERTa là 0,878 ± 0,015). Nhưng không đứng đầu ở mọi bộ: với chữ VNPT nghe sai trên bộ thực địa, TF-IDF đúng hơn.
 - **Chưa mô hình nào đủ an toàn để dùng một mình** · Trên tập dò, cả ba đều nhầm “có” với “không”, còn bộ luật thì không. PhoBERT không sót câu khẩn trên tập dò nhưng vẫn sót 2/30 trên bộ kiểm tra mới.
 - **Bản int8 chưa dùng được** · Nhanh hơn khoảng hai lần nhưng đổi nhãn khoảng 9 đến 16% số câu khi thử trên máy. Mọi điểm trong bảng là của bản đầy đủ.

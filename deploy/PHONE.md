@@ -1,5 +1,7 @@
 # Thử một cuộc gọi CareLoop
 
+[← Về trang chính](../README.md)
+
 ## Xin quyền
 
 [Portal vòng 2](https://hackathon.vnptai.io/round-2) của đội chưa hiển thị HIS hoặc vnCallbot khi kiểm tra. [Liên hệ BTC](https://vnptai.io/sovereign-intelligence-now) qua vnptai@vnpt.vn hoặc 088 956 1166. [VNPT SCC](https://vnpt.vn/doanh-nghiep/san-pham-dich-vu/he-thong-tong-dai-thong-minh-vnpt-vnpt-scc/) và [VNPT HIS](https://vnpt.vn/doanh-nghiep/giai-phap-cntt/dich-vu-phan-mem-quan-ly-benh-vien-vnpt-his/) có kênh tư vấn 1800 1260.

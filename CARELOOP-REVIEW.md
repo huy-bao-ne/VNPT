@@ -1,6 +1,8 @@
 # CareLoop · Đối chiếu đề án Track 1
 
-Đã kiểm tra bằng dữ liệu giả. Chưa thẩm định lâm sàng hay gọi số điện thoại thật.
+[← Về trang chính](README.md)
+
+Đã kiểm tra bằng dữ liệu giả. Chưa thẩm định lâm sàng hay gọi số điện thoại thật. Bốn gạch đầu dòng dưới đây là kết quả của lần rà soát đầu, khi SmartBot còn 16 ý định. Số đo mới nhất ở [Kiểm thử và kết quả đo](docs/RESULTS.md).
 
 - SmartVoice đọc và nhận dạng đúng một câu yêu cầu gặp điều dưỡng, SmartBot trả human. WAV tổng hợp 22.050 Hz được chuyển sang 16.000 Hz trong công cụ thử.
 - Sau thử lại kết nối, 12/16 câu chính có nhãn khớp. Bốn câu thiếu nhãn gồm headache, symptom, xin_chao, fallback. Thử riêng câu trong bộ huấn luyện cho kết quả khớp thêm headache và symptom. Không tính các câu này vào kết quả ban đầu.
@@ -10,7 +12,7 @@
 | Hạng mục trong đề án | Đã có trong mã | Còn thiếu hoặc cần xác minh |
 | --- | --- | --- |
 | Gọi định kỳ bằng điện thoại phổ thông | Lịch phân nhóm, danh sách theo trang, hàng đợi và giao diện mô phỏng | Xác minh cuộc gọi hai chiều qua tổng đài, trạng thái bắt máy và lịch chạy thực tế |
-| Xác minh, nghe và hỏi lại | Xác minh năm sinh, SmartVoice, quy tắc an toàn và ánh xạ 16 ý định SmartBot | Đã nhập 344 câu từ console. Đánh giá giọng vùng miền và việc ngắt lời |
+| Xác minh, nghe và hỏi lại | Xác minh năm sinh, SmartVoice, quy tắc an toàn và ánh xạ 23 ý định SmartBot, huấn luyện bằng 2.754 câu | Mới đo bằng giọng máy ba miền. Cần thử giọng người thật và nói chen qua loa, micro thật |
 | So với mức thường ngày | Lịch sử số đo, CUSUM, nhập số đo thiết bị, hồ sơ mẫu | Cần ngưỡng được đơn vị y tế duyệt và nguồn dữ liệu thiết bị có xác thực |
 | Thuốc và tái khám | Ước tính số viên, hỏi đếm lại, đối chiếu tên, chuyển ca, gọi xác nhận đã có thuốc | Cần đơn và ngày hẹn từ HIS, quy trình xác minh đã lĩnh thuốc để đối chiếu tỷ lệ phát hiện |
 | Khẩn cấp | Quy tắc ưu tiên, thông báo mô phỏng, người trực dự phòng, nhật ký nhận ca | Chưa chứng minh hai đường báo độc lập khi hạ tầng lỗi. Cần xác nhận giao nhận thực từ tổng đài và người trực |

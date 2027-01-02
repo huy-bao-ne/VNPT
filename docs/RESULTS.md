@@ -10,14 +10,15 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `npm test`                   | Chạy bộ kiểm thử tự động cho nghiệp vụ và tích hợp.                                                                                                            |
 | `npm run test:eval`          | Đánh giá các kịch bản trên bộ dữ liệu mẫu.                                                                                                                     |
-| `npm run test:ui`            | Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                                                                           |
-| `npm run test:calls`         | Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập. Nên chạy riêng, vì kịch bản đo thời gian thật nên máy bận sẽ báo lỗi.                     |
-| `npm run test:models`        | Mở tab So sánh mô hình với mô hình giả, rồi tắt dịch vụ. Kiểm tra cả quyền của bác sĩ và quản trị viên.                                                        |
+| `npm run test:security`      | Kiểm tra quyền của điều dưỡng, nhật ký xem hồ sơ và xóa dữ liệu theo yêu cầu trên trình duyệt thật.                                                            |
+| `npm run test:ui`            | **Đang hỏng.** Kiểm tra giao diện bằng Playwright. Đặt `BROWSER_PATH` nếu cần chỉ định trình duyệt.                                                            |
+| `npm run test:calls`         | **Đang hỏng.** Chạy bảy tình huống mất liên lạc trên trình duyệt với micro giả lập. Nên chạy riêng, vì kịch bản đo thời gian thật nên máy bận sẽ báo lỗi.      |
+| `npm run test:models`        | **Đang hỏng.** Mở tab So sánh mô hình với mô hình giả, rồi tắt dịch vụ. Kiểm tra cả quyền của bác sĩ và quản trị viên.                                         |
 | `npm run test:models:live`   | Đo PhoBERT và XLM-R bằng trọng số thật, rồi tắt dịch vụ giữa cuộc gọi. Cần [AI Service](../ai-service/README.md).                                              |
 | `npm run test:agents`        | Mở trang Giám sát Multi-Agent với GenAI và mô hình giả: đèn trực tiếp, hết hạn mức, câu khẩn, phát lại, mất kết nối cơ sở dữ liệu rồi lưu lại, khổ điện thoại. |
 | `npm run test:memory`        | Gọi cuộc thứ ba trong demo ba ngày, rồi xem nguồn và sửa trí nhớ ở cổng bác sĩ.                                                                                |
 | `npm run test:report`        | Đi hết quy trình báo cáo trên trình duyệt với dịch vụ GenAI giả lập. Thêm `-- --no-genai` để thử câu mẫu.                                                      |
-| `npm run test:e2e`           | Chạy bảy kịch bản xuyên suốt cả ba cổng bằng micro giả lập và VNPT giả.                                                                                        |
+| `npm run test:e2e`           | Chạy bảy kịch bản xuyên suốt cổng người bệnh, bác sĩ và quản trị viên bằng micro giả lập và VNPT giả.                                                          |
 | `npm run test:e2e:repeat`    | Chạy bảy kịch bản 10 lần liên tiếp, dừng ở lần lỗi đầu tiên.                                                                                                   |
 | `npm run test:e2e:live`      | Chạy lại bảy kịch bản đó với VNPT thật theo `.env` và in độ trễ. Có dùng hạn mức.                                                                              |
 | `npm run test:pace`          | Bốn điện thoại gọi cùng lúc trong khi bác sĩ tạo báo cáo, rồi in độ trễ từng công đoạn.                                                                        |
@@ -25,14 +26,18 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
 | `npm run test:barge`         | Người bệnh nói chen khi trợ lý đang đọc, với sáu kiểu phòng và tiếng loa vọng vào micro. Thêm `:live` để dùng VNPT thật.                                       |
 | `npm run voice:score`        | Chấm khả năng nghe hiểu trên [bộ 300 câu thực địa](../datasets/README.md#bộ-300-câu-thực-địa). Có dùng API thật.                                               |
 | `npm run test:load`          | Đo tải ứng dụng cục bộ trong môi trường thử riêng.                                                                                                             |
+| `npm run test:voice`         | Đo bộ nối SmartVoice khi gọi dồn, 1.000 lượt nghe và 1.000 lượt đọc với VNPT giả. Không cần mạng.                                                              |
+| `npm run test:cluster`       | Chạy các dịch vụ tách rời với PostgreSQL và Redis trên máy: cuộc gọi, hàng đợi, cảnh báo, trí nhớ, báo cáo. Cần `DATABASE_URL` và `REDIS_URL`.                 |
 | `npm run test:smartbot`      | Gửi bộ câu thử tới SmartBot bằng khóa trong `.env`. Có dùng API thật.                                                                                          |
-| `npm run benchmark:smartbot` | Đo SmartBot thật trên 930 câu và 192 câu mới, chạy tiếp được khi hết hạn mức. Các lệnh còn lại ở [VNPT AI Benchmark](../benchmark/README.md).                  |
+| `npm run benchmark:smartbot` | Đo SmartBot thật trên 930 câu và bốn bộ khóa 192, 150, 120, 300 câu, chạy tiếp được khi hết hạn mức. Lệnh khác ở [VNPT AI Benchmark](../benchmark/README.md).  |
 | `npm run test:vnpt`          | Thử chuỗi tổng hợp giọng, nhận dạng và nhận diện ý định qua VNPT. Có dùng API thật.                                                                            |
+
+**Ba lệnh đang hỏng** dừng giữa chừng vì kịch bản thử chưa theo kịp giao diện mới, gồm thanh chuyển trang và cổng điều dưỡng. Cần sửa kịch bản trước khi tin kết quả của chúng.
 
 ## Đọc kết quả đúng phạm vi
 
-- **Dữ liệu huấn luyện** · [Bộ cục bộ](../datasets/smartbot-intents.json) gồm 49 câu thuộc 7 ý định. [Bản xuất SmartBot](../datasets/smartbot-console.json) gồm 344 câu thuộc 16 ý định. Từ giai đoạn 16.4, console có 1.754 câu thuộc 23 ý định: [554 câu cũ](../datasets/smartbot-console-23.json) và [1.200 câu mới](../datasets/smartbot-train.json). Không dùng bộ nhỏ để ghi đè cấu hình trên console.
-- **Nhận diện ý định** · Trong lần đo ghi tại [báo cáo đối chiếu](../CARELOOP-REVIEW.md), 12/16 câu chính trả đúng nhãn. Bốn câu thiếu nhãn được ghi riêng. Đây là kết quả trên bộ câu thử nhỏ, chưa đủ để suy rộng cho cuộc gọi thực tế.
+- **Dữ liệu huấn luyện** · Console SmartBot hiện có 2.754 câu thuộc 23 ý định: [554 câu đầu](../datasets/smartbot-console-23.json), [1.200 câu giai đoạn 16.4](../datasets/smartbot-train.json) và [1.000 câu ngữ cảnh giai đoạn 16.5](../datasets/smartbot-context.json). Không dùng [bộ cục bộ 49 câu](../datasets/smartbot-intents.json) hay [bản xuất cũ 344 câu](../datasets/smartbot-console.json) để ghi đè console.
+- **Nhận diện ý định** · SmartBot đúng 78,0% trên 300 câu thực địa qua Speech to Text, **chưa đạt** mục tiêu 80%. So sánh đủ các cách hiểu ở [VNPT AI Benchmark](../benchmark/README.md#mục-tiêu-giai-đoạn-165). Lần đo đầu, khi console còn 16 ý định, 12/16 câu chính trả đúng nhãn, ghi tại [báo cáo đối chiếu](../CARELOOP-REVIEW.md).
 - **Độ trễ cuộc gọi với VNPT thật** · Đo ngày 01/01/2027 trên một máy, bốn cuộc gọi cùng lúc, 20 lượt nói, trong khi bác sĩ tạo 9 báo cáo. Người nói là giọng đọc VNPT. Cột cuối là lần đo trước khi tối ưu, chỉ có 5 lượt và dùng bộ câu khác, nên chỉ để tham khảo.
 
   | Công đoạn                            |               Mục tiêu | Trung vị |      P95 | Trước: trung vị / P95 |
@@ -82,12 +87,24 @@ Chạy tại thư mục gốc. Các lệnh trong bảng dùng cú pháp npm ph�
   | Sót câu khẩn          |        0 |       2/60 |  **0/60** |
   | Báo khẩn nhầm         |        0 |      4/240 | **3/240** |
 
-  Bốn câu thực địa bị lộ câu sai đã được chuyển sang bộ cải thiện và thay bằng câu mới, nên hai cột không cùng hẳn một bộ câu. Ở giai đoạn 16.3 thêm bốn câu TD-016, TD-150, TD-216, TD-278 được mở ra để sửa. Các câu còn lại không được dùng để sửa luật. Trên [192 câu mới](../benchmark/README.md#mục-tiêu-giai-đoạn-163), máy còn sót 6/36 câu khẩn qua Speech to Text. Giai đoạn 16.4 sửa tiếp và đo trên [150 câu khóa khác](../benchmark/README.md#mục-tiêu-giai-đoạn-164): mở ca khẩn ngay cho 88/90 câu khẩn dạng chữ và 72/90 qua Speech to Text. Những câu còn lại mở ca ưu tiên, đa số được hỏi lại ngay. Không câu nào thiếu ca. Phần lớn lỗi còn lại do Speech to Text. **Chưa đủ cơ sở dùng với người bệnh thật.**
+  Bốn câu thực địa bị lộ câu sai đã được chuyển sang bộ cải thiện và thay bằng câu mới, nên hai cột không cùng hẳn một bộ câu. Ở giai đoạn 16.3 thêm bốn câu TD-016, TD-150, TD-216, TD-278 được mở ra để sửa. Các câu còn lại không được dùng để sửa luật.
 
-- **Mô hình phân loại ý định** · Đang chạy đối chiếu, chưa quyết định câu trả lời nào. Trên 330 câu kiểm tra mới, bộ luật đúng 47,6%, TF-IDF 85,8%, XLM-RoBERTa 90,6% và PhoBERT 91,5%. Điểm này có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Cả ba mô hình vẫn nhầm “có” với “không” nên chưa thay được bộ luật. Cách chạy, dữ liệu và kết quả đầy đủ ở [ml/README.md](../ml/README.md).
+- **Câu khẩn trên các bộ khóa** · Ba bộ này được khóa trước khi chấm và chưa ai mở câu sai, nên khách quan hơn bộ thực địa. Đây là kết quả của cả hệ thống sau đúng một lượt nói:
+
+  | Bộ câu                                                                 | Mở ca khẩn ngay, câu chữ | Mở ca khẩn ngay, Speech to Text | Khẩn nhầm, Speech to Text |
+  | ---------------------------------------------------------------------- | -----------------------: | ------------------------------: | ------------------------: |
+  | [150 câu khẩn 16.4](../benchmark/README.md#mục-tiêu-giai-đoạn-164)     |                    88/90 |                       **72/90** |                      5/60 |
+  | [120 câu ngữ cảnh 16.5](../benchmark/README.md#mục-tiêu-giai-đoạn-165) |                    30/30 |                           29/30 |                 **11/90** |
+  | [300 câu độc lập 16.5](../benchmark/README.md#mục-tiêu-giai-đoạn-165)  |                    53/60 |                       **41/58** |                     0/160 |
+
+  Những câu khẩn còn lại mở ca ưu tiên hoặc đang được hỏi lại, không câu nào bị bỏ qua hẳn. Phần lớn là do Speech to Text nghe sai. **Chưa đủ cơ sở dùng với người bệnh thật.**
+
+- **Mô hình phân loại ý định** · Chỉ chạy đối chiếu khi bật AI Service, chưa quyết định câu trả lời nào. Trên 330 câu kiểm tra mới, bộ luật đúng 47,6%, TF-IDF 85,8%, XLM-RoBERTa 90,6% và PhoBERT 91,5%. Điểm này có thể cao giả vì câu huấn luyện và câu kiểm tra do cùng một nguồn viết. Cả ba mô hình vẫn nhầm “có” với “không” nên chưa thay được bộ luật. Cách chạy, dữ liệu và kết quả đầy đủ ở [ml/README.md](../ml/README.md).
 
 - **Shadow Mode với trọng số thật** · Trên CPU laptop, 200 câu từ tập dò: PhoBERT trung vị 62 ms, P95 89 ms; XLM-R trung vị 61 ms, P95 94 ms; cả hai cộng đường truyền P95 195 ms. Chữ gõ, không tính giọng nói: máy chủ trả lời sau 6 ms ở trung vị dù bật hay tắt mô hình, P95 là 18 ms khi bật và 15 ms khi tắt, 32 lượt mỗi bên. Cùng lời nói cho cùng câu trả lời. Tắt AI Service giữa cuộc gọi, câu “Tự nhiên đau ngực quá” vẫn mở ca khẩn. Đây là lời nói mẫu trên một máy, chưa phải tải thật.
 
 - **Khung Multi-Agent** · So với bản trước khi có khung, 84 cuộc gọi mẫu bằng chữ cho lời đáp giống hệt nhau. Đường khẩn: trung vị 6,0 ms và P95 7,8 ms, bản cũ 5,9 ms và 7,7 ms, 58 lượt mỗi bên. Lượt thường: P95 9,9 ms, bản cũ 10,2 ms, 360 lượt mỗi bên. Đo trên một laptop với SQLite, không gọi dịch vụ ngoài. Nhãn “API thật” mới được thử bằng GenAI giả.
+
+- **Chịu tải với VNPT mô phỏng** · 50 cuộc gọi cùng lúc trong 30 phút, 20.605 lượt nói, không lỗi, không mất lượt. Từ lúc gửi lời nói tới lúc có tiếng trả lời: trung vị 710 ms, P95 1.145 ms. 1.075 ca khẩn, không sót ca nào. Độ trễ VNPT là số giả lập, nên phép đo này chỉ cho biết máy chủ CareLoop chịu tải ra sao. Số theo 10, 25, 50 và 100 cuộc ở [phân tích chi tiết](../benchmark/ANALYSIS.md).
 
 - **Hiệu năng** · Phép đo SQLite với 10.000 hồ sơ và 100.000 cuộc gọi mô phỏng chỉ phản ánh tải ứng dụng cục bộ. Độ trễ tổng đài, chất lượng nhận dạng tiếng nói và thời gian nhân viên tiếp nhận cần được đo riêng.
