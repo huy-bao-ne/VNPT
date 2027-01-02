@@ -1,3 +1,4 @@
+import { urgentContinuation } from './src/agents/safety.js'
 import { demo } from './src/demo-worker.js'
 import { writeSummary } from './src/clinical/report.js'
 import { outsideText, spokenText } from './src/clinical/memory.js'
@@ -502,7 +503,9 @@ async function takeTurn(id, data) {
     signal,
     decision,
     botMs = null,
-  } = await orchestrator.decide(flow, call, redactTarget, text)
+  } = urgentContinuation(call, text)
+    ? { signal: flow.run(safety, text, { work: () => 'urgent', report: screened }), decision: null }
+    : await orchestrator.decide(flow, call, redactTarget, text)
   const decidedMs = performance.now() - t0
   const { ragMs, ...res } = await mutate(
     'respond',

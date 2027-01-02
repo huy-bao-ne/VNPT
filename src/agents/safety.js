@@ -1,3 +1,5 @@
+import { joinFragment } from '../clinical/continuity.js'
+import { screen } from '../dialogue.js'
 import { assess } from '../safety.js'
 import { defineAgent } from './agent.js'
 
@@ -49,3 +51,8 @@ export const screened = (risk) => ({
     'Xét cả câu gốc và câu đã chuẩn hóa',
   ],
 })
+
+export function urgentContinuation(call, text) {
+  const joined = joinFragment(call, text)
+  return Boolean(joined && screen(joined) === 'urgent')
+}

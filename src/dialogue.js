@@ -1,3 +1,4 @@
+import { equivalentSpeech } from './clinical/continuity.js'
 import { parseBloodPressure } from './cusum.js'
 import { dangers, withoutThings } from './clinical/danger.js'
 import { misheard } from './clinical/mishear.js'
@@ -148,6 +149,14 @@ const PASSED =
   /(?<!\p{L})(?:rồi thôi|(?:nghỉ|ngồi nghỉ|xoa|uống nước)(?: \S+){0,2} là (?:hết|đỡ|khỏe|khỏi)|cười (?:đau|muốn|quá|xỉu|té)|nói giỡn|nói đùa|từ (?:nhỏ|bé|hồi nhỏ)|bẩm sinh)(?!\p{L})/iu
 export function inspect(text) {
   let found = judge(text)
+  if (found.risk !== 'urgent') {
+    const variant = equivalentSpeech(text)
+    if (variant !== text) {
+      const matched = inspect(variant)
+      if (matched.risk === 'urgent' || (matched.risk === 'unclear' && found.risk === 'other'))
+        return matched
+    }
+  }
   // “Đau ngực từ hôm qua tới giờ” là đang đau, mốc “hôm qua” không biến nó thành chuyện cũ.
   if (found.risk === 'unclear' && SINCE.test(text)) {
     const ongoing = judge(text.replace(new RegExp(SINCE.source, 'giu'), ' '))
