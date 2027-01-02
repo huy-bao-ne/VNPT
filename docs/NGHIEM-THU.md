@@ -1,5 +1,7 @@
 # Nghiệm thu giai đoạn 16.5 đến 19
 
+[← Về trang chính](../README.md)
+
 Số đo ngày 02/01/2027. Mỗi dòng ghi rõ đo bằng VNPT thật hay mô phỏng. Mọi câu thử do nhóm tự viết hoặc đọc bằng giọng máy VNPT, chưa có giọng người thật.
 
 ## So với mục tiêu

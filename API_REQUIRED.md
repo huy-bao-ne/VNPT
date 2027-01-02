@@ -1,5 +1,7 @@
 # API còn thiếu cho bộ tính năng bệnh viện
 
+[← Về trang chính](README.md)
+
 Các hợp đồng dưới đây là đề xuất, chưa có trong máy chủ. Không dùng tham số chọn hồ sơ mẫu làm bằng chứng định danh. Giới hạn mọi truy vấn theo vai trò, cơ sở và hồ sơ đã được cấp quyền.
 
 | Ưu tiên | Method và endpoint | Request | Response thành công | Quyền | Mục đích |
@@ -9,7 +11,7 @@ Các hợp đồng dưới đây là đề xuất, chưa có trong máy chủ. K
 | P1 | GET /api/staff/available | facilityId, at | {staff:[{id,displayName,role,onDuty}]} | Bác sĩ trực | Hiện chỉ chọn bác sĩ chính hoặc dự phòng từ cấu hình ca trực. Cần ID độc lập khi trùng tên. |
 | P1 | POST /api/cases/{id}/follow-ups | {dueAt,staffId,note,expectedVersion,requestId} | {taskId,status,dueAt,version} hoặc 409 | Nhân viên có quyền xử lý ca | Giao việc, nhắc hạn và đồng bộ lịch. Hẹn hiện tại lưu bằng sự kiện review_due, không tự quay số. |
 | P1 | GET /api/analytics/telephony | from, until, timezone | {attempts,answered,completed,callbacks,meanTalkMs,sampleCount} | Bác sĩ được phép xem tổng hợp | Số liệu tổng đài dựa trên thời điểm kết nối và kết thúc. Hiện chỉ có ước tính theo phase và call_watch. |
-| P2 | GET /api/benchmark/versions | dataset, provider | {versions:[{id,measuredAt,sampleCount,accuracy,macroF1,recall,falseAlarms,p50Ms,p95Ms}]} | Bác sĩ xem thống kê | Đồng bộ phép đo mới. Giao diện đang dùng số liệu đã công bố đến 16.4, không chạy benchmark trực tiếp. |
+| P2 | GET /api/benchmark/versions | dataset, provider | {versions:[{id,measuredAt,sampleCount,accuracy,macroF1,recall,falseAlarms,p50Ms,p95Ms}]} | Bác sĩ xem thống kê | Đồng bộ phép đo mới. Giao diện đang dùng số liệu đã công bố đến 16.4, không chạy benchmark trực tiếp. Báo cáo mới nhất là 16.5. |
 
 ## Mở rộng API hiện hữu trong nhánh này
 

@@ -83,4 +83,4 @@ npm.cmd run test:models
 npm.cmd run test:models:live
 ```
 
-Hai lệnh đầu thử dịch vụ. `test:models` thử tab So sánh mô hình bằng mô hình giả. `test:models:live` cần trọng số thật: đo độ trễ rồi tắt dịch vụ giữa cuộc gọi.
+Hai lệnh đầu thử dịch vụ. `test:models` thử tab So sánh mô hình bằng mô hình giả, hiện [đang hỏng](../docs/RESULTS.md#lệnh-kiểm-thử). `test:models:live` cần trọng số thật: đo độ trễ rồi tắt dịch vụ giữa cuộc gọi.

@@ -1,22 +1,61 @@
 # Các Agent của một cuộc gọi
 
+[← Về trang chính](../../README.md)
+
 Mỗi tệp khai báo một Agent: nhiệm vụ, dữ liệu vào và ra, dịch vụ dùng, thời gian tối đa, phương án khi lỗi và quyền dữ liệu. Agent chỉ bọc các hàm nghiệp vụ đã có, không chứa luật y tế mới.
+
+## Một lượt nói chạy thế nào
 
 ```mermaid
 flowchart LR
-  A3["A3 Safety<br/>luật khẩn"] -->|Khẩn| T
-  A3 -->|Không khẩn| A1["A1 Context"]
+  A3["A3 Safety<br/>luật khẩn"] -->|Không khẩn| A1["A1 Memory<br/>nạp cuộc gọi"]
   A1 --> A5["A5 Consistency"] --> P["A2 Conversation<br/>A3 Safety, mô hình"]
-  P --> T["Giao dịch<br/>A7 · A6 · A11 · A12 · A10 · A8 · A9"]
-  T --> R["Trả lời người bệnh"]
-  R -.-> A4["A4 Summary"]
+  P --> B
+  A3 -->|Khẩn| B
+  subgraph T["Một giao dịch cơ sở dữ liệu"]
+    direction LR
+    B["Bộ luật hội thoại<br/>A6 · A7 · A1 · A12"] --> A0["A0 Orchestrator<br/>đối chiếu, ghi lý do"]
+    A0 --> H["A9 · A10 hoặc A11<br/>A1 ghi nhớ · A8"]
+  end
+  H --> R["Trả lời người bệnh"]
+  R -.-> A4["A4 Report"]
   R -.-> S["PhoBERT, XLM-R<br/>Shadow Mode"]
 ```
+
+Sơ đồ ghi mọi Agent có thể chạy. Mỗi lượt chỉ dùng những Agent cần cho lượt đó, trang giám sát ghi **Không cần chạy** cho phần còn lại.
+
+| Agent                                          | Việc                                                      | Chạy khi                               |   Tối đa | Khi lỗi                              |
+| ---------------------------------------------- | --------------------------------------------------------- | -------------------------------------- | -------: | ------------------------------------ |
+| [A0 Orchestrator](resolver.js)                 | Đối chiếu kết quả, ghi lý do, buộc báo khẩn nếu bị bỏ sót | Mọi lượt nói                           |    50 ms | Giữ quyết định của bộ luật           |
+| [A1 Memory](context.js)                        | Nhớ chuyện các lần gọi, chọn câu hỏi tiếp theo            | Mọi lượt, trừ câu khẩn trước xác minh  | 1.000 ms | Hỏi câu chung, không dùng trí nhớ    |
+| [A2 Conversation](conversation.js)             | Hiểu ý người bệnh, gọi SmartBot khi bộ luật chưa hiểu     | Câu không khẩn, sau khi xác minh       | 4.000 ms | Dùng bộ hiểu ý trên máy chủ          |
+| [A3 Safety](safety.js)                         | Tìm dấu hiệu khẩn                                         | Mọi lượt nói, trước mọi Agent khác     | 2.000 ms | Giữ kết quả của luật                 |
+| [A4 Report](summary.js)                        | Lập phiếu tóm tắt, mỗi dòng kèm câu gốc                   | Cuộc gọi vừa kết thúc                  |   200 ms | Bác sĩ đọc lời thoại gốc             |
+| [A5 Consistency](consistency.js)               | Ghi chú chỗ trái với lượt trước hoặc lượng thuốc đã cấp   | Đang hỏi thăm sức khỏe                 |    50 ms | Bỏ qua bước đối chiếu                |
+| [A6 Medication](medication.js)                 | Ước tính thuốc còn đủ không, ghi số viên đếm được         | Vừa xác minh xong, đang đếm thuốc      |    50 ms | Bỏ qua phần ước tính                 |
+| [A7 Knowledge](knowledge.js)                   | Tra tài liệu có nguồn khi người bệnh hỏi về bệnh          | Câu có thể là câu hỏi kiến thức        |   150 ms | Chuyển câu hỏi cho bác sĩ            |
+| [A8 Risk](risk.js)                             | Tính lại mức nguy cơ bốn bậc                              | Cuộc gọi kết thúc, vừa mở ca khẩn      |   300 ms | Giữ mức cũ, lần rà soát sau tính lại |
+| [A9 Monitoring](monitoring.js)                 | Theo dõi im lặng, micro và kết nối                        | Có tín hiệu từ trang gọi, sau mỗi lượt |   300 ms | Tiến trình cảnh báo tự phát hiện     |
+| [A10 Follow-up](followup.js)                   | Mở ca ưu tiên hoặc ca thường, hẹn gọi lại                 | Cần bác sĩ xem, cuộc gọi nhỡ           |   300 ms | Hủy cả lượt và báo lỗi               |
+| [A11 Emergency](emergency.js)                  | Mở ca khẩn, báo bác sĩ trực và người thân (mô phỏng)      | Có dấu hiệu khẩn                       |   300 ms | Hủy cả lượt và báo lỗi               |
+| [A12 Medication Verification](verification.js) | Đối chiếu tên thuốc nghe được với đơn, cần thì hỏi lại    | Câu không khẩn có nhắc tên thuốc       |   150 ms | Bỏ qua đối chiếu, vẫn lưu lời gốc    |
+
+## Ai chọn câu hỏi tiếp theo
+
+**Bộ luật hội thoại chọn, không phải A0 và không phải mô hình AI.**
+
+- **A1 lập danh sách** · Sau khi xác minh, A1 đọc [trí nhớ](../clinical/memory.js) rồi xếp các câu soạn sẵn cần hỏi. Người bệnh trả lời tới đâu, A1 bỏ câu đã có câu trả lời và rẽ nhánh tới đó.
+- **A2 chỉ đưa nhãn** · Nhãn của SmartBot chọn được một nhánh đã duyệt, không viết ra câu nói mới.
+- **A12 chen câu hỏi về tên thuốc** · Tên thuốc nghe chưa rõ hoặc khác đơn thì trợ lý hỏi lại bằng câu soạn sẵn, nhiều nhất hai lần, rồi quay lại câu đang dở.
+- **A0 xem lại cuối cùng** · A0 so kết quả theo 13 quy tắc cố định, ghi lý do và chỗ các Agent trái ý nhau. A0 chỉ đổi kết quả trong một trường hợp: có dấu hiệu khẩn mà nhánh hội thoại chưa báo.
+
+## Tệp dùng chung
 
 | Tệp                                   | Vai trò                                                                         |
 | ------------------------------------- | ------------------------------------------------------------------------------- |
 | [agent.js](agent.js)                  | Khuôn khai báo, đo thời gian, cắt khi quá giờ và chuyển sang dự phòng           |
 | [registry.js](registry.js)            | Danh bạ Agent                                                                   |
+| [resolver.js](resolver.js)            | A0 và 13 quy tắc ưu tiên                                                        |
 | [orchestrator.js](orchestrator.js)    | Chạy A5, A2 và phần mô hình của A3 cho lượt không khẩn                          |
 | [Ghi vết](../observability/agents.js) | Gom các bước của từng lượt, gửi trực tiếp và lưu cho trang Giám sát Multi-Agent |
 
@@ -31,7 +70,7 @@ flowchart LR
 - **Dấu hiệu khẩn được xét hai lần**, trên câu gốc và câu đã [chuẩn hóa](../clinical/speech-normalizer.js), rồi lấy mức nặng hơn.
 - **Lời nghe nghi là khẩn, hoặc chỉ SmartBot cho là khẩn,** thì mở ca ưu tiên cho bác sĩ trước, hỏi lại sau. Người bệnh xác nhận hoặc im lặng thì nâng lên khẩn. Trả lời “không” thì ca vẫn còn để bác sĩ xem.
 - **A12 chỉ đối chiếu tên thuốc, không xác nhận và không sửa.** Câu khẩn không đi qua A12. Có trong đơn chỉ là bằng chứng phụ: tên khác nghe rõ thì vẫn báo khác đơn. A12 không đọc tên thuốc đoán được cho người bệnh, hỏi lại nhiều nhất hai lần rồi chuyển người. A12 bị lỗi thì giữ nguyên lời và mở việc cho người kiểm tra. Mã ở [medicine-check.js](../clinical/medicine-check.js) và [medicine-flow.js](../clinical/medicine-flow.js).
-- **Một Agent lỗi không dừng cuộc gọi.** Riêng A10 (ca thường, ca ưu tiên) và A11 (ca khẩn) thì không được im lặng bỏ qua: ghi ca lỗi thì cả lượt bị hủy và trang gọi nhận thông báo lỗi.
+- **Agent có phương án dự phòng thì lỗi không dừng cuộc gọi.** Bốn Agent đọc và ghi cuộc gọi thì không được im lặng bỏ qua: A1 không nạp được cuộc gọi, A9 không ghi được theo dõi, A10 hay A11 không mở được ca thì cả lượt bị hủy và trang gọi nhận thông báo lỗi.
 - **Vết không chứa dữ liệu người bệnh.** `report` chỉ trả về câu soạn sẵn và con số. Không đưa lời nói, tên, thuốc, số đo, mã cuộc gọi hay mã người bệnh vào đây.
 - **PhoBERT và XLM-R không phải Agent.** Chúng chạy sau khi người bệnh đã nhận câu trả lời.
 
