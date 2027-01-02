@@ -1,3 +1,4 @@
+import { urgentContinuation } from './src/agents/safety.js'
 import { demo } from './src/demo-worker.js'
 import { writeSummary } from './src/clinical/report.js'
 import { outsideText, spokenText } from './src/clinical/memory.js'
@@ -502,7 +503,9 @@ async function takeTurn(id, data) {
     signal,
     decision,
     botMs = null,
-  } = await orchestrator.decide(flow, call, redactTarget, text)
+  } = urgentContinuation(call, text)
+    ? { signal: flow.run(safety, text, { work: () => 'urgent', report: screened }), decision: null }
+    : await orchestrator.decide(flow, call, redactTarget, text)
   const decidedMs = performance.now() - t0
   const { ragMs, ...res } = await mutate(
     'respond',
@@ -1045,7 +1048,10 @@ const server = http.createServer(async (req, res) => {
       }
       const shared = url.match(/^\/api\/people\/(\d+)\/memory$/)
       if (shared) {
-        const memory = await read('sharedMemory', [Number(shared[1])])
+        const days = params.days === undefined ? undefined : Number(params.days)
+        if (days !== undefined && ![1, 3, 7, 14, 30].includes(days))
+          throw fault(400, 'Khoảng thời gian không hợp lệ.')
+        const memory = await read('sharedMemory', [Number(shared[1]), days])
         seen('people', Number(shared[1]), actor)
         return send(200, memory, '/api/people/:id/memory')
       }

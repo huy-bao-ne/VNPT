@@ -34,7 +34,7 @@ const EASED = word('(?:đã |giờ |nay |chừ )(?:đỡ|bớt|dịu|nhẹ)')
 const COURSE = { ongoing: 'ongoing', absent: 'none' }
 
 function subjectOf(mention, line, answer) {
-  if (CARED.test(line)) return 'cared_for'
+  if (mention?.subject !== 'self' && CARED.test(line)) return 'cared_for'
   if (!mention) return answer ? 'self' : 'unknown'
   if (mention.subject === 'self') return 'self'
   return FAMILY.test(mention.who || '') ? 'family' : 'other'
@@ -47,9 +47,11 @@ function timeOf(mention, line) {
   return AGAIN.test(line) ? 'recurrent' : JUST.test(line) ? 'just_now' : 'current'
 }
 function polarityOf(primary, mentions, answer, line) {
-  if (REPAIR.test(line)) return 'corrected'
-  const live = new Set(mentions.filter(isActive).map((m) => m.symptom))
-  const clash = mentions.some((m) => m.polarity === 'negative' && m.course === 'absent' && live.has(m.symptom)) // prettier-ignore
+  if (REPAIR.test(line) || /(?:đính chính|nói trật|nhớ sai|ý (?:cháu|bác|tôi|tui) là)/u.test(line))
+    return 'corrected'
+  const identity = (m) => [m.symptom, m.who || m.subject, m.time].join('/')
+  const live = new Set(mentions.filter(isActive).map(identity))
+  const clash = mentions.some((m) => m.polarity === 'negative' && m.course === 'absent' && live.has(identity(m))) // prettier-ignore
   if (clash) return 'conflicting'
   if (answer?.intent === 'unsure' || UNSURE.test(line)) return 'uncertain'
   if (answer?.intent === 'unclear') return 'uncertain'

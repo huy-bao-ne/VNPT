@@ -149,6 +149,7 @@ export function normalizeSpeech(text) {
       const next = line.replace(re, (m) =>
         /^\p{Lu}/u.test(m) ? to[0].toUpperCase() + to.slice(1) : to,
       )
+      if (next === line) continue
       if (negative || negations(next) === negations(line)) note(kind, next)
     }
   }

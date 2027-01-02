@@ -340,7 +340,41 @@ export function memoryKeeper(db) {
   }
 
   // Chỉ gọi sau khi đã xác minh đúng người bệnh.
-  function learn({ person, callId, turn, text, heard, now }) {
+  function learn({ person, callId, turn, text, heard, now, frame }) {
+    // Explicit reassignment only. Keep the old quote and audit correction. Never retire clinician records.
+    const changed = new Set()
+    if (/(?:không phải|nhầm người|nhầm rồi|nói lộn) (?:là )?(?:bác|tui|tôi|mình)/iu.test(text)) {
+      const { mentions } = contextOf(text)
+      for (const item of mentions.filter(
+        (m) => m.subject === 'other' && !m.hypothetical && m.polarity === 'positive',
+      )) {
+        const topic = {
+          dizziness: 'dizzy',
+          headache: 'headache',
+          fatigue: 'fatigue',
+          swelling: 'swelling',
+        }[item.symptom]
+        if (!topic || !mentions.some((m) => m.subject === 'self' && m.symptom === item.symptom))
+          continue
+        changed.add(topic)
+        const old = find(person.id, topic)
+        if (
+          !old ||
+          old.actor ||
+          old.source !== 'call' ||
+          old.kind !== 'symptom' ||
+          old.status === 'resolved'
+        )
+          continue
+        run(
+          'UPDATE patient_memory SET active=0,updated=? WHERE person=? AND id=? AND active=1',
+          now,
+          person.id,
+          old.id,
+        )
+        log(old.id, person.id, now, 'correct_subject', { ...old, quote: text, callId, turn })
+      }
+    }
     const facts = factsIn(text, person).filter((f) => f.topic !== heard?.topic)
     if (heard?.kind === 'instruction') {
       const row = one(
@@ -353,7 +387,14 @@ export function memoryKeeper(db) {
         log(row.id, person.id, now, 'answer', { ...row, quote: text, callId, turn, actor: null })
       }
     } else if (heard) facts.unshift(heard)
-    for (const f of facts) keep(person.id, now, f, { quote: text, callId, turn })
+    for (const f of facts) {
+      if (
+        f.kind === 'symptom' &&
+        (changed.has(f.topic) || (frame?.needsConfirmation && find(person.id, f.topic)))
+      )
+        continue
+      keep(person.id, now, f, { quote: text, callId, turn })
+    }
     return facts
   }
 

@@ -1,0 +1,170 @@
+[
+  {
+    "id": "DL-003",
+    "mode": "confirmed",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-008",
+    "mode": "confirmed",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-009",
+    "mode": "confirmed",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-011",
+    "mode": "confirmed",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-020",
+    "mode": "confirmed",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-102",
+    "mode": "confirmed",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-103",
+    "mode": "confirmed",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-107",
+    "mode": "confirmed",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-110",
+    "mode": "confirmed",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-115",
+    "mode": "confirmed",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-117",
+    "mode": "confirmed",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-120",
+    "mode": "confirmed",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-205",
+    "mode": "confirmed",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-208",
+    "mode": "confirmed",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-003",
+    "mode": "lost",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-008",
+    "mode": "lost",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-009",
+    "mode": "lost",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-011",
+    "mode": "lost",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-020",
+    "mode": "lost",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-102",
+    "mode": "lost",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-103",
+    "mode": "lost",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-107",
+    "mode": "lost",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-110",
+    "mode": "lost",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-115",
+    "mode": "lost",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-117",
+    "mode": "lost",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-120",
+    "mode": "lost",
+    "initialPriority": 1,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-205",
+    "mode": "lost",
+    "initialPriority": 0,
+    "finalPriority": 0
+  },
+  {
+    "id": "DL-208",
+    "mode": "lost",
+    "initialPriority": 0,
+    "finalPriority": 0
+  }
+]

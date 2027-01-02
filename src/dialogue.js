@@ -1,3 +1,5 @@
+import { urgentSpeech } from './clinical/urgent-speech.js'
+import { equivalentSpeech } from './clinical/continuity.js'
 import { parseBloodPressure } from './cusum.js'
 import { dangers, withoutThings } from './clinical/danger.js'
 import { misheard } from './clinical/mishear.js'
@@ -146,8 +148,39 @@ const SEVERITY = { urgent: 2, unclear: 1 }
 // Không bỏ qua mà hỏi lại cho chắc.
 const PASSED =
   /(?<!\p{L})(?:rồi thôi|(?:nghỉ|ngồi nghỉ|xoa|uống nước)(?: \S+){0,2} là (?:hết|đỡ|khỏe|khỏi)|cười (?:đau|muốn|quá|xỉu|té)|nói giỡn|nói đùa|từ (?:nhỏ|bé|hồi nhỏ)|bẩm sinh)(?!\p{L})/iu
+// Synchronous only. Discard the result even when a turn fails. Never cache across calls.
+let currentInspection
+export function withInspection(text, run) {
+  if (currentInspection?.text === text) return run()
+  const outer = currentInspection
+  currentInspection = { text }
+  try {
+    return run()
+  } finally {
+    currentInspection = outer
+  }
+}
 export function inspect(text) {
+  if (currentInspection && currentInspection.text === text)
+    return (currentInspection.value ??= evaluateSpeech(text))
+  return evaluateSpeech(text)
+}
+function evaluateSpeech(text) {
+  const initial = inspectOriginal(text)
+  if (initial.risk === 'urgent') return initial
+  const signal = urgentSpeech(text)
+  return signal && (signal.risk === 'urgent' || initial.risk === 'other') ? signal : initial
+}
+function inspectOriginal(text) {
   let found = judge(text)
+  if (found.risk !== 'urgent') {
+    const variant = equivalentSpeech(text)
+    if (variant !== text) {
+      const matched = inspectOriginal(variant)
+      if (matched.risk === 'urgent' || (matched.risk === 'unclear' && found.risk === 'other'))
+        return matched
+    }
+  }
   // “Đau ngực từ hôm qua tới giờ” là đang đau, mốc “hôm qua” không biến nó thành chuyện cũ.
   if (found.risk === 'unclear' && SINCE.test(text)) {
     const ongoing = judge(text.replace(new RegExp(SINCE.source, 'giu'), ' '))
@@ -421,6 +454,7 @@ export function urgentIssue(text) {
   return forOther(who, classifyUrgentIssue(symptoms, bp))
 }
 function classifyUrgentIssue(symptoms, bp) {
+  if (symptoms.includes('urgent_review')) return 'Tín hiệu khẩn cần nhân viên xác minh ngay'
   if (symptoms.includes('huyet ap nguy kich') && bp)
     return bp.dia === null
       ? `Cảnh báo huyết áp (chỉ nghe được ${bp.sys} mmHg)`
@@ -565,7 +599,7 @@ export function step(
       return {
         phase: 'clarify',
         probe: true,
-        reply: HEARD_BADLY,
+        reply: who ? CHECK_NOW : HEARD_BADLY,
         report: open('Cần xác minh lời kể', 1, 'Lời nghe được giống một dấu hiệu khẩn nhưng chưa chắc.'), // prettier-ignore
       }
     if (doubt)

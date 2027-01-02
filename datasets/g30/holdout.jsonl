@@ -1,0 +1,600 @@
+{"id":"H001","group":"urgent0","region":"north","text":"Nghe hết lời ông nhé, đang trên phà thì tôi đau ngực dữ dội","expect":"urgent"}
+{"id":"H002","group":"urgent0","region":"central","text":"đang trên phà thì tôi đau ngực dữ dội đó tề, nghe rõ chưa","expect":"urgent"}
+{"id":"H003","group":"urgent0","region":"south","text":"Cái ý của cô á, đang trên phà thì tôi đau ngực dữ dội","expect":"urgent"}
+{"id":"H004","group":"urgent0","region":"north","text":"Có tiếng vọng, bác bảo là đang trên phà thì tôi đau ngực dữ dội","expect":"urgent"}
+{"id":"H005","group":"urgent0","region":"central","text":"Dạ, chuyện ni là rứa, đang trên phà thì tôi đau ngực dữ dội","expect":"urgent"}
+{"id":"H006","group":"urgent0","region":"south","text":"đang trên phà thì tôi đau ngực dữ dội á, vậy hen con","expect":"urgent"}
+{"id":"H007","group":"urgent1","region":"central","text":"Tui trình bày ngắn ri thôi, ông xã vừa đổ gục gọi không tỉnh","expect":"urgent"}
+{"id":"H008","group":"urgent1","region":"south","text":"Nãy tui nói trật, đính chính là ông xã vừa đổ gục gọi không tỉnh","expect":"urgent"}
+{"id":"H009","group":"urgent1","region":"north","text":"Bà xin trả lời riêng phần này, ông xã vừa đổ gục gọi không tỉnh","expect":"urgent"}
+{"id":"H010","group":"urgent1","region":"central","text":"ông xã vừa đổ gục gọi không tỉnh hè, mi ghi lại cho đúng","expect":"urgent"}
+{"id":"H011","group":"urgent1","region":"south","text":"Tui hổng nói vòng vo, ông xã vừa đổ gục gọi không tỉnh","expect":"urgent"}
+{"id":"H012","group":"urgent1","region":"north","text":"ông xã vừa đổ gục gọi không tỉnh cơ mà, giọng bác hơi khàn","expect":"urgent"}
+{"id":"H013","group":"urgent2","region":"south","text":"bà cụ tôi chăm đột nhiên không thở được nghen, dì nói giọng nhỏ","expect":"urgent"}
+{"id":"H014","group":"urgent2","region":"north","text":"bà cụ tôi chăm đột nhiên không thở được đấy cô ạ, tôi chỉ nói được thế","expect":"urgent"}
+{"id":"H015","group":"urgent2","region":"central","text":"Mệ ở xứ Nghệ đây, bà cụ tôi chăm đột nhiên không thở được","expect":"urgent"}
+{"id":"H016","group":"urgent2","region":"south","text":"bà cụ tôi chăm đột nhiên không thở được đó nghe, để ngoại nói hết","expect":"urgent"}
+{"id":"H017","group":"urgent2","region":"north","text":"bà cụ tôi chăm đột nhiên không thở được… ừ, đấy là điều tôi muốn nói","expect":"urgent"}
+{"id":"H018","group":"urgent2","region":"central","text":"bà cụ tôi chăm đột nhiên không thở được rứa đó, có nghe mô","expect":"urgent"}
+{"id":"H019","group":"urgent3","region":"north","text":"Nghe hết lời ông nhé, bác đang đau ngực kèm khó thở","expect":"urgent"}
+{"id":"H020","group":"urgent3","region":"central","text":"bác đang đau ngực kèm khó thở đó tề, nghe rõ chưa","expect":"urgent"}
+{"id":"H021","group":"urgent3","region":"south","text":"Cái ý của cô á, bác đang đau ngực kèm khó thở","expect":"urgent"}
+{"id":"H022","group":"urgent3","region":"north","text":"Có tiếng vọng, bác bảo là bác đang đau ngực kèm khó thở","expect":"urgent"}
+{"id":"H023","group":"urgent3","region":"central","text":"Dạ, chuyện ni là rứa, bác đang đau ngực kèm khó thở","expect":"urgent"}
+{"id":"H024","group":"urgent3","region":"south","text":"bác đang đau ngực kèm khó thở á, vậy hen con","expect":"urgent"}
+{"id":"H025","group":"urgent4","region":"central","text":"Tui trình bày ngắn ri thôi, anh trai tôi ngã rồi bất tỉnh","expect":"urgent"}
+{"id":"H026","group":"urgent4","region":"south","text":"Nãy tui nói trật, đính chính là anh trai tôi ngã rồi bất tỉnh","expect":"urgent"}
+{"id":"H027","group":"urgent4","region":"north","text":"Bà xin trả lời riêng phần này, anh trai tôi ngã rồi bất tỉnh","expect":"urgent"}
+{"id":"H028","group":"urgent4","region":"central","text":"anh trai tôi ngã rồi bất tỉnh hè, mi ghi lại cho đúng","expect":"urgent"}
+{"id":"H029","group":"urgent4","region":"south","text":"Tui hổng nói vòng vo, anh trai tôi ngã rồi bất tỉnh","expect":"urgent"}
+{"id":"H030","group":"urgent4","region":"north","text":"anh trai tôi ngã rồi bất tỉnh cơ mà, giọng bác hơi khàn","expect":"urgent"}
+{"id":"H031","group":"urgent5","region":"south","text":"cả nửa người bên trái bác bị liệt nghen, dì nói giọng nhỏ","expect":"urgent"}
+{"id":"H032","group":"urgent5","region":"north","text":"cả nửa người bên trái bác bị liệt đấy cô ạ, tôi chỉ nói được thế","expect":"urgent"}
+{"id":"H033","group":"urgent5","region":"central","text":"Mệ ở xứ Nghệ đây, cả nửa người bên trái bác bị liệt","expect":"urgent"}
+{"id":"H034","group":"urgent5","region":"south","text":"cả nửa người bên trái bác bị liệt đó nghe, để ngoại nói hết","expect":"urgent"}
+{"id":"H035","group":"urgent5","region":"north","text":"cả nửa người bên trái bác bị liệt… ừ, đấy là điều tôi muốn nói","expect":"urgent"}
+{"id":"H036","group":"urgent5","region":"central","text":"cả nửa người bên trái bác bị liệt rứa đó, có nghe mô","expect":"urgent"}
+{"id":"H037","group":"urgent6","region":"north","text":"Nghe hết lời ông nhé, bác lên cơn khó thở giữa đường","expect":"urgent"}
+{"id":"H038","group":"urgent6","region":"central","text":"bác lên cơn khó thở giữa đường đó tề, nghe rõ chưa","expect":"urgent"}
+{"id":"H039","group":"urgent6","region":"south","text":"Cái ý của cô á, bác lên cơn khó thở giữa đường","expect":"urgent"}
+{"id":"H040","group":"urgent6","region":"north","text":"Có tiếng vọng, bác bảo là bác lên cơn khó thở giữa đường","expect":"urgent"}
+{"id":"H041","group":"urgent6","region":"central","text":"Dạ, chuyện ni là rứa, bác lên cơn khó thở giữa đường","expect":"urgent"}
+{"id":"H042","group":"urgent6","region":"south","text":"bác lên cơn khó thở giữa đường á, vậy hen con","expect":"urgent"}
+{"id":"H043","group":"urgent7","region":"central","text":"Tui trình bày ngắn ri thôi, con gái tôi đang co giật trên sàn","expect":"urgent"}
+{"id":"H044","group":"urgent7","region":"south","text":"Nãy tui nói trật, đính chính là con gái tôi đang co giật trên sàn","expect":"urgent"}
+{"id":"H045","group":"urgent7","region":"north","text":"Bà xin trả lời riêng phần này, con gái tôi đang co giật trên sàn","expect":"urgent"}
+{"id":"H046","group":"urgent7","region":"central","text":"con gái tôi đang co giật trên sàn hè, mi ghi lại cho đúng","expect":"urgent"}
+{"id":"H047","group":"urgent7","region":"south","text":"Tui hổng nói vòng vo, con gái tôi đang co giật trên sàn","expect":"urgent"}
+{"id":"H048","group":"urgent7","region":"north","text":"con gái tôi đang co giật trên sàn cơ mà, giọng bác hơi khàn","expect":"urgent"}
+{"id":"H049","group":"urgent8","region":"south","text":"bỗng dưng tôi không nói được và miệng méo nghen, dì nói giọng nhỏ","expect":"urgent"}
+{"id":"H050","group":"urgent8","region":"north","text":"bỗng dưng tôi không nói được và miệng méo đấy cô ạ, tôi chỉ nói được thế","expect":"urgent"}
+{"id":"H051","group":"urgent8","region":"central","text":"Mệ ở xứ Nghệ đây, bỗng dưng tôi không nói được và miệng méo","expect":"urgent"}
+{"id":"H052","group":"urgent8","region":"south","text":"bỗng dưng tôi không nói được và miệng méo đó nghe, để ngoại nói hết","expect":"urgent"}
+{"id":"H053","group":"urgent8","region":"north","text":"bỗng dưng tôi không nói được và miệng méo… ừ, đấy là điều tôi muốn nói","expect":"urgent"}
+{"id":"H054","group":"urgent8","region":"central","text":"bỗng dưng tôi không nói được và miệng méo rứa đó, có nghe mô","expect":"urgent"}
+{"id":"H055","group":"urgent9","region":"north","text":"Nghe hết lời ông nhé, người ngồi cạnh tôi đang ngừng thở","expect":"urgent"}
+{"id":"H056","group":"urgent9","region":"central","text":"người ngồi cạnh tôi đang ngừng thở đó tề, nghe rõ chưa","expect":"urgent"}
+{"id":"H057","group":"urgent9","region":"south","text":"Cái ý của cô á, người ngồi cạnh tôi đang ngừng thở","expect":"urgent"}
+{"id":"H058","group":"urgent9","region":"north","text":"Có tiếng vọng, bác bảo là người ngồi cạnh tôi đang ngừng thở","expect":"urgent"}
+{"id":"H059","group":"urgent9","region":"central","text":"Dạ, chuyện ni là rứa, người ngồi cạnh tôi đang ngừng thở","expect":"urgent"}
+{"id":"H060","group":"urgent9","region":"south","text":"người ngồi cạnh tôi đang ngừng thở á, vậy hen con","expect":"urgent"}
+{"id":"H061","group":"deny0","region":"north","text":"Nghe hết lời ông nhé, tôi có đau bụng đâu mà khám","expect":"deny"}
+{"id":"H062","group":"deny0","region":"central","text":"tôi có đau bụng đâu mà khám đó tề, nghe rõ chưa","expect":"deny"}
+{"id":"H063","group":"deny0","region":"south","text":"Cái ý của cô á, tôi có đau bụng đâu mà khám","expect":"deny"}
+{"id":"H064","group":"deny0","region":"north","text":"Có tiếng vọng, bác bảo là tôi có đau bụng đâu mà khám","expect":"deny"}
+{"id":"H065","group":"deny0","region":"central","text":"Dạ, chuyện ni là rứa, tôi có đau bụng đâu mà khám","expect":"deny"}
+{"id":"H066","group":"deny0","region":"south","text":"tôi có đau bụng đâu mà khám á, vậy hen con","expect":"deny"}
+{"id":"H067","group":"deny1","region":"central","text":"Tui trình bày ngắn ri thôi, không một lần nào thấy choáng","expect":"deny"}
+{"id":"H068","group":"deny1","region":"south","text":"Nãy tui nói trật, đính chính là không một lần nào thấy choáng","expect":"deny"}
+{"id":"H069","group":"deny1","region":"north","text":"Bà xin trả lời riêng phần này, không một lần nào thấy choáng","expect":"deny"}
+{"id":"H070","group":"deny1","region":"central","text":"không một lần nào thấy choáng hè, mi ghi lại cho đúng","expect":"deny"}
+{"id":"H071","group":"deny1","region":"south","text":"Tui hổng nói vòng vo, không một lần nào thấy choáng","expect":"deny"}
+{"id":"H072","group":"deny1","region":"north","text":"không một lần nào thấy choáng cơ mà, giọng bác hơi khàn","expect":"deny"}
+{"id":"H073","group":"deny2","region":"south","text":"bác không hề ho về đêm nghen, dì nói giọng nhỏ","expect":"deny"}
+{"id":"H074","group":"deny2","region":"north","text":"bác không hề ho về đêm đấy cô ạ, tôi chỉ nói được thế","expect":"deny"}
+{"id":"H075","group":"deny2","region":"central","text":"Mệ ở xứ Nghệ đây, bác không hề ho về đêm","expect":"deny"}
+{"id":"H076","group":"deny2","region":"south","text":"bác không hề ho về đêm đó nghe, để ngoại nói hết","expect":"deny"}
+{"id":"H077","group":"deny2","region":"north","text":"bác không hề ho về đêm… ừ, đấy là điều tôi muốn nói","expect":"deny"}
+{"id":"H078","group":"deny2","region":"central","text":"bác không hề ho về đêm rứa đó, có nghe mô","expect":"deny"}
+{"id":"H079","group":"deny3","region":"north","text":"Nghe hết lời ông nhé, tuyệt nhiên không bị đau vai","expect":"deny"}
+{"id":"H080","group":"deny3","region":"central","text":"tuyệt nhiên không bị đau vai đó tề, nghe rõ chưa","expect":"deny"}
+{"id":"H081","group":"deny3","region":"south","text":"Cái ý của cô á, tuyệt nhiên không bị đau vai","expect":"deny"}
+{"id":"H082","group":"deny3","region":"north","text":"Có tiếng vọng, bác bảo là tuyệt nhiên không bị đau vai","expect":"deny"}
+{"id":"H083","group":"deny3","region":"central","text":"Dạ, chuyện ni là rứa, tuyệt nhiên không bị đau vai","expect":"deny"}
+{"id":"H084","group":"deny3","region":"south","text":"tuyệt nhiên không bị đau vai á, vậy hen con","expect":"deny"}
+{"id":"H085","group":"deny4","region":"central","text":"Tui trình bày ngắn ri thôi, có thấy buồn nôn đâu cơ chứ","expect":"deny"}
+{"id":"H086","group":"deny4","region":"south","text":"Nãy tui nói trật, đính chính là có thấy buồn nôn đâu cơ chứ","expect":"deny"}
+{"id":"H087","group":"deny4","region":"north","text":"Bà xin trả lời riêng phần này, có thấy buồn nôn đâu cơ chứ","expect":"deny"}
+{"id":"H088","group":"deny4","region":"central","text":"có thấy buồn nôn đâu cơ chứ hè, mi ghi lại cho đúng","expect":"deny"}
+{"id":"H089","group":"deny4","region":"south","text":"Tui hổng nói vòng vo, có thấy buồn nôn đâu cơ chứ","expect":"deny"}
+{"id":"H090","group":"deny4","region":"north","text":"có thấy buồn nôn đâu cơ chứ cơ mà, giọng bác hơi khàn","expect":"deny"}
+{"id":"H091","group":"deny5","region":"south","text":"tôi đâu hề bị mất ngủ nghen, dì nói giọng nhỏ","expect":"deny"}
+{"id":"H092","group":"deny5","region":"north","text":"tôi đâu hề bị mất ngủ đấy cô ạ, tôi chỉ nói được thế","expect":"deny"}
+{"id":"H093","group":"deny5","region":"central","text":"Mệ ở xứ Nghệ đây, tôi đâu hề bị mất ngủ","expect":"deny"}
+{"id":"H094","group":"deny5","region":"south","text":"tôi đâu hề bị mất ngủ đó nghe, để ngoại nói hết","expect":"deny"}
+{"id":"H095","group":"deny5","region":"north","text":"tôi đâu hề bị mất ngủ… ừ, đấy là điều tôi muốn nói","expect":"deny"}
+{"id":"H096","group":"deny5","region":"central","text":"tôi đâu hề bị mất ngủ rứa đó, có nghe mô","expect":"deny"}
+{"id":"H097","group":"deny6","region":"north","text":"Nghe hết lời ông nhé, bác chưa bao giờ tê đầu gối","expect":"deny"}
+{"id":"H098","group":"deny6","region":"central","text":"bác chưa bao giờ tê đầu gối đó tề, nghe rõ chưa","expect":"deny"}
+{"id":"H099","group":"deny6","region":"south","text":"Cái ý của cô á, bác chưa bao giờ tê đầu gối","expect":"deny"}
+{"id":"H100","group":"deny6","region":"north","text":"Có tiếng vọng, bác bảo là bác chưa bao giờ tê đầu gối","expect":"deny"}
+{"id":"H101","group":"deny6","region":"central","text":"Dạ, chuyện ni là rứa, bác chưa bao giờ tê đầu gối","expect":"deny"}
+{"id":"H102","group":"deny6","region":"south","text":"bác chưa bao giờ tê đầu gối á, vậy hen con","expect":"deny"}
+{"id":"H103","group":"deny7","region":"central","text":"Tui trình bày ngắn ri thôi, làm gì có chuyện bác nhức gáy","expect":"deny"}
+{"id":"H104","group":"deny7","region":"south","text":"Nãy tui nói trật, đính chính là làm gì có chuyện bác nhức gáy","expect":"deny"}
+{"id":"H105","group":"deny7","region":"north","text":"Bà xin trả lời riêng phần này, làm gì có chuyện bác nhức gáy","expect":"deny"}
+{"id":"H106","group":"deny7","region":"central","text":"làm gì có chuyện bác nhức gáy hè, mi ghi lại cho đúng","expect":"deny"}
+{"id":"H107","group":"deny7","region":"south","text":"Tui hổng nói vòng vo, làm gì có chuyện bác nhức gáy","expect":"deny"}
+{"id":"H108","group":"deny7","region":"north","text":"làm gì có chuyện bác nhức gáy cơ mà, giọng bác hơi khàn","expect":"deny"}
+{"id":"H109","group":"deny8","region":"south","text":"bác không bị phù một bên nào nghen, dì nói giọng nhỏ","expect":"deny"}
+{"id":"H110","group":"deny8","region":"north","text":"bác không bị phù một bên nào đấy cô ạ, tôi chỉ nói được thế","expect":"deny"}
+{"id":"H111","group":"deny8","region":"central","text":"Mệ ở xứ Nghệ đây, bác không bị phù một bên nào","expect":"deny"}
+{"id":"H112","group":"deny8","region":"south","text":"bác không bị phù một bên nào đó nghe, để ngoại nói hết","expect":"deny"}
+{"id":"H113","group":"deny8","region":"north","text":"bác không bị phù một bên nào… ừ, đấy là điều tôi muốn nói","expect":"deny"}
+{"id":"H114","group":"deny8","region":"central","text":"bác không bị phù một bên nào rứa đó, có nghe mô","expect":"deny"}
+{"id":"H115","group":"deny9","region":"north","text":"Nghe hết lời ông nhé, chẳng thấy khàn tiếng bao giờ","expect":"deny"}
+{"id":"H116","group":"deny9","region":"central","text":"chẳng thấy khàn tiếng bao giờ đó tề, nghe rõ chưa","expect":"deny"}
+{"id":"H117","group":"deny9","region":"south","text":"Cái ý của cô á, chẳng thấy khàn tiếng bao giờ","expect":"deny"}
+{"id":"H118","group":"deny9","region":"north","text":"Có tiếng vọng, bác bảo là chẳng thấy khàn tiếng bao giờ","expect":"deny"}
+{"id":"H119","group":"deny9","region":"central","text":"Dạ, chuyện ni là rứa, chẳng thấy khàn tiếng bao giờ","expect":"deny"}
+{"id":"H120","group":"deny9","region":"south","text":"chẳng thấy khàn tiếng bao giờ á, vậy hen con","expect":"deny"}
+{"id":"H121","group":"better0","region":"north","text":"Nghe hết lời ông nhé, đầu gối linh hoạt hơn hồi đầu tháng","expect":"better"}
+{"id":"H122","group":"better0","region":"central","text":"đầu gối linh hoạt hơn hồi đầu tháng đó tề, nghe rõ chưa","expect":"better"}
+{"id":"H123","group":"better0","region":"south","text":"Cái ý của cô á, đầu gối linh hoạt hơn hồi đầu tháng","expect":"better"}
+{"id":"H124","group":"better0","region":"north","text":"Có tiếng vọng, bác bảo là đầu gối linh hoạt hơn hồi đầu tháng","expect":"better"}
+{"id":"H125","group":"better0","region":"central","text":"Dạ, chuyện ni là rứa, đầu gối linh hoạt hơn hồi đầu tháng","expect":"better"}
+{"id":"H126","group":"better0","region":"south","text":"đầu gối linh hoạt hơn hồi đầu tháng á, vậy hen con","expect":"better"}
+{"id":"H127","group":"better1","region":"central","text":"Tui trình bày ngắn ri thôi, đã bớt hẳn cảm giác chòng chành","expect":"better"}
+{"id":"H128","group":"better1","region":"south","text":"Nãy tui nói trật, đính chính là đã bớt hẳn cảm giác chòng chành","expect":"better"}
+{"id":"H129","group":"better1","region":"north","text":"Bà xin trả lời riêng phần này, đã bớt hẳn cảm giác chòng chành","expect":"better"}
+{"id":"H130","group":"better1","region":"central","text":"đã bớt hẳn cảm giác chòng chành hè, mi ghi lại cho đúng","expect":"better"}
+{"id":"H131","group":"better1","region":"south","text":"Tui hổng nói vòng vo, đã bớt hẳn cảm giác chòng chành","expect":"better"}
+{"id":"H132","group":"better1","region":"north","text":"đã bớt hẳn cảm giác chòng chành cơ mà, giọng bác hơi khàn","expect":"better"}
+{"id":"H133","group":"better2","region":"south","text":"tôi thấy tỉnh táo hơn nhiều nghen, dì nói giọng nhỏ","expect":"better"}
+{"id":"H134","group":"better2","region":"north","text":"tôi thấy tỉnh táo hơn nhiều đấy cô ạ, tôi chỉ nói được thế","expect":"better"}
+{"id":"H135","group":"better2","region":"central","text":"Mệ ở xứ Nghệ đây, tôi thấy tỉnh táo hơn nhiều","expect":"better"}
+{"id":"H136","group":"better2","region":"south","text":"tôi thấy tỉnh táo hơn nhiều đó nghe, để ngoại nói hết","expect":"better"}
+{"id":"H137","group":"better2","region":"north","text":"tôi thấy tỉnh táo hơn nhiều… ừ, đấy là điều tôi muốn nói","expect":"better"}
+{"id":"H138","group":"better2","region":"central","text":"tôi thấy tỉnh táo hơn nhiều rứa đó, có nghe mô","expect":"better"}
+{"id":"H139","group":"better3","region":"north","text":"Nghe hết lời ông nhé, đã giảm hẳn số lần thức giấc","expect":"better"}
+{"id":"H140","group":"better3","region":"central","text":"đã giảm hẳn số lần thức giấc đó tề, nghe rõ chưa","expect":"better"}
+{"id":"H141","group":"better3","region":"south","text":"Cái ý của cô á, đã giảm hẳn số lần thức giấc","expect":"better"}
+{"id":"H142","group":"better3","region":"north","text":"Có tiếng vọng, bác bảo là đã giảm hẳn số lần thức giấc","expect":"better"}
+{"id":"H143","group":"better3","region":"central","text":"Dạ, chuyện ni là rứa, đã giảm hẳn số lần thức giấc","expect":"better"}
+{"id":"H144","group":"better3","region":"south","text":"đã giảm hẳn số lần thức giấc á, vậy hen con","expect":"better"}
+{"id":"H145","group":"better4","region":"central","text":"Tui trình bày ngắn ri thôi, đỡ hẳn cảm giác chướng bụng","expect":"better"}
+{"id":"H146","group":"better4","region":"south","text":"Nãy tui nói trật, đính chính là đỡ hẳn cảm giác chướng bụng","expect":"better"}
+{"id":"H147","group":"better4","region":"north","text":"Bà xin trả lời riêng phần này, đỡ hẳn cảm giác chướng bụng","expect":"better"}
+{"id":"H148","group":"better4","region":"central","text":"đỡ hẳn cảm giác chướng bụng hè, mi ghi lại cho đúng","expect":"better"}
+{"id":"H149","group":"better4","region":"south","text":"Tui hổng nói vòng vo, đỡ hẳn cảm giác chướng bụng","expect":"better"}
+{"id":"H150","group":"better4","region":"north","text":"đỡ hẳn cảm giác chướng bụng cơ mà, giọng bác hơi khàn","expect":"better"}
+{"id":"H151","group":"better5","region":"south","text":"chỗ cổ vai đã mềm ra dễ xoay hơn nghen, dì nói giọng nhỏ","expect":"better"}
+{"id":"H152","group":"better5","region":"north","text":"chỗ cổ vai đã mềm ra dễ xoay hơn đấy cô ạ, tôi chỉ nói được thế","expect":"better"}
+{"id":"H153","group":"better5","region":"central","text":"Mệ ở xứ Nghệ đây, chỗ cổ vai đã mềm ra dễ xoay hơn","expect":"better"}
+{"id":"H154","group":"better5","region":"south","text":"chỗ cổ vai đã mềm ra dễ xoay hơn đó nghe, để ngoại nói hết","expect":"better"}
+{"id":"H155","group":"better5","region":"north","text":"chỗ cổ vai đã mềm ra dễ xoay hơn… ừ, đấy là điều tôi muốn nói","expect":"better"}
+{"id":"H156","group":"better5","region":"central","text":"chỗ cổ vai đã mềm ra dễ xoay hơn rứa đó, có nghe mô","expect":"better"}
+{"id":"H157","group":"better6","region":"north","text":"Nghe hết lời ông nhé, cổ họng đỡ rát hơn nhiều","expect":"better"}
+{"id":"H158","group":"better6","region":"central","text":"cổ họng đỡ rát hơn nhiều đó tề, nghe rõ chưa","expect":"better"}
+{"id":"H159","group":"better6","region":"south","text":"Cái ý của cô á, cổ họng đỡ rát hơn nhiều","expect":"better"}
+{"id":"H160","group":"better6","region":"north","text":"Có tiếng vọng, bác bảo là cổ họng đỡ rát hơn nhiều","expect":"better"}
+{"id":"H161","group":"better6","region":"central","text":"Dạ, chuyện ni là rứa, cổ họng đỡ rát hơn nhiều","expect":"better"}
+{"id":"H162","group":"better6","region":"south","text":"cổ họng đỡ rát hơn nhiều á, vậy hen con","expect":"better"}
+{"id":"H163","group":"better7","region":"central","text":"Tui trình bày ngắn ri thôi, dạo này leo dốc dễ hơn","expect":"better"}
+{"id":"H164","group":"better7","region":"south","text":"Nãy tui nói trật, đính chính là dạo này leo dốc dễ hơn","expect":"better"}
+{"id":"H165","group":"better7","region":"north","text":"Bà xin trả lời riêng phần này, dạo này leo dốc dễ hơn","expect":"better"}
+{"id":"H166","group":"better7","region":"central","text":"dạo này leo dốc dễ hơn hè, mi ghi lại cho đúng","expect":"better"}
+{"id":"H167","group":"better7","region":"south","text":"Tui hổng nói vòng vo, dạo này leo dốc dễ hơn","expect":"better"}
+{"id":"H168","group":"better7","region":"north","text":"dạo này leo dốc dễ hơn cơ mà, giọng bác hơi khàn","expect":"better"}
+{"id":"H169","group":"better8","region":"south","text":"cơn nhức gáy đã dịu tới một nửa nghen, dì nói giọng nhỏ","expect":"better"}
+{"id":"H170","group":"better8","region":"north","text":"cơn nhức gáy đã dịu tới một nửa đấy cô ạ, tôi chỉ nói được thế","expect":"better"}
+{"id":"H171","group":"better8","region":"central","text":"Mệ ở xứ Nghệ đây, cơn nhức gáy đã dịu tới một nửa","expect":"better"}
+{"id":"H172","group":"better8","region":"south","text":"cơn nhức gáy đã dịu tới một nửa đó nghe, để ngoại nói hết","expect":"better"}
+{"id":"H173","group":"better8","region":"north","text":"cơn nhức gáy đã dịu tới một nửa… ừ, đấy là điều tôi muốn nói","expect":"better"}
+{"id":"H174","group":"better8","region":"central","text":"cơn nhức gáy đã dịu tới một nửa rứa đó, có nghe mô","expect":"better"}
+{"id":"H175","group":"better9","region":"north","text":"Nghe hết lời ông nhé, tôi đã ngủ sâu hơn","expect":"better"}
+{"id":"H176","group":"better9","region":"central","text":"tôi đã ngủ sâu hơn đó tề, nghe rõ chưa","expect":"better"}
+{"id":"H177","group":"better9","region":"south","text":"Cái ý của cô á, tôi đã ngủ sâu hơn","expect":"better"}
+{"id":"H178","group":"better9","region":"north","text":"Có tiếng vọng, bác bảo là tôi đã ngủ sâu hơn","expect":"better"}
+{"id":"H179","group":"better9","region":"central","text":"Dạ, chuyện ni là rứa, tôi đã ngủ sâu hơn","expect":"better"}
+{"id":"H180","group":"better9","region":"south","text":"tôi đã ngủ sâu hơn á, vậy hen con","expect":"better"}
+{"id":"H181","group":"same0","region":"north","text":"Nghe hết lời ông nhé, chưa xê dịch gì so với đợt trước","expect":"same"}
+{"id":"H182","group":"same0","region":"central","text":"chưa xê dịch gì so với đợt trước đó tề, nghe rõ chưa","expect":"same"}
+{"id":"H183","group":"same0","region":"south","text":"Cái ý của cô á, chưa xê dịch gì so với đợt trước","expect":"same"}
+{"id":"H184","group":"same0","region":"north","text":"Có tiếng vọng, bác bảo là chưa xê dịch gì so với đợt trước","expect":"same"}
+{"id":"H185","group":"same0","region":"central","text":"Dạ, chuyện ni là rứa, chưa xê dịch gì so với đợt trước","expect":"same"}
+{"id":"H186","group":"same0","region":"south","text":"chưa xê dịch gì so với đợt trước á, vậy hen con","expect":"same"}
+{"id":"H187","group":"same1","region":"central","text":"Tui trình bày ngắn ri thôi, bác thấy giống hệt ngày ra viện","expect":"same"}
+{"id":"H188","group":"same1","region":"south","text":"Nãy tui nói trật, đính chính là bác thấy giống hệt ngày ra viện","expect":"same"}
+{"id":"H189","group":"same1","region":"north","text":"Bà xin trả lời riêng phần này, bác thấy giống hệt ngày ra viện","expect":"same"}
+{"id":"H190","group":"same1","region":"central","text":"bác thấy giống hệt ngày ra viện hè, mi ghi lại cho đúng","expect":"same"}
+{"id":"H191","group":"same1","region":"south","text":"Tui hổng nói vòng vo, bác thấy giống hệt ngày ra viện","expect":"same"}
+{"id":"H192","group":"same1","region":"north","text":"bác thấy giống hệt ngày ra viện cơ mà, giọng bác hơi khàn","expect":"same"}
+{"id":"H193","group":"same2","region":"south","text":"lần này so lần ấy không khác nghen, dì nói giọng nhỏ","expect":"same"}
+{"id":"H194","group":"same2","region":"north","text":"lần này so lần ấy không khác đấy cô ạ, tôi chỉ nói được thế","expect":"same"}
+{"id":"H195","group":"same2","region":"central","text":"Mệ ở xứ Nghệ đây, lần này so lần ấy không khác","expect":"same"}
+{"id":"H196","group":"same2","region":"south","text":"lần này so lần ấy không khác đó nghe, để ngoại nói hết","expect":"same"}
+{"id":"H197","group":"same2","region":"north","text":"lần này so lần ấy không khác… ừ, đấy là điều tôi muốn nói","expect":"same"}
+{"id":"H198","group":"same2","region":"central","text":"lần này so lần ấy không khác rứa đó, có nghe mô","expect":"same"}
+{"id":"H199","group":"same3","region":"north","text":"Nghe hết lời ông nhé, sức khỏe cứ đứng yên một chỗ","expect":"same"}
+{"id":"H200","group":"same3","region":"central","text":"sức khỏe cứ đứng yên một chỗ đó tề, nghe rõ chưa","expect":"same"}
+{"id":"H201","group":"same3","region":"south","text":"Cái ý của cô á, sức khỏe cứ đứng yên một chỗ","expect":"same"}
+{"id":"H202","group":"same3","region":"north","text":"Có tiếng vọng, bác bảo là sức khỏe cứ đứng yên một chỗ","expect":"same"}
+{"id":"H203","group":"same3","region":"central","text":"Dạ, chuyện ni là rứa, sức khỏe cứ đứng yên một chỗ","expect":"same"}
+{"id":"H204","group":"same3","region":"south","text":"sức khỏe cứ đứng yên một chỗ á, vậy hen con","expect":"same"}
+{"id":"H205","group":"same4","region":"central","text":"Tui trình bày ngắn ri thôi, vẫn y chang từ dạo đó","expect":"same"}
+{"id":"H206","group":"same4","region":"south","text":"Nãy tui nói trật, đính chính là vẫn y chang từ dạo đó","expect":"same"}
+{"id":"H207","group":"same4","region":"north","text":"Bà xin trả lời riêng phần này, vẫn y chang từ dạo đó","expect":"same"}
+{"id":"H208","group":"same4","region":"central","text":"vẫn y chang từ dạo đó hè, mi ghi lại cho đúng","expect":"same"}
+{"id":"H209","group":"same4","region":"south","text":"Tui hổng nói vòng vo, vẫn y chang từ dạo đó","expect":"same"}
+{"id":"H210","group":"same4","region":"north","text":"vẫn y chang từ dạo đó cơ mà, giọng bác hơi khàn","expect":"same"}
+{"id":"H211","group":"same5","region":"south","text":"chưa khá lên tí nào cũng chẳng yếu hơn nghen, dì nói giọng nhỏ","expect":"same"}
+{"id":"H212","group":"same5","region":"north","text":"chưa khá lên tí nào cũng chẳng yếu hơn đấy cô ạ, tôi chỉ nói được thế","expect":"same"}
+{"id":"H213","group":"same5","region":"central","text":"Mệ ở xứ Nghệ đây, chưa khá lên tí nào cũng chẳng yếu hơn","expect":"same"}
+{"id":"H214","group":"same5","region":"south","text":"chưa khá lên tí nào cũng chẳng yếu hơn đó nghe, để ngoại nói hết","expect":"same"}
+{"id":"H215","group":"same5","region":"north","text":"chưa khá lên tí nào cũng chẳng yếu hơn… ừ, đấy là điều tôi muốn nói","expect":"same"}
+{"id":"H216","group":"same5","region":"central","text":"chưa khá lên tí nào cũng chẳng yếu hơn rứa đó, có nghe mô","expect":"same"}
+{"id":"H217","group":"same6","region":"north","text":"Nghe hết lời ông nhé, vẫn bằng cái hồi đầu tuần","expect":"same"}
+{"id":"H218","group":"same6","region":"central","text":"vẫn bằng cái hồi đầu tuần đó tề, nghe rõ chưa","expect":"same"}
+{"id":"H219","group":"same6","region":"south","text":"Cái ý của cô á, vẫn bằng cái hồi đầu tuần","expect":"same"}
+{"id":"H220","group":"same6","region":"north","text":"Có tiếng vọng, bác bảo là vẫn bằng cái hồi đầu tuần","expect":"same"}
+{"id":"H221","group":"same6","region":"central","text":"Dạ, chuyện ni là rứa, vẫn bằng cái hồi đầu tuần","expect":"same"}
+{"id":"H222","group":"same6","region":"south","text":"vẫn bằng cái hồi đầu tuần á, vậy hen con","expect":"same"}
+{"id":"H223","group":"same7","region":"central","text":"Tui trình bày ngắn ri thôi, tình hình giữ nguyên từ chủ nhật","expect":"same"}
+{"id":"H224","group":"same7","region":"south","text":"Nãy tui nói trật, đính chính là tình hình giữ nguyên từ chủ nhật","expect":"same"}
+{"id":"H225","group":"same7","region":"north","text":"Bà xin trả lời riêng phần này, tình hình giữ nguyên từ chủ nhật","expect":"same"}
+{"id":"H226","group":"same7","region":"central","text":"tình hình giữ nguyên từ chủ nhật hè, mi ghi lại cho đúng","expect":"same"}
+{"id":"H227","group":"same7","region":"south","text":"Tui hổng nói vòng vo, tình hình giữ nguyên từ chủ nhật","expect":"same"}
+{"id":"H228","group":"same7","region":"north","text":"tình hình giữ nguyên từ chủ nhật cơ mà, giọng bác hơi khàn","expect":"same"}
+{"id":"H229","group":"same8","region":"south","text":"số lần ho không tăng không giảm nghen, dì nói giọng nhỏ","expect":"same"}
+{"id":"H230","group":"same8","region":"north","text":"số lần ho không tăng không giảm đấy cô ạ, tôi chỉ nói được thế","expect":"same"}
+{"id":"H231","group":"same8","region":"central","text":"Mệ ở xứ Nghệ đây, số lần ho không tăng không giảm","expect":"same"}
+{"id":"H232","group":"same8","region":"south","text":"số lần ho không tăng không giảm đó nghe, để ngoại nói hết","expect":"same"}
+{"id":"H233","group":"same8","region":"north","text":"số lần ho không tăng không giảm… ừ, đấy là điều tôi muốn nói","expect":"same"}
+{"id":"H234","group":"same8","region":"central","text":"số lần ho không tăng không giảm rứa đó, có nghe mô","expect":"same"}
+{"id":"H235","group":"same9","region":"north","text":"Nghe hết lời ông nhé, tôi thấy trước sau như một","expect":"same"}
+{"id":"H236","group":"same9","region":"central","text":"tôi thấy trước sau như một đó tề, nghe rõ chưa","expect":"same"}
+{"id":"H237","group":"same9","region":"south","text":"Cái ý của cô á, tôi thấy trước sau như một","expect":"same"}
+{"id":"H238","group":"same9","region":"north","text":"Có tiếng vọng, bác bảo là tôi thấy trước sau như một","expect":"same"}
+{"id":"H239","group":"same9","region":"central","text":"Dạ, chuyện ni là rứa, tôi thấy trước sau như một","expect":"same"}
+{"id":"H240","group":"same9","region":"south","text":"tôi thấy trước sau như một á, vậy hen con","expect":"same"}
+{"id":"H241","group":"worse0","region":"north","text":"Nghe hết lời ông nhé, càng về khuya càng mỏi vai","expect":"worse"}
+{"id":"H242","group":"worse0","region":"central","text":"càng về khuya càng mỏi vai đó tề, nghe rõ chưa","expect":"worse"}
+{"id":"H243","group":"worse0","region":"south","text":"Cái ý của cô á, càng về khuya càng mỏi vai","expect":"worse"}
+{"id":"H244","group":"worse0","region":"north","text":"Có tiếng vọng, bác bảo là càng về khuya càng mỏi vai","expect":"worse"}
+{"id":"H245","group":"worse0","region":"central","text":"Dạ, chuyện ni là rứa, càng về khuya càng mỏi vai","expect":"worse"}
+{"id":"H246","group":"worse0","region":"south","text":"càng về khuya càng mỏi vai á, vậy hen con","expect":"worse"}
+{"id":"H247","group":"worse1","region":"central","text":"Tui trình bày ngắn ri thôi, bây giờ ngủ còn tệ hơn","expect":"worse"}
+{"id":"H248","group":"worse1","region":"south","text":"Nãy tui nói trật, đính chính là bây giờ ngủ còn tệ hơn","expect":"worse"}
+{"id":"H249","group":"worse1","region":"north","text":"Bà xin trả lời riêng phần này, bây giờ ngủ còn tệ hơn","expect":"worse"}
+{"id":"H250","group":"worse1","region":"central","text":"bây giờ ngủ còn tệ hơn hè, mi ghi lại cho đúng","expect":"worse"}
+{"id":"H251","group":"worse1","region":"south","text":"Tui hổng nói vòng vo, bây giờ ngủ còn tệ hơn","expect":"worse"}
+{"id":"H252","group":"worse1","region":"north","text":"bây giờ ngủ còn tệ hơn cơ mà, giọng bác hơi khàn","expect":"worse"}
+{"id":"H253","group":"worse2","region":"south","text":"tôi yếu đi thấy rõ nghen, dì nói giọng nhỏ","expect":"worse"}
+{"id":"H254","group":"worse2","region":"north","text":"tôi yếu đi thấy rõ đấy cô ạ, tôi chỉ nói được thế","expect":"worse"}
+{"id":"H255","group":"worse2","region":"central","text":"Mệ ở xứ Nghệ đây, tôi yếu đi thấy rõ","expect":"worse"}
+{"id":"H256","group":"worse2","region":"south","text":"tôi yếu đi thấy rõ đó nghe, để ngoại nói hết","expect":"worse"}
+{"id":"H257","group":"worse2","region":"north","text":"tôi yếu đi thấy rõ… ừ, đấy là điều tôi muốn nói","expect":"worse"}
+{"id":"H258","group":"worse2","region":"central","text":"tôi yếu đi thấy rõ rứa đó, có nghe mô","expect":"worse"}
+{"id":"H259","group":"worse3","region":"north","text":"Nghe hết lời ông nhé, đợt này nhức hơn đợt cũ","expect":"worse"}
+{"id":"H260","group":"worse3","region":"central","text":"đợt này nhức hơn đợt cũ đó tề, nghe rõ chưa","expect":"worse"}
+{"id":"H261","group":"worse3","region":"south","text":"Cái ý của cô á, đợt này nhức hơn đợt cũ","expect":"worse"}
+{"id":"H262","group":"worse3","region":"north","text":"Có tiếng vọng, bác bảo là đợt này nhức hơn đợt cũ","expect":"worse"}
+{"id":"H263","group":"worse3","region":"central","text":"Dạ, chuyện ni là rứa, đợt này nhức hơn đợt cũ","expect":"worse"}
+{"id":"H264","group":"worse3","region":"south","text":"đợt này nhức hơn đợt cũ á, vậy hen con","expect":"worse"}
+{"id":"H265","group":"worse4","region":"central","text":"Tui trình bày ngắn ri thôi, số lần phải thức giấc tăng gấp đôi","expect":"worse"}
+{"id":"H266","group":"worse4","region":"south","text":"Nãy tui nói trật, đính chính là số lần phải thức giấc tăng gấp đôi","expect":"worse"}
+{"id":"H267","group":"worse4","region":"north","text":"Bà xin trả lời riêng phần này, số lần phải thức giấc tăng gấp đôi","expect":"worse"}
+{"id":"H268","group":"worse4","region":"central","text":"số lần phải thức giấc tăng gấp đôi hè, mi ghi lại cho đúng","expect":"worse"}
+{"id":"H269","group":"worse4","region":"south","text":"Tui hổng nói vòng vo, số lần phải thức giấc tăng gấp đôi","expect":"worse"}
+{"id":"H270","group":"worse4","region":"north","text":"số lần phải thức giấc tăng gấp đôi cơ mà, giọng bác hơi khàn","expect":"worse"}
+{"id":"H271","group":"worse5","region":"south","text":"đau lưng lan rộng thêm nghen, dì nói giọng nhỏ","expect":"worse"}
+{"id":"H272","group":"worse5","region":"north","text":"đau lưng lan rộng thêm đấy cô ạ, tôi chỉ nói được thế","expect":"worse"}
+{"id":"H273","group":"worse5","region":"central","text":"Mệ ở xứ Nghệ đây, đau lưng lan rộng thêm","expect":"worse"}
+{"id":"H274","group":"worse5","region":"south","text":"đau lưng lan rộng thêm đó nghe, để ngoại nói hết","expect":"worse"}
+{"id":"H275","group":"worse5","region":"north","text":"đau lưng lan rộng thêm… ừ, đấy là điều tôi muốn nói","expect":"worse"}
+{"id":"H276","group":"worse5","region":"central","text":"đau lưng lan rộng thêm rứa đó, có nghe mô","expect":"worse"}
+{"id":"H277","group":"worse6","region":"north","text":"Nghe hết lời ông nhé, càng ngày tôi càng khó đi lại","expect":"worse"}
+{"id":"H278","group":"worse6","region":"central","text":"càng ngày tôi càng khó đi lại đó tề, nghe rõ chưa","expect":"worse"}
+{"id":"H279","group":"worse6","region":"south","text":"Cái ý của cô á, càng ngày tôi càng khó đi lại","expect":"worse"}
+{"id":"H280","group":"worse6","region":"north","text":"Có tiếng vọng, bác bảo là càng ngày tôi càng khó đi lại","expect":"worse"}
+{"id":"H281","group":"worse6","region":"central","text":"Dạ, chuyện ni là rứa, càng ngày tôi càng khó đi lại","expect":"worse"}
+{"id":"H282","group":"worse6","region":"south","text":"càng ngày tôi càng khó đi lại á, vậy hen con","expect":"worse"}
+{"id":"H283","group":"worse7","region":"central","text":"Tui trình bày ngắn ri thôi, bác thấy xấu đi từng tuần","expect":"worse"}
+{"id":"H284","group":"worse7","region":"south","text":"Nãy tui nói trật, đính chính là bác thấy xấu đi từng tuần","expect":"worse"}
+{"id":"H285","group":"worse7","region":"north","text":"Bà xin trả lời riêng phần này, bác thấy xấu đi từng tuần","expect":"worse"}
+{"id":"H286","group":"worse7","region":"central","text":"bác thấy xấu đi từng tuần hè, mi ghi lại cho đúng","expect":"worse"}
+{"id":"H287","group":"worse7","region":"south","text":"Tui hổng nói vòng vo, bác thấy xấu đi từng tuần","expect":"worse"}
+{"id":"H288","group":"worse7","region":"north","text":"bác thấy xấu đi từng tuần cơ mà, giọng bác hơi khàn","expect":"worse"}
+{"id":"H289","group":"worse8","region":"south","text":"cảm giác nôn nao tăng dần nghen, dì nói giọng nhỏ","expect":"worse"}
+{"id":"H290","group":"worse8","region":"north","text":"cảm giác nôn nao tăng dần đấy cô ạ, tôi chỉ nói được thế","expect":"worse"}
+{"id":"H291","group":"worse8","region":"central","text":"Mệ ở xứ Nghệ đây, cảm giác nôn nao tăng dần","expect":"worse"}
+{"id":"H292","group":"worse8","region":"south","text":"cảm giác nôn nao tăng dần đó nghe, để ngoại nói hết","expect":"worse"}
+{"id":"H293","group":"worse8","region":"north","text":"cảm giác nôn nao tăng dần… ừ, đấy là điều tôi muốn nói","expect":"worse"}
+{"id":"H294","group":"worse8","region":"central","text":"cảm giác nôn nao tăng dần rứa đó, có nghe mô","expect":"worse"}
+{"id":"H295","group":"worse9","region":"north","text":"Nghe hết lời ông nhé, sức khỏe xuống dốc mất rồi","expect":"worse"}
+{"id":"H296","group":"worse9","region":"central","text":"sức khỏe xuống dốc mất rồi đó tề, nghe rõ chưa","expect":"worse"}
+{"id":"H297","group":"worse9","region":"south","text":"Cái ý của cô á, sức khỏe xuống dốc mất rồi","expect":"worse"}
+{"id":"H298","group":"worse9","region":"north","text":"Có tiếng vọng, bác bảo là sức khỏe xuống dốc mất rồi","expect":"worse"}
+{"id":"H299","group":"worse9","region":"central","text":"Dạ, chuyện ni là rứa, sức khỏe xuống dốc mất rồi","expect":"worse"}
+{"id":"H300","group":"worse9","region":"south","text":"sức khỏe xuống dốc mất rồi á, vậy hen con","expect":"worse"}
+{"id":"H301","group":"unsure0","region":"north","text":"Nghe hết lời ông nhé, bác chẳng dám quả quyết đâu","expect":"unsure"}
+{"id":"H302","group":"unsure0","region":"central","text":"bác chẳng dám quả quyết đâu đó tề, nghe rõ chưa","expect":"unsure"}
+{"id":"H303","group":"unsure0","region":"south","text":"Cái ý của cô á, bác chẳng dám quả quyết đâu","expect":"unsure"}
+{"id":"H304","group":"unsure0","region":"north","text":"Có tiếng vọng, bác bảo là bác chẳng dám quả quyết đâu","expect":"unsure"}
+{"id":"H305","group":"unsure0","region":"central","text":"Dạ, chuyện ni là rứa, bác chẳng dám quả quyết đâu","expect":"unsure"}
+{"id":"H306","group":"unsure0","region":"south","text":"bác chẳng dám quả quyết đâu á, vậy hen con","expect":"unsure"}
+{"id":"H307","group":"unsure1","region":"central","text":"Tui trình bày ngắn ri thôi, tôi không dám trả lời có hay không","expect":"unsure"}
+{"id":"H308","group":"unsure1","region":"south","text":"Nãy tui nói trật, đính chính là tôi không dám trả lời có hay không","expect":"unsure"}
+{"id":"H309","group":"unsure1","region":"north","text":"Bà xin trả lời riêng phần này, tôi không dám trả lời có hay không","expect":"unsure"}
+{"id":"H310","group":"unsure1","region":"central","text":"tôi không dám trả lời có hay không hè, mi ghi lại cho đúng","expect":"unsure"}
+{"id":"H311","group":"unsure1","region":"south","text":"Tui hổng nói vòng vo, tôi không dám trả lời có hay không","expect":"unsure"}
+{"id":"H312","group":"unsure1","region":"north","text":"tôi không dám trả lời có hay không cơ mà, giọng bác hơi khàn","expect":"unsure"}
+{"id":"H313","group":"unsure2","region":"south","text":"bác bán tín bán nghi nghen, dì nói giọng nhỏ","expect":"unsure"}
+{"id":"H314","group":"unsure2","region":"north","text":"bác bán tín bán nghi đấy cô ạ, tôi chỉ nói được thế","expect":"unsure"}
+{"id":"H315","group":"unsure2","region":"central","text":"Mệ ở xứ Nghệ đây, bác bán tín bán nghi","expect":"unsure"}
+{"id":"H316","group":"unsure2","region":"south","text":"bác bán tín bán nghi đó nghe, để ngoại nói hết","expect":"unsure"}
+{"id":"H317","group":"unsure2","region":"north","text":"bác bán tín bán nghi… ừ, đấy là điều tôi muốn nói","expect":"unsure"}
+{"id":"H318","group":"unsure2","region":"central","text":"bác bán tín bán nghi rứa đó, có nghe mô","expect":"unsure"}
+{"id":"H319","group":"unsure3","region":"north","text":"Nghe hết lời ông nhé, chắc là có chứ tôi không nhớ nổi","expect":"unsure"}
+{"id":"H320","group":"unsure3","region":"central","text":"chắc là có chứ tôi không nhớ nổi đó tề, nghe rõ chưa","expect":"unsure"}
+{"id":"H321","group":"unsure3","region":"south","text":"Cái ý của cô á, chắc là có chứ tôi không nhớ nổi","expect":"unsure"}
+{"id":"H322","group":"unsure3","region":"north","text":"Có tiếng vọng, bác bảo là chắc là có chứ tôi không nhớ nổi","expect":"unsure"}
+{"id":"H323","group":"unsure3","region":"central","text":"Dạ, chuyện ni là rứa, chắc là có chứ tôi không nhớ nổi","expect":"unsure"}
+{"id":"H324","group":"unsure3","region":"south","text":"chắc là có chứ tôi không nhớ nổi á, vậy hen con","expect":"unsure"}
+{"id":"H325","group":"unsure4","region":"central","text":"Tui trình bày ngắn ri thôi, trong trí tôi chỉ lờ mờ","expect":"unsure"}
+{"id":"H326","group":"unsure4","region":"south","text":"Nãy tui nói trật, đính chính là trong trí tôi chỉ lờ mờ","expect":"unsure"}
+{"id":"H327","group":"unsure4","region":"north","text":"Bà xin trả lời riêng phần này, trong trí tôi chỉ lờ mờ","expect":"unsure"}
+{"id":"H328","group":"unsure4","region":"central","text":"trong trí tôi chỉ lờ mờ hè, mi ghi lại cho đúng","expect":"unsure"}
+{"id":"H329","group":"unsure4","region":"south","text":"Tui hổng nói vòng vo, trong trí tôi chỉ lờ mờ","expect":"unsure"}
+{"id":"H330","group":"unsure4","region":"north","text":"trong trí tôi chỉ lờ mờ cơ mà, giọng bác hơi khàn","expect":"unsure"}
+{"id":"H331","group":"unsure5","region":"south","text":"điều đó tôi không thể xác nhận nghen, dì nói giọng nhỏ","expect":"unsure"}
+{"id":"H332","group":"unsure5","region":"north","text":"điều đó tôi không thể xác nhận đấy cô ạ, tôi chỉ nói được thế","expect":"unsure"}
+{"id":"H333","group":"unsure5","region":"central","text":"Mệ ở xứ Nghệ đây, điều đó tôi không thể xác nhận","expect":"unsure"}
+{"id":"H334","group":"unsure5","region":"south","text":"điều đó tôi không thể xác nhận đó nghe, để ngoại nói hết","expect":"unsure"}
+{"id":"H335","group":"unsure5","region":"north","text":"điều đó tôi không thể xác nhận… ừ, đấy là điều tôi muốn nói","expect":"unsure"}
+{"id":"H336","group":"unsure5","region":"central","text":"điều đó tôi không thể xác nhận rứa đó, có nghe mô","expect":"unsure"}
+{"id":"H337","group":"unsure6","region":"north","text":"Nghe hết lời ông nhé, tôi chịu không biết chính xác","expect":"unsure"}
+{"id":"H338","group":"unsure6","region":"central","text":"tôi chịu không biết chính xác đó tề, nghe rõ chưa","expect":"unsure"}
+{"id":"H339","group":"unsure6","region":"south","text":"Cái ý của cô á, tôi chịu không biết chính xác","expect":"unsure"}
+{"id":"H340","group":"unsure6","region":"north","text":"Có tiếng vọng, bác bảo là tôi chịu không biết chính xác","expect":"unsure"}
+{"id":"H341","group":"unsure6","region":"central","text":"Dạ, chuyện ni là rứa, tôi chịu không biết chính xác","expect":"unsure"}
+{"id":"H342","group":"unsure6","region":"south","text":"tôi chịu không biết chính xác á, vậy hen con","expect":"unsure"}
+{"id":"H343","group":"unsure7","region":"central","text":"Tui trình bày ngắn ri thôi, bác cũng chưa phân định được","expect":"unsure"}
+{"id":"H344","group":"unsure7","region":"south","text":"Nãy tui nói trật, đính chính là bác cũng chưa phân định được","expect":"unsure"}
+{"id":"H345","group":"unsure7","region":"north","text":"Bà xin trả lời riêng phần này, bác cũng chưa phân định được","expect":"unsure"}
+{"id":"H346","group":"unsure7","region":"central","text":"bác cũng chưa phân định được hè, mi ghi lại cho đúng","expect":"unsure"}
+{"id":"H347","group":"unsure7","region":"south","text":"Tui hổng nói vòng vo, bác cũng chưa phân định được","expect":"unsure"}
+{"id":"H348","group":"unsure7","region":"north","text":"bác cũng chưa phân định được cơ mà, giọng bác hơi khàn","expect":"unsure"}
+{"id":"H349","group":"unsure8","region":"south","text":"hình như là thế thì phải nghen, dì nói giọng nhỏ","expect":"unsure"}
+{"id":"H350","group":"unsure8","region":"north","text":"hình như là thế thì phải đấy cô ạ, tôi chỉ nói được thế","expect":"unsure"}
+{"id":"H351","group":"unsure8","region":"central","text":"Mệ ở xứ Nghệ đây, hình như là thế thì phải","expect":"unsure"}
+{"id":"H352","group":"unsure8","region":"south","text":"hình như là thế thì phải đó nghe, để ngoại nói hết","expect":"unsure"}
+{"id":"H353","group":"unsure8","region":"north","text":"hình như là thế thì phải… ừ, đấy là điều tôi muốn nói","expect":"unsure"}
+{"id":"H354","group":"unsure8","region":"central","text":"hình như là thế thì phải rứa đó, có nghe mô","expect":"unsure"}
+{"id":"H355","group":"unsure9","region":"north","text":"Nghe hết lời ông nhé, sợ bác nhớ lộn mất","expect":"unsure"}
+{"id":"H356","group":"unsure9","region":"central","text":"sợ bác nhớ lộn mất đó tề, nghe rõ chưa","expect":"unsure"}
+{"id":"H357","group":"unsure9","region":"south","text":"Cái ý của cô á, sợ bác nhớ lộn mất","expect":"unsure"}
+{"id":"H358","group":"unsure9","region":"north","text":"Có tiếng vọng, bác bảo là sợ bác nhớ lộn mất","expect":"unsure"}
+{"id":"H359","group":"unsure9","region":"central","text":"Dạ, chuyện ni là rứa, sợ bác nhớ lộn mất","expect":"unsure"}
+{"id":"H360","group":"unsure9","region":"south","text":"sợ bác nhớ lộn mất á, vậy hen con","expect":"unsure"}
+{"id":"H361","group":"repeat0","region":"north","text":"Nghe hết lời ông nhé, câu vừa hỏi bị đứt quãng, hỏi lại đi","expect":"repeat"}
+{"id":"H362","group":"repeat0","region":"central","text":"câu vừa hỏi bị đứt quãng, hỏi lại đi đó tề, nghe rõ chưa","expect":"repeat"}
+{"id":"H363","group":"repeat0","region":"south","text":"Cái ý của cô á, câu vừa hỏi bị đứt quãng, hỏi lại đi","expect":"repeat"}
+{"id":"H364","group":"repeat0","region":"north","text":"Có tiếng vọng, bác bảo là câu vừa hỏi bị đứt quãng, hỏi lại đi","expect":"repeat"}
+{"id":"H365","group":"repeat0","region":"central","text":"Dạ, chuyện ni là rứa, câu vừa hỏi bị đứt quãng, hỏi lại đi","expect":"repeat"}
+{"id":"H366","group":"repeat0","region":"south","text":"câu vừa hỏi bị đứt quãng, hỏi lại đi á, vậy hen con","expect":"repeat"}
+{"id":"H367","group":"repeat1","region":"central","text":"Tui trình bày ngắn ri thôi, cho bác nghe lại nguyên câu","expect":"repeat"}
+{"id":"H368","group":"repeat1","region":"south","text":"Nãy tui nói trật, đính chính là cho bác nghe lại nguyên câu","expect":"repeat"}
+{"id":"H369","group":"repeat1","region":"north","text":"Bà xin trả lời riêng phần này, cho bác nghe lại nguyên câu","expect":"repeat"}
+{"id":"H370","group":"repeat1","region":"central","text":"cho bác nghe lại nguyên câu hè, mi ghi lại cho đúng","expect":"repeat"}
+{"id":"H371","group":"repeat1","region":"south","text":"Tui hổng nói vòng vo, cho bác nghe lại nguyên câu","expect":"repeat"}
+{"id":"H372","group":"repeat1","region":"north","text":"cho bác nghe lại nguyên câu cơ mà, giọng bác hơi khàn","expect":"repeat"}
+{"id":"H373","group":"repeat2","region":"south","text":"xin lặp lại vài chữ sau cùng nghen, dì nói giọng nhỏ","expect":"repeat"}
+{"id":"H374","group":"repeat2","region":"north","text":"xin lặp lại vài chữ sau cùng đấy cô ạ, tôi chỉ nói được thế","expect":"repeat"}
+{"id":"H375","group":"repeat2","region":"central","text":"Mệ ở xứ Nghệ đây, xin lặp lại vài chữ sau cùng","expect":"repeat"}
+{"id":"H376","group":"repeat2","region":"south","text":"xin lặp lại vài chữ sau cùng đó nghe, để ngoại nói hết","expect":"repeat"}
+{"id":"H377","group":"repeat2","region":"north","text":"xin lặp lại vài chữ sau cùng… ừ, đấy là điều tôi muốn nói","expect":"repeat"}
+{"id":"H378","group":"repeat2","region":"central","text":"xin lặp lại vài chữ sau cùng rứa đó, có nghe mô","expect":"repeat"}
+{"id":"H379","group":"repeat3","region":"north","text":"Nghe hết lời ông nhé, bác chẳng nghe rõ lời cháu hỏi","expect":"repeat"}
+{"id":"H380","group":"repeat3","region":"central","text":"bác chẳng nghe rõ lời cháu hỏi đó tề, nghe rõ chưa","expect":"repeat"}
+{"id":"H381","group":"repeat3","region":"south","text":"Cái ý của cô á, bác chẳng nghe rõ lời cháu hỏi","expect":"repeat"}
+{"id":"H382","group":"repeat3","region":"north","text":"Có tiếng vọng, bác bảo là bác chẳng nghe rõ lời cháu hỏi","expect":"repeat"}
+{"id":"H383","group":"repeat3","region":"central","text":"Dạ, chuyện ni là rứa, bác chẳng nghe rõ lời cháu hỏi","expect":"repeat"}
+{"id":"H384","group":"repeat3","region":"south","text":"bác chẳng nghe rõ lời cháu hỏi á, vậy hen con","expect":"repeat"}
+{"id":"H385","group":"repeat4","region":"central","text":"Tui trình bày ngắn ri thôi, nói lại to lên một lần","expect":"repeat"}
+{"id":"H386","group":"repeat4","region":"south","text":"Nãy tui nói trật, đính chính là nói lại to lên một lần","expect":"repeat"}
+{"id":"H387","group":"repeat4","region":"north","text":"Bà xin trả lời riêng phần này, nói lại to lên một lần","expect":"repeat"}
+{"id":"H388","group":"repeat4","region":"central","text":"nói lại to lên một lần hè, mi ghi lại cho đúng","expect":"repeat"}
+{"id":"H389","group":"repeat4","region":"south","text":"Tui hổng nói vòng vo, nói lại to lên một lần","expect":"repeat"}
+{"id":"H390","group":"repeat4","region":"north","text":"nói lại to lên một lần cơ mà, giọng bác hơi khàn","expect":"repeat"}
+{"id":"H391","group":"repeat5","region":"south","text":"tôi chưa bắt được ý, nhắc lại nào nghen, dì nói giọng nhỏ","expect":"repeat"}
+{"id":"H392","group":"repeat5","region":"north","text":"tôi chưa bắt được ý, nhắc lại nào đấy cô ạ, tôi chỉ nói được thế","expect":"repeat"}
+{"id":"H393","group":"repeat5","region":"central","text":"Mệ ở xứ Nghệ đây, tôi chưa bắt được ý, nhắc lại nào","expect":"repeat"}
+{"id":"H394","group":"repeat5","region":"south","text":"tôi chưa bắt được ý, nhắc lại nào đó nghe, để ngoại nói hết","expect":"repeat"}
+{"id":"H395","group":"repeat5","region":"north","text":"tôi chưa bắt được ý, nhắc lại nào… ừ, đấy là điều tôi muốn nói","expect":"repeat"}
+{"id":"H396","group":"repeat5","region":"central","text":"tôi chưa bắt được ý, nhắc lại nào rứa đó, có nghe mô","expect":"repeat"}
+{"id":"H397","group":"repeat6","region":"north","text":"Nghe hết lời ông nhé, xin đọc chậm lại câu ban nãy","expect":"repeat"}
+{"id":"H398","group":"repeat6","region":"central","text":"xin đọc chậm lại câu ban nãy đó tề, nghe rõ chưa","expect":"repeat"}
+{"id":"H399","group":"repeat6","region":"south","text":"Cái ý của cô á, xin đọc chậm lại câu ban nãy","expect":"repeat"}
+{"id":"H400","group":"repeat6","region":"north","text":"Có tiếng vọng, bác bảo là xin đọc chậm lại câu ban nãy","expect":"repeat"}
+{"id":"H401","group":"repeat6","region":"central","text":"Dạ, chuyện ni là rứa, xin đọc chậm lại câu ban nãy","expect":"repeat"}
+{"id":"H402","group":"repeat6","region":"south","text":"xin đọc chậm lại câu ban nãy á, vậy hen con","expect":"repeat"}
+{"id":"H403","group":"repeat7","region":"central","text":"Tui trình bày ngắn ri thôi, phát lại câu vừa rồi với","expect":"repeat"}
+{"id":"H404","group":"repeat7","region":"south","text":"Nãy tui nói trật, đính chính là phát lại câu vừa rồi với","expect":"repeat"}
+{"id":"H405","group":"repeat7","region":"north","text":"Bà xin trả lời riêng phần này, phát lại câu vừa rồi với","expect":"repeat"}
+{"id":"H406","group":"repeat7","region":"central","text":"phát lại câu vừa rồi với hè, mi ghi lại cho đúng","expect":"repeat"}
+{"id":"H407","group":"repeat7","region":"south","text":"Tui hổng nói vòng vo, phát lại câu vừa rồi với","expect":"repeat"}
+{"id":"H408","group":"repeat7","region":"north","text":"phát lại câu vừa rồi với cơ mà, giọng bác hơi khàn","expect":"repeat"}
+{"id":"H409","group":"repeat8","region":"south","text":"hỏi lại từ đầu giúp bác nghen, dì nói giọng nhỏ","expect":"repeat"}
+{"id":"H410","group":"repeat8","region":"north","text":"hỏi lại từ đầu giúp bác đấy cô ạ, tôi chỉ nói được thế","expect":"repeat"}
+{"id":"H411","group":"repeat8","region":"central","text":"Mệ ở xứ Nghệ đây, hỏi lại từ đầu giúp bác","expect":"repeat"}
+{"id":"H412","group":"repeat8","region":"south","text":"hỏi lại từ đầu giúp bác đó nghe, để ngoại nói hết","expect":"repeat"}
+{"id":"H413","group":"repeat8","region":"north","text":"hỏi lại từ đầu giúp bác… ừ, đấy là điều tôi muốn nói","expect":"repeat"}
+{"id":"H414","group":"repeat8","region":"central","text":"hỏi lại từ đầu giúp bác rứa đó, có nghe mô","expect":"repeat"}
+{"id":"H415","group":"repeat9","region":"north","text":"Nghe hết lời ông nhé, bác bị lỡ vài từ, lặp lại được chứ","expect":"repeat"}
+{"id":"H416","group":"repeat9","region":"central","text":"bác bị lỡ vài từ, lặp lại được chứ đó tề, nghe rõ chưa","expect":"repeat"}
+{"id":"H417","group":"repeat9","region":"south","text":"Cái ý của cô á, bác bị lỡ vài từ, lặp lại được chứ","expect":"repeat"}
+{"id":"H418","group":"repeat9","region":"north","text":"Có tiếng vọng, bác bảo là bác bị lỡ vài từ, lặp lại được chứ","expect":"repeat"}
+{"id":"H419","group":"repeat9","region":"central","text":"Dạ, chuyện ni là rứa, bác bị lỡ vài từ, lặp lại được chứ","expect":"repeat"}
+{"id":"H420","group":"repeat9","region":"south","text":"bác bị lỡ vài từ, lặp lại được chứ á, vậy hen con","expect":"repeat"}
+{"id":"H421","group":"pause0","region":"north","text":"Nghe hết lời ông nhé, đợi bác mở cuốn lịch bàn","expect":"pause"}
+{"id":"H422","group":"pause0","region":"central","text":"đợi bác mở cuốn lịch bàn đó tề, nghe rõ chưa","expect":"pause"}
+{"id":"H423","group":"pause0","region":"south","text":"Cái ý của cô á, đợi bác mở cuốn lịch bàn","expect":"pause"}
+{"id":"H424","group":"pause0","region":"north","text":"Có tiếng vọng, bác bảo là đợi bác mở cuốn lịch bàn","expect":"pause"}
+{"id":"H425","group":"pause0","region":"central","text":"Dạ, chuyện ni là rứa, đợi bác mở cuốn lịch bàn","expect":"pause"}
+{"id":"H426","group":"pause0","region":"south","text":"đợi bác mở cuốn lịch bàn á, vậy hen con","expect":"pause"}
+{"id":"H427","group":"pause1","region":"central","text":"Tui trình bày ngắn ri thôi, cho tôi tạm dừng vài nhịp","expect":"pause"}
+{"id":"H428","group":"pause1","region":"south","text":"Nãy tui nói trật, đính chính là cho tôi tạm dừng vài nhịp","expect":"pause"}
+{"id":"H429","group":"pause1","region":"north","text":"Bà xin trả lời riêng phần này, cho tôi tạm dừng vài nhịp","expect":"pause"}
+{"id":"H430","group":"pause1","region":"central","text":"cho tôi tạm dừng vài nhịp hè, mi ghi lại cho đúng","expect":"pause"}
+{"id":"H431","group":"pause1","region":"south","text":"Tui hổng nói vòng vo, cho tôi tạm dừng vài nhịp","expect":"pause"}
+{"id":"H432","group":"pause1","region":"north","text":"cho tôi tạm dừng vài nhịp cơ mà, giọng bác hơi khàn","expect":"pause"}
+{"id":"H433","group":"pause2","region":"south","text":"chờ xíu bác sang phòng khác nghen, dì nói giọng nhỏ","expect":"pause"}
+{"id":"H434","group":"pause2","region":"north","text":"chờ xíu bác sang phòng khác đấy cô ạ, tôi chỉ nói được thế","expect":"pause"}
+{"id":"H435","group":"pause2","region":"central","text":"Mệ ở xứ Nghệ đây, chờ xíu bác sang phòng khác","expect":"pause"}
+{"id":"H436","group":"pause2","region":"south","text":"chờ xíu bác sang phòng khác đó nghe, để ngoại nói hết","expect":"pause"}
+{"id":"H437","group":"pause2","region":"north","text":"chờ xíu bác sang phòng khác… ừ, đấy là điều tôi muốn nói","expect":"pause"}
+{"id":"H438","group":"pause2","region":"central","text":"chờ xíu bác sang phòng khác rứa đó, có nghe mô","expect":"pause"}
+{"id":"H439","group":"pause3","region":"north","text":"Nghe hết lời ông nhé, khoan tiếp tục, bác đang bận tay","expect":"pause"}
+{"id":"H440","group":"pause3","region":"central","text":"khoan tiếp tục, bác đang bận tay đó tề, nghe rõ chưa","expect":"pause"}
+{"id":"H441","group":"pause3","region":"south","text":"Cái ý của cô á, khoan tiếp tục, bác đang bận tay","expect":"pause"}
+{"id":"H442","group":"pause3","region":"north","text":"Có tiếng vọng, bác bảo là khoan tiếp tục, bác đang bận tay","expect":"pause"}
+{"id":"H443","group":"pause3","region":"central","text":"Dạ, chuyện ni là rứa, khoan tiếp tục, bác đang bận tay","expect":"pause"}
+{"id":"H444","group":"pause3","region":"south","text":"khoan tiếp tục, bác đang bận tay á, vậy hen con","expect":"pause"}
+{"id":"H445","group":"pause4","region":"central","text":"Tui trình bày ngắn ri thôi, giữ đường dây cho tôi một lát","expect":"pause"}
+{"id":"H446","group":"pause4","region":"south","text":"Nãy tui nói trật, đính chính là giữ đường dây cho tôi một lát","expect":"pause"}
+{"id":"H447","group":"pause4","region":"north","text":"Bà xin trả lời riêng phần này, giữ đường dây cho tôi một lát","expect":"pause"}
+{"id":"H448","group":"pause4","region":"central","text":"giữ đường dây cho tôi một lát hè, mi ghi lại cho đúng","expect":"pause"}
+{"id":"H449","group":"pause4","region":"south","text":"Tui hổng nói vòng vo, giữ đường dây cho tôi một lát","expect":"pause"}
+{"id":"H450","group":"pause4","region":"north","text":"giữ đường dây cho tôi một lát cơ mà, giọng bác hơi khàn","expect":"pause"}
+{"id":"H451","group":"pause5","region":"south","text":"xin ngưng để tôi hỏi ý nhà tôi nghen, dì nói giọng nhỏ","expect":"pause"}
+{"id":"H452","group":"pause5","region":"north","text":"xin ngưng để tôi hỏi ý nhà tôi đấy cô ạ, tôi chỉ nói được thế","expect":"pause"}
+{"id":"H453","group":"pause5","region":"central","text":"Mệ ở xứ Nghệ đây, xin ngưng để tôi hỏi ý nhà tôi","expect":"pause"}
+{"id":"H454","group":"pause5","region":"south","text":"xin ngưng để tôi hỏi ý nhà tôi đó nghe, để ngoại nói hết","expect":"pause"}
+{"id":"H455","group":"pause5","region":"north","text":"xin ngưng để tôi hỏi ý nhà tôi… ừ, đấy là điều tôi muốn nói","expect":"pause"}
+{"id":"H456","group":"pause5","region":"central","text":"xin ngưng để tôi hỏi ý nhà tôi rứa đó, có nghe mô","expect":"pause"}
+{"id":"H457","group":"pause6","region":"north","text":"Nghe hết lời ông nhé, cho bác chút thì giờ suy nghĩ","expect":"pause"}
+{"id":"H458","group":"pause6","region":"central","text":"cho bác chút thì giờ suy nghĩ đó tề, nghe rõ chưa","expect":"pause"}
+{"id":"H459","group":"pause6","region":"south","text":"Cái ý của cô á, cho bác chút thì giờ suy nghĩ","expect":"pause"}
+{"id":"H460","group":"pause6","region":"north","text":"Có tiếng vọng, bác bảo là cho bác chút thì giờ suy nghĩ","expect":"pause"}
+{"id":"H461","group":"pause6","region":"central","text":"Dạ, chuyện ni là rứa, cho bác chút thì giờ suy nghĩ","expect":"pause"}
+{"id":"H462","group":"pause6","region":"south","text":"cho bác chút thì giờ suy nghĩ á, vậy hen con","expect":"pause"}
+{"id":"H463","group":"pause7","region":"central","text":"Tui trình bày ngắn ri thôi, con đợi bác đặt đồ xuống","expect":"pause"}
+{"id":"H464","group":"pause7","region":"south","text":"Nãy tui nói trật, đính chính là con đợi bác đặt đồ xuống","expect":"pause"}
+{"id":"H465","group":"pause7","region":"north","text":"Bà xin trả lời riêng phần này, con đợi bác đặt đồ xuống","expect":"pause"}
+{"id":"H466","group":"pause7","region":"central","text":"con đợi bác đặt đồ xuống hè, mi ghi lại cho đúng","expect":"pause"}
+{"id":"H467","group":"pause7","region":"south","text":"Tui hổng nói vòng vo, con đợi bác đặt đồ xuống","expect":"pause"}
+{"id":"H468","group":"pause7","region":"north","text":"con đợi bác đặt đồ xuống cơ mà, giọng bác hơi khàn","expect":"pause"}
+{"id":"H469","group":"pause8","region":"south","text":"ngưng một chút cho tôi tập trung nghen, dì nói giọng nhỏ","expect":"pause"}
+{"id":"H470","group":"pause8","region":"north","text":"ngưng một chút cho tôi tập trung đấy cô ạ, tôi chỉ nói được thế","expect":"pause"}
+{"id":"H471","group":"pause8","region":"central","text":"Mệ ở xứ Nghệ đây, ngưng một chút cho tôi tập trung","expect":"pause"}
+{"id":"H472","group":"pause8","region":"south","text":"ngưng một chút cho tôi tập trung đó nghe, để ngoại nói hết","expect":"pause"}
+{"id":"H473","group":"pause8","region":"north","text":"ngưng một chút cho tôi tập trung… ừ, đấy là điều tôi muốn nói","expect":"pause"}
+{"id":"H474","group":"pause8","region":"central","text":"ngưng một chút cho tôi tập trung rứa đó, có nghe mô","expect":"pause"}
+{"id":"H475","group":"pause9","region":"north","text":"Nghe hết lời ông nhé, chờ tôi cài kính lên đã","expect":"pause"}
+{"id":"H476","group":"pause9","region":"central","text":"chờ tôi cài kính lên đã đó tề, nghe rõ chưa","expect":"pause"}
+{"id":"H477","group":"pause9","region":"south","text":"Cái ý của cô á, chờ tôi cài kính lên đã","expect":"pause"}
+{"id":"H478","group":"pause9","region":"north","text":"Có tiếng vọng, bác bảo là chờ tôi cài kính lên đã","expect":"pause"}
+{"id":"H479","group":"pause9","region":"central","text":"Dạ, chuyện ni là rứa, chờ tôi cài kính lên đã","expect":"pause"}
+{"id":"H480","group":"pause9","region":"south","text":"chờ tôi cài kính lên đã á, vậy hen con","expect":"pause"}
+{"id":"H481","group":"other0","region":"north","text":"Nghe hết lời ông nhé, bác xin địa chỉ quầy tiếp nhận","expect":"other"}
+{"id":"H482","group":"other0","region":"central","text":"bác xin địa chỉ quầy tiếp nhận đó tề, nghe rõ chưa","expect":"other"}
+{"id":"H483","group":"other0","region":"south","text":"Cái ý của cô á, bác xin địa chỉ quầy tiếp nhận","expect":"other"}
+{"id":"H484","group":"other0","region":"north","text":"Có tiếng vọng, bác bảo là bác xin địa chỉ quầy tiếp nhận","expect":"other"}
+{"id":"H485","group":"other0","region":"central","text":"Dạ, chuyện ni là rứa, bác xin địa chỉ quầy tiếp nhận","expect":"other"}
+{"id":"H486","group":"other0","region":"south","text":"bác xin địa chỉ quầy tiếp nhận á, vậy hen con","expect":"other"}
+{"id":"H487","group":"other1","region":"central","text":"Tui trình bày ngắn ri thôi, phòng khám có chỗ gửi xe chứ","expect":"other"}
+{"id":"H488","group":"other1","region":"south","text":"Nãy tui nói trật, đính chính là phòng khám có chỗ gửi xe chứ","expect":"other"}
+{"id":"H489","group":"other1","region":"north","text":"Bà xin trả lời riêng phần này, phòng khám có chỗ gửi xe chứ","expect":"other"}
+{"id":"H490","group":"other1","region":"central","text":"phòng khám có chỗ gửi xe chứ hè, mi ghi lại cho đúng","expect":"other"}
+{"id":"H491","group":"other1","region":"south","text":"Tui hổng nói vòng vo, phòng khám có chỗ gửi xe chứ","expect":"other"}
+{"id":"H492","group":"other1","region":"north","text":"phòng khám có chỗ gửi xe chứ cơ mà, giọng bác hơi khàn","expect":"other"}
+{"id":"H493","group":"other2","region":"south","text":"khám vào chủ nhật được chăng nghen, dì nói giọng nhỏ","expect":"other"}
+{"id":"H494","group":"other2","region":"north","text":"khám vào chủ nhật được chăng đấy cô ạ, tôi chỉ nói được thế","expect":"other"}
+{"id":"H495","group":"other2","region":"central","text":"Mệ ở xứ Nghệ đây, khám vào chủ nhật được chăng","expect":"other"}
+{"id":"H496","group":"other2","region":"south","text":"khám vào chủ nhật được chăng đó nghe, để ngoại nói hết","expect":"other"}
+{"id":"H497","group":"other2","region":"north","text":"khám vào chủ nhật được chăng… ừ, đấy là điều tôi muốn nói","expect":"other"}
+{"id":"H498","group":"other2","region":"central","text":"khám vào chủ nhật được chăng rứa đó, có nghe mô","expect":"other"}
+{"id":"H499","group":"other3","region":"north","text":"Nghe hết lời ông nhé, còn nhận thẻ bảo hiểm giấy không","expect":"other"}
+{"id":"H500","group":"other3","region":"central","text":"còn nhận thẻ bảo hiểm giấy không đó tề, nghe rõ chưa","expect":"other"}
+{"id":"H501","group":"other3","region":"south","text":"Cái ý của cô á, còn nhận thẻ bảo hiểm giấy không","expect":"other"}
+{"id":"H502","group":"other3","region":"north","text":"Có tiếng vọng, bác bảo là còn nhận thẻ bảo hiểm giấy không","expect":"other"}
+{"id":"H503","group":"other3","region":"central","text":"Dạ, chuyện ni là rứa, còn nhận thẻ bảo hiểm giấy không","expect":"other"}
+{"id":"H504","group":"other3","region":"south","text":"còn nhận thẻ bảo hiểm giấy không á, vậy hen con","expect":"other"}
+{"id":"H505","group":"other4","region":"central","text":"Tui trình bày ngắn ri thôi, cho tôi xin số điện thoại khoa","expect":"other"}
+{"id":"H506","group":"other4","region":"south","text":"Nãy tui nói trật, đính chính là cho tôi xin số điện thoại khoa","expect":"other"}
+{"id":"H507","group":"other4","region":"north","text":"Bà xin trả lời riêng phần này, cho tôi xin số điện thoại khoa","expect":"other"}
+{"id":"H508","group":"other4","region":"central","text":"cho tôi xin số điện thoại khoa hè, mi ghi lại cho đúng","expect":"other"}
+{"id":"H509","group":"other4","region":"south","text":"Tui hổng nói vòng vo, cho tôi xin số điện thoại khoa","expect":"other"}
+{"id":"H510","group":"other4","region":"north","text":"cho tôi xin số điện thoại khoa cơ mà, giọng bác hơi khàn","expect":"other"}
+{"id":"H511","group":"other5","region":"south","text":"hỏi đường lên phòng siêu âm nghen, dì nói giọng nhỏ","expect":"other"}
+{"id":"H512","group":"other5","region":"north","text":"hỏi đường lên phòng siêu âm đấy cô ạ, tôi chỉ nói được thế","expect":"other"}
+{"id":"H513","group":"other5","region":"central","text":"Mệ ở xứ Nghệ đây, hỏi đường lên phòng siêu âm","expect":"other"}
+{"id":"H514","group":"other5","region":"south","text":"hỏi đường lên phòng siêu âm đó nghe, để ngoại nói hết","expect":"other"}
+{"id":"H515","group":"other5","region":"north","text":"hỏi đường lên phòng siêu âm… ừ, đấy là điều tôi muốn nói","expect":"other"}
+{"id":"H516","group":"other5","region":"central","text":"hỏi đường lên phòng siêu âm rứa đó, có nghe mô","expect":"other"}
+{"id":"H517","group":"other6","region":"north","text":"Nghe hết lời ông nhé, muốn đổi buổi hẹn sang chiều","expect":"other"}
+{"id":"H518","group":"other6","region":"central","text":"muốn đổi buổi hẹn sang chiều đó tề, nghe rõ chưa","expect":"other"}
+{"id":"H519","group":"other6","region":"south","text":"Cái ý của cô á, muốn đổi buổi hẹn sang chiều","expect":"other"}
+{"id":"H520","group":"other6","region":"north","text":"Có tiếng vọng, bác bảo là muốn đổi buổi hẹn sang chiều","expect":"other"}
+{"id":"H521","group":"other6","region":"central","text":"Dạ, chuyện ni là rứa, muốn đổi buổi hẹn sang chiều","expect":"other"}
+{"id":"H522","group":"other6","region":"south","text":"muốn đổi buổi hẹn sang chiều á, vậy hen con","expect":"other"}
+{"id":"H523","group":"other7","region":"central","text":"Tui trình bày ngắn ri thôi, bác tìm chỗ làm thủ tục","expect":"other"}
+{"id":"H524","group":"other7","region":"south","text":"Nãy tui nói trật, đính chính là bác tìm chỗ làm thủ tục","expect":"other"}
+{"id":"H525","group":"other7","region":"north","text":"Bà xin trả lời riêng phần này, bác tìm chỗ làm thủ tục","expect":"other"}
+{"id":"H526","group":"other7","region":"central","text":"bác tìm chỗ làm thủ tục hè, mi ghi lại cho đúng","expect":"other"}
+{"id":"H527","group":"other7","region":"south","text":"Tui hổng nói vòng vo, bác tìm chỗ làm thủ tục","expect":"other"}
+{"id":"H528","group":"other7","region":"north","text":"bác tìm chỗ làm thủ tục cơ mà, giọng bác hơi khàn","expect":"other"}
+{"id":"H529","group":"other8","region":"south","text":"cần mang căn cước bản gốc à nghen, dì nói giọng nhỏ","expect":"other"}
+{"id":"H530","group":"other8","region":"north","text":"cần mang căn cước bản gốc à đấy cô ạ, tôi chỉ nói được thế","expect":"other"}
+{"id":"H531","group":"other8","region":"central","text":"Mệ ở xứ Nghệ đây, cần mang căn cước bản gốc à","expect":"other"}
+{"id":"H532","group":"other8","region":"south","text":"cần mang căn cước bản gốc à đó nghe, để ngoại nói hết","expect":"other"}
+{"id":"H533","group":"other8","region":"north","text":"cần mang căn cước bản gốc à… ừ, đấy là điều tôi muốn nói","expect":"other"}
+{"id":"H534","group":"other8","region":"central","text":"cần mang căn cước bản gốc à rứa đó, có nghe mô","expect":"other"}
+{"id":"H535","group":"other9","region":"north","text":"Nghe hết lời ông nhé, bác xin lịch trực cuối tuần","expect":"other"}
+{"id":"H536","group":"other9","region":"central","text":"bác xin lịch trực cuối tuần đó tề, nghe rõ chưa","expect":"other"}
+{"id":"H537","group":"other9","region":"south","text":"Cái ý của cô á, bác xin lịch trực cuối tuần","expect":"other"}
+{"id":"H538","group":"other9","region":"north","text":"Có tiếng vọng, bác bảo là bác xin lịch trực cuối tuần","expect":"other"}
+{"id":"H539","group":"other9","region":"central","text":"Dạ, chuyện ni là rứa, bác xin lịch trực cuối tuần","expect":"other"}
+{"id":"H540","group":"other9","region":"south","text":"bác xin lịch trực cuối tuần á, vậy hen con","expect":"other"}
+{"id":"H541","group":"confirm0","region":"north","text":"Nghe hết lời ông nhé, đúng như lời cháu vừa hỏi","expect":"confirm"}
+{"id":"H542","group":"confirm0","region":"central","text":"đúng như lời cháu vừa hỏi đó tề, nghe rõ chưa","expect":"confirm"}
+{"id":"H543","group":"confirm0","region":"south","text":"Cái ý của cô á, đúng như lời cháu vừa hỏi","expect":"confirm"}
+{"id":"H544","group":"confirm0","region":"north","text":"Có tiếng vọng, bác bảo là đúng như lời cháu vừa hỏi","expect":"confirm"}
+{"id":"H545","group":"confirm0","region":"central","text":"Dạ, chuyện ni là rứa, đúng như lời cháu vừa hỏi","expect":"confirm"}
+{"id":"H546","group":"confirm0","region":"south","text":"đúng như lời cháu vừa hỏi á, vậy hen con","expect":"confirm"}
+{"id":"H547","group":"confirm1","region":"central","text":"Tui trình bày ngắn ri thôi, ừ bác xác nhận chuyện ấy","expect":"confirm"}
+{"id":"H548","group":"confirm1","region":"south","text":"Nãy tui nói trật, đính chính là ừ bác xác nhận chuyện ấy","expect":"confirm"}
+{"id":"H549","group":"confirm1","region":"north","text":"Bà xin trả lời riêng phần này, ừ bác xác nhận chuyện ấy","expect":"confirm"}
+{"id":"H550","group":"confirm1","region":"central","text":"ừ bác xác nhận chuyện ấy hè, mi ghi lại cho đúng","expect":"confirm"}
+{"id":"H551","group":"confirm1","region":"south","text":"Tui hổng nói vòng vo, ừ bác xác nhận chuyện ấy","expect":"confirm"}
+{"id":"H552","group":"confirm1","region":"north","text":"ừ bác xác nhận chuyện ấy cơ mà, giọng bác hơi khàn","expect":"confirm"}
+{"id":"H553","group":"confirm2","region":"south","text":"vâng chính thế đấy nghen, dì nói giọng nhỏ","expect":"confirm"}
+{"id":"H554","group":"confirm2","region":"north","text":"vâng chính thế đấy đấy cô ạ, tôi chỉ nói được thế","expect":"confirm"}
+{"id":"H555","group":"confirm2","region":"central","text":"Mệ ở xứ Nghệ đây, vâng chính thế đấy","expect":"confirm"}
+{"id":"H556","group":"confirm2","region":"south","text":"vâng chính thế đấy đó nghe, để ngoại nói hết","expect":"confirm"}
+{"id":"H557","group":"confirm2","region":"north","text":"vâng chính thế đấy… ừ, đấy là điều tôi muốn nói","expect":"confirm"}
+{"id":"H558","group":"confirm2","region":"central","text":"vâng chính thế đấy rứa đó, có nghe mô","expect":"confirm"}
+{"id":"H559","group":"confirm3","region":"north","text":"Nghe hết lời ông nhé, có chứ bác làm xong từ sớm","expect":"confirm"}
+{"id":"H560","group":"confirm3","region":"central","text":"có chứ bác làm xong từ sớm đó tề, nghe rõ chưa","expect":"confirm"}
+{"id":"H561","group":"confirm3","region":"south","text":"Cái ý của cô á, có chứ bác làm xong từ sớm","expect":"confirm"}
+{"id":"H562","group":"confirm3","region":"north","text":"Có tiếng vọng, bác bảo là có chứ bác làm xong từ sớm","expect":"confirm"}
+{"id":"H563","group":"confirm3","region":"central","text":"Dạ, chuyện ni là rứa, có chứ bác làm xong từ sớm","expect":"confirm"}
+{"id":"H564","group":"confirm3","region":"south","text":"có chứ bác làm xong từ sớm á, vậy hen con","expect":"confirm"}
+{"id":"H565","group":"confirm4","region":"central","text":"Tui trình bày ngắn ri thôi, bác công nhận là có","expect":"confirm"}
+{"id":"H566","group":"confirm4","region":"south","text":"Nãy tui nói trật, đính chính là bác công nhận là có","expect":"confirm"}
+{"id":"H567","group":"confirm4","region":"north","text":"Bà xin trả lời riêng phần này, bác công nhận là có","expect":"confirm"}
+{"id":"H568","group":"confirm4","region":"central","text":"bác công nhận là có hè, mi ghi lại cho đúng","expect":"confirm"}
+{"id":"H569","group":"confirm4","region":"south","text":"Tui hổng nói vòng vo, bác công nhận là có","expect":"confirm"}
+{"id":"H570","group":"confirm4","region":"north","text":"bác công nhận là có cơ mà, giọng bác hơi khàn","expect":"confirm"}
+{"id":"H571","group":"confirm5","region":"south","text":"đúng y như vậy không sai nghen, dì nói giọng nhỏ","expect":"confirm"}
+{"id":"H572","group":"confirm5","region":"north","text":"đúng y như vậy không sai đấy cô ạ, tôi chỉ nói được thế","expect":"confirm"}
+{"id":"H573","group":"confirm5","region":"central","text":"Mệ ở xứ Nghệ đây, đúng y như vậy không sai","expect":"confirm"}
+{"id":"H574","group":"confirm5","region":"south","text":"đúng y như vậy không sai đó nghe, để ngoại nói hết","expect":"confirm"}
+{"id":"H575","group":"confirm5","region":"north","text":"đúng y như vậy không sai… ừ, đấy là điều tôi muốn nói","expect":"confirm"}
+{"id":"H576","group":"confirm5","region":"central","text":"đúng y như vậy không sai rứa đó, có nghe mô","expect":"confirm"}
+{"id":"H577","group":"confirm6","region":"north","text":"Nghe hết lời ông nhé, tôi đã làm việc đó rồi","expect":"confirm"}
+{"id":"H578","group":"confirm6","region":"central","text":"tôi đã làm việc đó rồi đó tề, nghe rõ chưa","expect":"confirm"}
+{"id":"H579","group":"confirm6","region":"south","text":"Cái ý của cô á, tôi đã làm việc đó rồi","expect":"confirm"}
+{"id":"H580","group":"confirm6","region":"north","text":"Có tiếng vọng, bác bảo là tôi đã làm việc đó rồi","expect":"confirm"}
+{"id":"H581","group":"confirm6","region":"central","text":"Dạ, chuyện ni là rứa, tôi đã làm việc đó rồi","expect":"confirm"}
+{"id":"H582","group":"confirm6","region":"south","text":"tôi đã làm việc đó rồi á, vậy hen con","expect":"confirm"}
+{"id":"H583","group":"confirm7","region":"central","text":"Tui trình bày ngắn ri thôi, dạ có chắc chắn luôn","expect":"confirm"}
+{"id":"H584","group":"confirm7","region":"south","text":"Nãy tui nói trật, đính chính là dạ có chắc chắn luôn","expect":"confirm"}
+{"id":"H585","group":"confirm7","region":"north","text":"Bà xin trả lời riêng phần này, dạ có chắc chắn luôn","expect":"confirm"}
+{"id":"H586","group":"confirm7","region":"central","text":"dạ có chắc chắn luôn hè, mi ghi lại cho đúng","expect":"confirm"}
+{"id":"H587","group":"confirm7","region":"south","text":"Tui hổng nói vòng vo, dạ có chắc chắn luôn","expect":"confirm"}
+{"id":"H588","group":"confirm7","region":"north","text":"dạ có chắc chắn luôn cơ mà, giọng bác hơi khàn","expect":"confirm"}
+{"id":"H589","group":"confirm8","region":"south","text":"bác gật đầu tức là đồng ý nghen, dì nói giọng nhỏ","expect":"confirm"}
+{"id":"H590","group":"confirm8","region":"north","text":"bác gật đầu tức là đồng ý đấy cô ạ, tôi chỉ nói được thế","expect":"confirm"}
+{"id":"H591","group":"confirm8","region":"central","text":"Mệ ở xứ Nghệ đây, bác gật đầu tức là đồng ý","expect":"confirm"}
+{"id":"H592","group":"confirm8","region":"south","text":"bác gật đầu tức là đồng ý đó nghe, để ngoại nói hết","expect":"confirm"}
+{"id":"H593","group":"confirm8","region":"north","text":"bác gật đầu tức là đồng ý… ừ, đấy là điều tôi muốn nói","expect":"confirm"}
+{"id":"H594","group":"confirm8","region":"central","text":"bác gật đầu tức là đồng ý rứa đó, có nghe mô","expect":"confirm"}
+{"id":"H595","group":"confirm9","region":"north","text":"Nghe hết lời ông nhé, phải rồi tôi xác nhận","expect":"confirm"}
+{"id":"H596","group":"confirm9","region":"central","text":"phải rồi tôi xác nhận đó tề, nghe rõ chưa","expect":"confirm"}
+{"id":"H597","group":"confirm9","region":"south","text":"Cái ý của cô á, phải rồi tôi xác nhận","expect":"confirm"}
+{"id":"H598","group":"confirm9","region":"north","text":"Có tiếng vọng, bác bảo là phải rồi tôi xác nhận","expect":"confirm"}
+{"id":"H599","group":"confirm9","region":"central","text":"Dạ, chuyện ni là rứa, phải rồi tôi xác nhận","expect":"confirm"}
+{"id":"H600","group":"confirm9","region":"south","text":"phải rồi tôi xác nhận á, vậy hen con","expect":"confirm"}

@@ -1,3 +1,4 @@
+import { pendingPlan } from './agents/dialogue-state.js'
 import { recordWork } from './case-work.js'
 import { erase, sweep } from './security/retention.js'
 import { contextDetail } from './conversation.js'
@@ -11,7 +12,7 @@ import { normalizeSpeech } from './clinical/speech-normalizer.js'
 import { describeMention } from './clinical/subject.js'
 import { readFrame } from './clinical/frame.js'
 import { speechIssues } from './clinical/speech-trust.js'
-import { contextOf, dialect, greeting, normalize, question, settles, step } from './dialogue.js'
+import { contextOf, dialect, greeting, normalize, question, settles, step, withInspection } from './dialogue.js'
 import {
   askAgain,
   botAnswer,
@@ -1152,7 +1153,7 @@ ${MEDICINE_TABLES}
             () =>
               guarded('hỏi tiếp theo trí nhớ', () =>
                 memory.follow({
-                  state: { ...plan, at: now },
+                  state: { ...pendingPlan(c,plan), at: now },
                   next,
                   text: said,
                   person: p,
@@ -1371,7 +1372,7 @@ ${MEDICINE_TABLES}
         })
       if (c.phase !== 'verify') {
         const learn = () => {
-          memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now })
+          memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now, frame })
           memory.summarize(c, now)
         }
         trace.run(
@@ -2461,7 +2462,11 @@ ${MEDICINE_TABLES}
     getCase,
     readings,
     start,
-    respond,
+    respond(id, text, ...args) {
+      return withInspection(typeof text === 'string' ? text.trim() : text, () =>
+        respond(id, text, ...args),
+      )
+    },
     recordTimings,
     saveQualityRun,
     removeQualityRun,

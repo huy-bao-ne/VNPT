@@ -1,3 +1,4 @@
+import { contactState } from './continuity.js'
 import { inspect, normalize, urgentIssue } from '../dialogue.js'
 import { active } from './phases.js'
 import { caseCode, caseWriter } from './cases.js'
@@ -342,6 +343,10 @@ export function callMonitor(db) {
     // Ngữ cảnh: đang có ca khẩn hoặc nguy cơ cao từ trước thì trang gọi hỏi lại sớm hơn.
     const answer = () => ({
       status: watchOf(id)?.status || 'ended',
+      contactState: contactState(
+        watchOf(id),
+        Boolean(held || probing(call) || caseOf(id)?.priority === 0),
+      ),
       phase: callOf(id).phase,
       caseId: caseOf(id)?.id ?? null,
       sensitive: Boolean(
