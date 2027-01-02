@@ -53,7 +53,7 @@ export function explainTurn(said, bot) {
   else if (d?.source === 'fallback') out.push('Dịch vụ hiểu ý không trả lời, dùng bộ luật trên máy chủ.') // prettier-ignore
   if (said.guess) out.push('Ý này do máy đoán nên hỏi người bệnh xác nhận trước khi ghi.')
   if (bot.probe) out.push('Có dấu hiệu cần xác minh: đã báo bác sĩ trước, rồi mới hỏi lại.')
-  if (bot.drug) out.push(`Tên hoặc hàm lượng thuốc chưa chắc: hỏi lại lần ${bot.drug.asked}, tối đa 2 lần. Không tự kết luận đúng hay sai thuốc.`) // prettier-ignore
+  if (bot.drug) out.push(`Còn tên hoặc hàm lượng thuốc chưa chắc: hỏi lại lần ${bot.drug.asked}, tối đa 2 lần. Không tự kết luận đúng hay sai thuốc.`) // prettier-ignore
   if (d?.note) out.push('Lời đáp trái với lượt trước: đã ghi chú để bác sĩ xem.')
   return out
 }

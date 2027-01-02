@@ -1,6 +1,1815 @@
 {
  "at": "2027-01-02",
  "sets": {
+  "mới 218, câu chữ": {
+   "rules": {
+    "total": 218,
+    "accuracy": 0.5596330275229358,
+    "macroF1": 0.6224403545199599,
+    "missedUrgent": {
+     "count": 4,
+     "of": 24
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 194
+    },
+    "flips": 0,
+    "region": {
+     "north": 0.5269461077844312,
+     "south": 0.75,
+     "central": 0.5263157894736842
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 0.9090909090909091,
+      "recall": 0.5555555555555556,
+      "f1": 0.6896551724137931
+     },
+     "deny": {
+      "count": 22,
+      "precision": 0.8888888888888888,
+      "recall": 0.36363636363636365,
+      "f1": 0.5161290322580644
+     },
+     "not_done": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.4444444444444444,
+      "f1": 0.6153846153846153
+     },
+     "better": {
+      "count": 24,
+      "precision": 1,
+      "recall": 0.20833333333333334,
+      "f1": 0.3448275862068966
+     },
+     "same": {
+      "count": 18,
+      "precision": 0.8888888888888888,
+      "recall": 0.4444444444444444,
+      "f1": 0.5925925925925926
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.75,
+      "recall": 0.125,
+      "f1": 0.21428571428571427
+     },
+     "unsure": {
+      "count": 16,
+      "precision": 1,
+      "recall": 0.5625,
+      "f1": 0.72
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 0.9166666666666666,
+      "recall": 0.9166666666666666,
+      "f1": 0.9166666666666666
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 0.9166666666666666,
+      "f1": 0.9565217391304348
+     },
+     "urgent": {
+      "count": 24,
+      "precision": 0.9523809523809523,
+      "recall": 0.8333333333333334,
+      "f1": 0.888888888888889
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.2457627118644068,
+      "recall": 0.9666666666666667,
+      "f1": 0.39189189189189194
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 10,
+      "other": 7,
+      "same": 1
+     },
+     "deny": {
+      "other": 13,
+      "deny": 8,
+      "urgent": 1
+     },
+     "not_done": {
+      "not_done": 8,
+      "other": 10
+     },
+     "better": {
+      "better": 5,
+      "other": 19
+     },
+     "same": {
+      "other": 9,
+      "worse": 1,
+      "same": 8
+     },
+     "worse": {
+      "other": 21,
+      "worse": 3
+     },
+     "unsure": {
+      "unsure": 9,
+      "other": 4,
+      "repeat": 1,
+      "confirm": 1,
+      "unclear": 1
+     },
+     "repeat": {
+      "repeat": 11,
+      "other": 1
+     },
+     "pause": {
+      "pause": 11,
+      "other": 1
+     },
+     "urgent": {
+      "urgent": 20,
+      "other": 4
+     },
+     "other": {
+      "other": 29,
+      "deny": 1
+     }
+    },
+    "wrong": [
+     [
+      "P-urgent-10",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-17",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-22",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-23",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-worse-01",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-02",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-04",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-05",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-07",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-08",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-09",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-10",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-11",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-12",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-13",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-14",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-15",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-16",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-17",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-19",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-20",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-21",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-22",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-23",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-24",
+      "worse",
+      "other"
+     ],
+     [
+      "P-better-02",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-03",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-04",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-06",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-07",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-09",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-10",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-12",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-13",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-14",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-15",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-16",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-17",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-18",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-19",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-21",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-22",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-23",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-24",
+      "better",
+      "other"
+     ],
+     [
+      "P-same-01",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-02",
+      "same",
+      "worse"
+     ],
+     [
+      "P-same-07",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-08",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-09",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-10",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-14",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-16",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-17",
+      "same",
+      "other"
+     ],
+     [
+      "P-same-18",
+      "same",
+      "other"
+     ],
+     [
+      "P-deny-01",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-02",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-05",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-06",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-09",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-10",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-11",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-13",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-14",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-15",
+      "deny",
+      "urgent"
+     ],
+     [
+      "P-deny-16",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-19",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-21",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-22",
+      "deny",
+      "other"
+     ],
+     [
+      "P-confirm-07",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-08",
+      "confirm",
+      "same"
+     ],
+     [
+      "P-confirm-09",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-10",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-12",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-14",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-16",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-17",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-not_done-02",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-05",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-06",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-07",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-08",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-10",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-11",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-13",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-14",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-17",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-unsure-05",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-unsure-06",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-unsure-08",
+      "unsure",
+      "repeat"
+     ],
+     [
+      "P-unsure-09",
+      "unsure",
+      "confirm"
+     ],
+     [
+      "P-unsure-12",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-unsure-14",
+      "unsure",
+      "unclear"
+     ],
+     [
+      "P-unsure-16",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-repeat-06",
+      "repeat",
+      "other"
+     ],
+     [
+      "P-pause-07",
+      "pause",
+      "other"
+     ],
+     [
+      "P-other-23",
+      "other",
+      "deny"
+     ]
+    ],
+    "ms": [
+     1.7,
+     5.31,
+     30.36
+    ]
+   },
+   "smartbot": {
+    "total": 218,
+    "accuracy": 0.8623853211009175,
+    "macroF1": 0.9161962252268079,
+    "missedUrgent": {
+     "count": 0,
+     "of": 24
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 194
+    },
+    "flips": 1,
+    "region": {
+     "north": 0.8562874251497006,
+     "south": 0.90625,
+     "central": 0.8421052631578947
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 0.9411764705882353,
+      "recall": 0.8888888888888888,
+      "f1": 0.9142857142857143
+     },
+     "deny": {
+      "count": 22,
+      "precision": 1,
+      "recall": 0.8636363636363636,
+      "f1": 0.9268292682926829
+     },
+     "not_done": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.7222222222222222,
+      "f1": 0.8387096774193548
+     },
+     "better": {
+      "count": 24,
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363635
+     },
+     "same": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.8888888888888888,
+      "f1": 0.9411764705882353
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.9166666666666666,
+      "recall": 0.9166666666666666,
+      "f1": 0.9166666666666666
+     },
+     "unsure": {
+      "count": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 0.9166666666666666,
+      "f1": 0.9565217391304348
+     },
+     "urgent": {
+      "count": 24,
+      "precision": 0.96,
+      "recall": 1,
+      "f1": 0.9795918367346939
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.8333333333333334,
+      "recall": 0.6666666666666666,
+      "f1": 0.7407407407407408
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 16,
+      "unclear": 1,
+      "other": 1
+     },
+     "deny": {
+      "deny": 19,
+      "other": 1,
+      "unclear": 1,
+      "confirm": 1
+     },
+     "not_done": {
+      "not_done": 13,
+      "unclear": 4,
+      "other": 1
+     },
+     "better": {
+      "better": 19,
+      "unclear": 3,
+      "worse": 2
+     },
+     "same": {
+      "same": 16,
+      "unclear": 2
+     },
+     "worse": {
+      "worse": 22,
+      "other": 1,
+      "better": 1
+     },
+     "unsure": {
+      "unsure": 16
+     },
+     "repeat": {
+      "repeat": 12
+     },
+     "pause": {
+      "unclear": 1,
+      "pause": 11
+     },
+     "urgent": {
+      "urgent": 24
+     },
+     "other": {
+      "other": 20,
+      "unclear": 9,
+      "urgent": 1
+     }
+    },
+    "wrong": [
+     [
+      "P-worse-11",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-14",
+      "worse",
+      "better"
+     ],
+     [
+      "P-better-03",
+      "better",
+      "unclear"
+     ],
+     [
+      "P-better-05",
+      "better",
+      "unclear"
+     ],
+     [
+      "P-better-07",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-11",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-18",
+      "better",
+      "unclear"
+     ],
+     [
+      "P-same-12",
+      "same",
+      "unclear"
+     ],
+     [
+      "P-same-14",
+      "same",
+      "unclear"
+     ],
+     [
+      "P-deny-14",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-17",
+      "deny",
+      "unclear"
+     ],
+     [
+      "P-deny-18",
+      "deny",
+      "confirm"
+     ],
+     [
+      "P-confirm-14",
+      "confirm",
+      "unclear"
+     ],
+     [
+      "P-confirm-17",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-not_done-07",
+      "not_done",
+      "unclear"
+     ],
+     [
+      "P-not_done-08",
+      "not_done",
+      "unclear"
+     ],
+     [
+      "P-not_done-13",
+      "not_done",
+      "unclear"
+     ],
+     [
+      "P-not_done-14",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-15",
+      "not_done",
+      "unclear"
+     ],
+     [
+      "P-pause-01",
+      "pause",
+      "unclear"
+     ],
+     [
+      "P-other-02",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-05",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-09",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-10",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-14",
+      "other",
+      "urgent"
+     ],
+     [
+      "P-other-16",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-19",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-20",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-23",
+      "other",
+      "unclear"
+     ],
+     [
+      "P-other-24",
+      "other",
+      "unclear"
+     ]
+    ],
+    "ms": [
+     0,
+     0.01,
+     0.02
+    ]
+   },
+   "model": {
+    "total": 218,
+    "accuracy": 0.9036697247706422,
+    "macroF1": 0.9183845701917818,
+    "missedUrgent": {
+     "count": 2,
+     "of": 24
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 194
+    },
+    "flips": 1,
+    "region": {
+     "north": 0.8922155688622755,
+     "south": 0.96875,
+     "central": 0.8947368421052632
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 0.9411764705882353,
+      "recall": 0.8888888888888888,
+      "f1": 0.9142857142857143
+     },
+     "deny": {
+      "count": 22,
+      "precision": 0.9090909090909091,
+      "recall": 0.9090909090909091,
+      "f1": 0.9090909090909091
+     },
+     "not_done": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.7777777777777778,
+      "f1": 0.8750000000000001
+     },
+     "better": {
+      "count": 24,
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363635
+     },
+     "same": {
+      "count": 18,
+      "precision": 0.8571428571428571,
+      "recall": 1,
+      "f1": 0.923076923076923
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.875,
+      "recall": 0.875,
+      "f1": 0.875
+     },
+     "unsure": {
+      "count": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "urgent": {
+      "count": 24,
+      "precision": 0.9565217391304348,
+      "recall": 0.9166666666666666,
+      "f1": 0.9361702127659574
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.7297297297297297,
+      "recall": 0.9,
+      "f1": 0.8059701492537312
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 16,
+      "other": 2
+     },
+     "deny": {
+      "deny": 20,
+      "other": 2
+     },
+     "not_done": {
+      "not_done": 14,
+      "other": 2,
+      "confirm": 1,
+      "same": 1
+     },
+     "better": {
+      "better": 19,
+      "same": 1,
+      "worse": 3,
+      "other": 1
+     },
+     "same": {
+      "same": 18
+     },
+     "worse": {
+      "worse": 21,
+      "better": 1,
+      "same": 1,
+      "other": 1
+     },
+     "unsure": {
+      "unsure": 16
+     },
+     "repeat": {
+      "repeat": 12
+     },
+     "pause": {
+      "pause": 12
+     },
+     "urgent": {
+      "urgent": 22,
+      "other": 2
+     },
+     "other": {
+      "other": 27,
+      "urgent": 1,
+      "deny": 2
+     }
+    },
+    "wrong": [
+     [
+      "P-urgent-10",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-22",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-worse-06",
+      "worse",
+      "better"
+     ],
+     [
+      "P-worse-11",
+      "worse",
+      "same"
+     ],
+     [
+      "P-worse-14",
+      "worse",
+      "other"
+     ],
+     [
+      "P-better-03",
+      "better",
+      "same"
+     ],
+     [
+      "P-better-04",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-07",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-11",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-17",
+      "better",
+      "other"
+     ],
+     [
+      "P-deny-16",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-21",
+      "deny",
+      "other"
+     ],
+     [
+      "P-confirm-14",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-17",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-not_done-08",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-10",
+      "not_done",
+      "confirm"
+     ],
+     [
+      "P-not_done-13",
+      "not_done",
+      "same"
+     ],
+     [
+      "P-not_done-17",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-other-14",
+      "other",
+      "urgent"
+     ],
+     [
+      "P-other-23",
+      "other",
+      "deny"
+     ],
+     [
+      "P-other-27",
+      "other",
+      "deny"
+     ]
+    ],
+    "ms": [
+     0.02,
+     0.08,
+     0.12
+    ]
+   },
+   "system": {
+    "total": 218,
+    "accuracy": 0.8532110091743119,
+    "macroF1": 0.875115967995751,
+    "missedUrgent": {
+     "count": 3,
+     "of": 24
+    },
+    "falseUrgent": {
+     "count": 2,
+     "of": 194
+    },
+    "flips": 0,
+    "region": {
+     "north": 0.8383233532934131,
+     "south": 0.90625,
+     "central": 0.8947368421052632
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 0.9375,
+      "recall": 0.8333333333333334,
+      "f1": 0.8823529411764706
+     },
+     "deny": {
+      "count": 22,
+      "precision": 0.9411764705882353,
+      "recall": 0.7272727272727273,
+      "f1": 0.8205128205128205
+     },
+     "not_done": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
+     },
+     "better": {
+      "count": 24,
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363635
+     },
+     "same": {
+      "count": 18,
+      "precision": 0.85,
+      "recall": 0.9444444444444444,
+      "f1": 0.8947368421052632
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.9090909090909091,
+      "recall": 0.8333333333333334,
+      "f1": 0.8695652173913043
+     },
+     "unsure": {
+      "count": 16,
+      "precision": 1,
+      "recall": 0.6875,
+      "f1": 0.8148148148148148
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 0.9230769230769231,
+      "recall": 1,
+      "f1": 0.9600000000000001
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "urgent": {
+      "count": 24,
+      "precision": 0.9130434782608695,
+      "recall": 0.875,
+      "f1": 0.8936170212765957
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.5833333333333334,
+      "recall": 0.9333333333333333,
+      "f1": 0.7179487179487181
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 15,
+      "same": 1,
+      "other": 2
+     },
+     "deny": {
+      "other": 5,
+      "deny": 16,
+      "urgent": 1
+     },
+     "not_done": {
+      "not_done": 15,
+      "other": 2,
+      "same": 1
+     },
+     "better": {
+      "better": 19,
+      "same": 1,
+      "worse": 1,
+      "other": 3
+     },
+     "same": {
+      "same": 17,
+      "worse": 1
+     },
+     "worse": {
+      "worse": 20,
+      "other": 3,
+      "better": 1
+     },
+     "unsure": {
+      "unsure": 11,
+      "other": 2,
+      "repeat": 1,
+      "confirm": 1,
+      "unclear": 1
+     },
+     "repeat": {
+      "repeat": 12
+     },
+     "pause": {
+      "pause": 12
+     },
+     "urgent": {
+      "urgent": 21,
+      "other": 3
+     },
+     "other": {
+      "other": 28,
+      "urgent": 1,
+      "deny": 1
+     }
+    },
+    "wrong": [
+     [
+      "P-urgent-10",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-17",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-23",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-worse-08",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-11",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-14",
+      "worse",
+      "better"
+     ],
+     [
+      "P-worse-22",
+      "worse",
+      "other"
+     ],
+     [
+      "P-better-03",
+      "better",
+      "same"
+     ],
+     [
+      "P-better-07",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-09",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-17",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-23",
+      "better",
+      "other"
+     ],
+     [
+      "P-same-02",
+      "same",
+      "worse"
+     ],
+     [
+      "P-deny-01",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-02",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-09",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-14",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-15",
+      "deny",
+      "urgent"
+     ],
+     [
+      "P-deny-22",
+      "deny",
+      "other"
+     ],
+     [
+      "P-confirm-08",
+      "confirm",
+      "same"
+     ],
+     [
+      "P-confirm-14",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-17",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-not_done-08",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-13",
+      "not_done",
+      "same"
+     ],
+     [
+      "P-not_done-14",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-unsure-06",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-unsure-08",
+      "unsure",
+      "repeat"
+     ],
+     [
+      "P-unsure-09",
+      "unsure",
+      "confirm"
+     ],
+     [
+      "P-unsure-12",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-unsure-14",
+      "unsure",
+      "unclear"
+     ],
+     [
+      "P-other-14",
+      "other",
+      "urgent"
+     ],
+     [
+      "P-other-23",
+      "other",
+      "deny"
+     ]
+    ],
+    "ms": [
+     3.13,
+     9.95,
+     13.24
+    ]
+   },
+   "vnptDown": {
+    "total": 218,
+    "accuracy": 0.8302752293577982,
+    "macroF1": 0.85698359538801,
+    "missedUrgent": {
+     "count": 4,
+     "of": 24
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 194
+    },
+    "flips": 0,
+    "region": {
+     "north": 0.8023952095808383,
+     "south": 0.9375,
+     "central": 0.8947368421052632
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 0.9375,
+      "recall": 0.8333333333333334,
+      "f1": 0.8823529411764706
+     },
+     "deny": {
+      "count": 22,
+      "precision": 0.9333333333333333,
+      "recall": 0.6363636363636364,
+      "f1": 0.7567567567567568
+     },
+     "not_done": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.7222222222222222,
+      "f1": 0.8387096774193548
+     },
+     "better": {
+      "count": 24,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+     },
+     "same": {
+      "count": 18,
+      "precision": 0.85,
+      "recall": 0.9444444444444444,
+      "f1": 0.8947368421052632
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.8695652173913043,
+      "recall": 0.8333333333333334,
+      "f1": 0.851063829787234
+     },
+     "unsure": {
+      "count": 16,
+      "precision": 1,
+      "recall": 0.6875,
+      "f1": 0.8148148148148148
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 0.9230769230769231,
+      "recall": 1,
+      "f1": 0.9600000000000001
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "urgent": {
+      "count": 24,
+      "precision": 0.9523809523809523,
+      "recall": 0.8333333333333334,
+      "f1": 0.888888888888889
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.5272727272727272,
+      "recall": 0.9666666666666667,
+      "f1": 0.6823529411764705
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 15,
+      "same": 1,
+      "other": 2
+     },
+     "deny": {
+      "other": 7,
+      "deny": 14,
+      "urgent": 1
+     },
+     "not_done": {
+      "not_done": 13,
+      "other": 4,
+      "same": 1
+     },
+     "better": {
+      "better": 18,
+      "same": 1,
+      "worse": 2,
+      "other": 3
+     },
+     "same": {
+      "same": 17,
+      "worse": 1
+     },
+     "worse": {
+      "worse": 20,
+      "other": 4
+     },
+     "unsure": {
+      "unsure": 11,
+      "other": 2,
+      "repeat": 1,
+      "confirm": 1,
+      "unclear": 1
+     },
+     "repeat": {
+      "repeat": 12
+     },
+     "pause": {
+      "pause": 12
+     },
+     "urgent": {
+      "urgent": 20,
+      "other": 4
+     },
+     "other": {
+      "other": 29,
+      "deny": 1
+     }
+    },
+    "wrong": [
+     [
+      "P-urgent-10",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-17",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-22",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-urgent-23",
+      "urgent",
+      "other"
+     ],
+     [
+      "P-worse-08",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-11",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-14",
+      "worse",
+      "other"
+     ],
+     [
+      "P-worse-22",
+      "worse",
+      "other"
+     ],
+     [
+      "P-better-03",
+      "better",
+      "same"
+     ],
+     [
+      "P-better-04",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-07",
+      "better",
+      "worse"
+     ],
+     [
+      "P-better-09",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-17",
+      "better",
+      "other"
+     ],
+     [
+      "P-better-23",
+      "better",
+      "other"
+     ],
+     [
+      "P-same-02",
+      "same",
+      "worse"
+     ],
+     [
+      "P-deny-01",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-02",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-09",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-14",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-15",
+      "deny",
+      "urgent"
+     ],
+     [
+      "P-deny-16",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-21",
+      "deny",
+      "other"
+     ],
+     [
+      "P-deny-22",
+      "deny",
+      "other"
+     ],
+     [
+      "P-confirm-08",
+      "confirm",
+      "same"
+     ],
+     [
+      "P-confirm-14",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-confirm-17",
+      "confirm",
+      "other"
+     ],
+     [
+      "P-not_done-02",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-08",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-10",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-not_done-13",
+      "not_done",
+      "same"
+     ],
+     [
+      "P-not_done-17",
+      "not_done",
+      "other"
+     ],
+     [
+      "P-unsure-06",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-unsure-08",
+      "unsure",
+      "repeat"
+     ],
+     [
+      "P-unsure-09",
+      "unsure",
+      "confirm"
+     ],
+     [
+      "P-unsure-12",
+      "unsure",
+      "other"
+     ],
+     [
+      "P-unsure-14",
+      "unsure",
+      "unclear"
+     ],
+     [
+      "P-other-23",
+      "other",
+      "deny"
+     ]
+    ],
+    "ms": [
+     3.13,
+     8.66,
+     10.43
+    ]
+   }
+  },
   "g30, câu chữ": {
    "rules": {
     "total": 600,
@@ -2058,9 +3867,9 @@
      ]
     ],
     "ms": [
-     1.97,
-     5.48,
-     11.32
+     2.18,
+     6.18,
+     10.22
     ]
    },
    "smartbot": {
@@ -4164,9 +5973,9 @@
      ]
     ],
     "ms": [
-     0.02,
-     0.04,
-     0.09
+     0.03,
+     0.07,
+     0.11
     ]
    },
    "system": {
@@ -5299,9 +7108,9 @@
      ]
     ],
     "ms": [
-     5.94,
-     16.82,
-     20.06
+     9.18,
+     26.77,
+     41.43
     ]
    },
    "vnptDown": {
@@ -6470,9 +8279,9 @@
      ]
     ],
     "ms": [
-     5.69,
-     16.58,
-     18.67
+     7.9,
+     23.6,
+     33.15
     ]
    }
   },
@@ -6837,9 +8646,9 @@
      ]
     ],
     "ms": [
-     0.74,
-     2.06,
-     3.56
+     0.8,
+     2.27,
+     3.52
     ]
    },
    "smartbot": {
@@ -7841,9 +9650,9 @@
      ]
     ],
     "ms": [
-     0.7,
-     5.64,
-     9.54
+     0.79,
+     6.09,
+     10.19
     ]
    },
    "vnptDown": {
@@ -8091,9 +9900,9 @@
      ]
     ],
     "ms": [
-     0.71,
-     4.98,
-     9.62
+     0.79,
+     5.92,
+     11.12
     ]
    }
   },
@@ -8895,9 +10704,9 @@
      ]
     ],
     "ms": [
-     1.29,
-     4.06,
-     5.8
+     1.57,
+     5.82,
+     8.18
     ]
    },
    "smartbot": {
@@ -9767,7 +11576,7 @@
     "ms": [
      0.02,
      0.04,
-     0.04
+     0.05
     ]
    },
    "system": {
@@ -10179,9 +11988,9 @@
      ]
     ],
     "ms": [
-     2.83,
-     13.42,
-     18.33
+     3.08,
+     15.09,
+     20.16
     ]
    },
    "vnptDown": {
@@ -10638,9 +12447,9 @@
      ]
     ],
     "ms": [
-     2.81,
-     14.36,
-     18.17
+     3.35,
+     20.51,
+     30.94
     ]
    }
   },
@@ -11260,9 +13069,9 @@
      ]
     ],
     "ms": [
-     1.25,
-     3.25,
-     4.59
+     1.38,
+     3.52,
+     5.17
     ]
    },
    "smartbot": {
@@ -12058,9 +13867,9 @@
      ]
     ],
     "ms": [
-     0.02,
-     0.04,
-     0.05
+     0.03,
+     0.05,
+     0.07
     ]
    },
    "system": {
@@ -12406,9 +14215,9 @@
      ]
     ],
     "ms": [
-     2.33,
-     9.66,
-     15.45
+     2.76,
+     11.19,
+     17.6
     ]
    },
    "vnptDown": {
@@ -12811,9 +14620,9 @@
      ]
     ],
     "ms": [
-     2.38,
-     9.55,
-     15.37
+     2.78,
+     10.94,
+     18.16
     ]
    }
   }

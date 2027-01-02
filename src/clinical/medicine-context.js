@@ -2,7 +2,7 @@
 import { otherAt } from './subject.js'
 
 const DIGIT = { không: 0, một: 1, mốt: 1, hai: 2, ba: 3, bốn: 4, tư: 4, năm: 5, lăm: 5, nhăm: 5, sáu: 6, bảy: 7, bẩy: 7, tám: 8, chín: 9 } // prettier-ignore
-const NUMBER = `(?:${Object.keys(DIGIT).join('|')}|mười|mươi|trăm|lẻ|linh|rưỡi)`
+export const NUMBER = `(?:${Object.keys(DIGIT).join('|')}|mười|mươi|trăm|lẻ|linh|rưỡi)`
 const UNIT =
   '(mg|mcg|ug|g|gam|gram|mi ?li ?(?:gam|gram)?|mi ?ni ?(?:gam|gram)|mi ?cờ? ?rô ?(?:gam|gram)?)'
 const STRENGTH = new RegExp(

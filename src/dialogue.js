@@ -1,5 +1,5 @@
 import { urgentSpeech } from './clinical/urgent-speech.js'
-import { soundsUrgent } from './clinical/intent-model.js'
+import { guess, soundsUrgent } from './clinical/intent-model.js'
 import { equivalentSpeech } from './clinical/continuity.js'
 import { parseBloodPressure } from './cusum.js'
 import { dangers, withoutThings } from './clinical/danger.js'
@@ -109,6 +109,8 @@ export const CHECK_CONTEXT =
   'Cháu hỏi lại cho chắc. Ngay lúc này bác hay người bên cạnh có đang bị như vậy không ạ?'
 const DECEASED =
   /(?<!\p{L})(?:mất (?:vì|do|hồi|năm|lâu|từ)|(?:đã|rồi) mất(?! (?:ý thức|máu|cảm giác|tiếng|trí))|qua đời|lúc còn sống)(?!\p{L})/iu
+// Mô hình phải chắc tới mức này thì lời còn ngờ mới được báo bác sĩ ngay.
+const NEAR_SURE = 0.9
 const WHY_DOUBT = {
   past: 'Lời kể có dấu hiệu nguy hiểm nhưng giống chuyện đã qua. Đang hỏi lại người bệnh.',
   negative: 'Lời kể có dấu hiệu nguy hiểm nhưng giống lời phủ định. Đang hỏi lại người bệnh.',
@@ -615,9 +617,13 @@ export function step(
         reply: CHECK_CONTEXT,
         report: open('Cần xác minh lời kể', 1, WHY_DOUBT[doubt]),
       }
-    if (PAIN.test(line) || (screen(text) === 'unclear' && detect(text, line).risk === 'other'))
-      return { phase: 'clarify', reply: WHERE }
     const mentions = mentionsOf(text)
+    // Luật còn ngờ mà mô hình trên máy chủ rất chắc là khẩn: báo bác sĩ ngay, câu hỏi giữ nguyên.
+    // Chỉ nâng mức báo. Lời phủ định, chuyện đã qua và chuyện giả định không tính.
+    const sure = call.phase === 'ask' && !nothingNow({ mentions }) && guess(normalizeSpeech(text).text).urgent >= NEAR_SURE // prettier-ignore
+    const notice = sure ? { report: open('Cần xác minh lời kể · Máy chủ nghi khẩn', 1, 'Luật chưa chắc, mô hình trên máy chủ nghi là dấu hiệu khẩn. Đang hỏi lại.') } : {} // prettier-ignore
+    if (PAIN.test(line) || (screen(text) === 'unclear' && detect(text, line).risk === 'other'))
+      return { phase: 'clarify', reply: WHERE, ...notice }
     if (risk === 'unclear' && nothingNow({ mentions })) {
       const [first] = mentions
       if (first.hypothetical || first.subject === 'self')
@@ -637,6 +643,7 @@ export function step(
       return {
         phase: 'clarify',
         reply: `${ASK_OTHER} ${speak(who)} có đang bị như vậy không ạ?`,
+        ...notice,
       }
     return {
       phase: 'clarify',
@@ -644,6 +651,7 @@ export function step(
         line.includes('dep') || line.includes('chan')
           ? 'Bác thấy chân mình sưng lên hay do đôi dép chật ạ?'
           : 'Điều đó đang xảy ra với chính bác ngay lúc này phải không ạ?',
+      ...notice,
     }
   }
   if (call.phase === 'clarify') {

@@ -6,7 +6,7 @@ So năm cách hiểu lời đáp của người bệnh trên cùng các câu: b�
 
 ## Mới nhất: SmartBot giai đoạn 36
 
-SmartBot đã được huấn luyện lại ngày 02/01/2027. Trên 220 câu mới, Accuracy tăng từ 71,8% lên 86,4%. Trên 300 câu thực địa qua Speech to Text, Accuracy là 77,3%, giảm nhẹ từ 78,0%. [Số đo đầy đủ](../docs/AI-35-40.md). Các mục bên dưới giữ số của từng giai đoạn.
+SmartBot đã được huấn luyện lại ngày 02/01/2027. Trên 220 câu mới, Accuracy tăng từ 71,8% lên 86,4%. Trên 300 câu thực địa qua Speech to Text, Accuracy là 77,3%, giảm nhẹ từ 78,0%. [Số đo đầy đủ](../docs/AI-35-40.md). Câu nhiều thuốc, tiếng ồn và bộ 218 câu: [giai đoạn 41–46](../docs/AI-41-46.md). Các mục bên dưới giữ số của từng giai đoạn.
 
 | Lệnh                                             | Việc                                    |
 | ------------------------------------------------ | --------------------------------------- |

@@ -9,6 +9,7 @@ export const ISSUE = 'Cần xác minh thuốc'
 const ASK = {
   unclear: 'Dạ, cháu chưa nghe rõ tên thuốc. Bác có thể đọc lại tên trên vỏ hộp giúp cháu được không ạ?', // prettier-ignore
   differs: 'Dạ, bác có thể đọc giúp cháu tên thuốc và hàm lượng ghi trên hộp được không ạ?',
+  other: 'Dạ, cháu nghe rõ một tên rồi, còn một loại thuốc nữa cháu chưa rõ tên. Bác đọc giúp cháu tên trên vỏ hộp của loại đó được không ạ?', // prettier-ignore
   slowly: 'Dạ, bác đọc chậm từng chữ trên vỏ hộp giúp cháu một lần nữa được không ạ?',
 }
 const PASS = {
@@ -31,6 +32,8 @@ export const REASONS = {
   no_name: 'Câu trả lời không có tên thuốc',
   suspects_error: 'Người bệnh nghi đã uống nhầm hoặc uống trùng',
   strength_differs: 'Đúng tên thuốc nhưng hàm lượng đọc được khác đơn',
+  second_unclear: 'Nghe rõ một thuốc, còn thuốc khác trong câu chưa rõ tên',
+  same_name_again: 'Hỏi thuốc còn lại nhưng người bệnh đọc lại tên đã rõ',
   self_corrected: 'Người bệnh vừa đổi lời về tên thuốc',
   other_person: 'Người bệnh nhắc thuốc của người khác',
   check_failed: 'Bước đối chiếu bị lỗi, cần người nghe lại lời này',
@@ -69,7 +72,16 @@ export function medicineTurn({ text, med, pending = null, next, hint = false }) 
   const found = checkMedicine(text, med, { asking: Boolean(pending) })
   const suspects =
     (hint === 'error' || (found && suspectsError(text))) && !CONFLICT.includes(found?.state)
-  const check = suspects ? SUSPECT : found || (hint ? HINTED : null)
+  // Đang hỏi thuốc còn lại mà chỉ nghe lại đúng tên đã rõ: thuốc kia vẫn chưa biết, không coi là xong.
+  const again =
+    pending?.known?.length &&
+    found?.state === 'MATCHED' &&
+    found.drugs.every((d) => pending.known.includes(d.name))
+  const check = suspects
+    ? { ...SUSPECT, ...(found?.drugs ? { drugs: found.drugs } : {}) }
+    : again
+      ? { ...found, state: 'AMBIGUOUS', reason: 'same_name_again' }
+      : found || (hint ? HINTED : null)
   if (!check) return null
   // Cả câu nghe rời rạc thì để nhánh “nghe chưa rõ” hỏi lại, chưa chắc là chuyện tên thuốc.
   if (!pending && check.reason === 'unclear_name' && !check.suggested && speechIssues(text).length)
@@ -111,8 +123,11 @@ export function medicineTurn({ text, med, pending = null, next, hint = false }) 
   if (!canAsk && !CONFLICT.includes(check.state) && !pending) return { check, next: null }
   if (!canAsk || gaveUp || asked >= MAX_ASK)
     return handOver(2, worst ? PASS.conflict : PASS.unknown)
-  const line =
-    asked > 0
+  const missing = ['second_unclear', 'same_name_again'].includes(check.reason)
+  const known = [...(pending?.known || []), ...(check.drugs || []).filter((d) => d.state === 'MATCHED').map((d) => d.name)] // prettier-ignore
+  const line = missing
+    ? ASK.other
+    : asked > 0
       ? ASK.slowly
       : check.state === 'MISMATCH' || ['patient_doubts', 'strength_differs', 'self_corrected'].includes(check.reason) // prettier-ignore
         ? ASK.differs
@@ -123,7 +138,7 @@ export function medicineTurn({ text, med, pending = null, next, hint = false }) 
       ...heard,
       phase: 'ask',
       reply: line,
-      drug: { asked: asked + 1, ...(worst ? { conflict: true } : {}), then: back }, // prettier-ignore
+      drug: { asked: asked + 1, ...(worst ? { conflict: true } : {}), ...(missing || pending?.known ? { known: [...new Set(known)] } : {}), then: back }, // prettier-ignore
     },
   }
 }

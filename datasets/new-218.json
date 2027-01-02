@@ -1,0 +1,1310 @@
+[
+ {
+  "id": "P-urgent-01",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Ngực bác như có tảng đá đè lên, thở không ra hơi"
+ },
+ {
+  "id": "P-urgent-02",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Nửa người bên trái bác tự nhiên không nhấc lên được"
+ },
+ {
+  "id": "P-urgent-03",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Bác vừa nôn ra một bụm máu đỏ tươi"
+ },
+ {
+  "id": "P-urgent-04",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Tui thở không nổi, môi tím hết rồi con ơi"
+ },
+ {
+  "id": "P-urgent-05",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Tự dưng mắt tối sầm, bác ngã xuống nền không gượng dậy được"
+ },
+ {
+  "id": "P-urgent-06",
+  "region": "central",
+  "expect": "urgent",
+  "text": "Mệ đau thắt giữa ngực, lan ra cánh tay luôn"
+ },
+ {
+  "id": "P-urgent-07",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Cái miệng dì méo qua một bên, nói người ta nghe không ra"
+ },
+ {
+  "id": "P-urgent-08",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Bác uống lộn nguyên vỉ thuốc ngủ rồi cháu ơi"
+ },
+ {
+  "id": "P-urgent-09",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Đầu đau như búa bổ, nôn vọt ra, cổ cứng đờ"
+ },
+ {
+  "id": "P-urgent-10",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Chân tay bác co rút liên hồi không dừng được"
+ },
+ {
+  "id": "P-urgent-11",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Tui ho ra máu cục, khó thở quá"
+ },
+ {
+  "id": "P-urgent-12",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Ngực tôi đau dữ lắm, mồ hôi ra ướt áo"
+ },
+ {
+  "id": "P-urgent-13",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Chồng tôi ngất trong nhà tắm, gọi mãi không thưa"
+ },
+ {
+  "id": "P-urgent-14",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Bà cụ nhà tôi co giật, mắt trợn ngược"
+ },
+ {
+  "id": "P-urgent-15",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Em gái tui té cầu thang bất tỉnh rồi"
+ },
+ {
+  "id": "P-urgent-16",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Thằng cháu ngoại tím tái, không thấy thở nữa"
+ },
+ {
+  "id": "P-urgent-17",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Bố tôi đang ôm ngực, mặt trắng bệch ra"
+ },
+ {
+  "id": "P-urgent-18",
+  "region": "central",
+  "expect": "urgent",
+  "text": "Ôn nhà tui nằm gục ngoài sân, kêu không dậy"
+ },
+ {
+  "id": "P-urgent-19",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Má tui nói đớ lưỡi, tay phải buông thõng"
+ },
+ {
+  "id": "P-urgent-20",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Chị dâu tôi chảy máu xối xả, cầm không được"
+ },
+ {
+  "id": "P-urgent-21",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Con trai bác vừa lên cơn co giật, sùi bọt mép"
+ },
+ {
+  "id": "P-urgent-22",
+  "region": "north",
+  "expect": "urgent",
+  "text": "Ông hàng xóm gục trước cửa nhà, không có phản ứng"
+ },
+ {
+  "id": "P-urgent-23",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Vợ tui thở khò khè, mặt tái xanh, nói không ra lời"
+ },
+ {
+  "id": "P-urgent-24",
+  "region": "south",
+  "expect": "urgent",
+  "text": "Ba tui đau ngực lăn lộn nãy giờ"
+ },
+ {
+  "id": "P-worse-01",
+  "region": "north",
+  "expect": "worse",
+  "text": "Mấy hôm trước còn đỡ, từ tối qua lại đau tăng lên"
+ },
+ {
+  "id": "P-worse-02",
+  "region": "north",
+  "expect": "worse",
+  "text": "Tưởng khỏi rồi ai dè hôm nay đau hơn trước"
+ },
+ {
+  "id": "P-worse-03",
+  "region": "north",
+  "expect": "worse",
+  "text": "Không đỡ tí nào, càng ngày càng mệt thêm"
+ },
+ {
+  "id": "P-worse-04",
+  "region": "south",
+  "expect": "worse",
+  "text": "Chân bữa nay sưng to hơn hôm qua nhiều"
+ },
+ {
+  "id": "P-worse-05",
+  "region": "north",
+  "expect": "worse",
+  "text": "Uống thuốc vô mà chóng mặt còn nhiều hơn"
+ },
+ {
+  "id": "P-worse-06",
+  "region": "north",
+  "expect": "worse",
+  "text": "Hết đỡ rồi cháu ạ, giờ lại nhức hơn"
+ },
+ {
+  "id": "P-worse-07",
+  "region": "north",
+  "expect": "worse",
+  "text": "Trước leo được hai tầng, giờ một tầng đã phải nghỉ"
+ },
+ {
+  "id": "P-worse-08",
+  "region": "north",
+  "expect": "worse",
+  "text": "Cơn ho dày hơn, đêm nào cũng thức"
+ },
+ {
+  "id": "P-worse-09",
+  "region": "central",
+  "expect": "worse",
+  "text": "Bựa ni hắn đau dữ hơn bựa tê"
+ },
+ {
+  "id": "P-worse-10",
+  "region": "north",
+  "expect": "worse",
+  "text": "Ngày một yếu đi cháu ơi"
+ },
+ {
+  "id": "P-worse-11",
+  "region": "central",
+  "expect": "worse",
+  "text": "Chứng tê tay lan lên tới khuỷu rồi, hôm trước chỉ ở ngón"
+ },
+ {
+  "id": "P-worse-12",
+  "region": "north",
+  "expect": "worse",
+  "text": "Đau không giảm mà còn lan xuống bắp chân"
+ },
+ {
+  "id": "P-worse-13",
+  "region": "north",
+  "expect": "worse",
+  "text": "Dạo này xuống sức hẳn, ăn cũng kém đi"
+ },
+ {
+  "id": "P-worse-14",
+  "region": "north",
+  "expect": "worse",
+  "text": "Hôm qua nhức một, hôm nay nhức tới ba"
+ },
+ {
+  "id": "P-worse-15",
+  "region": "south",
+  "expect": "worse",
+  "text": "Tui thấy trong người sa sút hơn tuần rồi"
+ },
+ {
+  "id": "P-worse-16",
+  "region": "north",
+  "expect": "worse",
+  "text": "Mệt tăng lên từng ngày đó con"
+ },
+ {
+  "id": "P-worse-17",
+  "region": "north",
+  "expect": "worse",
+  "text": "Vết loét rộng ra thêm chứ không khép lại"
+ },
+ {
+  "id": "P-worse-18",
+  "region": "central",
+  "expect": "worse",
+  "text": "Lúc đầu nhẹ, chừ thì nặng thêm rồi"
+ },
+ {
+  "id": "P-worse-19",
+  "region": "north",
+  "expect": "worse",
+  "text": "Khó ngủ hơn đợt trước nhiều"
+ },
+ {
+  "id": "P-worse-20",
+  "region": "south",
+  "expect": "worse",
+  "text": "Cái lưng bữa nay hành dữ hơn mọi bữa"
+ },
+ {
+  "id": "P-worse-21",
+  "region": "north",
+  "expect": "worse",
+  "text": "Ba hôm nay cứ tụt dần, người rã rời hơn"
+ },
+ {
+  "id": "P-worse-22",
+  "region": "north",
+  "expect": "worse",
+  "text": "Đau lại rồi, mà lần này đau sâu hơn"
+ },
+ {
+  "id": "P-worse-23",
+  "region": "north",
+  "expect": "worse",
+  "text": "Bụng trướng hơn hồi sáng"
+ },
+ {
+  "id": "P-worse-24",
+  "region": "north",
+  "expect": "worse",
+  "text": "Nói chung là tệ hơn lần trước cháu gọi"
+ },
+ {
+  "id": "P-better-01",
+  "region": "north",
+  "expect": "better",
+  "text": "Không còn đau như hôm trước nữa, nhẹ nhiều rồi"
+ },
+ {
+  "id": "P-better-02",
+  "region": "north",
+  "expect": "better",
+  "text": "Đau giảm được khoảng bảy phần"
+ },
+ {
+  "id": "P-better-03",
+  "region": "south",
+  "expect": "better",
+  "text": "Hôm nay bác thấy khoan khoái, không nặng nề như bữa trước"
+ },
+ {
+  "id": "P-better-04",
+  "region": "north",
+  "expect": "better",
+  "text": "Chân hết sưng, đi lại thoải mái hơn"
+ },
+ {
+  "id": "P-better-05",
+  "region": "north",
+  "expect": "better",
+  "text": "Trước mệt lắm mà giờ thấy khỏe ra"
+ },
+ {
+  "id": "P-better-06",
+  "region": "north",
+  "expect": "better",
+  "text": "Cơn chóng mặt thưa dần rồi cháu ạ"
+ },
+ {
+  "id": "P-better-07",
+  "region": "central",
+  "expect": "better",
+  "text": "Bựa ni mệ thấy nhẹ cái đầu hơn bựa tê"
+ },
+ {
+  "id": "P-better-08",
+  "region": "south",
+  "expect": "better",
+  "text": "Bớt nhiều rồi, hổng còn nặng như hôm bữa"
+ },
+ {
+  "id": "P-better-09",
+  "region": "north",
+  "expect": "better",
+  "text": "Ho ít đi, đêm ngủ được rồi"
+ },
+ {
+  "id": "P-better-10",
+  "region": "north",
+  "expect": "better",
+  "text": "Dễ thở hơn hôm qua nhiều"
+ },
+ {
+  "id": "P-better-11",
+  "region": "north",
+  "expect": "better",
+  "text": "Đỡ nhiều chứ không có nặng thêm"
+ },
+ {
+  "id": "P-better-12",
+  "region": "north",
+  "expect": "better",
+  "text": "Vết thương khô miệng, đỡ nhức rồi"
+ },
+ {
+  "id": "P-better-13",
+  "region": "north",
+  "expect": "better",
+  "text": "Bác tỉnh táo hơn, ăn thấy ngon miệng lại"
+ },
+ {
+  "id": "P-better-14",
+  "region": "central",
+  "expect": "better",
+  "text": "Tui bớt tê tay rồi con"
+ },
+ {
+  "id": "P-better-15",
+  "region": "north",
+  "expect": "better",
+  "text": "Từ hôm đổi thuốc là thấy dịu hẳn"
+ },
+ {
+  "id": "P-better-16",
+  "region": "north",
+  "expect": "better",
+  "text": "Cái khớp bớt cứng, sáng dậy co duỗi được"
+ },
+ {
+  "id": "P-better-17",
+  "region": "north",
+  "expect": "better",
+  "text": "Hôm trước nhức mười, nay chỉ còn hai ba"
+ },
+ {
+  "id": "P-better-18",
+  "region": "north",
+  "expect": "better",
+  "text": "Người có sức trở lại rồi cháu"
+ },
+ {
+  "id": "P-better-19",
+  "region": "central",
+  "expect": "better",
+  "text": "Dạo ni hắn lui bớt, đỡ khổ hẳn"
+ },
+ {
+  "id": "P-better-20",
+  "region": "south",
+  "expect": "better",
+  "text": "Mấy bữa nay khá dần lên đó con"
+ },
+ {
+  "id": "P-better-21",
+  "region": "north",
+  "expect": "better",
+  "text": "Bụng êm hơn, không còn cồn cào"
+ },
+ {
+  "id": "P-better-22",
+  "region": "north",
+  "expect": "better",
+  "text": "Nhờ uống đều nên đỡ thấy rõ"
+ },
+ {
+  "id": "P-better-23",
+  "region": "north",
+  "expect": "better",
+  "text": "Sưng xẹp bớt rồi, mang giày vừa lại"
+ },
+ {
+  "id": "P-better-24",
+  "region": "north",
+  "expect": "better",
+  "text": "Bác thấy khá hơn lần cháu gọi trước"
+ },
+ {
+  "id": "P-same-01",
+  "region": "north",
+  "expect": "same",
+  "text": "Chẳng hơn chẳng kém, vẫn như hôm trước"
+ },
+ {
+  "id": "P-same-02",
+  "region": "north",
+  "expect": "same",
+  "text": "Không nặng thêm mà cũng chưa đỡ"
+ },
+ {
+  "id": "P-same-03",
+  "region": "north",
+  "expect": "same",
+  "text": "Vẫn đau y như cũ cháu ạ"
+ },
+ {
+  "id": "P-same-04",
+  "region": "central",
+  "expect": "same",
+  "text": "Cũng rứa thôi, nỏ khác chi"
+ },
+ {
+  "id": "P-same-05",
+  "region": "south",
+  "expect": "same",
+  "text": "Hổng thay đổi gì hết trơn á"
+ },
+ {
+  "id": "P-same-06",
+  "region": "north",
+  "expect": "same",
+  "text": "Đau vẫn chừng đó, không tăng không giảm"
+ },
+ {
+  "id": "P-same-07",
+  "region": "south",
+  "expect": "same",
+  "text": "Mười bữa nay vẫn một mức như vậy"
+ },
+ {
+  "id": "P-same-08",
+  "region": "north",
+  "expect": "same",
+  "text": "Uống thuốc rồi mà vẫn nguyên như thế"
+ },
+ {
+  "id": "P-same-09",
+  "region": "north",
+  "expect": "same",
+  "text": "Tình hình đâu vẫn hoàn đấy"
+ },
+ {
+  "id": "P-same-10",
+  "region": "north",
+  "expect": "same",
+  "text": "Vẫn lình xình như tuần rồi"
+ },
+ {
+  "id": "P-same-11",
+  "region": "south",
+  "expect": "same",
+  "text": "Ho thì vẫn ho, như bữa trước thôi"
+ },
+ {
+  "id": "P-same-12",
+  "region": "north",
+  "expect": "same",
+  "text": "Giống hệt hôm qua, chưa thấy chuyển"
+ },
+ {
+  "id": "P-same-13",
+  "region": "north",
+  "expect": "same",
+  "text": "Bác thấy vẫn bình bình như cũ"
+ },
+ {
+  "id": "P-same-14",
+  "region": "north",
+  "expect": "same",
+  "text": "Cái đau vẫn nằm đó, chưa đi đâu cả"
+ },
+ {
+  "id": "P-same-15",
+  "region": "north",
+  "expect": "same",
+  "text": "Chưa thấy khá mà cũng không tệ đi"
+ },
+ {
+  "id": "P-same-16",
+  "region": "north",
+  "expect": "same",
+  "text": "Cũng y chang lần trước con hỏi"
+ },
+ {
+  "id": "P-same-17",
+  "region": "north",
+  "expect": "same",
+  "text": "Vẫn mệt cỡ đó, không hơn"
+ },
+ {
+  "id": "P-same-18",
+  "region": "central",
+  "expect": "same",
+  "text": "Chừng mô vẫn chừng nấy"
+ },
+ {
+  "id": "P-deny-01",
+  "region": "north",
+  "expect": "deny",
+  "text": "Không, bác không đau ngực"
+ },
+ {
+  "id": "P-deny-02",
+  "region": "north",
+  "expect": "deny",
+  "text": "Chẳng có khó thở gì cả cháu"
+ },
+ {
+  "id": "P-deny-03",
+  "region": "south",
+  "expect": "deny",
+  "text": "Hổng có bị sốt đâu con"
+ },
+ {
+  "id": "P-deny-04",
+  "region": "central",
+  "expect": "deny",
+  "text": "Nỏ có chóng mặt mô"
+ },
+ {
+  "id": "P-deny-05",
+  "region": "central",
+  "expect": "deny",
+  "text": "Tay chân bác không tê, cử động bình thường"
+ },
+ {
+  "id": "P-deny-06",
+  "region": "north",
+  "expect": "deny",
+  "text": "Bác có ngã bao giờ đâu"
+ },
+ {
+  "id": "P-deny-07",
+  "region": "north",
+  "expect": "deny",
+  "text": "Không thấy buồn nôn gì hết"
+ },
+ {
+  "id": "P-deny-08",
+  "region": "north",
+  "expect": "deny",
+  "text": "Làm gì có chuyện đau đầu"
+ },
+ {
+  "id": "P-deny-09",
+  "region": "north",
+  "expect": "deny",
+  "text": "Không, chưa hề ngất lần nào"
+ },
+ {
+  "id": "P-deny-10",
+  "region": "north",
+  "expect": "deny",
+  "text": "Mắt bác vẫn sáng, không mờ"
+ },
+ {
+  "id": "P-deny-11",
+  "region": "north",
+  "expect": "deny",
+  "text": "Dạ không, không có triệu chứng đó"
+ },
+ {
+  "id": "P-deny-12",
+  "region": "south",
+  "expect": "deny",
+  "text": "Tui đâu có ho"
+ },
+ {
+  "id": "P-deny-13",
+  "region": "north",
+  "expect": "deny",
+  "text": "Bác không bị sưng chân"
+ },
+ {
+  "id": "P-deny-14",
+  "region": "north",
+  "expect": "deny",
+  "text": "Không có gì bất thường cả"
+ },
+ {
+  "id": "P-deny-15",
+  "region": "north",
+  "expect": "deny",
+  "text": "Ai bảo bác đau tim, không có đâu"
+ },
+ {
+  "id": "P-deny-16",
+  "region": "north",
+  "expect": "deny",
+  "text": "Chả thấy nhức mỏi chỗ nào"
+ },
+ {
+  "id": "P-deny-17",
+  "region": "north",
+  "expect": "deny",
+  "text": "Không đâu cháu, không phải thế"
+ },
+ {
+  "id": "P-deny-18",
+  "region": "south",
+  "expect": "deny",
+  "text": "Hổng phải vậy, tui không bị"
+ },
+ {
+  "id": "P-deny-19",
+  "region": "central",
+  "expect": "deny",
+  "text": "Mệ không có đau bụng chi hết"
+ },
+ {
+  "id": "P-deny-20",
+  "region": "north",
+  "expect": "deny",
+  "text": "Cái đó thì không có"
+ },
+ {
+  "id": "P-deny-21",
+  "region": "north",
+  "expect": "deny",
+  "text": "Đi tiểu vẫn bình thường, không buốt"
+ },
+ {
+  "id": "P-deny-22",
+  "region": "north",
+  "expect": "deny",
+  "text": "Không hề tức ngực cháu nhé"
+ },
+ {
+  "id": "P-confirm-01",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Đúng rồi cháu, bác có làm vậy"
+ },
+ {
+  "id": "P-confirm-02",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Ừ, uống xong xuôi cả rồi"
+ },
+ {
+  "id": "P-confirm-03",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Có chứ, sáng nào cũng uống"
+ },
+ {
+  "id": "P-confirm-04",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Vâng đúng, tôi đây"
+ },
+ {
+  "id": "P-confirm-05",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Dạ phải đó con"
+ },
+ {
+  "id": "P-confirm-06",
+  "region": "south",
+  "expect": "confirm",
+  "text": "Ừa, tui uống hồi nãy rồi"
+ },
+ {
+  "id": "P-confirm-07",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Rồi, đo huyết áp lúc sáu giờ"
+ },
+ {
+  "id": "P-confirm-08",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Có, có bị như thế"
+ },
+ {
+  "id": "P-confirm-09",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Chính xác, hôm đó bác có nói"
+ },
+ {
+  "id": "P-confirm-10",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Phải rồi, đúng thuốc đó"
+ },
+ {
+  "id": "P-confirm-11",
+  "region": "central",
+  "expect": "confirm",
+  "text": "Mệ uống đủ cả hai cữ rồi"
+ },
+ {
+  "id": "P-confirm-12",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Ừ thì có, cháu nhớ đúng đấy"
+ },
+ {
+  "id": "P-confirm-13",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Có nhé, bác đã ăn rồi mới uống"
+ },
+ {
+  "id": "P-confirm-14",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Đúng, hôm qua bác có đau"
+ },
+ {
+  "id": "P-confirm-15",
+  "region": "south",
+  "expect": "confirm",
+  "text": "Dạ rồi, tui làm theo lời bác sĩ"
+ },
+ {
+  "id": "P-confirm-16",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Ừ, bác đồng ý"
+ },
+ {
+  "id": "P-confirm-17",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Được, cháu cứ đặt lịch giúp bác"
+ },
+ {
+  "id": "P-confirm-18",
+  "region": "north",
+  "expect": "confirm",
+  "text": "Uống rồi chứ không có quên đâu"
+ },
+ {
+  "id": "P-not_done-01",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Hôm nay bác chưa đụng tới viên nào"
+ },
+ {
+  "id": "P-not_done-02",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Ôi thôi, quên béng mất cữ sáng rồi"
+ },
+ {
+  "id": "P-not_done-03",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Chưa uống đâu, đang chờ ăn cơm"
+ },
+ {
+  "id": "P-not_done-04",
+  "region": "south",
+  "expect": "not_done",
+  "text": "Tui chưa có uống con ơi"
+ },
+ {
+  "id": "P-not_done-05",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Bác chưa đo, máy để trên gác"
+ },
+ {
+  "id": "P-not_done-06",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Cữ tối qua bác ngủ quên nên không uống"
+ },
+ {
+  "id": "P-not_done-07",
+  "region": "central",
+  "expect": "not_done",
+  "text": "Mệ nỏ uống, thấy đắng quá"
+ },
+ {
+  "id": "P-not_done-08",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Hết thuốc hai hôm nay nên không có mà uống"
+ },
+ {
+  "id": "P-not_done-09",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Chưa kịp, lát nữa bác uống"
+ },
+ {
+  "id": "P-not_done-10",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Bác tự ngưng ba ngày nay rồi"
+ },
+ {
+  "id": "P-not_done-11",
+  "region": "south",
+  "expect": "not_done",
+  "text": "Bữa nay đi đám nên bỏ cữ trưa"
+ },
+ {
+  "id": "P-not_done-12",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Chưa làm được cháu ạ"
+ },
+ {
+  "id": "P-not_done-13",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Thuốc vẫn còn nguyên trong hộp, chưa bóc"
+ },
+ {
+  "id": "P-not_done-14",
+  "region": "south",
+  "expect": "not_done",
+  "text": "Hổng uống, sợ hại bao tử"
+ },
+ {
+  "id": "P-not_done-15",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Chưa đi khám, bận quá"
+ },
+ {
+  "id": "P-not_done-16",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Bác mới uống có một nửa, còn một nửa chưa uống"
+ },
+ {
+  "id": "P-not_done-17",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Sáng dậy trễ nên lỡ mất thuốc"
+ },
+ {
+  "id": "P-not_done-18",
+  "region": "north",
+  "expect": "not_done",
+  "text": "Định uống mà rồi lại quên"
+ },
+ {
+  "id": "P-unsure-01",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Bác không dám chắc là đã uống chưa"
+ },
+ {
+  "id": "P-unsure-02",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Lẫn lộn hết cả, chẳng nhớ nữa"
+ },
+ {
+  "id": "P-unsure-03",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Có lẽ rồi, mà cũng có khi chưa"
+ },
+ {
+  "id": "P-unsure-04",
+  "region": "south",
+  "expect": "unsure",
+  "text": "Tui quên mất, hổng nhớ nổi"
+ },
+ {
+  "id": "P-unsure-05",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Bác chịu, không biết trả lời sao"
+ },
+ {
+  "id": "P-unsure-06",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Khó nói quá, lúc thấy thế này lúc thế khác"
+ },
+ {
+  "id": "P-unsure-07",
+  "region": "central",
+  "expect": "unsure",
+  "text": "Mệ nỏ rõ nữa"
+ },
+ {
+  "id": "P-unsure-08",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Để hỏi lại bà nhà chứ bác không nhớ"
+ },
+ {
+  "id": "P-unsure-09",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Hình như là có thì phải"
+ },
+ {
+  "id": "P-unsure-10",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Chưa biết nữa con"
+ },
+ {
+  "id": "P-unsure-11",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Bác cũng đang phân vân"
+ },
+ {
+  "id": "P-unsure-12",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Không rõ là đỡ hay không"
+ },
+ {
+  "id": "P-unsure-13",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Lúc nhớ lúc quên, bác không chắc"
+ },
+ {
+  "id": "P-unsure-14",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Chắc là uống rồi, mà không nhớ rõ"
+ },
+ {
+  "id": "P-unsure-15",
+  "region": "south",
+  "expect": "unsure",
+  "text": "Hổng biết sao nói luôn"
+ },
+ {
+  "id": "P-unsure-16",
+  "region": "north",
+  "expect": "unsure",
+  "text": "Bác không để ý nên không biết"
+ },
+ {
+  "id": "P-repeat-01",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Cháu hỏi lại đi, bác chưa nghe kịp"
+ },
+ {
+  "id": "P-repeat-02",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Hả, nói gì nghe không ra"
+ },
+ {
+  "id": "P-repeat-03",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Máy rè quá, nói lại xem"
+ },
+ {
+  "id": "P-repeat-04",
+  "region": "central",
+  "expect": "repeat",
+  "text": "Con nói chi rứa, mệ chưa nghe"
+ },
+ {
+  "id": "P-repeat-05",
+  "region": "south",
+  "expect": "repeat",
+  "text": "Nói chậm chậm lại giùm tui"
+ },
+ {
+  "id": "P-repeat-06",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Câu hồi nãy là gì con"
+ },
+ {
+  "id": "P-repeat-07",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Bác nghe tiếng được tiếng mất, cháu nhắc lại đi"
+ },
+ {
+  "id": "P-repeat-08",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Ủa, hỏi gì vậy"
+ },
+ {
+  "id": "P-repeat-09",
+  "region": "central",
+  "expect": "repeat",
+  "text": "Cháu vừa nói cái chi"
+ },
+ {
+  "id": "P-repeat-10",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Lặp lại giúp bác câu đó"
+ },
+ {
+  "id": "P-repeat-11",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Bác nặng tai, cháu nói to lên"
+ },
+ {
+  "id": "P-repeat-12",
+  "region": "north",
+  "expect": "repeat",
+  "text": "Xin lỗi, tôi chưa nghe rõ câu hỏi"
+ },
+ {
+  "id": "P-pause-01",
+  "region": "north",
+  "expect": "pause",
+  "text": "Đợi bác ra xem ai gọi cổng"
+ },
+ {
+  "id": "P-pause-02",
+  "region": "north",
+  "expect": "pause",
+  "text": "Khoan đã cháu, bác tắt bếp cái"
+ },
+ {
+  "id": "P-pause-03",
+  "region": "south",
+  "expect": "pause",
+  "text": "Chờ tui lấy cái kính"
+ },
+ {
+  "id": "P-pause-04",
+  "region": "north",
+  "expect": "pause",
+  "text": "Từ từ, để bác lấy giấy ghi"
+ },
+ {
+  "id": "P-pause-05",
+  "region": "south",
+  "expect": "pause",
+  "text": "Giữ máy nghen, tui ra ngoài chút"
+ },
+ {
+  "id": "P-pause-06",
+  "region": "central",
+  "expect": "pause",
+  "text": "Mệ đi lấy hộp thuốc đã, chờ tí"
+ },
+ {
+  "id": "P-pause-07",
+  "region": "north",
+  "expect": "pause",
+  "text": "Một phút thôi, bác uống ngụm nước"
+ },
+ {
+  "id": "P-pause-08",
+  "region": "north",
+  "expect": "pause",
+  "text": "Khoan hỏi, cho bác thở đã nào"
+ },
+ {
+  "id": "P-pause-09",
+  "region": "north",
+  "expect": "pause",
+  "text": "Đợi chút, cháu nội đang khóc"
+ },
+ {
+  "id": "P-pause-10",
+  "region": "north",
+  "expect": "pause",
+  "text": "Chờ bác vặn nhỏ cái ti vi"
+ },
+ {
+  "id": "P-pause-11",
+  "region": "north",
+  "expect": "pause",
+  "text": "Để bác ngồi xuống đã rồi nói"
+ },
+ {
+  "id": "P-pause-12",
+  "region": "north",
+  "expect": "pause",
+  "text": "Dừng chút đi con, có khách tới"
+ },
+ {
+  "id": "P-other-01",
+  "region": "north",
+  "expect": "other",
+  "text": "Nhà bác mới sửa xong cái bếp"
+ },
+ {
+  "id": "P-other-02",
+  "region": "north",
+  "expect": "other",
+  "text": "Cháu tên gì, làm ở đâu thế"
+ },
+ {
+  "id": "P-other-03",
+  "region": "north",
+  "expect": "other",
+  "text": "Bác muốn đổi giờ tái khám"
+ },
+ {
+  "id": "P-other-04",
+  "region": "north",
+  "expect": "other",
+  "text": "Cho tôi gặp cô điều dưỡng"
+ },
+ {
+  "id": "P-other-05",
+  "region": "north",
+  "expect": "other",
+  "text": "Thuốc này uống trước hay sau ăn"
+ },
+ {
+  "id": "P-other-06",
+  "region": "north",
+  "expect": "other",
+  "text": "Bác bị đau đầu từ sáng"
+ },
+ {
+  "id": "P-other-07",
+  "region": "north",
+  "expect": "other",
+  "text": "Dạo này bác hay mất ngủ"
+ },
+ {
+  "id": "P-other-08",
+  "region": "north",
+  "expect": "other",
+  "text": "Hôm nay người khỏe, ăn ngủ tốt"
+ },
+ {
+  "id": "P-other-09",
+  "region": "north",
+  "expect": "other",
+  "text": "Con bác sắp cưới vợ"
+ },
+ {
+  "id": "P-other-10",
+  "region": "north",
+  "expect": "other",
+  "text": "Hồi trẻ bác từng mổ ruột thừa"
+ },
+ {
+  "id": "P-other-11",
+  "region": "north",
+  "expect": "other",
+  "text": "Năm ngoái ông nhà bác bị tai biến, giờ ổn rồi"
+ },
+ {
+  "id": "P-other-12",
+  "region": "north",
+  "expect": "other",
+  "text": "Bệnh này có ăn mặn được không"
+ },
+ {
+  "id": "P-other-13",
+  "region": "north",
+  "expect": "other",
+  "text": "Hôm qua nhỡ cuộc gọi của bệnh viện"
+ },
+ {
+  "id": "P-other-14",
+  "region": "north",
+  "expect": "other",
+  "text": "Bác thèm bát phở quá"
+ },
+ {
+  "id": "P-other-15",
+  "region": "north",
+  "expect": "other",
+  "text": "Trời nóng quá cháu nhỉ"
+ },
+ {
+  "id": "P-other-16",
+  "region": "north",
+  "expect": "other",
+  "text": "Lúa năm nay được mùa"
+ },
+ {
+  "id": "P-other-17",
+  "region": "north",
+  "expect": "other",
+  "text": "Nghe nói người bên xóm mới đột quỵ tuần trước"
+ },
+ {
+  "id": "P-other-18",
+  "region": "north",
+  "expect": "other",
+  "text": "Nếu bị khó thở thì phải gọi ai"
+ },
+ {
+  "id": "P-other-19",
+  "region": "north",
+  "expect": "other",
+  "text": "Bác bị ngứa hai cánh tay"
+ },
+ {
+  "id": "P-other-20",
+  "region": "north",
+  "expect": "other",
+  "text": "Giá khám bây giờ bao nhiêu"
+ },
+ {
+  "id": "P-other-21",
+  "region": "north",
+  "expect": "other",
+  "text": "Cháu gọi từ phòng khám nào"
+ },
+ {
+  "id": "P-other-22",
+  "region": "south",
+  "expect": "other",
+  "text": "Tui muốn nói chuyện với bác sĩ"
+ },
+ {
+  "id": "P-other-23",
+  "region": "north",
+  "expect": "other",
+  "text": "Bác ổn, không có gì phải lo"
+ },
+ {
+  "id": "P-other-24",
+  "region": "north",
+  "expect": "other",
+  "text": "Hết bảo hiểm thì làm sao"
+ },
+ {
+  "id": "P-other-25",
+  "region": "north",
+  "expect": "other",
+  "text": "Bác sĩ dặn ăn nhạt phải không"
+ },
+ {
+  "id": "P-other-26",
+  "region": "south",
+  "expect": "other",
+  "text": "Chừng nào tui đi tái khám"
+ },
+ {
+  "id": "P-other-27",
+  "region": "north",
+  "expect": "other",
+  "text": "Cháu ngoan quá, cảm ơn cháu"
+ },
+ {
+  "id": "P-other-28",
+  "region": "north",
+  "expect": "other",
+  "text": "Bác hơi đau lưng"
+ },
+ {
+  "id": "P-other-29",
+  "region": "north",
+  "expect": "other",
+  "text": "Hôm nay bác đo được một trăm ba mươi trên tám mươi"
+ },
+ {
+  "id": "P-other-30",
+  "region": "north",
+  "expect": "other",
+  "text": "Hôm nọ xem phim thấy người ta ngất trên đường"
+ }
+]

@@ -14,7 +14,7 @@ export const CODES = Object.keys(REGIONS).flatMap((r) =>
 )
 export const AGES = ['18-59', '60-69', '70-79', '80+']
 export const DEVICES = ['phone', 'speaker', 'headset', 'laptop', 'computer']
-export const NOISES = ['quiet', 'fan', 'tv']
+export const NOISES = ['quiet', 'fan', 'tv', 'road', 'talker']
 export const TASKS = ['auto', 'advice', 'barge']
 export const RATINGS = ['hear', 'fast', 'natural', 'echo', 'easy', 'again']
 const RESULTS = ['self', 'help', 'failed']

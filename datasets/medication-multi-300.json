@@ -1,0 +1,9066 @@
+[
+ {
+  "id": "NT-001",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống ê na la prin rồi uống thêm pan tô pra zôn",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-002",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ a lo pu ri nol, iếc bê xa tan và metformin rồi",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-003",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả am lô đi binh lẫn telmisartan",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-004",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống pantoprazol, ga ba pen tin với xì pi rô nô lắc tôn cháu ạ",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-005",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui xài iếc bê xa tan với mét phọt min con nờ",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-006",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Thuốc của tui có teo mi sạt tan, có gờ li mê bi rích, có cả captopril",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-007",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống ga ba pen tin rồi uống thêm spironolacton",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-008",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ metformin, rô xu va xta tin và a lo pu ri nol rồi",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-009",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả gờ li mê bi rích lẫn cáp tô brin",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-010",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống xì pi rô nô lắc tôn, ê na la prin với pantoprazol cháu ạ",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-011",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui xài rô xu va xta tin với allopurinol con nờ",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-012",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Thuốc của tui có captopril, có am lô đi binh, có cả teo mi sạt tan",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-013",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống ten mi sa tan rồi uống thêm gờ li mê pi rít",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-014",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ ga ba pen tinh, xpi ro nô lác tôn và enalapril rồi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-015",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả mết pho minh lẫn rosuvastatin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-016",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống glimepirid, cáp tô prin với am lô đi pin cháu ạ",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-017",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui xài xpi ro nô lác tôn với ê na la pờ rin con nờ",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-018",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Thuốc của tui có rô su va xờ ta tin, có a lô bu ri nôn, có cả irbesartan",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-019",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống cáp tô prin rồi uống thêm amlodipin",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-020",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ enalapril, pan to pờ ra zôn và ga ba pen tinh rồi",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-021",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả a lô bu ri nôn lẫn ia be sạt tan",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-022",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống am lô đi pin, ten mi sa tan với glimepirid cháu ạ",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-023",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui xài pan to pờ ra zôn với gabapentin con nờ",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-024",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Thuốc của tui có irbesartan, có mết pho minh, có cả rô su va xờ ta tin",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-025",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống rô su va sta tin rồi uống thêm a lô pu ri nôn",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-026",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ cáp to pờ rin, am lô đi pinh và telmisartan rồi",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-027",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả e na la brin lẫn pantoprazol",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-028",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống allopurinol, ia bê sa tan với mét pho min cháu ạ",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-029",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui xài am lô đi pinh với ten mi xác tan con nờ",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-030",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Thuốc của tui có băng tô bra zôn, có ga ba ben tin, có cả spironolacton",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-031",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống ia bê sa tan rồi uống thêm metformin",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-032",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ telmisartan, gli me pi rít và cáp to pờ rin rồi",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-033",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả ga ba ben tin lẫn sờ bi rô nô lắc tông",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-034",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống mét pho min, rô su va sta tin với allopurinol cháu ạ",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-035",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui xài gli me pi rít với captopril con nờ",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-036",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Thuốc của tui có spironolacton, có e na la brin, có cả băng tô bra zôn",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-037",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống pan tô pra zôn rồi uống thêm ga ba pen tin",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-038",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ iếc bê xa tan, mét phọt min và rosuvastatin rồi",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-039",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả teo mi sạt tan lẫn glimepirid",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-040",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống gabapentin, xì pi rô nô lắc tôn với ê na la prin cháu ạ",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-041",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui xài mét phọt min với rô xu va xta tin con nờ",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-042",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Thuốc của tui có gờ li mê bi rích, có cáp tô brin, có cả amlodipin",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-043",
+  "group": "all_known",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống xì pi rô nô lắc tôn rồi uống thêm enalapril",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-044",
+  "group": "all_known",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Sáng nay tui uống đủ rosuvastatin, a lo pu ri nol và iếc bê xa tan rồi",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-045",
+  "group": "all_known",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hôm nay tui uống cả cáp tô brin lẫn am lô đi binh",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-046",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống ê na la prin với một viên trắng trắng nữa",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-047",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống a lo pu ri nol với cái viên tròn tròn màu hồng",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-048",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống am lô đi binh, còn thêm một viên nữa không biết tên",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-049",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống pantoprazol, còn hộp kia thì bác quên tên rồi",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-050",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống iếc bê xa tan và một loại nữa tui không đọc được con nờ",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-051",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống teo mi sạt tan và viên con nhộng xanh đỏ nghen con",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-052",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống ga ba pen tin với viên nhỏ xíu mà bác sĩ mới cho thêm",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-053",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống metformin với một thứ thuốc nữa con gái mua cho",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-054",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống gờ li mê bi rích, còn cái viên dẹt dẹt màu vàng",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-055",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống xì pi rô nô lắc tôn, còn vỉ bạc bạc không thấy ghi tên",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-056",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống rô xu va xta tin và một viên trắng trắng nữa con nờ",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-057",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống captopril và cái viên tròn tròn màu hồng nghen con",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-058",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống ten mi sa tan với thêm một viên nữa không biết tên",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-059",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ga ba pen tinh với hộp kia thì tui quên tên rồi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-060",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống mết pho minh, còn một loại nữa tui không đọc được",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-061",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống glimepirid, còn viên con nhộng xanh đỏ",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-062",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống xpi ro nô lác tôn và viên nhỏ xíu mà bác sĩ mới cho thêm con nờ",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-063",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống rô su va xờ ta tin và một thứ thuốc nữa con gái mua cho nghen con",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-064",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống cáp tô prin với cái viên dẹt dẹt màu vàng",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-065",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống enalapril với vỉ bạc bạc không thấy ghi tên",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-066",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống a lô bu ri nôn, còn một viên trắng trắng nữa",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-067",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống am lô đi pin, còn cái viên tròn tròn màu hồng",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-068",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống pan to pờ ra zôn và thêm một viên nữa không biết tên con nờ",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-069",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống irbesartan và hộp kia thì tui quên tên rồi nghen con",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-070",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống rô su va sta tin với một loại nữa bác không đọc được",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-071",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống cáp to pờ rin với viên con nhộng xanh đỏ",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-072",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống e na la brin, còn viên nhỏ xíu mà bác sĩ mới cho thêm",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-073",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống allopurinol, còn một thứ thuốc nữa con gái mua cho",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-074",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống am lô đi pinh và cái viên dẹt dẹt màu vàng con nờ",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-075",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống băng tô bra zôn và vỉ bạc bạc không thấy ghi tên nghen con",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-076",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống ia bê sa tan với một viên trắng trắng nữa",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-077",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống telmisartan với cái viên tròn tròn màu hồng",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-078",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống ga ba ben tin, còn thêm một viên nữa không biết tên",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-079",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống mét pho min, còn hộp kia thì bác quên tên rồi",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-080",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống gli me pi rít và một loại nữa tui không đọc được con nờ",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-081",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống spironolacton và viên con nhộng xanh đỏ nghen con",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-082",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống pan tô pra zôn với viên nhỏ xíu mà bác sĩ mới cho thêm",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-083",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống iếc bê xa tan với một thứ thuốc nữa con gái mua cho",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-084",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống teo mi sạt tan, còn cái viên dẹt dẹt màu vàng",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-085",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống gabapentin, còn vỉ bạc bạc không thấy ghi tên",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-086",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống mét phọt min và một viên trắng trắng nữa con nờ",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-087",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống gờ li mê bi rích và cái viên tròn tròn màu hồng nghen con",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-088",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống xì pi rô nô lắc tôn với thêm một viên nữa không biết tên",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-089",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống rosuvastatin với hộp kia thì tui quên tên rồi",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-090",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay tui uống cáp tô brin, còn một loại nữa tui không đọc được",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-091",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Sáng nay bác uống ê na la prin, còn viên con nhộng xanh đỏ",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-092",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống a lo pu ri nol và viên nhỏ xíu mà bác sĩ mới cho thêm con nờ",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-093",
+  "group": "unknown_second",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống amlodipin và một thứ thuốc nữa con gái mua cho nghen con",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-094",
+  "group": "unknown_second",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống gờ li mê pi rít với cái viên dẹt dẹt màu vàng",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-095",
+  "group": "unknown_second",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống xpi ro nô lác tôn với vỉ bạc bạc không thấy ghi tên",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-096",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống pan tô pra zôn với pha lê bô",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-097",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống lô ba trét rồi uống iếc bê xa tan",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-098",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống telmisartan, ca ve na lít nữa",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-099",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống sen ti vô rồi uống ga ba pen tin",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-100",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống mét phọt min, dê la cốt nữa",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-101",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống gờ li mê bi rích với phi na tuya",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-102",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay bác uống spironolacton, ma giê lô tin nữa",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-103",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống rô xu va xta tin với xe ni đát",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-104",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống đa cờ lin sô rồi uống cáp tô brin",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-105",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống ê na la prin với ghi phô đan",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-106",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống bô li ga min rồi uống allopurinol",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-107",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống am lô đi binh, hi pô tan đô nữa",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-108",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống rê bô xít rồi uống gờ li mê pi rít",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-109",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống xpi ro nô lác tôn, u rô san đi nữa",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-110",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống rosuvastatin với mi la giôn",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-111",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay bác uống cáp tô prin, rít ta mông nữa",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-112",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống ê na la pờ rin với tu ba rết",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-113",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống nô phê rát rồi uống a lô bu ri nôn",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-114",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống amlodipin với cờ ri xăng",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-115",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống tra ni lốp rồi uống pan to pờ ra zôn",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-116",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống ia be sạt tan, xe ni đát nữa",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-117",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống đa cờ lin sô rồi uống ten mi sa tan",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-118",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống gabapentin, ghi phô đan nữa",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-119",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống mết pho minh với bô li ga min",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-120",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay bác uống a lô pu ri nôn, hi pô tan đô nữa",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-121",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống am lô đi pinh với rê bô xít",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-122",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống u rô san đi rồi uống pantoprazol",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-123",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống ia bê sa tan với mi la giôn",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-124",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống rít ta mông rồi uống ten mi xác tan",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-125",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống ga ba ben tin, tu ba rết nữa",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-126",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống nô phê rát rồi uống metformin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-127",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống gli me pi rít, cờ ri xăng nữa",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-128",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống sờ bi rô nô lắc tông với tra ni lốp",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-129",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay bác uống rô su va sta tin, pha lê bô nữa",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-130",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống captopril với lô ba trét",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-131",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống ca ve na lít rồi uống e na la brin",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-132",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống ga ba pen tin với sen ti vô",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-133",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống dê la cốt rồi uống mét phọt min",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-134",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống glimepirid, phi na tuya nữa",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-135",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống ma giê lô tin rồi uống xì pi rô nô lắc tôn",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-136",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay tui uống rô xu va xta tin, mi la giôn nữa",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-137",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống cáp tô brin với rít ta mông",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-138",
+  "group": "noise_second",
+  "region": "north",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hôm nay bác uống enalapril, tu ba rết nữa",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-139",
+  "group": "noise_second",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống a lo pu ri nol với nô phê rát",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-140",
+  "group": "noise_second",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống cờ ri xăng rồi uống am lô đi binh",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": null,
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-141",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống pan tô pra zôn, ga ba pen tin với xì pi rô nô lắc tôn",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-142",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là iếc bê xa tan, mét phọt min, rosuvastatin, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-143",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống teo mi sạt tan, glimepirid với cáp tô brin",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-144",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là ê na la prin, gabapentin, xì pi rô nô lắc tôn, bác uống hết rồi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-145",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống a lo pu ri nol, mét phọt min với rô xu va xta tin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-146",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là amlodipin, gờ li mê bi rích, cáp tô brin, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-147",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống xì pi rô nô lắc tôn, pan tô pra zôn với enalapril",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-148",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là rosuvastatin, iếc bê xa tan, a lo pu ri nol, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-149",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống cáp tô brin, teo mi sạt tan với am lô đi binh",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-150",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là ten mi sa tan, gờ li mê pi rít, captopril, bác uống hết rồi",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-151",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ga ba pen tinh, spironolacton với ê na la pờ rin",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-152",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là metformin, rô su va xờ ta tin, a lô bu ri nôn, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-153",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống am lô đi pin, gờ li mê pi rít với cáp tô prin",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-154",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là pantoprazol, xpi ro nô lác tôn, ê na la pờ rin, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-155",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ia be sạt tan, rô su va xờ ta tin với allopurinol",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-156",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là captopril, ten mi sa tan, am lô đi pin, bác uống hết rồi",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-157",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ê na la pờ rin, ga ba pen tinh với pan to pờ ra zôn",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-158",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là a lô bu ri nôn, metformin, ia be sạt tan, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-159",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống am lô đi pin, telmisartan với gờ li mê pi rít",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-160",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là pantoprazol, ga ba pen tinh, xpi ro nô lác tôn, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-161",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ia be sạt tan, mết pho minh với rô su va xờ ta tin",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-162",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là irbesartan, rô su va sta tin, a lô pu ri nôn, bác uống hết rồi",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-163",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ten mi xác tan, cáp to pờ rin với amlodipin",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-164",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là ga ba ben tin, enalapril, băng tô bra zôn, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-165",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống a lô pu ri nôn, mét pho min với ia bê sa tan",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-166",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là am lô đi pinh, glimepirid, ten mi xác tan, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-167",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống băng tô bra zôn, sờ bi rô nô lắc tông với gabapentin",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-168",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là irbesartan, mét pho min, rô su va sta tin, bác uống hết rồi",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-169",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ten mi xác tan, gli me pi rít với cáp to pờ rin",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-170",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là ga ba ben tin, sờ bi rô nô lắc tông, enalapril, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-171",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống a lô pu ri nôn, mét pho min với rosuvastatin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-172",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là am lô đi pinh, glimepirid, cáp to pờ rin, tui uống hết rồi",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-173",
+  "group": "extra_known",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống băng tô bra zôn, sờ bi rô nô lắc tông với e na la brin",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-174",
+  "group": "extra_known",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Có ba loại là pan tô pra zôn, spironolacton, ga ba pen tin, bác uống hết rồi",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-175",
+  "group": "extra_known",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống iếc bê xa tan, rô xu va xta tin với metformin",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-176",
+  "group": "strength_same",
+  "region": "north",
+  "prescribed": "Allopurinol 300mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống a lô pu ri nôn 300mg với mét pho min 500mg",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 300
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 500
+   }
+  ]
+ },
+ {
+  "id": "NT-177",
+  "group": "strength_differs",
+  "region": "central",
+  "prescribed": "Amlodipin 5mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống am lô đi pinh 5mg với gli me pi rít 4mg",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 5
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 4
+   }
+  ]
+ },
+ {
+  "id": "NT-178",
+  "group": "strength_same",
+  "region": "south",
+  "prescribed": "Pantoprazol 40mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống bốn mươi mi li gam băng tô bra zôn và hai mươi lăm mi li gam spironolacton",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 25
+   }
+  ]
+ },
+ {
+  "id": "NT-179",
+  "group": "strength_differs",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống một trăm năm mươi mi li gam irbesartan và hai mươi mi li gam rô su va sta tin",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 150
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 20
+   }
+  ]
+ },
+ {
+  "id": "NT-180",
+  "group": "strength_same",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Trên hộp ghi ten mi xác tan 40mg, hộp kia ghi cáp to pờ rin 25mg",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 25
+   }
+  ]
+ },
+ {
+  "id": "NT-181",
+  "group": "strength_differs",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Trên hộp ghi ga ba ben tin 300mg, hộp kia ghi e na la brin 10mg",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 300
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 10
+   }
+  ]
+ },
+ {
+  "id": "NT-182",
+  "group": "strength_same",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hộp năm trăm mi li gam mét pho min, hộp ba trăm mi li gam allopurinol, bác uống rồi",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 500
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 300
+   }
+  ]
+ },
+ {
+  "id": "NT-183",
+  "group": "strength_differs",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hộp hai mi li gam glimepirid, hộp mười mi li gam am lô đi pinh, tui uống rồi",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 2
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 10
+   }
+  ]
+ },
+ {
+  "id": "NT-184",
+  "group": "strength_same",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống sờ bi rô nô lắc tông 25mg với băng tô bra zôn 40mg",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 25
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 40
+   }
+  ]
+ },
+ {
+  "id": "NT-185",
+  "group": "strength_differs",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống rô su va sta tin 10mg với ia bê sa tan 300mg",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 10
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 300
+   }
+  ]
+ },
+ {
+  "id": "NT-186",
+  "group": "strength_same",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống hai mươi lăm mi li gam cáp to pờ rin và bốn mươi mi li gam telmisartan",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 25
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 40
+   }
+  ]
+ },
+ {
+  "id": "NT-187",
+  "group": "strength_differs",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống bốn mươi mi li gam telmisartan và năm mươi mi li gam cáp tô brin",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 50
+   }
+  ]
+ },
+ {
+  "id": "NT-188",
+  "group": "strength_same",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Trên hộp ghi ga ba pen tin 300mg, hộp kia ghi ê na la prin 5mg",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 300
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 5
+   }
+  ]
+ },
+ {
+  "id": "NT-189",
+  "group": "strength_differs",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Trên hộp ghi mét phọt min 500mg, hộp kia ghi a lo pu ri nol 100mg",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 500
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 100
+   }
+  ]
+ },
+ {
+  "id": "NT-190",
+  "group": "strength_same",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hộp hai mi li gam gờ li mê bi rích, hộp năm mi li gam amlodipin, tui uống rồi",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 2
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 5
+   }
+  ]
+ },
+ {
+  "id": "NT-191",
+  "group": "strength_differs",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hộp hai mươi lăm mi li gam spironolacton, hộp hai mươi mi li gam pan tô pra zôn, bác uống rồi",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 25
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 20
+   }
+  ]
+ },
+ {
+  "id": "NT-192",
+  "group": "strength_same",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Irbesartan 150mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống rô xu va xta tin 10mg với iếc bê xa tan 150mg",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 10
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 150
+   }
+  ]
+ },
+ {
+  "id": "NT-193",
+  "group": "strength_differs",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống cáp tô brin 25mg với teo mi sạt tan 80mg",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 25
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 80
+   }
+  ]
+ },
+ {
+  "id": "NT-194",
+  "group": "strength_same",
+  "region": "north",
+  "prescribed": "Enalapril 5mg, Gabapentin 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống năm mi li gam ê na la prin và ba trăm mi li gam gabapentin",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 5
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 300
+   }
+  ]
+ },
+ {
+  "id": "NT-195",
+  "group": "strength_differs",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống ba trăm mi li gam allopurinol và tám trăm năm mươi mi li gam mét phọt min",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 300
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 850
+   }
+  ]
+ },
+ {
+  "id": "NT-196",
+  "group": "strength_same",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Trên hộp ghi am lô đi binh 5mg, hộp kia ghi gờ li mê bi rích 2mg",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 5
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 2
+   }
+  ]
+ },
+ {
+  "id": "NT-197",
+  "group": "strength_differs",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Trên hộp ghi pan tô pra zôn 40mg, hộp kia ghi xì pi rô nô lắc tôn 50mg",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 50
+   }
+  ]
+ },
+ {
+  "id": "NT-198",
+  "group": "strength_same",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hộp một trăm năm mươi mi li gam iếc bê xa tan, hộp mười mi li gam rosuvastatin, tui uống rồi",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 150
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 10
+   }
+  ]
+ },
+ {
+  "id": "NT-199",
+  "group": "strength_differs",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hộp mười mi li gam rosuvastatin, hộp ba trăm mi li gam ia be sạt tan, tui uống rồi",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 10
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 300
+   }
+  ]
+ },
+ {
+  "id": "NT-200",
+  "group": "strength_same",
+  "region": "north",
+  "prescribed": "Captopril 25mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống cáp tô prin 25mg với ten mi sa tan 40mg",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 25
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 40
+   }
+  ]
+ },
+ {
+  "id": "NT-201",
+  "group": "strength_differs",
+  "region": "central",
+  "prescribed": "Enalapril 5mg, Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống ê na la pờ rin 5mg với ga ba pen tinh 100mg",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 5
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 100
+   }
+  ]
+ },
+ {
+  "id": "NT-202",
+  "group": "strength_same",
+  "region": "south",
+  "prescribed": "Allopurinol 300mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống ba trăm mi li gam a lô bu ri nôn và năm trăm mi li gam metformin",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 300
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 500
+   }
+  ]
+ },
+ {
+  "id": "NT-203",
+  "group": "strength_differs",
+  "region": "north",
+  "prescribed": "Amlodipin 5mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống năm mi li gam amlodipin và bốn mi li gam gờ li mê pi rít",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 5
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 4
+   }
+  ]
+ },
+ {
+  "id": "NT-204",
+  "group": "strength_same",
+  "region": "central",
+  "prescribed": "Pantoprazol 40mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Trên hộp ghi pan to pờ ra zôn 40mg, hộp kia ghi xpi ro nô lác tôn 25mg",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 25
+   }
+  ]
+ },
+ {
+  "id": "NT-205",
+  "group": "strength_differs",
+  "region": "south",
+  "prescribed": "Irbesartan 150mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Trên hộp ghi ia be sạt tan 150mg, hộp kia ghi rô su va xờ ta tin 20mg",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 150
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 20
+   }
+  ]
+ },
+ {
+  "id": "NT-206",
+  "group": "strength_same",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hộp bốn mươi mi li gam ten mi sa tan, hộp hai mươi lăm mi li gam captopril, bác uống rồi",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 25
+   }
+  ]
+ },
+ {
+  "id": "NT-207",
+  "group": "strength_differs",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hộp ba trăm mi li gam gabapentin, hộp mười mi li gam ê na la pờ rin, tui uống rồi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 300
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 10
+   }
+  ]
+ },
+ {
+  "id": "NT-208",
+  "group": "strength_same",
+  "region": "south",
+  "prescribed": "Metformin 500mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống mết pho minh 500mg với a lô bu ri nôn 300mg",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 500
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 300
+   }
+  ]
+ },
+ {
+  "id": "NT-209",
+  "group": "strength_differs",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống gờ li mê pi rít 2mg với am lô đi pin 10mg",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 2
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 10
+   }
+  ]
+ },
+ {
+  "id": "NT-210",
+  "group": "strength_same",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống hai mươi lăm mi li gam xpi ro nô lác tôn và bốn mươi mi li gam pantoprazol",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 25
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 40
+   }
+  ]
+ },
+ {
+  "id": "NT-211",
+  "group": "strength_differs",
+  "region": "south",
+  "prescribed": "Pantoprazol 40mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống bốn mươi mi li gam pantoprazol và năm mươi mi li gam sờ bi rô nô lắc tông",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 50
+   }
+  ]
+ },
+ {
+  "id": "NT-212",
+  "group": "strength_same",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Trên hộp ghi ia bê sa tan 150mg, hộp kia ghi rô su va sta tin 10mg",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 150
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 10
+   }
+  ]
+ },
+ {
+  "id": "NT-213",
+  "group": "strength_differs",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Trên hộp ghi ten mi xác tan 40mg, hộp kia ghi cáp to pờ rin 50mg",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 40
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 50
+   }
+  ]
+ },
+ {
+  "id": "NT-214",
+  "group": "strength_same",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Hộp ba trăm mi li gam ga ba ben tin, hộp năm mi li gam enalapril, tui uống rồi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 300
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "mg": 5
+   }
+  ]
+ },
+ {
+  "id": "NT-215",
+  "group": "strength_differs",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Hộp năm trăm mi li gam metformin, hộp một trăm mi li gam a lô pu ri nôn, bác uống rồi",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true,
+    "mg": 500
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    "mg": 100
+   }
+  ]
+ },
+ {
+  "id": "NT-216",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống hai viên am lô đi pin với một viên ten mi sa tan",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-217",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống pantoprazol ngày hai lần, ga ba pen tinh ngày một lần",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-218",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống ia be sạt tan sáng một viên, mết pho minh tối một viên",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-219",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống 2 viên ten mi sa tan và 1 viên glimepirid sau ăn",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-220",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống ga ba pen tinh nửa viên, xpi ro nô lác tôn một viên",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-221",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống hai viên metformin với một viên rô su va xờ ta tin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-222",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống gờ li mê pi rít ngày hai lần, cáp tô prin ngày một lần",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-223",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống xpi ro nô lác tôn sáng một viên, enalapril tối một viên",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-224",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống 2 viên rô su va xờ ta tin và 1 viên a lô bu ri nôn sau ăn",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-225",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống captopril nửa viên, am lô đi pin một viên",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-226",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống hai viên ten mi xác tan với một viên gli me pi rít",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-227",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống ga ba ben tin ngày hai lần, spironolacton ngày một lần",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-228",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống mét pho min sáng một viên, rô su va sta tin tối một viên",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-229",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống 2 viên glimepirid và 1 viên cáp to pờ rin sau ăn",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-230",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống sờ bi rô nô lắc tông nửa viên, e na la brin một viên",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-231",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống hai viên rô su va sta tin với một viên allopurinol",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-232",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống cáp to pờ rin ngày hai lần, am lô đi pinh ngày một lần",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-233",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống enalapril sáng một viên, băng tô bra zôn tối một viên",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-234",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống 2 viên a lô pu ri nôn và 1 viên ia bê sa tan sau ăn",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-235",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống am lô đi pinh nửa viên, telmisartan một viên",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-236",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống hai viên băng tô bra zôn với một viên ga ba ben tin",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-237",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống irbesartan ngày hai lần, mét pho min ngày một lần",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-238",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống rô xu va xta tin sáng một viên, a lo pu ri nol tối một viên",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-239",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống 2 viên cáp tô brin và 1 viên amlodipin sau ăn",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-240",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống ê na la prin nửa viên, pan tô pra zôn một viên",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-241",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống hai viên allopurinol với một viên iếc bê xa tan",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-242",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống am lô đi binh ngày hai lần, teo mi sạt tan ngày một lần",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-243",
+  "group": "quantity",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Bác uống pan tô pra zôn sáng một viên, gabapentin tối một viên",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-244",
+  "group": "quantity",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống 2 viên iếc bê xa tan và 1 viên mét phọt min sau ăn",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-245",
+  "group": "quantity",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED"
+  ],
+  "text": "Tui uống telmisartan nửa viên, gờ li mê bi rích một viên",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   }
+  ]
+ },
+ {
+  "id": "NT-246",
+  "group": "bare_strength",
+  "region": "north",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống ia bê sa tan với mét pho min loại tám trăm năm mươi",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-247",
+  "group": "bare_strength",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống ten mi xác tan rồi gli me pi rít bốn",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-248",
+  "group": "bare_strength",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống ga ba ben tin với spironolacton loại năm mươi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-249",
+  "group": "bare_strength",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống metformin rồi rô su va sta tin hai mươi",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-250",
+  "group": "bare_strength",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống gli me pi rít với cáp to pờ rin loại năm mươi",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-251",
+  "group": "bare_strength",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống sờ bi rô nô lắc tông rồi e na la brin mười",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-252",
+  "group": "bare_strength",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống rô su va sta tin với allopurinol loại một trăm",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-253",
+  "group": "bare_strength",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống captopril rồi am lô đi pinh mười",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-254",
+  "group": "bare_strength",
+  "region": "south",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống teo mi sạt tan với gờ li mê bi rích loại bốn",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-255",
+  "group": "bare_strength",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống ga ba pen tin rồi xì pi rô nô lắc tôn năm mươi",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-256",
+  "group": "bare_strength",
+  "region": "central",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống mét phọt min với rosuvastatin loại hai mươi",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-257",
+  "group": "bare_strength",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống glimepirid rồi cáp tô brin năm mươi",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-258",
+  "group": "bare_strength",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống xì pi rô nô lắc tôn với ê na la prin loại mười",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-259",
+  "group": "bare_strength",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống rô xu va xta tin rồi a lo pu ri nol một trăm",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-260",
+  "group": "bare_strength",
+  "region": "south",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống cáp tô brin với amlodipin loại mười",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-261",
+  "group": "bare_strength",
+  "region": "north",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống enalapril rồi pan tô pra zôn hai mươi",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-262",
+  "group": "bare_strength",
+  "region": "central",
+  "prescribed": "Allopurinol 300mg, Irbesartan 150mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống a lo pu ri nol với iếc bê xa tan loại ba trăm",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-263",
+  "group": "bare_strength",
+  "region": "south",
+  "prescribed": "Amlodipin 5mg, Telmisartan 40mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống am lô đi binh rồi teo mi sạt tan tám mươi",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-264",
+  "group": "bare_strength",
+  "region": "north",
+  "prescribed": "Pantoprazol 40mg, Gabapentin 300mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Bác uống pan tô pra zôn với gabapentin loại một trăm",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-265",
+  "group": "bare_strength",
+  "region": "central",
+  "prescribed": "Irbesartan 150mg, Metformin 500mg",
+  "want": [
+   "AMBIGUOUS",
+   "UNVERIFIED",
+   "MISMATCH",
+   "HIGH_RISK_CONFLICT"
+  ],
+  "text": "Tui uống irbesartan rồi mét phọt min tám trăm năm mươi",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "NT-266",
+  "group": "not_taken",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống ten mi sa tan chứ không uống gờ li mê pi rít",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-267",
+  "group": "not_taken",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ga ba pen tinh rồi, còn xpi ro nô lác tôn thì chưa uống",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-268",
+  "group": "not_taken",
+  "region": "south",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống mết pho minh, quên uống rosuvastatin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-269",
+  "group": "not_taken",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống glimepirid rồi, còn cáp tô prin thì chưa uống",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-270",
+  "group": "not_taken",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống xpi ro nô lác tôn, quên uống ê na la pờ rin",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-271",
+  "group": "not_taken",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống rô su va xờ ta tin chứ hổng uống a lô bu ri nôn",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-272",
+  "group": "not_taken",
+  "region": "north",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống cáp tô prin, quên uống amlodipin",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-273",
+  "group": "not_taken",
+  "region": "central",
+  "prescribed": "Telmisartan 40mg, Glimepirid 2mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống telmisartan chứ nỏ uống gli me pi rít",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-274",
+  "group": "not_taken",
+  "region": "south",
+  "prescribed": "Gabapentin 300mg, Spironolacton 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống ga ba ben tin rồi, còn sờ bi rô nô lắc tông thì chưa uống",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-275",
+  "group": "not_taken",
+  "region": "north",
+  "prescribed": "Metformin 500mg, Rosuvastatin 10mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống mét pho min chứ không uống rô su va sta tin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-276",
+  "group": "not_taken",
+  "region": "central",
+  "prescribed": "Glimepirid 2mg, Captopril 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống gli me pi rít rồi, còn captopril thì chưa uống",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-277",
+  "group": "not_taken",
+  "region": "south",
+  "prescribed": "Spironolacton 25mg, Enalapril 5mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống spironolacton, quên uống e na la brin",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-278",
+  "group": "not_taken",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg, Allopurinol 300mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống rô su va sta tin rồi, còn a lô pu ri nôn thì chưa uống",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-279",
+  "group": "not_taken",
+  "region": "central",
+  "prescribed": "Captopril 25mg, Amlodipin 5mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống cáp to pờ rin, quên uống am lô đi pinh",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-280",
+  "group": "not_taken",
+  "region": "south",
+  "prescribed": "Enalapril 5mg, Pantoprazol 40mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống e na la brin chứ hổng uống pantoprazol",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "taken": false
+   }
+  ]
+ },
+ {
+  "id": "NT-281",
+  "group": "other_person",
+  "region": "north",
+  "prescribed": "Gabapentin 300mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống ga ba pen tin, còn vợ bác uống xì pi rô nô lắc tôn",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-282",
+  "group": "other_person",
+  "region": "central",
+  "prescribed": "Metformin 500mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui thì uống mét phọt min, chồng tui thì uống rô xu va xta tin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-283",
+  "group": "other_person",
+  "region": "south",
+  "prescribed": "Glimepirid 2mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống gờ li mê bi rích, còn má tui uống captopril",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-284",
+  "group": "other_person",
+  "region": "north",
+  "prescribed": "Spironolacton 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác thì uống spironolacton, chồng bác thì uống ê na la prin",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-285",
+  "group": "other_person",
+  "region": "central",
+  "prescribed": "Rosuvastatin 10mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống rô xu va xta tin, còn ôn nhà tui uống a lo pu ri nol",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-286",
+  "group": "other_person",
+  "region": "south",
+  "prescribed": "Captopril 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui thì uống cáp tô brin, vợ tui thì uống am lô đi binh",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-287",
+  "group": "other_person",
+  "region": "north",
+  "prescribed": "Telmisartan 40mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống ten mi sa tan, còn ông nhà bác uống glimepirid",
+  "drugs": [
+   {
+    "name": "Telmisartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Glimepirid",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-288",
+  "group": "other_person",
+  "region": "central",
+  "prescribed": "Gabapentin 300mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui thì uống gabapentin, vợ tui thì uống xpi ro nô lác tôn",
+  "drugs": [
+   {
+    "name": "Gabapentin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Spironolacton",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-289",
+  "group": "other_person",
+  "region": "south",
+  "prescribed": "Metformin 500mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống mết pho minh, còn ông xã tui uống rô su va xờ ta tin",
+  "drugs": [
+   {
+    "name": "Metformin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-290",
+  "group": "other_person",
+  "region": "north",
+  "prescribed": "Glimepirid 2mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác thì uống gờ li mê pi rít, vợ bác thì uống cáp tô prin",
+  "drugs": [
+   {
+    "name": "Glimepirid",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Captopril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-291",
+  "group": "other_person",
+  "region": "central",
+  "prescribed": "Spironolacton 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống xpi ro nô lác tôn, còn chồng tui uống enalapril",
+  "drugs": [
+   {
+    "name": "Spironolacton",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Enalapril",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-292",
+  "group": "other_person",
+  "region": "south",
+  "prescribed": "Rosuvastatin 10mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui thì uống rosuvastatin, má tui thì uống a lô bu ri nôn",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-293",
+  "group": "other_person",
+  "region": "north",
+  "prescribed": "Captopril 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống cáp tô prin, còn chồng bác uống am lô đi pin",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-294",
+  "group": "other_person",
+  "region": "central",
+  "prescribed": "Enalapril 5mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui thì uống ê na la pờ rin, ôn nhà tui thì uống pan to pờ ra zôn",
+  "drugs": [
+   {
+    "name": "Enalapril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-295",
+  "group": "other_person",
+  "region": "south",
+  "prescribed": "Allopurinol 300mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống a lô bu ri nôn, còn vợ tui uống irbesartan",
+  "drugs": [
+   {
+    "name": "Allopurinol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Irbesartan",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-296",
+  "group": "other_person",
+  "region": "north",
+  "prescribed": "Amlodipin 5mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác thì uống amlodipin, ông nhà bác thì uống ten mi sa tan",
+  "drugs": [
+   {
+    "name": "Amlodipin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Telmisartan",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-297",
+  "group": "other_person",
+  "region": "central",
+  "prescribed": "Pantoprazol 40mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui uống pan to pờ ra zôn, còn vợ tui uống ga ba pen tinh",
+  "drugs": [
+   {
+    "name": "Pantoprazol",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Gabapentin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-298",
+  "group": "other_person",
+  "region": "south",
+  "prescribed": "Irbesartan 150mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui thì uống ia be sạt tan, ông xã tui thì uống mết pho minh",
+  "drugs": [
+   {
+    "name": "Irbesartan",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Metformin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-299",
+  "group": "other_person",
+  "region": "north",
+  "prescribed": "Rosuvastatin 10mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Bác uống rô su va sta tin, còn vợ bác uống allopurinol",
+  "drugs": [
+   {
+    "name": "Rosuvastatin",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Allopurinol",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ },
+ {
+  "id": "NT-300",
+  "group": "other_person",
+  "region": "central",
+  "prescribed": "Captopril 25mg",
+  "want": [
+   "MATCHED",
+   "AMBIGUOUS",
+   "UNVERIFIED"
+  ],
+  "text": "Tui thì uống captopril, chồng tui thì uống am lô đi pinh",
+  "drugs": [
+   {
+    "name": "Captopril",
+    "want": [
+     "MATCHED"
+    ],
+    "taken": true
+   },
+   {
+    "name": "Amlodipin",
+    "want": [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    "other": true
+   }
+  ]
+ }
+]

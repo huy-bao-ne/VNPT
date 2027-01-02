@@ -14,7 +14,7 @@ export const SOURCES = {
   synthetic: 'Giọng máy VNPT, tiếng ồn giả lập',
   text: 'Chỉ câu chữ, không qua Speech to Text',
 }
-const NOISE = ['quiet', 'fan', 'tv']
+const NOISE = ['quiet', 'fan', 'tv', 'road', 'talker']
 const DISTANCE = ['near', 'arm', 'far']
 const MANNER = ['natural', 'fast', 'slow', 'pause', 'quiet']
 const MAX_ROWS = 2000

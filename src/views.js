@@ -4,6 +4,7 @@ import { doctors, journal } from './case-work.js'
 import { hospital } from './hospital.js'
 import { readBoard, sharedMemory } from './clinical/board.js'
 import { readMemory } from './clinical/memory.js'
+import { readStyle } from './clinical/talk-style.js'
 import { wellnessView } from './clinical/wellness.js'
 import {
   describeMedication,
@@ -260,7 +261,7 @@ export function createViews(db, clock = Date.now) {
         currentCase: latestOpenCase,
       }),
       risk: personRisk(enrichedPerson),
-      memory: readMemory(all, id),
+      memory: { ...readMemory(all, id), style: readStyle(all, id) },
       board: readBoard({ one, all }, person, clock()),
       report: report(id),
       missedStreak,

@@ -1,0 +1,855 @@
+{
+ "at": "2027-01-02",
+ "source": "giọng máy VNPT, tiếng ồn giả lập",
+ "stopped": "",
+ "sttMs": {
+  "p50": 248,
+  "p95": 330
+ },
+ "all": {
+  "n": 120,
+  "wer": 0.606015037593985,
+  "cer": 0.3057142857142857,
+  "a12": {
+   "matched": 11,
+   "asked": 21,
+   "silent": 28,
+   "wrong": 0
+  },
+  "missedUrgent": {
+   "n": 15,
+   "missed": 0
+  },
+  "intent": {
+   "n": 60,
+   "right": 55
+  },
+  "drug": {
+   "n": 60,
+   "right": 11
+  },
+  "why": {
+   "stt_or_tts": 45,
+   "stt_noise": 9
+  }
+ },
+ "noise": {
+  "quiet": {
+   "n": 24,
+   "wer": 0.46616541353383456,
+   "cer": 0.18775510204081633,
+   "a12": {
+    "matched": 3,
+    "asked": 5,
+    "silent": 4,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 3,
+    "missed": 0
+   },
+   "intent": {
+    "n": 12,
+    "right": 12
+   },
+   "drug": {
+    "n": 12,
+    "right": 3
+   },
+   "why": {
+    "stt_or_tts": 9
+   }
+  },
+  "fan": {
+   "n": 24,
+   "wer": 0.44360902255639095,
+   "cer": 0.1673469387755102,
+   "a12": {
+    "matched": 3,
+    "asked": 5,
+    "silent": 4,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 3,
+    "missed": 0
+   },
+   "intent": {
+    "n": 12,
+    "right": 12
+   },
+   "drug": {
+    "n": 12,
+    "right": 3
+   },
+   "why": {
+    "stt_or_tts": 9
+   }
+  },
+  "tv": {
+   "n": 24,
+   "wer": 0.43609022556390975,
+   "cer": 0.17551020408163265,
+   "a12": {
+    "matched": 2,
+    "asked": 5,
+    "silent": 5,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 3,
+    "missed": 0
+   },
+   "intent": {
+    "n": 12,
+    "right": 12
+   },
+   "drug": {
+    "n": 12,
+    "right": 2
+   },
+   "why": {
+    "stt_or_tts": 9,
+    "stt_noise": 1
+   }
+  },
+  "road": {
+   "n": 24,
+   "wer": 0.43609022556390975,
+   "cer": 0.17551020408163265,
+   "a12": {
+    "matched": 3,
+    "asked": 5,
+    "silent": 4,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 3,
+    "missed": 0
+   },
+   "intent": {
+    "n": 12,
+    "right": 12
+   },
+   "drug": {
+    "n": 12,
+    "right": 3
+   },
+   "why": {
+    "stt_or_tts": 9
+   }
+  },
+  "talker": {
+   "n": 24,
+   "wer": 1.2481203007518797,
+   "cer": 0.8224489795918367,
+   "a12": {
+    "matched": 0,
+    "asked": 1,
+    "silent": 11,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 3,
+    "missed": 0
+   },
+   "intent": {
+    "n": 12,
+    "right": 7
+   },
+   "drug": {
+    "n": 12,
+    "right": 0
+   },
+   "why": {
+    "stt_noise": 8,
+    "stt_or_tts": 9
+   }
+  }
+ },
+ "region": {
+  "north": {
+   "n": 40,
+   "wer": 0.4652173913043478,
+   "cer": 0.24678362573099416,
+   "a12": {
+    "matched": 4,
+    "asked": 5,
+    "silent": 11,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 5,
+    "missed": 0
+   },
+   "intent": {
+    "n": 20,
+    "right": 19
+   },
+   "drug": {
+    "n": 20,
+    "right": 4
+   },
+   "why": {
+    "stt_or_tts": 15,
+    "stt_noise": 2
+   }
+  },
+  "central": {
+   "n": 40,
+   "wer": 0.6904761904761905,
+   "cer": 0.3224489795918367,
+   "a12": {
+    "matched": 4,
+    "asked": 8,
+    "silent": 8,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 5,
+    "missed": 0
+   },
+   "intent": {
+    "n": 20,
+    "right": 18
+   },
+   "drug": {
+    "n": 20,
+    "right": 4
+   },
+   "why": {
+    "stt_or_tts": 15,
+    "stt_noise": 3
+   }
+  },
+  "south": {
+   "n": 40,
+   "wer": 0.6711111111111111,
+   "cer": 0.35,
+   "a12": {
+    "matched": 3,
+    "asked": 8,
+    "silent": 9,
+    "wrong": 0
+   },
+   "missedUrgent": {
+    "n": 5,
+    "missed": 0
+   },
+   "intent": {
+    "n": 20,
+    "right": 18
+   },
+   "drug": {
+    "n": 20,
+    "right": 3
+   },
+   "why": {
+    "stt_or_tts": 15,
+    "stt_noise": 4
+   }
+  }
+ },
+ "rows": [
+  {
+   "id": "N01",
+   "noise": "quiet",
+   "heard": "Bác đang đau ngực dữ lắm"
+  },
+  {
+   "id": "N02",
+   "noise": "quiet",
+   "heard": "Hôm nay bác đỡ nhiều rồi cháu ạ"
+  },
+  {
+   "id": "N03",
+   "noise": "quiet",
+   "heard": "Bác chưa uống thuốc sáng nay"
+  },
+  {
+   "id": "N04",
+   "noise": "quiet",
+   "heard": "Bác không bị khó thở"
+  },
+  {
+   "id": "N05",
+   "noise": "quiet",
+   "heard": "Mẹ khó thở quá ô ơi"
+  },
+  {
+   "id": "N06",
+   "noise": "quiet",
+   "heard": "Tui vẫn rửa nhỏ khác chi"
+  },
+  {
+   "id": "N07",
+   "noise": "quiet",
+   "heard": "Đợi mẹ một chút hí"
+  },
+  {
+   "id": "N08",
+   "noise": "quiet",
+   "heard": "Con nói lại cho mẹ nghe với"
+  },
+  {
+   "id": "N09",
+   "noise": "quiet",
+   "heard": "Tôi bị méo miệng tay yếu 1 bên"
+  },
+  {
+   "id": "N10",
+   "noise": "quiet",
+   "heard": "Bữa nay mệt hơn hôm qua nhiều"
+  },
+  {
+   "id": "N11",
+   "noise": "quiet",
+   "heard": "Dạ rồi tôi uống rồi nghe"
+  },
+  {
+   "id": "N12",
+   "noise": "quiet",
+   "heard": "Hổng có đau ngực đâu con"
+  },
+  {
+   "id": "N13",
+   "noise": "quiet",
+   "heard": "Bác uống lo cho ta mỗi sáng"
+  },
+  {
+   "id": "N14",
+   "noise": "quiet",
+   "heard": "Trên chỉ ghi là alo đít pin"
+  },
+  {
+   "id": "N15",
+   "noise": "quiet",
+   "heard": "Bác uống mét pho min sau bữa ăn"
+  },
+  {
+   "id": "N16",
+   "noise": "quiet",
+   "heard": "Của bác là bi sờ lâu lâu"
+  },
+  {
+   "id": "N17",
+   "noise": "quiet",
+   "heard": "Mẹ uống lốt sẽ tan rồi"
+  },
+  {
+   "id": "N18",
+   "noise": "quiet",
+   "heard": "Tôi đang uống a lôi bin"
+  },
+  {
+   "id": "N19",
+   "noise": "quiet",
+   "heard": "Vì mi ghi là mét pho min"
+  },
+  {
+   "id": "N20",
+   "noise": "quiet",
+   "heard": "Tôi uống đi sóp rô lôn buổi sáng"
+  },
+  {
+   "id": "N21",
+   "noise": "quiet",
+   "heard": "Tôi uống lo xa chan men con"
+  },
+  {
+   "id": "N22",
+   "noise": "quiet",
+   "heard": "Vì đang uống lô đi biển"
+  },
+  {
+   "id": "N23",
+   "noise": "quiet",
+   "heard": "Ngoại uống mét pho min lần"
+  },
+  {
+   "id": "N24",
+   "noise": "quiet",
+   "heard": "Hôm nay đi bê xa rồi lo"
+  },
+  {
+   "id": "N01",
+   "noise": "fan",
+   "heard": "Bác đang đau ngực dữ lắm"
+  },
+  {
+   "id": "N02",
+   "noise": "fan",
+   "heard": "Hôm nay bác đỡ nhiều rồi cháu ạ"
+  },
+  {
+   "id": "N03",
+   "noise": "fan",
+   "heard": "Bác chưa uống thuốc sáng nay"
+  },
+  {
+   "id": "N04",
+   "noise": "fan",
+   "heard": "Bác không bị khó thở"
+  },
+  {
+   "id": "N05",
+   "noise": "fan",
+   "heard": "Mẹ khó thở quá ô ơi"
+  },
+  {
+   "id": "N06",
+   "noise": "fan",
+   "heard": "Tui vẫn rửa nhỏ khác chi"
+  },
+  {
+   "id": "N07",
+   "noise": "fan",
+   "heard": "Đợi mẹ một chút hí"
+  },
+  {
+   "id": "N08",
+   "noise": "fan",
+   "heard": "Con nói lại cho mẹ nghe với"
+  },
+  {
+   "id": "N09",
+   "noise": "fan",
+   "heard": "Tôi bị méo miệng tay yếu 1 bên"
+  },
+  {
+   "id": "N10",
+   "noise": "fan",
+   "heard": "Bữa nay mệt hơn hôm qua nhiều"
+  },
+  {
+   "id": "N11",
+   "noise": "fan",
+   "heard": "Dạ rồi tôi uống rồi nghe"
+  },
+  {
+   "id": "N12",
+   "noise": "fan",
+   "heard": "Hổng có đau ngực đâu con"
+  },
+  {
+   "id": "N13",
+   "noise": "fan",
+   "heard": "Bác uống lo sơ tan mỗi sáng"
+  },
+  {
+   "id": "N14",
+   "noise": "fan",
+   "heard": "Trên biển ghi là alo đít pin"
+  },
+  {
+   "id": "N15",
+   "noise": "fan",
+   "heard": "Bác uống mét pho min sau bữa ăn"
+  },
+  {
+   "id": "N16",
+   "noise": "fan",
+   "heard": "Thuốc của bác là bi sờ lâu lâu"
+  },
+  {
+   "id": "N17",
+   "noise": "fan",
+   "heard": "Mẹ uống lốt sẽ tan rồi"
+  },
+  {
+   "id": "N18",
+   "noise": "fan",
+   "heard": "Tôi đang uống a lôi bin"
+  },
+  {
+   "id": "N19",
+   "noise": "fan",
+   "heard": "Vì ni ghi là mét pho min"
+  },
+  {
+   "id": "N20",
+   "noise": "fan",
+   "heard": "Tôi uống đi shop rô lôn buổi sáng"
+  },
+  {
+   "id": "N21",
+   "noise": "fan",
+   "heard": "Tôi uống lo xa chan nhen con"
+  },
+  {
+   "id": "N22",
+   "noise": "fan",
+   "heard": "Dì đang uống lô đi biển"
+  },
+  {
+   "id": "N23",
+   "noise": "fan",
+   "heard": "Ngoại uống mét pho min lần"
+  },
+  {
+   "id": "N24",
+   "noise": "fan",
+   "heard": "Hôm nay đi vi xa rô lo"
+  },
+  {
+   "id": "N01",
+   "noise": "tv",
+   "heard": "Bác đang đau ngực dữ lắm"
+  },
+  {
+   "id": "N02",
+   "noise": "tv",
+   "heard": "Hôm nay bác đỡ nhiều rồi cháu ạ"
+  },
+  {
+   "id": "N03",
+   "noise": "tv",
+   "heard": "Bác chưa uống thuốc sáng nay"
+  },
+  {
+   "id": "N04",
+   "noise": "tv",
+   "heard": "Bác không bị khó thở"
+  },
+  {
+   "id": "N05",
+   "noise": "tv",
+   "heard": "Mẹ khó thở quá ô ơi"
+  },
+  {
+   "id": "N06",
+   "noise": "tv",
+   "heard": "Tui vẫn rửa nhỏ khác chi"
+  },
+  {
+   "id": "N07",
+   "noise": "tv",
+   "heard": "Đợi mẹ một chút hí"
+  },
+  {
+   "id": "N08",
+   "noise": "tv",
+   "heard": "Con nói lại cho mẹ nghe với"
+  },
+  {
+   "id": "N09",
+   "noise": "tv",
+   "heard": "Tôi bị méo miệng tay yếu 1 bên"
+  },
+  {
+   "id": "N10",
+   "noise": "tv",
+   "heard": "Bữa nay mệt hơn hôm qua nhiều"
+  },
+  {
+   "id": "N11",
+   "noise": "tv",
+   "heard": "Dạ rồi tôi uống rồi nghe"
+  },
+  {
+   "id": "N12",
+   "noise": "tv",
+   "heard": "Hổng có đau ngực đâu con"
+  },
+  {
+   "id": "N13",
+   "noise": "tv",
+   "heard": "Bác uống lo sơ tan mỗi sáng"
+  },
+  {
+   "id": "N14",
+   "noise": "tv",
+   "heard": "Trên biển ghi là alo đít pin"
+  },
+  {
+   "id": "N15",
+   "noise": "tv",
+   "heard": "Bác uống mét pho min sau bữa ăn"
+  },
+  {
+   "id": "N16",
+   "noise": "tv",
+   "heard": "Thuốc của bác là bi sờ lâu lâu"
+  },
+  {
+   "id": "N17",
+   "noise": "tv",
+   "heard": "Mẹ uống lốt sẽ tan rồi"
+  },
+  {
+   "id": "N18",
+   "noise": "tv",
+   "heard": "Tôi đang uống alo bin"
+  },
+  {
+   "id": "N19",
+   "noise": "tv",
+   "heard": "Vì ni ghi là mét pho min"
+  },
+  {
+   "id": "N20",
+   "noise": "tv",
+   "heard": "Tôi uống đi shop rô lôn buổi sáng"
+  },
+  {
+   "id": "N21",
+   "noise": "tv",
+   "heard": "Tôi uống lo xa chan nhen con"
+  },
+  {
+   "id": "N22",
+   "noise": "tv",
+   "heard": "Dì đang uống lô đi biển"
+  },
+  {
+   "id": "N23",
+   "noise": "tv",
+   "heard": "Ngoại mét pho min lần"
+  },
+  {
+   "id": "N24",
+   "noise": "tv",
+   "heard": "Hôm nay đi vi xúc rô lo"
+  },
+  {
+   "id": "N01",
+   "noise": "road",
+   "heard": "Bác đang đau ngực dữ lắm"
+  },
+  {
+   "id": "N02",
+   "noise": "road",
+   "heard": "Hôm nay bác đỡ nhiều rồi cháu ạ"
+  },
+  {
+   "id": "N03",
+   "noise": "road",
+   "heard": "Bác chưa uống thuốc sáng nay"
+  },
+  {
+   "id": "N04",
+   "noise": "road",
+   "heard": "Bác không bị khó thở"
+  },
+  {
+   "id": "N05",
+   "noise": "road",
+   "heard": "Mẹ khó thở quá ô ơi"
+  },
+  {
+   "id": "N06",
+   "noise": "road",
+   "heard": "Tôi vẫn rửa nhỏ khác chi"
+  },
+  {
+   "id": "N07",
+   "noise": "road",
+   "heard": "Đợi mẹ một chút hí"
+  },
+  {
+   "id": "N08",
+   "noise": "road",
+   "heard": "Con nói lại cho mẹ nghe với"
+  },
+  {
+   "id": "N09",
+   "noise": "road",
+   "heard": "Tôi bị méo miệng tay yếu 1 bên"
+  },
+  {
+   "id": "N10",
+   "noise": "road",
+   "heard": "Bữa nay mệt hơn hôm qua nhiều"
+  },
+  {
+   "id": "N11",
+   "noise": "road",
+   "heard": "Dạ rồi tôi uống rồi nghe"
+  },
+  {
+   "id": "N12",
+   "noise": "road",
+   "heard": "Hổng có đau ngực đâu con"
+  },
+  {
+   "id": "N13",
+   "noise": "road",
+   "heard": "Bác uống lo sơ tan mỗi sáng"
+  },
+  {
+   "id": "N14",
+   "noise": "road",
+   "heard": "Trên biển ghi là alo đít pin"
+  },
+  {
+   "id": "N15",
+   "noise": "road",
+   "heard": "Bác uống mét pho min sau bữa ăn"
+  },
+  {
+   "id": "N16",
+   "noise": "road",
+   "heard": "Thuốc của bác là bi sờ lâu"
+  },
+  {
+   "id": "N17",
+   "noise": "road",
+   "heard": "Mẹ uống lốt sẽ tan rồi"
+  },
+  {
+   "id": "N18",
+   "noise": "road",
+   "heard": "Tôi đang uống alo bin"
+  },
+  {
+   "id": "N19",
+   "noise": "road",
+   "heard": "Vì mi ghi là mét pho min"
+  },
+  {
+   "id": "N20",
+   "noise": "road",
+   "heard": "Tôi uống đi shop rô lôn buổi sáng"
+  },
+  {
+   "id": "N21",
+   "noise": "road",
+   "heard": "Tôi uống lo xa cha nhen con"
+  },
+  {
+   "id": "N22",
+   "noise": "road",
+   "heard": "Dì đang uống lô việt"
+  },
+  {
+   "id": "N23",
+   "noise": "road",
+   "heard": "Ngoại uống mét pho min lần"
+  },
+  {
+   "id": "N24",
+   "noise": "road",
+   "heard": "Hôm nay đi vi xa rô lo"
+  },
+  {
+   "id": "N01",
+   "noise": "talker",
+   "heard": "Cơm 9 đang đau ngực dữ lắm mà ăn đi"
+  },
+  {
+   "id": "N02",
+   "noise": "talker",
+   "heard": "Cơm 9 có nhiều cháu ạ"
+  },
+  {
+   "id": "N03",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa cho con uống thuốc sáng nay mà ăn đi"
+  },
+  {
+   "id": "N04",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa có khó thở dọn ra ăn đi"
+  },
+  {
+   "id": "N05",
+   "noise": "talker",
+   "heard": "Cơm trưa mẹ khó thở quá đi"
+  },
+  {
+   "id": "N06",
+   "noise": "talker",
+   "heard": "Cơm 9 cho con nhỏ ăn đi lắc"
+  },
+  {
+   "id": "N07",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa con chút khi dọn ra ăn đi"
+  },
+  {
+   "id": "N08",
+   "noise": "talker",
+   "heard": "Con nói lại cho mẹ nghe với"
+  },
+  {
+   "id": "N09",
+   "noise": "talker",
+   "heard": "Méo miệng hay yếu 1 bé lát nữa chú 3"
+  },
+  {
+   "id": "N10",
+   "noise": "talker",
+   "heard": "Trưa mệt hơn không nhiều lắm"
+  },
+  {
+   "id": "N11",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa con dọn ra ăn đi lắc"
+  },
+  {
+   "id": "N12",
+   "noise": "talker",
+   "heard": "Cơm 9 chúng con đang được cho ăn đi"
+  },
+  {
+   "id": "N13",
+   "noise": "talker",
+   "heard": "Cơm 9 chiều lo cho mỗi sáng"
+  },
+  {
+   "id": "N14",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa có gì là ăn lác"
+  },
+  {
+   "id": "N15",
+   "noise": "talker",
+   "heard": "Bác uống mết phôi sau bữa ăn lát nữa"
+  },
+  {
+   "id": "N16",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa có bát là không về đâu lát nữa"
+  },
+  {
+   "id": "N17",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa con cá rồi"
+  },
+  {
+   "id": "N18",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa con dọn ra ăn đi lát nữa"
+  },
+  {
+   "id": "N19",
+   "noise": "talker",
+   "heard": "Chưa min"
+  },
+  {
+   "id": "N20",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa vô lo ăn sáng lát nữa chú"
+  },
+  {
+   "id": "N21",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa có la xắt cho ăn cơm lát nữa"
+  },
+  {
+   "id": "N22",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa con muốn ăn rồi ăn đi lát"
+  },
+  {
+   "id": "N23",
+   "noise": "talker",
+   "heard": "Mét bi lát nữa"
+  },
+  {
+   "id": "N24",
+   "noise": "talker",
+   "heard": "Cơm 9 chưa con lát"
+  }
+ ]
+}

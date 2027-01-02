@@ -163,6 +163,7 @@ export function memoryCard(m, person, h) {
       'Đã ổn và số đo',
       told.filter((r) => !live(r)),
     )}
+    ${m.style?.why.length ? `<h3>Cách nói chuyện phù hợp</h3><ul class="memory-style">${m.style.why.map((x) => `<li>${esc(x)}.</li>`).join('')}</ul><p class="hint">Đếm từ ${m.style.calls} cuộc gọi gần đây. Chỉ đổi cách đọc và cách chờ, không đổi câu hỏi hay mức nguy cơ. Người bệnh tự chọn trên máy thì theo lựa chọn đó.</p>` : ''}
     ${
       m.calls.length
         ? `<h3>Tóm tắt các cuộc gọi</h3><ol class="memory-calls">${m.calls

@@ -19,12 +19,30 @@ const VERDICTS = {
 const SEND_TO = { doctor: 'bác sĩ', pharmacist: 'dược sĩ' }
 const ACTION = {
   heard: 'Ghi nhận lời người bệnh',
+  handoff: 'Máy chuyển nhân viên y tế',
   take: 'Nhận xử lý',
   note: 'Ghi chú',
   send: 'Chuyển',
   verify: 'Kết luận',
 }
 const tag = (state) => `<span class="state ${STATE[state][0]}"><i></i>${STATE[state][1]}</span>`
+const num = (n) => String(n).replace('.', ',')
+// Từng thuốc nghe được trong một câu. Số viên và số lần là lời người bệnh, không phải hướng dẫn liều.
+const drugList = (drugs, esc) =>
+  drugs?.length
+    ? `<ul class="med-drugs">${drugs
+        .map((d) => {
+          const facts = [
+            d.mg && num(d.mg) + ' mg',
+            d.count && num(d.count) + ' viên',
+            d.perDay && num(d.perDay) + ' lần mỗi ngày',
+            d.taken === false && 'nói là không uống',
+            d.other && 'của người khác',
+          ].filter(Boolean)
+          return `<li><b>${esc(d.name || '“' + d.heard + '”')}</b>${tag(d.state)}${facts.length ? `<small>${facts.join(' · ')}</small>` : ''}</li>`
+        })
+        .join('')}</ul>`
+    : ''
 const guess = (ai) => (ai.name ? `${ai.name} (${ai.active})` : 'Không đoán được')
 
 function card(row, { esc, when }) {
@@ -87,7 +105,7 @@ export function medicineDetail(c, { esc, icon, btn, when, canReview }) {
   return `<div class="med-detail">
     <div class="between"><b>${c.code} · ${esc(c.name)}</b>${tag(ai.state)}</div>
     <h3>Người bệnh nói nguyên văn</h3>
-    ${c.quotes.map((q) => `<blockquote>${esc(q.text)}<small>${when(q.at)}${q.names ? ' · Nghe được: ' + esc(q.names.map((n) => n.name || n.heard).join(', ')) : ''}${q.strength ? ' · Hàm lượng nghe được: ' + esc(String(q.strength).replace('.', ',')) + ' mg' : ''}</small>${canReview && clip.has(q.turn) ? `<button type="button" class="d3-pill" data-do="playclip" data-id="${esc(clip.get(q.turn))}">${icon('Volume2', 14)} Nghe lại</button>` : ''}</blockquote>`).join('')}
+    ${c.quotes.map((q) => `<blockquote>${esc(q.text)}<small>${when(q.at)}${q.strength ? ' · Hàm lượng nghe được: ' + esc(String(q.strength).replace('.', ',')) + ' mg' : ''}</small>${drugList(q.drugs || q.names, esc)}${canReview && clip.has(q.turn) ? `<button type="button" class="d3-pill" data-do="playclip" data-id="${esc(clip.get(q.turn))}">${icon('Volume2', 14)} Nghe lại</button>` : ''}</blockquote>`).join('')}
     <div class="med-two">
       <section><h3>Thuốc trong đơn</h3><p><b>${esc(c.prescribed)}</b></p></section>
       <section><h3>Máy gợi ý</h3><p><b>${esc(guess(ai))}</b></p><small>${esc(ai.reason)} · đã hỏi lại ${c.asked} lần</small>

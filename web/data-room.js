@@ -9,7 +9,13 @@ const MODES = {
 }
 // Hai bộ thu theo điều kiện thực địa: cùng người đọc, cùng cách chuẩn bị, cùng ô cho phép gửi VNPT.
 const inField = (m) => m === 'answers' || m === 'medicines'
-const NOISES = { quiet: 'phòng yên tĩnh', fan: 'bật quạt', tv: 'bật tivi' }
+const NOISES = {
+  quiet: 'phòng yên tĩnh',
+  fan: 'bật quạt',
+  tv: 'bật tivi',
+  road: 'có tiếng xe',
+  talker: 'có người nói xen',
+}
 const choice = (id, label, options, picked) =>
   `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${Object.entries(
     options,

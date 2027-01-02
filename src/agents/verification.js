@@ -14,7 +14,7 @@ export const verification = defineAgent({
   key: 'verification',
   code: 'A12',
   name: 'Medication Verification',
-  version: '1.1.0',
+  version: '1.2.0',
   task: 'Đối chiếu tên thuốc nghe được với đơn và danh mục dễ nhầm, hỏi lại tối đa hai lần.',
   input: ['Lời nhận dạng nguyên văn', 'Thuốc trong đơn'],
   output: ['Một trong năm trạng thái đối chiếu', 'Câu hỏi lại hoặc yêu cầu kiểm tra'],

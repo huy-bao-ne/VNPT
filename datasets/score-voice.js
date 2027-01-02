@@ -50,8 +50,21 @@ const VOICES = {
   central: ['female_central', 'male_central'],
   south: ['female_south', 'male_south'],
 }
+// Mẫu âm thanh của một tệp WAV, đọc theo giây.
+const reader = (wave) => {
+  const at = wave.indexOf('fmt ')
+  const channels = wave.readUInt16LE(at + 10)
+  const rate = wave.readUInt32LE(at + 12)
+  const from = wave.indexOf('data') + 8
+  const frames = Math.floor((wave.length - from) / 2 / channels)
+  return (t) => {
+    const n = Math.floor(t * rate) % frames
+    return n < 0 ? 0 : wave.readInt16LE(from + n * 2 * channels)
+  }
+}
 // Đổi về WAV 16 kHz một kênh, chỉnh to nhỏ theo khoảng cách rồi trộn tiếng nền.
-export function roomify(wave, { noise, distance }, seed = 1) {
+// other: giọng của người đang nói xen ngang, chỉ dùng khi noise là “talker”.
+export function roomify(wave, { noise, distance }, seed = 1, other = null) {
   const at = wave.indexOf('fmt ')
   const channels = wave.readUInt16LE(at + 10)
   const rate = wave.readUInt32LE(at + 12)
@@ -61,7 +74,8 @@ export function roomify(wave, { noise, distance }, seed = 1) {
   const edge = 4800
   const out = Buffer.alloc(44 + (length + edge * 2) * 2)
   const gain = { near: 1, arm: 0.5, far: 0.22 }[distance]
-  const level = { quiet: 25, fan: 260, tv: 320 }[noise]
+  const level = { quiet: 25, fan: 260, tv: 320, road: 420, talker: 25 }[noise]
+  const chatter = noise === 'talker' && other ? reader(other) : null
   let random = seed * 9301 + 7
   const rand = () => (random = (random * 1103515245 + 12345) % 2147483648) / 1073741824 - 1
   let low = 0
@@ -76,8 +90,11 @@ export function roomify(wave, { noise, distance }, seed = 1) {
     const tv =
       (0.35 + 0.65 * Math.abs(Math.sin(t * 9) * Math.sin(t * 2.3))) *
       (low + 0.6 * Math.sin(t * 1100 + 3 * Math.sin(t * 21)))
-    const room = noise === 'quiet' ? rand() : noise === 'fan' ? low + 0.3 * Math.sin(t * 754) : tv
-    out.writeInt16LE(Math.max(-32768, Math.min(32767, speech + room * level)) | 0, 44 + i * 2)
+    // Xe chạy qua: tiếng máy trầm to dần rồi nhỏ dần, khoảng ba giây một lượt xe.
+    const road = (0.3 + 0.7 * Math.sin((t * Math.PI) / 3) ** 2) * (1.6 * low + 0.5 * Math.sin(t * 530) + 0.3 * Math.sin(t * 1070)) // prettier-ignore
+    const room = { quiet: rand, fan: () => low + 0.3 * Math.sin(t * 754), tv: () => tv, road: () => road, talker: rand }[noise]() // prettier-ignore
+    const beside = chatter ? chatter(t) * 0.3 : 0
+    out.writeInt16LE(Math.max(-32768, Math.min(32767, speech + room * level + beside)) | 0, 44 + i * 2) // prettier-ignore
   }
   out.write('RIFF', 0)
   out.writeUInt32LE(out.length - 8, 4)

@@ -126,6 +126,8 @@ Chấm bản thu tên thuốc bằng `npm run voice:medicines -- "D:/ban-thu/Car
 
 [g30/remix.js](g30/remix.js) trộn lại 3.000 câu, `python datasets/export-smartbot-train.py --g30` xuất tệp vào [smartbot-import-30](smartbot-import-30/). Bản trước khi nhập là [truoc-30.xlsx](smartbot-backup/truoc-30.xlsx). Đo bằng [new-220.json](new-220.json), 220 câu không trùng câu huấn luyện nào.
 
+Giai đoạn 42: [g42/build.js](g42/build.js) tạo 268 câu về đỡ với nặng, phủ định và người khác, xuất bằng `--g42` vào [smartbot-import-42](smartbot-import-42/). Chưa nhập lên VNPT. Đo bằng [new-218.json](new-218.json). Câu nhiều thuốc nằm ở [medication-multi-300.json](medication-multi-300.json), chỉ xem tổng số.
+
 ## Phiếu thu thập còn trống
 
 - [Giọng qua điện thoại](forms/phone-sentences.csv) dùng cùng mã CAU-1 đến CAU-450. Tách lời nhận dạng khỏi văn bản chuẩn.

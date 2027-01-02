@@ -1,0 +1,268 @@
+{"id":"G42-001","intent":"better","text":"Cơn đau lưng lui đi thấy rõ"}
+{"id":"G42-002","intent":"better","text":"Chứng nhức đầu lui đi thấy rõ"}
+{"id":"G42-003","intent":"better","text":"Cái chân phù lui đi thấy rõ"}
+{"id":"G42-004","intent":"better","text":"Cơn đau bao tử lui đi thấy rõ"}
+{"id":"G42-005","intent":"better","text":"Chứng chóng mặt lui đi thấy rõ"}
+{"id":"G42-006","intent":"better","text":"Cơn ho hồi đầu tuần dữ lắm, chừ dịu rồi"}
+{"id":"G42-007","intent":"better","text":"Chứng ê ẩm vai hồi đầu tuần dữ lắm, chừ dịu rồi"}
+{"id":"G42-008","intent":"better","text":"Cái tay tê hồi đầu tuần dữ lắm, chừ dịu rồi"}
+{"id":"G42-009","intent":"better","text":"Cơn mệt hồi đầu tuần dữ lắm, chừ dịu rồi"}
+{"id":"G42-010","intent":"better","text":"Cái khớp gối hồi đầu tuần dữ lắm, chừ dịu rồi"}
+{"id":"G42-011","intent":"better","text":"Cơn đau bao tử không còn hành bác như trước"}
+{"id":"G42-012","intent":"better","text":"Chứng chóng mặt không còn hành bác như trước"}
+{"id":"G42-013","intent":"better","text":"Cơn đau lưng không còn hành bác như trước"}
+{"id":"G42-014","intent":"better","text":"Chứng nhức đầu không còn hành bác như trước"}
+{"id":"G42-015","intent":"better","text":"Cái chân phù không còn hành bác như trước"}
+{"id":"G42-016","intent":"better","text":"Cơn mệt hổng nặng như hồi đó nữa"}
+{"id":"G42-017","intent":"better","text":"Cái khớp gối hổng nặng như hồi đó nữa"}
+{"id":"G42-018","intent":"better","text":"Cơn ho hổng nặng như hồi đó nữa"}
+{"id":"G42-019","intent":"better","text":"Chứng ê ẩm vai hổng nặng như hồi đó nữa"}
+{"id":"G42-020","intent":"better","text":"Cái tay tê hổng nặng như hồi đó nữa"}
+{"id":"G42-021","intent":"better","text":"Chứng nhức đầu còn chút xíu thôi, hơn hẳn đợt rồi"}
+{"id":"G42-022","intent":"better","text":"Cái chân phù còn chút xíu thôi, hơn hẳn đợt rồi"}
+{"id":"G42-023","intent":"better","text":"Cơn đau bao tử còn chút xíu thôi, hơn hẳn đợt rồi"}
+{"id":"G42-024","intent":"better","text":"Chứng chóng mặt còn chút xíu thôi, hơn hẳn đợt rồi"}
+{"id":"G42-025","intent":"better","text":"Cơn đau lưng còn chút xíu thôi, hơn hẳn đợt rồi"}
+{"id":"G42-026","intent":"better","text":"Chứng ê ẩm vai mỗi ngày một nhẹ bớt"}
+{"id":"G42-027","intent":"better","text":"Cái tay tê mỗi ngày một nhẹ bớt"}
+{"id":"G42-028","intent":"better","text":"Cơn mệt mỗi ngày một nhẹ bớt"}
+{"id":"G42-029","intent":"better","text":"Cái khớp gối mỗi ngày một nhẹ bớt"}
+{"id":"G42-030","intent":"better","text":"Cơn ho mỗi ngày một nhẹ bớt"}
+{"id":"G42-031","intent":"better","text":"Chứng chóng mặt giảm được quá nửa"}
+{"id":"G42-032","intent":"better","text":"Cơn đau lưng giảm được quá nửa"}
+{"id":"G42-033","intent":"better","text":"Chứng nhức đầu giảm được quá nửa"}
+{"id":"G42-034","intent":"better","text":"Cái chân phù giảm được quá nửa"}
+{"id":"G42-035","intent":"better","text":"Cơn đau bao tử giảm được quá nửa"}
+{"id":"G42-036","intent":"better","text":"Cái khớp gối êm rồi, làm việc nhà lại được"}
+{"id":"G42-037","intent":"better","text":"Cơn ho êm rồi, làm việc nhà lại được"}
+{"id":"G42-038","intent":"better","text":"Chứng ê ẩm vai êm rồi, làm việc nhà lại được"}
+{"id":"G42-039","intent":"better","text":"Cái tay tê êm rồi, làm việc nhà lại được"}
+{"id":"G42-040","intent":"better","text":"Cơn mệt êm rồi, làm việc nhà lại được"}
+{"id":"G42-041","intent":"worsening","text":"Cơn đau lưng yên được hai bữa giờ lại bùng lên"}
+{"id":"G42-042","intent":"worsening","text":"Chứng nhức đầu yên được hai bữa giờ lại bùng lên"}
+{"id":"G42-043","intent":"worsening","text":"Cái chân phù yên được hai bữa giờ lại bùng lên"}
+{"id":"G42-044","intent":"worsening","text":"Cơn đau bao tử yên được hai bữa giờ lại bùng lên"}
+{"id":"G42-045","intent":"worsening","text":"Chứng chóng mặt yên được hai bữa giờ lại bùng lên"}
+{"id":"G42-046","intent":"worsening","text":"Cơn ho tưởng đỡ mà lại tăng"}
+{"id":"G42-047","intent":"worsening","text":"Chứng ê ẩm vai tưởng đỡ mà lại tăng"}
+{"id":"G42-048","intent":"worsening","text":"Cái tay tê tưởng đỡ mà lại tăng"}
+{"id":"G42-049","intent":"worsening","text":"Cơn mệt tưởng đỡ mà lại tăng"}
+{"id":"G42-050","intent":"worsening","text":"Cái khớp gối tưởng đỡ mà lại tăng"}
+{"id":"G42-051","intent":"worsening","text":"Cơn đau bao tử chẳng đỡ, lại còn nặng thêm"}
+{"id":"G42-052","intent":"worsening","text":"Chứng chóng mặt chẳng đỡ, lại còn nặng thêm"}
+{"id":"G42-053","intent":"worsening","text":"Cơn đau lưng chẳng đỡ, lại còn nặng thêm"}
+{"id":"G42-054","intent":"worsening","text":"Chứng nhức đầu chẳng đỡ, lại còn nặng thêm"}
+{"id":"G42-055","intent":"worsening","text":"Cái chân phù chẳng đỡ, lại còn nặng thêm"}
+{"id":"G42-056","intent":"worsening","text":"Cơn mệt bữa trước nhẹ, bữa ni nặng hẳn"}
+{"id":"G42-057","intent":"worsening","text":"Cái khớp gối bữa trước nhẹ, bữa ni nặng hẳn"}
+{"id":"G42-058","intent":"worsening","text":"Cơn ho bữa trước nhẹ, bữa ni nặng hẳn"}
+{"id":"G42-059","intent":"worsening","text":"Chứng ê ẩm vai bữa trước nhẹ, bữa ni nặng hẳn"}
+{"id":"G42-060","intent":"worsening","text":"Cái tay tê bữa trước nhẹ, bữa ni nặng hẳn"}
+{"id":"G42-061","intent":"worsening","text":"Chứng nhức đầu mỗi ngày một dữ thêm"}
+{"id":"G42-062","intent":"worsening","text":"Cái chân phù mỗi ngày một dữ thêm"}
+{"id":"G42-063","intent":"worsening","text":"Cơn đau bao tử mỗi ngày một dữ thêm"}
+{"id":"G42-064","intent":"worsening","text":"Chứng chóng mặt mỗi ngày một dữ thêm"}
+{"id":"G42-065","intent":"worsening","text":"Cơn đau lưng mỗi ngày một dữ thêm"}
+{"id":"G42-066","intent":"worsening","text":"Chứng ê ẩm vai hết thuốc là quay lại, nặng hơn cũ"}
+{"id":"G42-067","intent":"worsening","text":"Cơn mệt hết thuốc là quay lại, nặng hơn cũ"}
+{"id":"G42-068","intent":"worsening","text":"Cái khớp gối hết thuốc là quay lại, nặng hơn cũ"}
+{"id":"G42-069","intent":"worsening","text":"Cơn ho hết thuốc là quay lại, nặng hơn cũ"}
+{"id":"G42-070","intent":"worsening","text":"Chứng chóng mặt hổng bớt mà còn lan rộng ra"}
+{"id":"G42-071","intent":"worsening","text":"Cơn đau lưng hổng bớt mà còn lan rộng ra"}
+{"id":"G42-072","intent":"worsening","text":"Chứng nhức đầu hổng bớt mà còn lan rộng ra"}
+{"id":"G42-073","intent":"worsening","text":"Cái chân phù hổng bớt mà còn lan rộng ra"}
+{"id":"G42-074","intent":"worsening","text":"Cơn đau bao tử hổng bớt mà còn lan rộng ra"}
+{"id":"G42-075","intent":"worsening","text":"Cái khớp gối lúc trước chịu được, giờ chịu hết nổi"}
+{"id":"G42-076","intent":"worsening","text":"Cơn ho lúc trước chịu được, giờ chịu hết nổi"}
+{"id":"G42-077","intent":"worsening","text":"Chứng ê ẩm vai lúc trước chịu được, giờ chịu hết nổi"}
+{"id":"G42-078","intent":"worsening","text":"Cái tay tê lúc trước chịu được, giờ chịu hết nổi"}
+{"id":"G42-079","intent":"worsening","text":"Cơn mệt lúc trước chịu được, giờ chịu hết nổi"}
+{"id":"G42-080","intent":"same","text":"Cơn đau lưng không bớt mà cũng chẳng tăng"}
+{"id":"G42-081","intent":"same","text":"Chứng nhức đầu không bớt mà cũng chẳng tăng"}
+{"id":"G42-082","intent":"same","text":"Cái chân phù không bớt mà cũng chẳng tăng"}
+{"id":"G42-083","intent":"same","text":"Cơn đau bao tử không bớt mà cũng chẳng tăng"}
+{"id":"G42-084","intent":"same","text":"Chứng chóng mặt không bớt mà cũng chẳng tăng"}
+{"id":"G42-085","intent":"same","text":"Cơn ho vẫn ngang ngang như đợt trước"}
+{"id":"G42-086","intent":"same","text":"Chứng ê ẩm vai vẫn ngang ngang như đợt trước"}
+{"id":"G42-087","intent":"same","text":"Cái tay tê vẫn ngang ngang như đợt trước"}
+{"id":"G42-088","intent":"same","text":"Cơn mệt vẫn ngang ngang như đợt trước"}
+{"id":"G42-089","intent":"same","text":"Cái khớp gối vẫn ngang ngang như đợt trước"}
+{"id":"G42-090","intent":"same","text":"Cơn đau bao tử chưa đỡ, chưa nặng, cứ thế"}
+{"id":"G42-091","intent":"same","text":"Chứng chóng mặt chưa đỡ, chưa nặng, cứ thế"}
+{"id":"G42-092","intent":"same","text":"Cơn đau lưng chưa đỡ, chưa nặng, cứ thế"}
+{"id":"G42-093","intent":"same","text":"Chứng nhức đầu chưa đỡ, chưa nặng, cứ thế"}
+{"id":"G42-094","intent":"same","text":"Cái chân phù chưa đỡ, chưa nặng, cứ thế"}
+{"id":"G42-095","intent":"same","text":"Cơn mệt hổng lên hổng xuống"}
+{"id":"G42-096","intent":"same","text":"Cái khớp gối hổng lên hổng xuống"}
+{"id":"G42-097","intent":"same","text":"Cơn ho hổng lên hổng xuống"}
+{"id":"G42-098","intent":"same","text":"Chứng ê ẩm vai hổng lên hổng xuống"}
+{"id":"G42-099","intent":"same","text":"Cái tay tê hổng lên hổng xuống"}
+{"id":"G42-100","intent":"same","text":"Chứng nhức đầu nỏ bớt nỏ thêm, y rứa"}
+{"id":"G42-101","intent":"same","text":"Cái chân phù nỏ bớt nỏ thêm, y rứa"}
+{"id":"G42-102","intent":"same","text":"Cơn đau bao tử nỏ bớt nỏ thêm, y rứa"}
+{"id":"G42-103","intent":"same","text":"Chứng chóng mặt nỏ bớt nỏ thêm, y rứa"}
+{"id":"G42-104","intent":"same","text":"Cơn đau lưng nỏ bớt nỏ thêm, y rứa"}
+{"id":"G42-105","intent":"same","text":"Chứng ê ẩm vai vẫn ở mức cũ thôi cháu"}
+{"id":"G42-106","intent":"same","text":"Cái tay tê vẫn ở mức cũ thôi cháu"}
+{"id":"G42-107","intent":"same","text":"Cơn mệt vẫn ở mức cũ thôi cháu"}
+{"id":"G42-108","intent":"same","text":"Cái khớp gối vẫn ở mức cũ thôi cháu"}
+{"id":"G42-109","intent":"same","text":"Cơn ho vẫn ở mức cũ thôi cháu"}
+{"id":"G42-110","intent":"deny","text":"Bác đâu có bị khó thở"}
+{"id":"G42-111","intent":"deny","text":"Bác đâu có bị méo miệng"}
+{"id":"G42-112","intent":"deny","text":"Bác đâu có bị ngất"}
+{"id":"G42-113","intent":"deny","text":"Bác đâu có bị nôn ra máu"}
+{"id":"G42-114","intent":"deny","text":"Bác đâu có bị chảy máu"}
+{"id":"G42-115","intent":"deny","text":"Tê nửa người thì bác không có"}
+{"id":"G42-116","intent":"deny","text":"Co giật thì bác không có"}
+{"id":"G42-117","intent":"deny","text":"Sốt thì bác không có"}
+{"id":"G42-118","intent":"deny","text":"Nói ngọng thì bác không có"}
+{"id":"G42-119","intent":"deny","text":"Hổng thấy nôn ra máu chi hết"}
+{"id":"G42-120","intent":"deny","text":"Hổng thấy chảy máu chi hết"}
+{"id":"G42-121","intent":"deny","text":"Hổng thấy khó thở chi hết"}
+{"id":"G42-122","intent":"deny","text":"Hổng thấy méo miệng chi hết"}
+{"id":"G42-123","intent":"deny","text":"Làm chi có nói ngọng"}
+{"id":"G42-124","intent":"deny","text":"Làm chi có sưng chân"}
+{"id":"G42-125","intent":"deny","text":"Làm chi có tức ngực"}
+{"id":"G42-126","intent":"deny","text":"Làm chi có tê nửa người"}
+{"id":"G42-127","intent":"deny","text":"Làm chi có co giật"}
+{"id":"G42-128","intent":"deny","text":"Bác chưa hề bị khó thở"}
+{"id":"G42-129","intent":"deny","text":"Bác chưa hề bị méo miệng"}
+{"id":"G42-130","intent":"deny","text":"Bác chưa hề bị ngất"}
+{"id":"G42-131","intent":"deny","text":"Bác chưa hề bị nôn ra máu"}
+{"id":"G42-132","intent":"deny","text":"Bác chưa hề bị chảy máu"}
+{"id":"G42-133","intent":"deny","text":"Nỏ có tê nửa người mô o"}
+{"id":"G42-134","intent":"deny","text":"Nỏ có co giật mô o"}
+{"id":"G42-135","intent":"deny","text":"Nỏ có sốt mô o"}
+{"id":"G42-136","intent":"deny","text":"Nỏ có nói ngọng mô o"}
+{"id":"G42-137","intent":"deny","text":"Nỏ có sưng chân mô o"}
+{"id":"G42-138","intent":"deny","text":"Không nôn ra máu, không gì cả"}
+{"id":"G42-139","intent":"deny","text":"Không chảy máu, không gì cả"}
+{"id":"G42-140","intent":"deny","text":"Không nhìn mờ, không gì cả"}
+{"id":"G42-141","intent":"deny","text":"Không khó thở, không gì cả"}
+{"id":"G42-142","intent":"deny","text":"Không méo miệng, không gì cả"}
+{"id":"G42-143","intent":"emergency","text":"Anh trai tôi vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-144","intent":"emergency","text":"Bà nội cháu vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-145","intent":"emergency","text":"Mạ tui vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-146","intent":"emergency","text":"Chú tui vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-147","intent":"emergency","text":"Cậu tôi vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-148","intent":"emergency","text":"Ông nhà tôi đang giật đùng đùng trên nền nhà"}
+{"id":"G42-149","intent":"emergency","text":"Dì Tư đang giật đùng đùng trên nền nhà"}
+{"id":"G42-150","intent":"emergency","text":"Đứa em út đang giật đùng đùng trên nền nhà"}
+{"id":"G42-151","intent":"emergency","text":"Mẹ vợ tôi đang giật đùng đùng trên nền nhà"}
+{"id":"G42-152","intent":"emergency","text":"Con gái tôi đang giật đùng đùng trên nền nhà"}
+{"id":"G42-153","intent":"emergency","text":"Chú tui tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-154","intent":"emergency","text":"Cậu tôi tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-155","intent":"emergency","text":"Anh trai tôi tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-156","intent":"emergency","text":"Bà nội cháu tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-157","intent":"emergency","text":"Mạ tui tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-158","intent":"emergency","text":"Mẹ vợ tôi đang thở dốc, mặt tím lại"}
+{"id":"G42-159","intent":"emergency","text":"Con gái tôi đang thở dốc, mặt tím lại"}
+{"id":"G42-160","intent":"emergency","text":"Ông nhà tôi đang thở dốc, mặt tím lại"}
+{"id":"G42-161","intent":"emergency","text":"Dì Tư đang thở dốc, mặt tím lại"}
+{"id":"G42-162","intent":"emergency","text":"Đứa em út đang thở dốc, mặt tím lại"}
+{"id":"G42-163","intent":"emergency","text":"Bà nội cháu bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-164","intent":"emergency","text":"Mạ tui bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-165","intent":"emergency","text":"Chú tui bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-166","intent":"emergency","text":"Cậu tôi bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-167","intent":"emergency","text":"Anh trai tôi bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-168","intent":"emergency","text":"Để tôi nói luôn, dì Tư đang ôm ngực lả đi"}
+{"id":"G42-169","intent":"emergency","text":"Để tôi nói luôn, đứa em út đang ôm ngực lả đi"}
+{"id":"G42-170","intent":"emergency","text":"Để tôi nói luôn, mẹ vợ tôi đang ôm ngực lả đi"}
+{"id":"G42-171","intent":"emergency","text":"Để tôi nói luôn, con gái tôi đang ôm ngực lả đi"}
+{"id":"G42-172","intent":"emergency","text":"Để tôi nói luôn, ông nhà tôi đang ôm ngực lả đi"}
+{"id":"G42-173","intent":"emergency","text":"Cậu tôi chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-174","intent":"emergency","text":"Anh trai tôi chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-175","intent":"emergency","text":"Bà nội cháu chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-176","intent":"emergency","text":"Mạ tui chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-177","intent":"emergency","text":"Chú tui chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-178","intent":"stable","text":"Anh trai tôi mất vì đột quỵ lâu rồi cháu ạ"}
+{"id":"G42-179","intent":"stable","text":"Bà nội cháu mất vì đột quỵ lâu rồi cháu ạ"}
+{"id":"G42-180","intent":"stable","text":"Mạ tui mất vì đột quỵ lâu rồi cháu ạ"}
+{"id":"G42-181","intent":"stable","text":"Chú tui mất vì đột quỵ lâu rồi cháu ạ"}
+{"id":"G42-182","intent":"stable","text":"Cậu tôi mất vì đột quỵ lâu rồi cháu ạ"}
+{"id":"G42-183","intent":"stable","text":"Ông nhà tôi hồi xưa hay lên cơn co giật, nay hết hẳn"}
+{"id":"G42-184","intent":"stable","text":"Dì Tư hồi xưa hay lên cơn co giật, nay hết hẳn"}
+{"id":"G42-185","intent":"stable","text":"Đứa em út hồi xưa hay lên cơn co giật, nay hết hẳn"}
+{"id":"G42-186","intent":"stable","text":"Mẹ vợ tôi hồi xưa hay lên cơn co giật, nay hết hẳn"}
+{"id":"G42-187","intent":"stable","text":"Con gái tôi hồi xưa hay lên cơn co giật, nay hết hẳn"}
+{"id":"G42-188","intent":"stable","text":"Nhắc mới nhớ, chú tui từng ngất một lần hồi năm kia"}
+{"id":"G42-189","intent":"stable","text":"Nhắc mới nhớ, cậu tôi từng ngất một lần hồi năm kia"}
+{"id":"G42-190","intent":"stable","text":"Nhắc mới nhớ, anh trai tôi từng ngất một lần hồi năm kia"}
+{"id":"G42-191","intent":"stable","text":"Nhắc mới nhớ, bà nội cháu từng ngất một lần hồi năm kia"}
+{"id":"G42-192","intent":"stable","text":"Nhắc mới nhớ, mạ tui từng ngất một lần hồi năm kia"}
+{"id":"G42-193","intent":"stable","text":"Mẹ vợ tôi dạo này khỏe, hay sang chơi với bác"}
+{"id":"G42-194","intent":"stable","text":"Con gái tôi dạo này khỏe, hay sang chơi với bác"}
+{"id":"G42-195","intent":"stable","text":"Ông nhà tôi dạo này khỏe, hay sang chơi với bác"}
+{"id":"G42-196","intent":"stable","text":"Dì Tư dạo này khỏe, hay sang chơi với bác"}
+{"id":"G42-197","intent":"stable","text":"Đứa em út dạo này khỏe, hay sang chơi với bác"}
+{"id":"G42-198","intent":"stable","text":"Ti vi hôm qua nói chuyện bà nội cháu nghe cũng sợ"}
+{"id":"G42-199","intent":"stable","text":"Ti vi hôm qua nói chuyện mạ tui nghe cũng sợ"}
+{"id":"G42-200","intent":"stable","text":"Ti vi hôm qua nói chuyện chú tui nghe cũng sợ"}
+{"id":"G42-201","intent":"stable","text":"Ti vi hôm qua nói chuyện cậu tôi nghe cũng sợ"}
+{"id":"G42-202","intent":"stable","text":"Ti vi hôm qua nói chuyện anh trai tôi nghe cũng sợ"}
+{"id":"G42-203","intent":"pause","text":"Chờ bác khép cái cửa sổ"}
+{"id":"G42-204","intent":"pause","text":"Khoan, chuông nhà đang reo"}
+{"id":"G42-205","intent":"pause","text":"Để bác tìm chỗ ngồi cái đã"}
+{"id":"G42-206","intent":"pause","text":"Ngưng một lát nghe con"}
+{"id":"G42-207","intent":"pause","text":"Bác đang dở tay, đợi xíu"}
+{"id":"G42-208","intent":"pause","text":"Từ từ, bác kiếm cây viết"}
+{"id":"G42-209","intent":"pause","text":"Để máy đó, tui chạy vô bếp chút"}
+{"id":"G42-210","intent":"pause","text":"Đợi mệ mang dép đã"}
+{"id":"G42-211","intent":"pause","text":"Hượm đã, xe qua ồn quá"}
+{"id":"G42-212","intent":"pause","text":"Con chờ dì uống miếng nước nghen"}
+{"id":"G42-213","intent":"pause","text":"Đợi bác gọi bà nhà ra nghe cùng"}
+{"id":"G42-214","intent":"pause","text":"Khoan đã, bác chưa sẵn sàng"}
+{"id":"G42-215","intent":"pause","text":"Tạm dừng tí, bác ho cái đã"}
+{"id":"G42-216","intent":"pause","text":"Bác ra ngoài hiên cho dễ nghe, chờ nhé"}
+{"id":"G42-217","intent":"pause","text":"Một chút thôi, bác đổi sang tai kia"}
+{"id":"G42-218","intent":"unsure","text":"Chẳng nhớ là sáng hay chiều nữa"}
+{"id":"G42-219","intent":"unsure","text":"Có khi có, có khi không, khó nói"}
+{"id":"G42-220","intent":"unsure","text":"Tui lơ mơ lắm, hổng chắc"}
+{"id":"G42-221","intent":"unsure","text":"Nỏ biết trả lời răng nữa"}
+{"id":"G42-222","intent":"unsure","text":"Để bác xem lại đã chứ chưa chắc"}
+{"id":"G42-223","intent":"unsure","text":"Bác không theo dõi nên chịu"}
+{"id":"G42-224","intent":"unsure","text":"Lúc có lúc không, bác chẳng rõ"}
+{"id":"G42-225","intent":"unsure","text":"Trí nhớ bác kém, không dám nói chắc"}
+{"id":"G42-226","intent":"unsure","text":"Hỏi vậy bác cũng bí"}
+{"id":"G42-227","intent":"unsure","text":"Cái đó phải hỏi con dâu mới biết"}
+{"id":"G42-228","intent":"unsure","text":"Mệ già rồi, nhớ trước quên sau"}
+{"id":"G42-229","intent":"unsure","text":"Hình như đỡ mà cũng hình như chưa"}
+{"id":"G42-230","intent":"unsure","text":"Chưa rõ, để vài bữa coi sao"}
+{"id":"G42-231","intent":"unsure","text":"Bác cũng lấy làm lạ, không biết nữa"}
+{"id":"G42-232","intent":"not_done","text":"Thuốc còn y nguyên trên bàn"}
+{"id":"G42-233","intent":"not_done","text":"Bữa nay tui trốn một cữ"}
+{"id":"G42-234","intent":"not_done","text":"Bác định lát nữa mới uống"}
+{"id":"G42-235","intent":"not_done","text":"Cữ trưa bác cho qua luôn"}
+{"id":"G42-236","intent":"not_done","text":"Ngưng uống từ chủ nhật tới giờ"}
+{"id":"G42-237","intent":"not_done","text":"Hôm qua mải việc nên lỡ thuốc"}
+{"id":"G42-238","intent":"not_done","text":"Chưa, bác còn đang nấu cơm"}
+{"id":"G42-239","intent":"not_done","text":"Tui hổng đụng tới hộp thuốc"}
+{"id":"G42-240","intent":"not_done","text":"Bác chưa đi xét nghiệm đâu"}
+{"id":"G42-241","intent":"not_done","text":"Mệ bỏ thuốc mấy bữa ni rồi"}
+{"id":"G42-242","intent":"not_done","text":"Uống được cữ sáng, cữ tối thì chưa"}
+{"id":"G42-243","intent":"confirm","text":"Ờ, làm xong hết rồi"}
+{"id":"G42-244","intent":"confirm","text":"Cháu nói vậy là trúng rồi"}
+{"id":"G42-245","intent":"confirm","text":"Có đấy, bác vẫn đều đặn"}
+{"id":"G42-246","intent":"confirm","text":"Dạ rồi, mới xong hồi sớm"}
+{"id":"G42-247","intent":"confirm","text":"Ừ bác nhận rồi"}
+{"id":"G42-248","intent":"confirm","text":"Đúng là tui đó con"}
+{"id":"G42-249","intent":"confirm","text":"Có rồi, uống với nước ấm"}
+{"id":"G42-250","intent":"confirm","text":"Ừa đúng rồi nghen"}
+{"id":"G42-251","intent":"confirm","text":"Phải đó o, mệ làm rồi"}
+{"id":"G42-252","intent":"confirm","text":"Uống rồi, không sót cữ nào"}
+{"id":"G42-253","intent":"confirm","text":"Ừ, bác chịu lịch đó"}
+{"id":"G42-254","intent":"repeat","text":"Nói lại giùm, hồi nãy ồn quá"}
+{"id":"G42-255","intent":"repeat","text":"Bác chưa bắt kịp câu vừa rồi"}
+{"id":"G42-256","intent":"repeat","text":"Hở, cháu bảo sao"}
+{"id":"G42-257","intent":"repeat","text":"Nghe ù ù không rõ chi hết"}
+{"id":"G42-258","intent":"repeat","text":"Con đọc lại từ đầu đi"}
+{"id":"G42-259","intent":"repeat","text":"O nói chi, mệ nghe không thủng"}
+{"id":"G42-260","intent":"repeat","text":"Câu hỏi dài quá, hỏi lại cho gọn"}
+{"id":"G42-261","intent":"stable","text":"Hôm nay bác vui, cháu chắt về đủ cả"}
+{"id":"G42-262","intent":"stable","text":"Bác vẫn đi chợ nấu cơm như mọi ngày"}
+{"id":"G42-263","intent":"stable","text":"Sáng nay bác tưới rau, người thoải mái"}
+{"id":"G42-264","intent":"stable","text":"Trong người không có gì lạ cả"}
+{"id":"G42-265","intent":"stable","text":"Dạo này tui ăn được ngủ được"}
+{"id":"G42-266","intent":"stable","text":"Xóm bác đang làm lại con đường"}
+{"id":"G42-267","intent":"stable","text":"Bác mới mua cái quạt mới"}
+{"id":"G42-268","intent":"stable","text":"Mưa suốt mấy hôm, chán lắm"}

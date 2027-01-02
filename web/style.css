@@ -7252,6 +7252,19 @@ details.briefing .brief-reasons {
   margin: 0;
   padding-left: 18px;
 }
+.med-drugs {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.med-drugs li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
 .turn-why {
   margin-top: 6px;
   font-size: 14px;

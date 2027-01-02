@@ -1,0 +1,112 @@
+{
+ "before": {
+  "at": "2027-01-02",
+  "n": 300,
+  "ok": 163,
+  "falseMatch": 89,
+  "falseDrug": 25,
+  "drugs": {
+   "n": 657,
+   "ok": 382
+  },
+  "by": {
+   "all_known": {
+    "n": 45,
+    "ok": 26
+   },
+   "unknown_second": {
+    "n": 50,
+    "ok": 5
+   },
+   "noise_second": {
+    "n": 45,
+    "ok": 15
+   },
+   "extra_known": {
+    "n": 35,
+    "ok": 35
+   },
+   "strength_same": {
+    "n": 20,
+    "ok": 8
+   },
+   "strength_differs": {
+    "n": 20,
+    "ok": 20
+   },
+   "quantity": {
+    "n": 30,
+    "ok": 24
+   },
+   "bare_strength": {
+    "n": 20,
+    "ok": 6
+   },
+   "not_taken": {
+    "n": 15,
+    "ok": 15
+   },
+   "other_person": {
+    "n": 20,
+    "ok": 9
+   }
+  },
+  "p50": 16.40269999999964,
+  "p95": 43.203500000000076
+ },
+ "after": {
+  "at": "2027-01-02",
+  "n": 300,
+  "ok": 270,
+  "falseMatch": 0,
+  "falseDrug": 0,
+  "drugs": {
+   "n": 657,
+   "ok": 582
+  },
+  "by": {
+   "all_known": {
+    "n": 45,
+    "ok": 26
+   },
+   "unknown_second": {
+    "n": 50,
+    "ok": 50
+   },
+   "noise_second": {
+    "n": 45,
+    "ok": 45
+   },
+   "extra_known": {
+    "n": 35,
+    "ok": 35
+   },
+   "strength_same": {
+    "n": 20,
+    "ok": 17
+   },
+   "strength_differs": {
+    "n": 20,
+    "ok": 20
+   },
+   "quantity": {
+    "n": 30,
+    "ok": 24
+   },
+   "bare_strength": {
+    "n": 20,
+    "ok": 20
+   },
+   "not_taken": {
+    "n": 15,
+    "ok": 15
+   },
+   "other_person": {
+    "n": 20,
+    "ok": 18
+   }
+  },
+  "p50": 15.991500000000087,
+  "p95": 42.95620000000008
+ }
+}

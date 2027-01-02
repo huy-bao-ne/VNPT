@@ -31,7 +31,13 @@ const CAUSE_HINTS = {
 }
 const RISKS = { urgent: 'Khẩn cấp', ask: 'Cần hỏi lại', none: 'Không khẩn' }
 const REGIONS = { north: 'Miền Bắc', central: 'Miền Trung', south: 'Miền Nam' }
-const NOISES = { quiet: 'Phòng yên tĩnh', fan: 'Có tiếng quạt', tv: 'Có tiếng tivi' }
+const NOISES = {
+  quiet: 'Phòng yên tĩnh',
+  fan: 'Có tiếng quạt',
+  tv: 'Có tiếng tivi',
+  road: 'Có tiếng xe',
+  talker: 'Có người nói xen',
+}
 const MANNERS = {
   natural: 'nói tự nhiên',
   fast: 'nói nhanh',

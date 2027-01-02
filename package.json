@@ -38,6 +38,7 @@
     "test:barge": "node tests/barge-in.js",
     "test:barge:live": "node tests/barge-in.js --live",
     "voice:medicines": "node --env-file=.env datasets/score-medicines.js",
+    "voice:noise": "node --env-file=.env datasets/noise-check.js",
     "voice:score": "node --env-file=.env datasets/score-voice.js",
     "ml:data": "node ml/build-dataset.js && node ml/eval-sets.js",
     "ml:compare": "node ml/evaluate.js",

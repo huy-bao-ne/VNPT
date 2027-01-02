@@ -86,7 +86,7 @@ try {
   const two = await doctor.locator('.med-two').innerText()
   assert.match(two, /Nimodipin[\s\S]*Máy nghe nhầm tên/)
   await doctor.getByText('Lịch sử thay đổi').click()
-  assert.equal(await doctor.locator('.med-log li').count(), 5)
+  assert.equal(await doctor.locator('.med-log li').count(), 6)
   await doctor.locator('dialog [data-do=dismiss]').click()
   await doctor.locator('[data-tt=medsafe][data-i="2"]').click()
   assert.match(await doctor.locator('.med-bars').first().innerText(), /Amlodipin[\s\S]*1/)

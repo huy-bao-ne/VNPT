@@ -148,7 +148,7 @@ test('Kết luận của bác sĩ lưu riêng, gợi ý của máy giữ nguyên
   assert.deepEqual([item.staff.verdict, item.staff.name, item.staff.by], ['misheard', 'Amlodipin 5 mg', 'Bác sĩ B']) // prettier-ignore
   assert.deepEqual(
     item.log.map((e) => e.action),
-    ['heard', 'take', 'send', 'verify'],
+    ['heard', 'handoff', 'take', 'send', 'verify'],
   )
   assert.match(item.code, /^NB-\d{4}$/)
   assert(item.ai.lasa.sources[0].url)

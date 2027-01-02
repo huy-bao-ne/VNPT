@@ -53,7 +53,7 @@ export function medicineStore(db) {
       one('SELECT * FROM medication_checks WHERE callId=? ORDER BY id DESC LIMIT 1', callId)
     const quotes = old ? JSON.parse(old.quotes) : []
     // Đọc nhiều thuốc trong một câu thì giữ đủ các tên nghe được, không chỉ tên đáng lo nhất.
-    const extra = { ...(check.names ? { names: check.names } : {}), ...(check.strength ? { strength: check.strength } : {}) } // prettier-ignore
+    const extra = { ...(check.drugs ? { drugs: check.drugs } : {}), ...(check.strength ? { strength: check.strength } : {}) } // prettier-ignore
     quotes.push({ turn, text, state: check.state, at: now, ...extra })
     // Đã từng nghe ra tên khác đơn thì giữ trạng thái nặng hơn, không để lần đọc sau che mất.
     const conflict = old && RANK[old.state] >= 3 && RANK[check.state] < RANK[old.state]
@@ -92,7 +92,12 @@ export function medicineStore(db) {
     log({ id, person: person.id }, now, AI, 'heard', check.state)
     return id
   }
-  const attach = (id, caseId) => run('UPDATE medication_checks SET caseId=? WHERE id=?', caseId, id)
+  // Máy chuyển cho người: gắn ca (nếu có) và ghi vào lịch sử vì sao chuyển, chuyển lúc nào.
+  function handOff(id, caseId, now, reason) {
+    const c = one('SELECT * FROM medication_checks WHERE id=?', id)
+    if (caseId) run('UPDATE medication_checks SET caseId=? WHERE id=?', caseId, id)
+    log(c, now, AI, 'handoff', [REASONS[reason] || reason, caseId ? 'Ca #' + caseId : 'Chờ trong danh sách cần kiểm tra'].join(' · ')) // prettier-ignore
+  }
 
   function act(id, data, now, actor) {
     const c = one('SELECT * FROM medication_checks WHERE id=?', id)
@@ -124,7 +129,7 @@ export function medicineStore(db) {
     } else fail('Thao tác không hợp lệ.', 422)
     return { id, caseId: c.caseId, person: c.person }
   }
-  return { record, attach, act }
+  return { record, handOff, act }
 }
 
 // Phần chỉ đọc cho màn hình An toàn dùng thuốc.

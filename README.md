@@ -127,7 +127,7 @@ Khi câu nghe ra giống một dấu hiệu khẩn nhưng chưa chắc, ví dụ
 
 Khi chỉ SmartBot cho là khẩn còn luật không thấy gì, máy cũng làm như vậy: mở ca ưu tiên ngay, hỏi lại một câu. Người bệnh xác nhận hoặc im lặng thì ca lên mức khẩn. Trên 150 câu khóa qua Speech to Text, 72/90 câu khẩn mở ca khẩn ngay, 18 câu còn lại mở ca ưu tiên. Không câu nào bị mất.
 
-Khi luật chưa hiểu, SmartBot và bộ phân loại trên máy chủ [cùng bỏ phiếu](src/clinical/fusion.js). Một bên nghi nguy hiểm thì lấy mức an toàn cao hơn. Mất kết nối thì bộ phân loại trên máy chủ làm một mình. Bác sĩ bấm **Vì sao trả lời như vậy** để xem căn cứ. [Kết quả giai đoạn 35–40](docs/AI-35-40.md) · [giai đoạn 30–34](docs/AI-30-34.md).
+Khi luật chưa hiểu, SmartBot và bộ phân loại trên máy chủ [cùng bỏ phiếu](src/clinical/fusion.js). Một bên nghi nguy hiểm thì lấy mức an toàn cao hơn. Mất kết nối thì bộ phân loại trên máy chủ làm một mình. Bác sĩ bấm **Vì sao trả lời như vậy** để xem căn cứ. [Kết quả giai đoạn 41–46](docs/AI-41-46.md) · [giai đoạn 35–40](docs/AI-35-40.md) · [giai đoạn 30–34](docs/AI-30-34.md).
 
 Mỗi lượt nói đi qua [các Agent A0 đến A12](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 

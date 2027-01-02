@@ -60,6 +60,7 @@ import { orchestrator } from './agents/resolver.js'
 import { readBoard, sizeOf } from './clinical/board.js'
 import { risk } from './agents/risk.js'
 import { verification } from './agents/verification.js'
+import { readStyle } from './clinical/talk-style.js'
 import { MEDICINE_TABLES, medicineStore } from './clinical/medicine-store.js'
 
 export const people = PROFILES_60
@@ -1377,7 +1378,9 @@ ${MEDICINE_TABLES}
             asked: next.drug?.asked ?? naming?.asked ?? 0,
             continues: Boolean(naming),
           })
-          if (next.drugReport) medicines.attach(check, caseId)
+          // Ca của lượt này có thể do Agent khác mở. Vẫn gắn vào, để người nhận ca thấy luôn chuyện thuốc.
+          if (next.drugReport || drug.check.handed)
+            medicines.handOff(check, caseId, now, drug.check.reason)
         })
       if (c.phase !== 'verify') {
         const learn = () => {
@@ -1424,7 +1427,9 @@ ${MEDICINE_TABLES}
         event(c.parent, now, 'pending', 'Chưa xác nhận được kết quả. Giữ ca mở.')
       flushOutbox(db, now)
       if (!active.includes(next.phase)) settle(c.person, now, 'cuộc gọi #' + id)
-      return { ...getCall(id), caseId, priority: next.priority, ragMs: c.ragMs }
+      // Đúng người rồi mới dùng cách nói chuyện đã quen với họ. Lỗi ở đây không được chặn cuộc gọi.
+      const style = c.phase === 'verify' && active.includes(next.phase) ? guarded('đọc cách nói chuyện', () => readStyle(all, c.person, id)) : null // prettier-ignore
+      return { ...getCall(id), caseId, priority: next.priority, ragMs: c.ragMs, ...(style ? { style: { speed: style.speed, wait: style.wait } } : {}) } // prettier-ignore
     })
   }
 

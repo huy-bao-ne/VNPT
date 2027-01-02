@@ -208,6 +208,14 @@ async function deliver(unsent) {
 let handsFree = null
 let speaker = localStorage.careSpeaker !== 'no'
 let slowPause = localStorage.careSlowPause === 'yes'
+// Gợi ý từ các cuộc gọi trước của chính người này. Người bệnh đã tự chọn trên máy thì không đụng vào.
+let style = null
+function useStyle(call) {
+  if (call?.style) style = { callId: call.id, ...call.style }
+  if (style && style.callId !== call?.id) style = null
+}
+const waitsLong = () => slowPause || (!localStorage.careSlowPause && Boolean(style?.wait))
+const readingSpeed = () => localStorage.patientTtsSpeed ? state.ttsSpeed : style?.speed || state.ttsSpeed // prettier-ignore
 document.addEventListener('change', ({ target }) => {
   if (target.id === 'speaker-mode') {
     speaker = target.checked
@@ -308,7 +316,7 @@ function speakCheck() {
   if (state.voice.tts) {
     r = playVoice({ check: true }, end, end, {
       region: state.ttsRegion || state.voice.defaultRegion || 'female_north',
-      speed: state.ttsSpeed,
+      speed: readingSpeed(),
       trackLevel: Boolean(handsFree),
     })
     reader = r
@@ -316,7 +324,7 @@ function speakCheck() {
   } else if (window.speechSynthesis) {
     r = new SpeechSynthesisUtterance(CHECK_PROMPT)
     r.lang = 'vi-VN'
-    r.rate = state.ttsSpeed
+    r.rate = readingSpeed()
     r.onend = r.onerror = end
     reader = r
     speechSynthesis.speak(r)
@@ -333,6 +341,7 @@ function resumeReading(from) {
   speakBotTurn(state.call, false, from)
 }
 function speakBotTurn(call, force = false, from = 0) {
+  useStyle(call)
   if (!isLive(call) || call.phase === 'verify') leaveHandsFree()
   if ((!state.ttsEnabled && !force && !handsFree) || !call?.turns?.length) return
   const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
@@ -373,7 +382,7 @@ function speakBotTurn(call, force = false, from = 0) {
       },
       {
         region: state.ttsRegion || state.voice.defaultRegion || 'female_north',
-        speed: state.ttsSpeed,
+        speed: readingSpeed(),
         from,
         trackLevel: state.voice.stt,
         enableFiller: !handsFree,
@@ -604,7 +613,15 @@ async function syncState() {
   const initial = state.call
   const data = await api('state?page=phone&person=' + state.personId)
   if (ticket !== syncId || initial !== state.call) return
-  state.agenda = data.agenda ? {...data.agenda,calls:data.agenda.calls.map(c=>({...c,label:END_LABELS[c.phase]||'Đang kết nối'}))}:null
+  state.agenda = data.agenda
+    ? {
+        ...data.agenda,
+        calls: data.agenda.calls.map((c) => ({
+          ...c,
+          label: END_LABELS[c.phase] || 'Đang kết nối',
+        })),
+      }
+    : null
   state.botReady = data.testBotReady
   state.missedId = data.missedId
   state.limits = data.monitor
@@ -871,7 +888,9 @@ function render() {
         <strong>${lc?.status === 'closed' ? 'Phòng khám đã đóng ca' : lc?.status === 'taken' ? 'Phòng khám đã tiếp nhận' : call.parent && !lc ? 'Đang cập nhật kết quả' : 'Đang chờ tiếp nhận'}</strong>
         <span>${code(call.caseId)} · ${lc?.status === 'closed' ? (lc.resolution === 'confirm' ? 'Bác đã xác nhận được hỗ trợ.' : 'Nhân viên đã ghi lại kết quả xử lý.') : lc?.status === 'taken' ? 'Đã có người nhận. Phòng khám sẽ gọi lại cho bác.' : 'Có người nhận thì màn hình này sẽ báo cho bác.'}</span>
         <ol class="track" aria-hidden="true">${['Chờ nhận', 'Có người nhận', 'Xong']
-          .map((name, i) => `<li class="${i < step ? 'past' : i === step ? 'now' : ''}">${name}</li>`)
+          .map(
+            (name, i) => `<li class="${i < step ? 'past' : i === step ? 'now' : ''}">${name}</li>`,
+          )
           .join('')}</ol>
       </div>`
       : ''
@@ -1132,13 +1151,13 @@ function toggleMic(duringPlayback = false) {
           state.checking = false
           return out
         },
-        slow: slowPause,
+        slow: waitsLong(),
         // Mã cuộc gọi và số lượt để máy chủ ghi đúng thời gian nhận diện của lượt này.
         id: initial.id,
         version: initial.turns.length,
         retain: 'no',
         local: 'no',
-        autoStopMs: session ? pauseForTurn(initial.phase, slowPause) : waitMs,
+        autoStopMs: session ? pauseForTurn(initial.phase, waitsLong()) : waitMs,
         draftMs: state.draftThresholdMs,
       },
     )
@@ -1440,7 +1459,9 @@ async function boot() {
           await syncState()
           render()
         }
-      } catch { connection(true) }
+      } catch {
+        connection(true)
+      }
     }, 2500)
   } catch {
     $('#app').innerHTML =

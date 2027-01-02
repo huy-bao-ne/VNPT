@@ -31,7 +31,13 @@ export function withManners(rows) {
     return { ...r, manner: keys[i % keys.length] }
   })
 }
-const NOISES = { quiet: 'Phòng yên tĩnh', fan: 'Có tiếng quạt', tv: 'Có tiếng tivi' }
+const NOISES = {
+  quiet: 'Phòng yên tĩnh',
+  fan: 'Có tiếng quạt',
+  tv: 'Có tiếng tivi',
+  road: 'Có tiếng xe',
+  talker: 'Có người nói xen',
+}
 const TASKS = {
   auto: [
     'Nhận cuộc gọi hỏi thăm tự động',

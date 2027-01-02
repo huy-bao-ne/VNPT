@@ -9,10 +9,13 @@ import { guess } from '../src/clinical/intent-model.js'
 import { understand } from '../src/quality/grade.js'
 import { firstTurn } from './compare.js'
 import { holdout600 } from './holdout-600.js'
+import { newSamples } from './smartbot-new.js'
 import { INTENTS, holdoutSamples, inputOfText, readResult, samples, writeResult } from './lib.js'
 
 const saved = new Map(
-  ['smartbot', 'smartbot-600'].flatMap((m) => readResult(m).rows.map((r) => [r.input, r])),
+  ['smartbot', 'smartbot-600', 'smartbot-218'].flatMap((m) =>
+    readResult(m).rows.map((r) => [r.input, r]),
+  ),
 )
 const labelOf = (intent) =>
   intent === 'check_emergency' ? 'other' : SMARTBOT_LABELS[intent] || 'other'
@@ -37,6 +40,7 @@ async function system(row, bot) {
   return labelOf(decision?.intent)
 }
 const SETS = {
+  'mới 218, câu chữ': newSamples(218),
   'g30, câu chữ': holdout600(),
   'thực địa, giọng máy qua VNPT': samples().filter((r) => r.set === 'field_stt' && r.answer),
   'độc lập 300, câu chữ': holdoutSamples().filter((r) => r.set === 'holdout'),
