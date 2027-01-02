@@ -1,0 +1,5 @@
+# Giữ nguyên ký tự xuống dòng trên mọi máy, để mã SHA của các bộ câu khóa không đổi.
+* text=auto eol=lf
+*.xlsx binary
+*.webp binary
+*.cmd text eol=crlf
