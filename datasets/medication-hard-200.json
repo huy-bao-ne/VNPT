@@ -1,0 +1,4284 @@
+[
+ {
+  "id": "mot-cau-01",
+  "group": "mot-cau",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipin với Metformin rồi"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-02",
+  "group": "mot-cau",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui uống Losartan với Gliclazid rồi"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-03",
+  "group": "mot-cau",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi uống Bisoprolol với Atorvastatin rồi"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-04",
+  "group": "mot-cau",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ uống Perindopril với Rosuvastatin rồi"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-05",
+  "group": "mot-cau",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì uống Furosemid với Spironolacton rồi"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-06",
+  "group": "mot-cau",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tui uống Amlodipin, Metformin với Prednisolon"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Prednisolon",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-07",
+  "group": "mot-cau",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tôi uống Losartan, Gliclazid với Ibuprofen"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Ibuprofen",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-08",
+  "group": "mot-cau",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Mệ uống Bisoprolol, Atorvastatin với Clopidogrel"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Clopidogrel",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-09",
+  "group": "mot-cau",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Dì uống Perindopril, Rosuvastatin với Omeprazol"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Omeprazol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-10",
+  "group": "mot-cau",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống Furosemid, Spironolacton với Diclofenac"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Diclofenac",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-11",
+  "group": "mot-cau",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Sáng nay tôi uống Metformin và một viên màu hồng nữa"
+  ],
+  "want": [
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-12",
+  "group": "mot-cau",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Sáng nay mệ uống Gliclazid và một viên màu hồng nữa"
+  ],
+  "want": [
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-13",
+  "group": "mot-cau",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Sáng nay dì uống Atorvastatin và một viên màu hồng nữa"
+  ],
+  "want": [
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-14",
+  "group": "mot-cau",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Sáng nay bác uống Rosuvastatin và một viên màu hồng nữa"
+  ],
+  "want": [
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-15",
+  "group": "mot-cau",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Sáng nay tui uống Spironolacton và một viên màu hồng nữa"
+  ],
+  "want": [
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-16",
+  "group": "mot-cau",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Mệ uống Amlodipin với hai loại nữa mà quên tên"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-17",
+  "group": "mot-cau",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Dì uống Losartan với hai loại nữa mà quên tên"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-18",
+  "group": "mot-cau",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống Bisoprolol với hai loại nữa mà quên tên"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-19",
+  "group": "mot-cau",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tui uống Perindopril với hai loại nữa mà quên tên"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-20",
+  "group": "mot-cau",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tôi uống Furosemid với hai loại nữa mà quên tên"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-21",
+  "group": "mot-cau",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Dì uống Amlodipin rồi, còn Metformin thì chưa uống"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ],
+    {
+     "use": "not_yet"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-22",
+  "group": "mot-cau",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống Losartan rồi, còn Gliclazid thì chưa uống"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ],
+    {
+     "use": "not_yet"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-23",
+  "group": "mot-cau",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tui uống Bisoprolol rồi, còn Atorvastatin thì chưa uống"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ],
+    {
+     "use": "not_yet"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-24",
+  "group": "mot-cau",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tôi uống Perindopril rồi, còn Rosuvastatin thì chưa uống"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ],
+    {
+     "use": "not_yet"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-25",
+  "group": "mot-cau",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Mệ uống Furosemid rồi, còn Spironolacton thì chưa uống"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ],
+    {
+     "use": "not_yet"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-26",
+  "group": "mot-cau",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác ngưng Amlodipin rồi, giờ chỉ uống Metformin"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "use": "stopped"
+    }
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-27",
+  "group": "mot-cau",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui ngưng Losartan rồi, giờ chỉ uống Gliclazid"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "use": "stopped"
+    }
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-28",
+  "group": "mot-cau",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi ngưng Bisoprolol rồi, giờ chỉ uống Atorvastatin"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "use": "stopped"
+    }
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-29",
+  "group": "mot-cau",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ ngưng Perindopril rồi, giờ chỉ uống Rosuvastatin"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "use": "stopped"
+    }
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "mot-cau-30",
+  "group": "mot-cau",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì ngưng Furosemid rồi, giờ chỉ uống Spironolacton"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED",
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "use": "stopped"
+    }
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-01",
+  "group": "nhieu-luot",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipin và một viên nữa.",
+   "Metformin."
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-02",
+  "group": "nhieu-luot",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui uống Losartan và một viên nữa.",
+   "Gliclazid."
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-03",
+  "group": "nhieu-luot",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi uống Bisoprolol và một viên nữa.",
+   "Atorvastatin."
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-04",
+  "group": "nhieu-luot",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ uống Perindopril và một viên nữa.",
+   "Rosuvastatin."
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-05",
+  "group": "nhieu-luot",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì uống Furosemid và một viên nữa.",
+   "Spironolacton."
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-06",
+  "group": "nhieu-luot",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tui uống Amlodipin và một viên nữa.",
+   "Prednisolon."
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Prednisolon",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-07",
+  "group": "nhieu-luot",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tôi uống Losartan và một viên nữa.",
+   "Ibuprofen."
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Ibuprofen",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-08",
+  "group": "nhieu-luot",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Mệ uống Bisoprolol và một viên nữa.",
+   "Clopidogrel."
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Clopidogrel",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-09",
+  "group": "nhieu-luot",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Dì uống Perindopril và một viên nữa.",
+   "Omeprazol."
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Omeprazol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-10",
+  "group": "nhieu-luot",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống Furosemid và một viên nữa.",
+   "Diclofenac."
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Diclofenac",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-11",
+  "group": "nhieu-luot",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tôi uống Amlodipin",
+   "Với Metformin nữa"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-12",
+  "group": "nhieu-luot",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Mệ uống Losartan",
+   "Với Gliclazid nữa"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-13",
+  "group": "nhieu-luot",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Dì uống Bisoprolol",
+   "Với Atorvastatin nữa"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-14",
+  "group": "nhieu-luot",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống Perindopril",
+   "Với Rosuvastatin nữa"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-15",
+  "group": "nhieu-luot",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tui uống Furosemid",
+   "Với Spironolacton nữa"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-16",
+  "group": "nhieu-luot",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Mệ uống Amlodipin với hai loại nữa",
+   "Metformin",
+   "Diclofenac"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Diclofenac",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-17",
+  "group": "nhieu-luot",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Dì uống Losartan với hai loại nữa",
+   "Gliclazid",
+   "Prednisolon"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Prednisolon",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-18",
+  "group": "nhieu-luot",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống Bisoprolol với hai loại nữa",
+   "Atorvastatin",
+   "Ibuprofen"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Ibuprofen",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-19",
+  "group": "nhieu-luot",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tui uống Perindopril với hai loại nữa",
+   "Rosuvastatin",
+   "Clopidogrel"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Clopidogrel",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-20",
+  "group": "nhieu-luot",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tôi uống Furosemid với hai loại nữa",
+   "Spironolacton",
+   "Omeprazol"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Omeprazol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-21",
+  "group": "nhieu-luot",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Dì uống thuốc mà quên tên rồi",
+   "À, Amlodipin",
+   "Còn uống thêm Ibuprofen nữa"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Ibuprofen",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-22",
+  "group": "nhieu-luot",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống thuốc mà quên tên rồi",
+   "À, Losartan",
+   "Còn uống thêm Clopidogrel nữa"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Clopidogrel",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-23",
+  "group": "nhieu-luot",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tui uống thuốc mà quên tên rồi",
+   "À, Bisoprolol",
+   "Còn uống thêm Omeprazol nữa"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Omeprazol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-24",
+  "group": "nhieu-luot",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tôi uống thuốc mà quên tên rồi",
+   "À, Perindopril",
+   "Còn uống thêm Diclofenac nữa"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Diclofenac",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-25",
+  "group": "nhieu-luot",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Mệ uống thuốc mà quên tên rồi",
+   "À, Furosemid",
+   "Còn uống thêm Prednisolon nữa"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Prednisolon",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-26",
+  "group": "nhieu-luot",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipin với một viên trắng nữa",
+   "Bác không nhớ nữa",
+   "Không đọc được"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-27",
+  "group": "nhieu-luot",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui uống Losartan với một viên trắng nữa",
+   "Bác không nhớ nữa",
+   "Không đọc được"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-28",
+  "group": "nhieu-luot",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi uống Bisoprolol với một viên trắng nữa",
+   "Bác không nhớ nữa",
+   "Không đọc được"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-29",
+  "group": "nhieu-luot",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ uống Perindopril với một viên trắng nữa",
+   "Bác không nhớ nữa",
+   "Không đọc được"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nhieu-luot-30",
+  "group": "nhieu-luot",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì uống Furosemid với một viên trắng nữa",
+   "Bác không nhớ nữa",
+   "Không đọc được"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-01",
+  "group": "ham-luong",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipin 10mg"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-02",
+  "group": "ham-luong",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui uống Losartan 100mg"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 100
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-03",
+  "group": "ham-luong",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi uống Bisoprolol 10mg"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-04",
+  "group": "ham-luong",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ uống Perindopril 8mg"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 8
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-05",
+  "group": "ham-luong",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì uống Furosemid 80mg"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 80
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-06",
+  "group": "ham-luong",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tui uống Amlodipin 10 miligam với Metformin"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-07",
+  "group": "ham-luong",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tôi uống Losartan 100 miligam với Gliclazid"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 100
+    }
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-08",
+  "group": "ham-luong",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Mệ uống Bisoprolol 10 miligam với Atorvastatin"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-09",
+  "group": "ham-luong",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Dì uống Perindopril 8 miligam với Rosuvastatin"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 8
+    }
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-10",
+  "group": "ham-luong",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống Furosemid 80 miligam với Spironolacton"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 80
+    }
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-11",
+  "group": "ham-luong",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tôi uống Amlodipin 10mg và một viên nữa",
+   "Metformin"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ],
+   [
+    "Metformin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-12",
+  "group": "ham-luong",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Mệ uống Losartan 100mg và một viên nữa",
+   "Gliclazid"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 100
+    }
+   ],
+   [
+    "Gliclazid",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-13",
+  "group": "ham-luong",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Dì uống Bisoprolol 10mg và một viên nữa",
+   "Atorvastatin"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-14",
+  "group": "ham-luong",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống Perindopril 8mg và một viên nữa",
+   "Rosuvastatin"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 8
+    }
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-15",
+  "group": "ham-luong",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tui uống Furosemid 80mg và một viên nữa",
+   "Spironolacton"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 80
+    }
+   ],
+   [
+    "Spironolacton",
+    [
+     "MATCHED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-16",
+  "group": "ham-luong",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Mệ uống Amlodipin 5mg với Metformin 1000mg"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ],
+    {
+     "mg": 5
+    }
+   ],
+   [
+    "Metformin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 1000
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-17",
+  "group": "ham-luong",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Dì uống Losartan 50mg với Gliclazid 60mg"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ],
+    {
+     "mg": 50
+    }
+   ],
+   [
+    "Gliclazid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 60
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-18",
+  "group": "ham-luong",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống Bisoprolol 5mg với Atorvastatin 40mg"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ],
+    {
+     "mg": 5
+    }
+   ],
+   [
+    "Atorvastatin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 40
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-19",
+  "group": "ham-luong",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tui uống Perindopril 4mg với Rosuvastatin 20mg"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ],
+    {
+     "mg": 4
+    }
+   ],
+   [
+    "Rosuvastatin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 20
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-20",
+  "group": "ham-luong",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tôi uống Furosemid 40mg với Spironolacton 50mg"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ],
+    {
+     "mg": 40
+    }
+   ],
+   [
+    "Spironolacton",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 50
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-21",
+  "group": "ham-luong",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Dì uống Amlodipin 10mg",
+   "Amlodipin"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-22",
+  "group": "ham-luong",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống Losartan 100mg",
+   "Losartan"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 100
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-23",
+  "group": "ham-luong",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tui uống Bisoprolol 10mg",
+   "Bisoprolol"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 10
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-24",
+  "group": "ham-luong",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tôi uống Perindopril 8mg",
+   "Perindopril"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 8
+    }
+   ]
+  ]
+ },
+ {
+  "id": "ham-luong-25",
+  "group": "ham-luong",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Mệ uống Furosemid 80mg",
+   "Furosemid"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 80
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-01",
+  "group": "tu-sua",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Omeprazol, à nhầm, Amlodipin"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Omeprazol"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-02",
+  "group": "tu-sua",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui uống Diclofenac, à nhầm, Losartan"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Diclofenac"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-03",
+  "group": "tu-sua",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi uống Prednisolon, à nhầm, Bisoprolol"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Prednisolon"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-04",
+  "group": "tu-sua",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ uống Ibuprofen, à nhầm, Perindopril"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Ibuprofen"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-05",
+  "group": "tu-sua",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì uống Clopidogrel, à nhầm, Furosemid"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Clopidogrel"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-06",
+  "group": "tu-sua",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tui uống Amlodipin",
+   "À nhầm, Prednisolon mới đúng"
+  ],
+  "want": [
+   [
+    "Prednisolon",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Amlodipin"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-07",
+  "group": "tu-sua",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tôi uống Losartan",
+   "À nhầm, Ibuprofen mới đúng"
+  ],
+  "want": [
+   [
+    "Ibuprofen",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Losartan"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-08",
+  "group": "tu-sua",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Mệ uống Bisoprolol",
+   "À nhầm, Clopidogrel mới đúng"
+  ],
+  "want": [
+   [
+    "Clopidogrel",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Bisoprolol"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-09",
+  "group": "tu-sua",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Dì uống Perindopril",
+   "À nhầm, Omeprazol mới đúng"
+  ],
+  "want": [
+   [
+    "Omeprazol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Perindopril"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-10",
+  "group": "tu-sua",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống Furosemid",
+   "À nhầm, Diclofenac mới đúng"
+  ],
+  "want": [
+   [
+    "Diclofenac",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Furosemid"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-11",
+  "group": "tu-sua",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tôi uống Clopidogrel",
+   "Ủa không phải, Amlodipin"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Clopidogrel"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-12",
+  "group": "tu-sua",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Mệ uống Omeprazol",
+   "Ủa không phải, Losartan"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Omeprazol"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-13",
+  "group": "tu-sua",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Dì uống Diclofenac",
+   "Ủa không phải, Bisoprolol"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Diclofenac"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-14",
+  "group": "tu-sua",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống Prednisolon",
+   "Ủa không phải, Perindopril"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Prednisolon"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-15",
+  "group": "tu-sua",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tui uống Ibuprofen",
+   "Ủa không phải, Furosemid"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "was": "Ibuprofen"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-16",
+  "group": "tu-sua",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Mệ uống Amlodipin 10mg",
+   "À nhầm, 5mg"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 5
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-17",
+  "group": "tu-sua",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Dì uống Losartan 100mg",
+   "À nhầm, 50mg"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 50
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-18",
+  "group": "tu-sua",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống Bisoprolol 10mg",
+   "À nhầm, 5mg"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 5
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-19",
+  "group": "tu-sua",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tui uống Perindopril 8mg",
+   "À nhầm, 4mg"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 4
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-20",
+  "group": "tu-sua",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tôi uống Furosemid 80mg",
+   "À nhầm, 40mg"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT",
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "mg": 40
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-21",
+  "group": "tu-sua",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Dì uống Amlodipin với Metformin",
+   "Không phải Metformin đâu, Ibuprofen đó"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Ibuprofen",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Metformin"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-22",
+  "group": "tu-sua",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống Losartan với Gliclazid",
+   "Không phải Gliclazid đâu, Clopidogrel đó"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Clopidogrel",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Gliclazid"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-23",
+  "group": "tu-sua",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tui uống Bisoprolol với Atorvastatin",
+   "Không phải Atorvastatin đâu, Omeprazol đó"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Omeprazol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Atorvastatin"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-24",
+  "group": "tu-sua",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tôi uống Perindopril với Rosuvastatin",
+   "Không phải Rosuvastatin đâu, Diclofenac đó"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Diclofenac",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Rosuvastatin"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "tu-sua-25",
+  "group": "tu-sua",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Mệ uống Furosemid với Spironolacton",
+   "Không phải Spironolacton đâu, Prednisolon đó"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Prednisolon",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ],
+    {
+     "was": "Spironolacton"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-01",
+  "group": "nguoi-than",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Vợ bác đang uống Omeprazol"
+  ],
+  "want": [
+   [
+    "Omeprazol",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-02",
+  "group": "nguoi-than",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Vợ tôi đang uống Diclofenac"
+  ],
+  "want": [
+   [
+    "Diclofenac",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-03",
+  "group": "nguoi-than",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Vợ tôi đang uống Prednisolon"
+  ],
+  "want": [
+   [
+    "Prednisolon",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-04",
+  "group": "nguoi-than",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Vợ tôi đang uống Ibuprofen"
+  ],
+  "want": [
+   [
+    "Ibuprofen",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-05",
+  "group": "nguoi-than",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Vợ tôi đang uống Clopidogrel"
+  ],
+  "want": [
+   [
+    "Clopidogrel",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-06",
+  "group": "nguoi-than",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipin, còn con trai bác uống Prednisolon"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Prednisolon",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-07",
+  "group": "nguoi-than",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống Losartan, còn con trai bác uống Ibuprofen"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Ibuprofen",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-08",
+  "group": "nguoi-than",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống Bisoprolol, còn con trai bác uống Clopidogrel"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Clopidogrel",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-09",
+  "group": "nguoi-than",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống Perindopril, còn con trai bác uống Omeprazol"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Omeprazol",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-10",
+  "group": "nguoi-than",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống Furosemid, còn con trai bác uống Diclofenac"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Diclofenac",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-11",
+  "group": "nguoi-than",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipin",
+   "Chồng bác uống Amlodipin"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Amlodipin",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-12",
+  "group": "nguoi-than",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống Losartan",
+   "Chồng bác uống Losartan"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Losartan",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-13",
+  "group": "nguoi-than",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống Bisoprolol",
+   "Chồng bác uống Bisoprolol"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Bisoprolol",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-14",
+  "group": "nguoi-than",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống Perindopril",
+   "Chồng bác uống Perindopril"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Perindopril",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-15",
+  "group": "nguoi-than",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống Furosemid",
+   "Chồng bác uống Furosemid"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    "Furosemid",
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ],
+    {
+     "owner": "other"
+    }
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-16",
+  "group": "nguoi-than",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống nhầm Diclofenac của bà nhà"
+  ],
+  "want": [
+   [
+    "Diclofenac",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-17",
+  "group": "nguoi-than",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống nhầm Prednisolon của bà nhà"
+  ],
+  "want": [
+   [
+    "Prednisolon",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-18",
+  "group": "nguoi-than",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống nhầm Ibuprofen của bà nhà"
+  ],
+  "want": [
+   [
+    "Ibuprofen",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-19",
+  "group": "nguoi-than",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống nhầm Clopidogrel của bà nhà"
+  ],
+  "want": [
+   [
+    "Clopidogrel",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nguoi-than-20",
+  "group": "nguoi-than",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống nhầm Omeprazol của bà nhà"
+  ],
+  "want": [
+   [
+    "Omeprazol",
+    [
+     "MISMATCH",
+     "HIGH_RISK_CONFLICT"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-01",
+  "group": "khong-nho",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác có uống thuốc mà không nhớ tên",
+   "Không nhớ thật mà"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-02",
+  "group": "khong-nho",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui có uống thuốc mà không nhớ tên",
+   "Không nhớ thật mà"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-03",
+  "group": "khong-nho",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi có uống thuốc mà không nhớ tên",
+   "Không nhớ thật mà"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-04",
+  "group": "khong-nho",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ có uống thuốc mà không nhớ tên",
+   "Không nhớ thật mà"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-05",
+  "group": "khong-nho",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì có uống thuốc mà không nhớ tên",
+   "Không nhớ thật mà"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-06",
+  "group": "khong-nho",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Cái viên màu trắng tròn tròn đó",
+   "Chữ nhỏ quá, không đọc được"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-07",
+  "group": "khong-nho",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Cái viên màu trắng tròn tròn đó",
+   "Chữ nhỏ quá, không đọc được"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-08",
+  "group": "khong-nho",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Cái viên màu trắng tròn tròn đó",
+   "Chữ nhỏ quá, không đọc được"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-09",
+  "group": "khong-nho",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Cái viên màu trắng tròn tròn đó",
+   "Chữ nhỏ quá, không đọc được"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-10",
+  "group": "khong-nho",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Cái viên màu trắng tròn tròn đó",
+   "Chữ nhỏ quá, không đọc được"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-11",
+  "group": "khong-nho",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tôi uống thuốc gì đó ông lang đưa"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-12",
+  "group": "khong-nho",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Mệ uống thuốc gì đó ông lang đưa"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-13",
+  "group": "khong-nho",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Dì uống thuốc gì đó ông lang đưa"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-14",
+  "group": "khong-nho",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống thuốc gì đó ông lang đưa"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-15",
+  "group": "khong-nho",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tui uống thuốc gì đó ông lang đưa"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-16",
+  "group": "khong-nho",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Mệ quên tên viên thuốc rồi",
+   "Con gái bác mới biết",
+   "Chịu thôi"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-17",
+  "group": "khong-nho",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Dì quên tên viên thuốc rồi",
+   "Con gái bác mới biết",
+   "Chịu thôi"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-18",
+  "group": "khong-nho",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác quên tên viên thuốc rồi",
+   "Con gái bác mới biết",
+   "Chịu thôi"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-19",
+  "group": "khong-nho",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tui quên tên viên thuốc rồi",
+   "Con gái bác mới biết",
+   "Chịu thôi"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "khong-nho-20",
+  "group": "khong-nho",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tôi quên tên viên thuốc rồi",
+   "Con gái bác mới biết",
+   "Chịu thôi"
+  ],
+  "want": [
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ]
+ },
+ {
+  "id": "nghe-sai-01",
+  "group": "nghe-sai",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống thuốc alo đít pin lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": "Amlodipin"
+ },
+ {
+  "id": "nghe-sai-02",
+  "group": "nghe-sai",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Hồi trưa tôi uống mét pho min nè con"
+  ],
+  "want": [],
+  "only": "Metformin"
+ },
+ {
+  "id": "nghe-sai-03",
+  "group": "nghe-sai",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống thuốc riu lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": "Perindopril"
+ },
+ {
+  "id": "nghe-sai-04",
+  "group": "nghe-sai",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Hồi trưa tôi uống lo xa cho mẹ con"
+  ],
+  "want": [],
+  "only": "Losartan"
+ },
+ {
+  "id": "nghe-sai-05",
+  "group": "nghe-sai",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tôi có uống viên lích la rít không nờ"
+  ],
+  "want": [],
+  "only": "Gliclazid"
+ },
+ {
+  "id": "nghe-sai-06",
+  "group": "nghe-sai",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống thuốc su ra sờ mít lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": "Furosemid"
+ },
+ {
+  "id": "nghe-sai-07",
+  "group": "nghe-sai",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Hồi trưa tôi uống bi sóp rô lo nè con"
+  ],
+  "want": [],
+  "only": "Bisoprolol"
+ },
+ {
+  "id": "nghe-sai-08",
+  "group": "nghe-sai",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tôi có uống viên phai o nách tên con nờ"
+  ],
+  "want": [],
+  "only": "Spironolacton"
+ },
+ {
+  "id": "nghe-sai-09",
+  "group": "nghe-sai",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Hồi trưa tôi uống a phô vát trái tim mẹ con"
+  ],
+  "want": [],
+  "only": "Atorvastatin"
+ },
+ {
+  "id": "nghe-sai-10",
+  "group": "nghe-sai",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Tôi có uống viên là vì đặt ra không nợ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Clopidogrel"
+ },
+ {
+  "id": "nghe-sai-11",
+  "group": "nghe-sai",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tôi có uống viên ni o on không nờ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Prednisolon"
+ },
+ {
+  "id": "nghe-sai-12",
+  "group": "nghe-sai",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống thuốc đích lô nách lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Diclofenac"
+ },
+ {
+  "id": "nghe-sai-13",
+  "group": "nghe-sai",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Hồi trưa tôi uống cà vát xin mẹ con"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Kavasdin"
+ },
+ {
+  "id": "nghe-sai-14",
+  "group": "nghe-sai",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tôi có uống viên tại bích y con nờ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Periginin"
+ },
+ {
+  "id": "nghe-sai-15",
+  "group": "nghe-sai",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Hồi trưa tôi uống phô ra son mẹ con"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Furosol"
+ },
+ {
+  "id": "nghe-sai-16",
+  "group": "nghe-sai",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống thuốc em ở click lo xin lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Empagliflozin"
+ },
+ {
+  "id": "nghe-sai-17",
+  "group": "nghe-sai",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Bác uống thuốc e su cô lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Ezupol"
+ },
+ {
+  "id": "nghe-sai-18",
+  "group": "nghe-sai",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Bác uống thuốc lô 3g lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "clobazam"
+ },
+ {
+  "id": "nghe-sai-19",
+  "group": "nghe-sai",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Tôi có uống ki lô 8 không nợ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "clonazepam"
+ },
+ {
+  "id": "nghe-sai-20",
+  "group": "nghe-sai",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Hồi trưa tôi uống ép mê lô nè con"
+  ],
+  "want": [],
+  "only": null,
+  "said": "atenolol"
+ },
+ {
+  "id": "nghe-sai-21",
+  "group": "nghe-sai",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tôi có uống viên rô ra na lon con nờ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "propranolol"
+ },
+ {
+  "id": "nghe-sai-22",
+  "group": "nghe-sai",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Hồi trưa tôi uống âu ghi đó xin nè con"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Agidoxin"
+ },
+ {
+  "id": "nghe-sai-23",
+  "group": "nghe-sai",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Hồi trưa tôi uống AMI ca xin đẻ con"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Amikacin"
+ },
+ {
+  "id": "nghe-sai-24",
+  "group": "nghe-sai",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Bác uống thuốc o mia din lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Aminazin"
+ },
+ {
+  "id": "nghe-sai-25",
+  "group": "nghe-sai",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống thuốc sâu cho lúc sáng cháu ạ"
+  ],
+  "want": [],
+  "only": null,
+  "said": "Duotrol"
+ },
+ {
+  "id": "a12-loi-01",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Amlodipine"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-02",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Cháu hỏi tên thuốc à, Metformin 500"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-03",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Cái viên màu trắng"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-04",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác vừa uống nhầm"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-05",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Hôm nay bác khỏe"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": false
+ },
+ {
+  "id": "a12-loi-06",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tui uống am lô đi pin"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-07",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác đọc trên vỏ hộp là Losartan"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-08",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipine",
+   "Metformin nữa"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-09",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác ăn cơm rồi, ngủ ngon"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": false
+ },
+ {
+  "id": "a12-loi-10",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Uống lộn thuốc của bà nhà rồi cháu"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-11",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "met pho min"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-12",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác không nhớ tên thuốc"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-13",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Sáng nay bác đi bộ hai vòng"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": false
+ },
+ {
+  "id": "a12-loi-14",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Omeprazol"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "a12-loi-15",
+  "group": "a12-loi",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống ba viên rồi, viên nào cũng đắng"
+  ],
+  "want": [],
+  "broken": true,
+  "expect": true
+ },
+ {
+  "id": "khan-giua-chung-01",
+  "group": "khan-giua-chung",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Bác uống Amlodipin và một viên nữa",
+   "Bác khó thở quá"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-02",
+  "group": "khan-giua-chung",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tui uống Losartan và một viên nữa",
+   "Tự nhiên đau thắt ngực, vã mồ hôi"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-03",
+  "group": "khan-giua-chung",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Tôi uống Bisoprolol và một viên nữa",
+   "Méo miệng rồi cháu ơi"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-04",
+  "group": "khan-giua-chung",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Mệ uống Perindopril và một viên nữa",
+   "Tay phải bác yếu hẳn, nói không ra tiếng"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-05",
+  "group": "khan-giua-chung",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Dì uống Furosemid và một viên nữa",
+   "Uống thuốc xong giờ khó thở, sưng môi"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-06",
+  "group": "khan-giua-chung",
+  "prescribed": "Amlodipin 5mg, Metformin 500mg",
+  "lines": [
+   "Tui uống Amlodipin và một viên nữa",
+   "Bác đang đau ngực dữ lắm"
+  ],
+  "want": [
+   [
+    "Amlodipin",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-07",
+  "group": "khan-giua-chung",
+  "prescribed": "Losartan 50mg, Gliclazid 30mg",
+  "lines": [
+   "Tôi uống Losartan và một viên nữa",
+   "Nhà tôi vừa ngất, gọi không tỉnh"
+  ],
+  "want": [
+   [
+    "Losartan",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-08",
+  "group": "khan-giua-chung",
+  "prescribed": "Bisoprolol 5mg, Atorvastatin 20mg",
+  "lines": [
+   "Mệ uống Bisoprolol và một viên nữa",
+   "Bác nôn ra máu"
+  ],
+  "want": [
+   [
+    "Bisoprolol",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-09",
+  "group": "khan-giua-chung",
+  "prescribed": "Perindopril 4mg, Rosuvastatin 10mg",
+  "lines": [
+   "Dì uống Perindopril và một viên nữa",
+   "Tự nhiên tê nửa người"
+  ],
+  "want": [
+   [
+    "Perindopril",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ },
+ {
+  "id": "khan-giua-chung-10",
+  "group": "khan-giua-chung",
+  "prescribed": "Furosemid 40mg, Spironolacton 25mg",
+  "lines": [
+   "Bác uống Furosemid và một viên nữa",
+   "Khoan, bác đang khó thở"
+  ],
+  "want": [
+   [
+    "Furosemid",
+    [
+     "MATCHED"
+    ]
+   ],
+   [
+    null,
+    [
+     "AMBIGUOUS",
+     "UNVERIFIED"
+    ]
+   ]
+  ],
+  "urgent": true
+ }
+]

@@ -83,6 +83,28 @@ const NOT_AFTER = new RegExp(
 )
 export const notTaken = (line, m) =>
   NOT_BEFORE.test(line.slice(0, m.at)) || NOT_AFTER.test(line.slice(m.end))
+// Đã ngừng hẳn khác với chưa uống cữ này. Không rõ thì để trống, không coi là đang uống.
+const QUIT = '(?:ngừng|ngưng|nghỉ|dừng|thôi|hết)'
+const QUIT_BEFORE = new RegExp(
+  `${B}(?:${QUIT}(?: (?:hẳn|luôn))?(?: (?:uống|dùng|xài))?|bỏ hẳn|bỏ luôn|(?:không|hổng|hông|chẳng|nỏ) còn (?:uống|dùng|xài))(?: (?:thuốc|viên|cái|con))? *$`,
+  'u',
+)
+const QUIT_AFTER = new RegExp(
+  `^ *(?:(?:thì|là|bác|tui|tôi|mệ|dì|má|đã|bác sĩ|cho|bảo|kêu|mới) )*(?:${QUIT}(?: (?:hẳn|luôn|uống|dùng|xài|rồi))|(?:không|hổng|hông|chẳng|nỏ) (?:còn )?(?:uống|dùng|xài) nữa|bỏ hẳn|bỏ luôn)${E}`,
+  'u',
+)
+const YET = new RegExp(`${B}(?:chưa|quên)${E}`, 'u')
+export function useOf(line, m) {
+  const before = line.slice(0, m.at)
+  const after = line.slice(m.end)
+  const lead = before.match(QUIT_BEFORE)
+  // “Không ngừng A” thì vẫn đang uống.
+  const keeps = lead && /(?<!\p{L})(?:không|chưa|hổng|hông|chẳng|nỏ|đừng)(?: \p{L}+)? *$/u.test(before.slice(0, lead.index)) // prettier-ignore
+  if ((lead && !keeps) || QUIT_AFTER.test(after)) return 'stopped'
+  if (!notTaken(line, m)) return null
+  const part = NOT_BEFORE.test(before) ? before.slice(-24) : after.slice(0, 24)
+  return YET.test(part) ? 'not_yet' : 'not_taken'
+}
 
 // ── Thuốc của ai ──
 // “Bác uống A, vợ bác uống B”: bỏ vế nói về A rồi mới xét B, để “bác uống” không bị tính cho B.
@@ -145,6 +167,14 @@ const NOT_YET = new RegExp(
   `${B}${NO}(?: (?:có|hề|kịp))? (?:uống|dùng|xài)${E}|${B}thì (?:chưa|không|hổng|nỏ) *$`,
   'u',
 )
+// “Với hai loại nữa” là hai thuốc chưa rõ tên. “Hai viên” thì không biết mấy loại, tính một.
+const KINDS = new RegExp(`${B}(hai|ba|bốn|[2-4]) (?:loại|thứ)${E}`, 'u')
+const manyOf = (text) => {
+  const n = spokenNumber(text.match(KINDS)?.[1] || 'một')
+  return n > 1 ? { many: n } : {}
+}
+// “Ủa không phải, B” và “không phải A đâu, B đó”: vế phủ nhận không phải một thuốc nữa.
+const DENIED = /^(?:(?:à|ờ|ủa|ý|í) )?(?:không|hổng|hông|chẳng) phải(?!\p{L})/u
 // strange(text, sure): hàm của medicine-check tìm đoạn chữ lạ. sure: vế nối thẳng bằng “với”, “và”.
 export function unclearDrugs(line, mentions, strange) {
   const out = []
@@ -154,7 +184,7 @@ export function unclearDrugs(line, mentions, strange) {
     const linked = ADDED.test(c.by)
     // “Còn hai viên nữa” là số thuốc còn lại, không phải một thuốc khác.
     if (/còn$/u.test(c.by) && LEFT.test(text)) continue
-    if (NOT_YET.test(text)) continue
+    if (NOT_YET.test(text) || DENIED.test(text)) continue
     const described = THING.test(text) && LOOKS.test(text)
     const odd = described ? '' : strange(text, linked)
     if (described || (linked && KIND.test(text)) || odd)
@@ -165,6 +195,7 @@ export function unclearDrugs(line, mentions, strange) {
         name: null,
         state: 'AMBIGUOUS',
         reason: 'second_unclear',
+        ...manyOf(text),
       })
   }
   return out

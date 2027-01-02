@@ -26,6 +26,8 @@ const ACTION = {
   verify: 'Kết luận',
 }
 const tag = (state) => `<span class="state ${STATE[state][0]}"><i></i>${STATE[state][1]}</span>`
+const USE = { stopped: 'nói là đã ngừng', not_yet: 'nói là chưa uống', not_taken: 'nói là không uống' } // prettier-ignore
+const KIND = { named: 'đã rõ tên,', corrected: 'người bệnh sửa lời,', added: 'bổ sung,' }
 const num = (n) => String(n).replace('.', ',')
 // Từng thuốc nghe được trong một câu. Số viên và số lần là lời người bệnh, không phải hướng dẫn liều.
 const drugList = (drugs, esc) =>
@@ -36,13 +38,35 @@ const drugList = (drugs, esc) =>
             d.mg && num(d.mg) + ' mg',
             d.count && num(d.count) + ' viên',
             d.perDay && num(d.perDay) + ' lần mỗi ngày',
-            d.taken === false && 'nói là không uống',
+            USE[d.use] || (d.taken === false && 'nói là không uống'),
             d.other && 'của người khác',
           ].filter(Boolean)
           return `<li><b>${esc(d.name || '“' + d.heard + '”')}</b>${tag(d.state)}${facts.length ? `<small>${facts.join(' · ')}</small>` : ''}</li>`
         })
         .join('')}</ul>`
     : ''
+// Sổ thuốc của cả cuộc gọi: mỗi thuốc một dòng, kèm lượt nói và lời đã sửa.
+const label = (x) => [x.name || 'chưa rõ tên', x.mg && num(x.mg) + ' mg'].filter(Boolean).join(' ')
+const nth = (turns, at) => turns.slice(0, at).filter((t) => t.by === 'user').length
+function ledger(c, esc) {
+  if (!c.medications?.length) return ''
+  return `<h3>Các thuốc nghe được trong cuộc gọi</h3><ul class="med-drugs med-ledger">${c.medications
+    .map((m) => {
+      const facts = [
+        m.mg && num(m.mg) + ' mg',
+        m.count && num(m.count) + ' viên',
+        m.perDay && num(m.perDay) + ' lần mỗi ngày',
+        USE[m.use],
+        m.owner === 'other' && 'của người khác',
+        'nghe ở lượt ' + nth(c.turns, m.sourceTurn),
+      ].filter(Boolean)
+      const past = m.history.map((h) => `<small>Lượt ${nth(c.turns, h.turn)}: ${KIND[h.kind]} “${esc(label(h.before))}” thành “${esc(label(h.after))}”</small>`).join('') // prettier-ignore
+      return `<li><b>${esc(m.name || (m.heard ? '“' + m.heard + '”' : 'Thuốc chưa rõ tên'))}</b>${tag(m.verification)}<small>${facts.join(' · ')}</small>${past}</li>`
+    })
+    .join(
+      '',
+    )}</ul>${c.requiresReview ? '<p class="hint">Còn thuốc cần nhân viên y tế kiểm tra.</p>' : ''}`
+}
 const guess = (ai) => (ai.name ? `${ai.name} (${ai.active})` : 'Không đoán được')
 
 function card(row, { esc, when }) {
@@ -106,6 +130,7 @@ export function medicineDetail(c, { esc, icon, btn, when, canReview }) {
     <div class="between"><b>${c.code} · ${esc(c.name)}</b>${tag(ai.state)}</div>
     <h3>Người bệnh nói nguyên văn</h3>
     ${c.quotes.map((q) => `<blockquote>${esc(q.text)}<small>${when(q.at)}${q.strength ? ' · Hàm lượng nghe được: ' + esc(String(q.strength).replace('.', ',')) + ' mg' : ''}</small>${drugList(q.drugs || q.names, esc)}${canReview && clip.has(q.turn) ? `<button type="button" class="d3-pill" data-do="playclip" data-id="${esc(clip.get(q.turn))}">${icon('Volume2', 14)} Nghe lại</button>` : ''}</blockquote>`).join('')}
+    ${ledger(c, esc)}
     <div class="med-two">
       <section><h3>Thuốc trong đơn</h3><p><b>${esc(c.prescribed)}</b></p></section>
       <section><h3>Máy gợi ý</h3><p><b>${esc(guess(ai))}</b></p><small>${esc(ai.reason)} · đã hỏi lại ${c.asked} lần</small>

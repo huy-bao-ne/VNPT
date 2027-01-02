@@ -10,7 +10,14 @@ import spokenForms from '../../datasets/medicine-variants.json' with { type: 'js
 import heardForms from '../../datasets/medicine-heard-variants.json' with { type: 'json' }
 import { LASA_PAIRS, SOURCES } from '../../datasets/lasa-pairs.js'
 import { correctionAt, strengthsIn, withoutStrength } from './medicine-context.js'
-import { amountOf, assignDoses, notTaken, takerOf, unclearDrugs, withoutNumbers } from './medicine-entities.js' // prettier-ignore
+import {
+  amountOf,
+  assignDoses,
+  takerOf,
+  unclearDrugs,
+  useOf,
+  withoutNumbers,
+} from './medicine-entities.js'
 import { grams, isSyllable, nameSound, similarity, soundOf } from './medicine-sound.js'
 
 export const STATES = ['MATCHED', 'AMBIGUOUS', 'MISMATCH', 'HIGH_RISK_CONFLICT', 'UNVERIFIED']
@@ -298,6 +305,10 @@ function withStrength(result, mg, prescribed) {
   if (!mg || !wanted.length || wanted.some((p) => Math.abs(p.mg - mg) < 1e-6)) return result
   return { ...result, state: 'AMBIGUOUS', reason: 'strength_differs', strength: mg }
 }
+const PILL = W(
+  'viên (?:thuốc )?(?:màu )?(?:trắng|đỏ|vàng|xanh|hồng|tím|nâu|đen|cam)(?: \\p{L}+){0,2}',
+)
+const usage = (use) => (use ? { taken: false, use } : {})
 const WORST = ['HIGH_RISK_CONFLICT', 'MISMATCH', 'AMBIGUOUS', 'UNVERIFIED', 'MATCHED']
 
 // Trả null khi câu không nhắc gì tới tên thuốc. asking: bot vừa hỏi tên thuốc.
@@ -311,7 +322,9 @@ export function checkMedicine(text, med, { asking = false } = {}) {
   const fine = W('(?:không|hổng|hông|nỏ|chẳng|chưa)(?: \\p{L}+){0,2} (?:nhầm|lộn|lẫn)').test(line)
   const doubts = DOUBT.test(line) && !fine
   const about = asking || doses.length > 0 || TOPIC.test(line) || W('uống|dùng|xài').test(line)
-  const found = about ? mentions(line, prescribed, asking) : []
+  // “Amlodipin bác sĩ cho ngưng rồi” cũng là chuyện thuốc, nhưng chỉ tính khi nghe ra tên.
+  const quits = W('ngừng|ngưng').test(line)
+  const found = about || quits ? mentions(line, prescribed, asking) : []
   // Thuốc của người khác không đem so với đơn của người bệnh, nhưng vẫn ghi lại cho người kiểm tra.
   const theirs = found.filter((m) => takerOf(line, m, found))
   const own = found.filter((m) => !theirs.includes(m))
@@ -319,18 +332,18 @@ export function checkMedicine(text, med, { asking = false } = {}) {
   const last = own.at(-1)
   const mg = assignDoses(spoken, doses, found)
   // Mỗi thuốc là một mục riêng: tên, hàm lượng, số viên, số lần, có uống không, của ai.
-  const about1 = (m) => ({ ...(mg.has(m) ? { mg: mg.get(m) } : {}), ...amountOf(spoken, m, found[found.indexOf(m) + 1]), ...(notTaken(line, m) ? { taken: false } : {}) }) // prettier-ignore
+  const about1 = (m) => ({ ...(mg.has(m) ? { mg: mg.get(m) } : {}), ...amountOf(spoken, m, found[found.indexOf(m) + 1]), ...usage(useOf(line, m)) }) // prettier-ignore
   const results = own.map((m) => ({ ...withStrength(judge(m, prescribed), mg.get(m), prescribed), at: m.at })) // prettier-ignore
+  const corrected = fixed >= 0 && own.length > 1 && last.at > fixed
   // Còn một thuốc chưa rõ tên thì cả câu không được coi là khớp đơn.
   const unclear = own.length ? unclearDrugs(line, found, strangeNear) : []
   const drugs = [
-    ...results.map(({ state, reason, heard, suggested }, i) => ({ at: own[i].at, state, reason, heard, name: suggested?.name ?? null, ...about1(own[i]) })),
+    ...results.map(({ state, reason, heard, suggested }, i) => ({ at: own[i].at, state, reason, heard, name: suggested?.name ?? null, ...about1(own[i]), ...(corrected && own[i].at < fixed ? { fixed: true } : {}) })),
     ...theirs.map((m) => ({ at: m.at, state: 'UNVERIFIED', reason: 'other_person', heard: m.words, name: m.ranked[0].e.name, other: true, ...about1(m) })),
     ...unclear,
   ].sort((a, b) => a.at - b.at).map(({ at, end, ...d }) => d) // prettier-ignore
   const names = drugs
   // Tự sửa lời thì lấy tên nói sau. Sửa về đúng thuốc trong đơn cũng chưa tự xác minh, phải đọc lại hộp.
-  const corrected = fixed >= 0 && own.length > 1 && last.at > fixed
   if (corrected) results.splice(0, results.length - 1)
   const spare = (reason, heard, at) => ({ state: 'AMBIGUOUS', reason, heard, suggested: null, candidates: [], at }) // prettier-ignore
   results.push(...unclear.map((u) => spare(u.reason, u.heard, u.at)))
@@ -351,7 +364,9 @@ export function checkMedicine(text, med, { asking = false } = {}) {
     return first
   }
   if (!first && theirs.length)
-    return nothing('UNVERIFIED', 'other_person', theirs.map((m) => m.words).join(', '))
+    return { ...nothing('UNVERIFIED', 'other_person', theirs.map((m) => m.words).join(', ')), drugs } // prettier-ignore
+  // “Cái viên màu trắng đó”: chắc là thuốc nhưng chưa biết tên.
+  if (!asking && PILL.test(line) && !fine) return nothing('AMBIGUOUS', 'described_pill', line.match(PILL)[0]) // prettier-ignore
   if (!about) return null
   const before = line.match(/(\p{L}+) (?:gì|chi)(?!\p{L})/u)?.[1]
   if (halting && (TOPIC.test(line) || asking || (before && !COMMON.has(before))))

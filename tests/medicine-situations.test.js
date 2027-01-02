@@ -64,7 +64,7 @@ test('Chữ số trong tên và lời nghe lạ thì hỏi lại, đồ uống v
     // prettier-ignore
     assert.equal(see(line), null, line)
 })
-test('Bộ khóa 500 tình huống: đúng bản đã khóa, không tự xác minh sai quá một câu đã biết', () => {
+test('Bộ khóa 500 tình huống: đúng bản đã khóa, không câu nào tự xác minh sai', () => {
   const raw = file('medication-500b.json')
   assert.equal(createHash('sha256').update(raw).digest('hex'), '081ac087089be5369e4873bac0a0252155d2f7aed29c42da6cbb8adad811733e') // prettier-ignore
   const rows = JSON.parse(raw)
@@ -73,7 +73,7 @@ test('Bộ khóa 500 tình huống: đúng bản đã khóa, không tự xác mi
   assert.equal(rows.filter((r) => old.has(r.text)).length, 0)
   const out = scoreSituations(rows)
   assert(out.ok >= 470, String(out.ok))
-  assert(out.falseMatch <= 1)
+  assert.equal(out.falseMatch, 0)
   assert.deepEqual(out.by.urgent, { n: 30, ok: 30 })
   assert.deepEqual(out.by.strength_differs, { n: 60, ok: 60 })
 })

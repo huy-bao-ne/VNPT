@@ -2,6 +2,7 @@
 // ba chỗ riêng. Kết luận của người không bao giờ ghi đè gợi ý của máy, và ngược lại.
 import { lasaSource } from './medicine-check.js'
 import { REASONS } from './medicine-flow.js'
+import { medicineLedger, needsReview } from './medicine-ledger.js'
 
 export const MEDICINE_TABLES = `
     -- Đối chiếu tên thuốc (A12): cột máy gợi ý và cột người xác minh tách riêng
@@ -48,26 +49,33 @@ export function medicineStore(db) {
 
   // Ghi một lượt. continues: lượt này trả lời câu hỏi tên thuốc trước đó, nên ghi tiếp vào cùng dòng.
   function record({ person, callId, text, turn, now, check, asked, continues }) {
-    const old =
-      continues &&
-      one('SELECT * FROM medication_checks WHERE callId=? ORDER BY id DESC LIMIT 1', callId)
+    const last = one('SELECT * FROM medication_checks WHERE callId=? ORDER BY id DESC LIMIT 1', callId) // prettier-ignore
+    // A12 lỗi liên tiếp trong một cuộc gọi là một việc, không tạo thêm dòng chờ.
+    const failing = check.reason === 'check_failed' && last?.reason === 'check_failed' && last.status === 'open' // prettier-ignore
+    const old = (continues || failing) && last
     const quotes = old ? JSON.parse(old.quotes) : []
     // Đọc nhiều thuốc trong một câu thì giữ đủ các tên nghe được, không chỉ tên đáng lo nhất.
     const extra = { ...(check.drugs ? { drugs: check.drugs } : {}), ...(check.strength ? { strength: check.strength } : {}) } // prettier-ignore
-    quotes.push({ turn, text, state: check.state, at: now, ...extra })
+    quotes.push({ turn, text, state: check.state, reason: check.reason, at: now, ...extra })
     // Đã từng nghe ra tên khác đơn thì giữ trạng thái nặng hơn, không để lần đọc sau che mất.
     const conflict = old && RANK[old.state] >= 3 && RANK[check.state] < RANK[old.state]
-    const top = conflict ? null : check
-    const open = check.state !== 'MATCHED' || conflict
+    // Lượt này khớp đơn nhưng thuốc nói ở lượt trước còn vướng thì cả dòng vẫn chờ người kiểm tra.
+    const left = check.state === 'MATCHED' && medicineLedger([{ quotes, reason: check.reason }]).medications.filter(needsReview) // prettier-ignore
+    const worst = left?.length ? left.sort((a, b) => RANK[b.verification] - RANK[a.verification])[0] : null // prettier-ignore
+    const shown = worst
+      ? { ...check, state: worst.verification, reason: worst.verification === 'MATCHED' ? 'stopped' : worst.reason || check.reason } // prettier-ignore
+      : check
+    const top = conflict ? null : shown
+    const open = check.state !== 'MATCHED' || conflict || Boolean(worst)
     if (old) {
       run(
         `UPDATE medication_checks SET updated=?,quotes=?,asked=?,status=?${top ? ',state=?,reason=?,heard=?,suggested=?,suggestedActive=?,score=?,candidates=?,lasa=?' : ''} WHERE id=?`, // prettier-ignore
         ...[now, JSON.stringify(quotes), asked, open ? 'open' : 'noted'],
-        ...(top ? [check.state, check.reason, check.heard, check.suggested?.name ?? null, check.suggested?.active ?? null, check.suggested?.score ?? null, JSON.stringify(check.candidates), check.lasa ?? null] : []), // prettier-ignore
+        ...(top ? [shown.state, shown.reason, check.heard, check.suggested?.name ?? null, check.suggested?.active ?? null, check.suggested?.score ?? null, JSON.stringify(check.candidates), check.lasa ?? null] : []), // prettier-ignore
         old.id,
       )
       log(old, now, AI, 'heard', check.state)
-      return old.id
+      return { id: old.id, waiting: Boolean(worst), reason: shown.reason }
     }
     const id = run(
       `INSERT INTO medication_checks(person,callId,at,updated,prescribed,quotes,state,reason,heard,suggested,suggestedActive,score,candidates,lasa,asked,status)
@@ -78,8 +86,8 @@ export function medicineStore(db) {
       now,
       person.med,
       JSON.stringify(quotes),
-      check.state,
-      check.reason, // prettier-ignore
+      shown.state,
+      shown.reason, // prettier-ignore
       check.heard,
       check.suggested?.name ?? null,
       check.suggested?.active ?? null,
@@ -90,13 +98,15 @@ export function medicineStore(db) {
       open ? 'open' : 'noted', // prettier-ignore
     )
     log({ id, person: person.id }, now, AI, 'heard', check.state)
-    return id
+    return { id, waiting: Boolean(worst), reason: shown.reason }
   }
   // Máy chuyển cho người: gắn ca (nếu có) và ghi vào lịch sử vì sao chuyển, chuyển lúc nào.
   function handOff(id, caseId, now, reason) {
     const c = one('SELECT * FROM medication_checks WHERE id=?', id)
     if (caseId) run('UPDATE medication_checks SET caseId=? WHERE id=?', caseId, id)
-    log(c, now, AI, 'handoff', [REASONS[reason] || reason, caseId ? 'Ca #' + caseId : 'Chờ trong danh sách cần kiểm tra'].join(' · ')) // prettier-ignore
+    const note = [REASONS[reason] || reason, caseId ? 'Ca #' + caseId : 'Chờ trong danh sách cần kiểm tra'].join(' · ') // prettier-ignore
+    // Cùng lý do, cùng ca thì chỉ báo một lần.
+    if (!one("SELECT 1 FROM medication_check_log WHERE checkId=? AND action='handoff' AND note=?", id, note)) log(c, now, AI, 'handoff', note) // prettier-ignore
   }
 
   function act(id, data, now, actor) {
@@ -129,7 +139,13 @@ export function medicineStore(db) {
     } else fail('Thao tác không hợp lệ.', 422)
     return { id, caseId: c.caseId, person: c.person }
   }
-  return { record, handOff, act }
+  // Lượt ngay trước có nhắc thuốc không, để hiểu lời sửa và lời kể thêm.
+  function prior(callId, turn) {
+    const c = one('SELECT quotes FROM medication_checks WHERE callId=? ORDER BY id DESC LIMIT 1', callId) // prettier-ignore
+    const q = c && JSON.parse(c.quotes).at(-1)
+    return q?.turn === turn ? { state: q.state } : null
+  }
+  return { record, handOff, act, prior }
 }
 
 // Phần chỉ đọc cho màn hình An toàn dùng thuốc.
@@ -165,6 +181,8 @@ export function medicineViews(db) {
       ? { verdict: c.verdict, label: VERDICTS[c.verdict], name: c.verifiedName, note: c.verdictNote, by: c.verifiedBy, role: c.verifiedRole, at: c.verifiedAt } // prettier-ignore
       : null,
   })
+  // Mọi thuốc nghe được trong cả cuộc gọi, không chỉ trong dòng này.
+  const ledger = (callId) => medicineLedger(all('SELECT quotes,reason FROM medication_checks WHERE callId=? ORDER BY id', callId).map((r) => ({ reason: r.reason, quotes: JSON.parse(r.quotes) }))) // prettier-ignore
   const FROM =
     'SELECT m.*,p.name,p.pseudoId FROM medication_checks m JOIN people p ON p.id=m.person'
   return {
@@ -183,6 +201,7 @@ export function medicineViews(db) {
       if (!c) return null
       return {
         ...shape(c),
+        ...ledger(c.callId),
         log: all('SELECT at,actor,role,action,note FROM medication_check_log WHERE checkId=? ORDER BY id', id), // prettier-ignore
         turns: JSON.parse(one('SELECT turns FROM calls WHERE id=?', c.callId)?.turns || '[]').map((t) => ({ by: t.by, text: t.text, at: t.at })), // prettier-ignore
         clips: all('SELECT clipId,turnIndex,expiresAt FROM d3_clips WHERE callId=? ORDER BY turnIndex', c.callId), // prettier-ignore

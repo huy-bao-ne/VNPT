@@ -16,6 +16,7 @@ const talk = medicineTalk(store, 'Amlodipin')
 talk(['Bác uống ni mô đi pin rồi cháu ạ'])
 talk(['Bác uống cái thuốc a mờ lô gì đó rồi.', 'Bác không nhớ nữa.'])
 talk(['Bác uống thuốc tên là omeprazol', 'ô mê pra zôn'])
+talk(['Bác uống amlodipin với một viên nữa', 'Losartan', 'À nhầm, metformin'])
 store.db.close()
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(VNPT|CARELOOP)_/.test(k))) // prettier-ignore
 const password = crypto.randomUUID()
@@ -51,7 +52,7 @@ try {
   }
 
   const nurse = await open('nurse')
-  assert.equal(await nurse.locator('.med-card').count(), 3)
+  assert.equal(await nurse.locator('.med-card').count(), 4)
   const first = nurse.locator('.med-card').first()
   assert.match(await first.innerText(), /NB-\d{4}[\s\S]*tên dễ nhầm[\s\S]*ni mô đi pin[\s\S]*Amlodipin[\s\S]*Nimodipin/i) // prettier-ignore
   await shot(nurse, 'list')
@@ -72,6 +73,31 @@ try {
   await nurse.getByText('Đã lưu ghi chú').waitFor()
   await nurse.locator('[data-do=med-doctor]').click()
   await nurse.getByText('Đã chuyển việc').waitFor()
+
+  await nurse.locator('dialog [data-do=dismiss]').click()
+  // Nhiều thuốc qua nhiều lượt: màn hình và API cùng thấy đủ từng thuốc, lượt nói và lời đã sửa.
+  const many = nurse.locator('.med-card', { hasText: 'với một viên nữa' })
+  const id = await many.getAttribute('data-id')
+  await many.click()
+  const ledger = nurse.locator('.med-ledger')
+  await ledger.waitFor()
+  assert.equal(await ledger.locator('li').count(), 2)
+  assert.match(
+    await ledger.innerText(),
+    /Amlodipin[\s\S]*nghe ở lượt 2[\s\S]*Lượt 4: người bệnh sửa lời/,
+  )
+  await shot(nurse, 'ledger')
+  // Bắt đúng lời đáp của API mà màn hình gọi, để có phiên đăng nhập thật.
+  await nurse.locator('dialog [data-do=dismiss]').click()
+  const [reply] = await Promise.all([
+    nurse.waitForResponse((r) => r.url().endsWith('/api/medication-checks/' + id)),
+    many.click(),
+  ])
+  const api = await reply.json()
+  assert.deepEqual(api.medications.map((m) => m.id), ['T1', 'T2']) // prettier-ignore
+  assert.equal(api.requiresReview, true)
+  assert.equal(api.medications[1].history.length, 2)
+  await nurse.locator('dialog [data-do=dismiss]').click()
 
   const doctor = await open('doctor')
   await doctor.locator('.med-card').first().click()

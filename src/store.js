@@ -1207,6 +1207,7 @@ ${MEDICINE_TABLES}
         contextOf(said).risk !== 'urgent' &&
         !(next.phase === 'case' && next.priority === 0) &&
         !next.probe
+      const prior = guarded('đọc lượt thuốc trước', () => medicines.prior(id, c.turns.length - 1))
       const holding = aside && (!naming || ['repeat', 'pause', 'redo'].includes(answer.intent))
       const drug =
         calm && !holding
@@ -1216,6 +1217,7 @@ ${MEDICINE_TABLES}
               pending: naming,
               next,
               hint: decision?.medicineTalk,
+              prior,
             })
           : null
       if (holding && naming && next.phase === c.phase) next.drug = naming
@@ -1368,7 +1370,11 @@ ${MEDICINE_TABLES}
       }
       if (drug)
         guarded('ghi kết quả đối chiếu thuốc', () => {
-          const check = medicines.record({
+          const {
+            id: check,
+            waiting,
+            reason,
+          } = medicines.record({
             person: p,
             callId: id,
             text,
@@ -1376,11 +1382,11 @@ ${MEDICINE_TABLES}
             now,
             check: drug.check,
             asked: next.drug?.asked ?? naming?.asked ?? 0,
-            continues: Boolean(naming),
+            continues: Boolean(naming || (prior && (drug.check.drugs || drug.check.strength))),
           })
           // Ca của lượt này có thể do Agent khác mở. Vẫn gắn vào, để người nhận ca thấy luôn chuyện thuốc.
-          if (next.drugReport || drug.check.handed)
-            medicines.handOff(check, caseId, now, drug.check.reason)
+          if (next.drugReport || drug.check.handed || waiting)
+            medicines.handOff(check, caseId, now, waiting ? reason : drug.check.reason)
         })
       if (c.phase !== 'verify') {
         const learn = () => {

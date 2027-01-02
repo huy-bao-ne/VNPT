@@ -13,10 +13,16 @@ export function defineAgent(spec) {
 export const stamp = () => Number(process.hrtime.bigint()) / 1e6
 const round = (ms) => Math.round(ms * 100) / 100
 
-export function describeStep(agent, from, out, { failure, report = agent.report } = {}) {
+// Loại lỗi, ví dụ TypeError. Không ghi lời báo lỗi vì có thể lẫn lời người bệnh.
+const causeOf = (e) =>
+  String(e?.code || e?.name || 'Error')
+    .replace(/\W/g, '')
+    .slice(0, 40)
+
+export function describeStep(agent, from, out, { failure, cause, report = agent.report } = {}) {
   const base = { key: agent.key, from, ms: round(stamp() - from) }
   if (failure)
-    return { ...base, status: 'fallback', mode: 'fallback', reason: failure, decision: agent.fallback, basis: [] } // prettier-ignore
+    return { ...base, status: 'fallback', mode: 'fallback', reason: failure, ...(cause ? { cause } : {}), decision: agent.fallback, basis: [] } // prettier-ignore
   try {
     const told = report(out)
     return told && { ...base, status: 'done', mode: 'local', basis: [], ...told }
@@ -35,7 +41,7 @@ export function createTrace(listen = {}) {
       const from = stamp()
       listen.start?.(agent.key)
       broken = false
-      let out, failure
+      let out, failure, cause
       try {
         out = work()
         if (broken) failure = 'error'
@@ -43,9 +49,10 @@ export function createTrace(listen = {}) {
         if (!agent.recover) throw e
         console.error(`Agent ${agent.code} lỗi, dùng phương án dự phòng:`, e.message)
         failure = 'error'
+        cause = causeOf(e)
         out = agent.recover(input)
       }
-      const step = describeStep(agent, from, out, { failure, report })
+      const step = describeStep(agent, from, out, { failure, cause, report })
       if (step) {
         if (steps.length < 64) steps.push(step)
         listen.end?.(step)
@@ -67,7 +74,7 @@ export function createTrace(listen = {}) {
 export async function runAgent(agent, input, deps, listen = {}) {
   const from = stamp()
   listen.start?.(agent.key)
-  let timer, out, failure
+  let timer, out, failure, cause
   try {
     const limit = new Promise((_, reject) => {
       if (!agent.recover) return
@@ -81,12 +88,14 @@ export async function runAgent(agent, input, deps, listen = {}) {
   } catch (e) {
     if (!agent.recover) throw e
     failure = e.code === 'timeout' ? 'timeout' : 'error'
+    cause = causeOf(e)
     out = await agent.recover(input)
   } finally {
     clearTimeout(timer)
   }
   const step = describeStep(agent, from, out, {
     failure,
+    cause,
     report: (value) => agent.report(value, deps),
   })
   if (step) listen.end?.(step)

@@ -255,7 +255,7 @@ function mapHtml({ agents, shadow }, nodes, { esc, icon }) {
 
 function rowsHtml({ agents, shadow }, nodes, { esc }) {
   const line = (key, name, n, tool, note = '') =>
-    `<tr data-row="${key}"><th scope="row">${name}${note}</th><td data-label="Trạng thái">${stateTag(stateOf(key, n))}<small>${esc(n.decision)}</small></td><td data-label="Công nghệ">${esc(n.tool || tool)}</td><td data-label="Nguồn">${n.ran ? `<span class="agent-mode ${n.mode}">${MODE[n.mode]}</span>` : '—'}</td><td data-label="Độ trễ">${n.ran ? formatMs(n.ms) : '—'}</td></tr>`
+    `<tr data-row="${key}"><th scope="row">${name}${note}</th><td data-label="Trạng thái">${stateTag(stateOf(key, n))}<small>${esc(n.decision)}${n.cause ? ' · Lỗi: ' + esc(n.cause) : ''}</small></td><td data-label="Công nghệ">${esc(n.tool || tool)}</td><td data-label="Nguồn">${n.ran ? `<span class="agent-mode ${n.mode}">${MODE[n.mode]}</span>` : '—'}</td><td data-label="Độ trễ">${n.ran ? formatMs(n.ms) : '—'}</td></tr>`
   return (
     agents
       .map((a) => line(a.key, `${a.code} ${esc(a.name)}`, nodes.get(a.key), a.tools[0]))
