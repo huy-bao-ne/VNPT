@@ -49,6 +49,8 @@ import { emergency } from './agents/emergency.js'
 import { orchestrator } from './agents/resolver.js'
 import { readBoard, sizeOf } from './clinical/board.js'
 import { risk } from './agents/risk.js'
+import { verification } from './agents/verification.js'
+import { MEDICINE_TABLES, medicineStore } from './clinical/medicine-store.js'
 
 export const people = PROFILES_60
 export { active }
@@ -401,6 +403,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE UNIQUE INDEX IF NOT EXISTS callback_once ON callbacks(person) WHERE status IN ('queued','ringing');
     CREATE INDEX IF NOT EXISTS callback_case ON callbacks(caseId);
 
+${MEDICINE_TABLES}
     -- Trí nhớ dài hạn của từng người bệnh, nhật ký nguồn của mỗi thay đổi, và tóm tắt sau cuộc gọi
     CREATE TABLE IF NOT EXISTS patient_memory(
       id INTEGER PRIMARY KEY,person INTEGER NOT NULL,kind TEXT NOT NULL,topic TEXT NOT NULL,text TEXT NOT NULL,status TEXT NOT NULL,
@@ -572,6 +575,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     CREATE TRIGGER IF NOT EXISTS new_call_log AFTER INSERT ON call_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS callback_add AFTER INSERT ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS callback_edit AFTER UPDATE ON callbacks BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
+    CREATE TRIGGER IF NOT EXISTS medication_check_edit AFTER INSERT ON medication_check_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS memory_add AFTER INSERT ON memory_log BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS report_add AFTER INSERT ON patient_reports BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
     CREATE TRIGGER IF NOT EXISTS report_edit AFTER UPDATE ON patient_reports BEGIN UPDATE changes SET v=v+1 WHERE id=1; END;
@@ -740,6 +744,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
     )
 
   const cases = caseWriter(db)
+  const medicines = medicineStore(db)
   const enqueueOutbox = cases.enqueue
   const risks = riskActions(db)
   const monitor = callMonitor(db)
@@ -839,7 +844,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
   const demoAdmin = { sub: 'Quản trị viên', role: 'admin' }
   function take(id, now, actor = demoDoctor) {
     expect(getCase(id)?.status === 'new', 'Ca này đã được nhận hoặc không tồn tại.', 409)
-    const claimed = db.prepare("UPDATE cases SET status='taken',taken=? WHERE id=? AND status='new'").run(now,id)
+    const claimed = db
+      .prepare("UPDATE cases SET status='taken',taken=? WHERE id=? AND status='new'")
+      .run(now, id)
     expect(claimed.changes === 1, 'Ca đã được tiếp nhận.', 409)
     event(id, now, 'take', actor.sub + ' tiếp nhận')
     audit(now, actor.sub, actor.role, 'cases:write', 'take_case', `CA-${id}`, 'Tiếp nhận xử lý ca')
@@ -1179,6 +1186,29 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       // Đã nhận ra triệu chứng hay việc cụ thể thì báo bác sĩ luôn, không hỏi lại.
       if (!factsIn(text, p).length && !symptomsIn(text).length)
         next = askAgain(c, next, speechIssues(text)) || next
+      // A12 chạy sau luật khẩn. Có dấu hiệu nguy hiểm thì bỏ qua, việc hỏi tên thuốc không được chen vào.
+      const naming = c.turns.at(-1).drug
+      const calm =
+        c.phase !== 'verify' &&
+        !signal &&
+        !urgentIntent(decision?.intent) &&
+        contextOf(text).risk !== 'urgent' &&
+        contextOf(said).risk !== 'urgent' &&
+        !(next.phase === 'case' && next.priority === 0) &&
+        !next.probe
+      const holding = aside && (!naming || ['repeat', 'pause', 'redo'].includes(answer.intent))
+      const drug =
+        calm && !holding
+          ? trace.run(verification, {
+              text,
+              med: p.med,
+              pending: naming,
+              next,
+              hint: decision?.medicineTalk,
+            })
+          : null
+      if (holding && naming && next.phase === c.phase) next.drug = naming
+      if (drug?.next) next = drug.next
       // Không đọc được cách xưng hô đã chọn thì dùng cách mặc định, không được làm hỏng lượt khẩn.
       const chosen = guarded('đọc cách xưng hô', () => memory.addressChoice(p.id))
       const address = addressOf(p, now, chosen || '')
@@ -1247,7 +1277,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         decision,
         next,
         reading: readingStatus?.status,
-        supply: next.heard?.kind === 'medicine',
+        supply: next.heard?.kind === 'medicine' || Boolean(next.drugReport),
         plan: Boolean(plan),
         hasSymptom: symptomsIn(text).length > 0,
         openUrgent: board?.urgent,
@@ -1283,6 +1313,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           ...(next.source ? { source: next.source } : {}),
           ...(next.topic ? { topic: next.topic } : {}),
           ...(next.protocol ? { protocol: next.protocol } : {}),
+          ...(next.drug ? { drug: next.drug } : {}),
           ...Object.fromEntries(
             ['asked', 'about', 'again', 'choice', 'waiting', 'check', 'followed', 'probe', 'calm']
               .filter((k) => next[k])
@@ -1324,6 +1355,20 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         ).id
         if (wav && c.phase !== 'verify') sealTurnClip(p, id, caseId, userTurnIndex, text, now, wav)
       }
+      if (drug)
+        guarded('ghi kết quả đối chiếu thuốc', () => {
+          const check = medicines.record({
+            person: p,
+            callId: id,
+            text,
+            turn: userTurnIndex,
+            now,
+            check: drug.check,
+            asked: next.drug?.asked ?? naming?.asked ?? 0,
+            continues: Boolean(naming),
+          })
+          if (next.drugReport) medicines.attach(check, caseId)
+        })
       if (c.phase !== 'verify') {
         const learn = () => {
           memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now })
@@ -2562,6 +2607,16 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         audit(now, actor.sub, actor.role, 'cases:write', 'ack_case', `CA-${id}`, 'Đã xem cảnh báo')
         return { id, at: now }
       }),
+    // Kết luận của nhân viên y tế lưu riêng, không ghi đè gợi ý của máy và không đổi đơn thuốc.
+    medicationAct: (id, data = {}, actor = demoDoctor) =>
+      tx(() => {
+        const now = clock()
+        const out = medicines.act(id, data, now, actor)
+        audit(now, actor.sub, actor.role, 'cases:write', 'medication_' + data.action, `TH-${id}`, 'Đối chiếu thuốc') // prettier-ignore
+        if (out.caseId)
+          event(out.caseId, now, 'note', `${actor.sub} cập nhật việc đối chiếu thuốc TH-${id}`)
+        return out
+      }),
     decideRiskTask: (id, decision, actor = demoDoctor) =>
       tx(() => {
         expect(['accept', 'dismiss'].includes(decision), 'Chọn duyệt hoặc bỏ qua đề xuất.')
@@ -2769,8 +2824,15 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
           'Nhập ghi chú từ 1 đến 500 ký tự.',
         )
         const now = clock()
-        recordWork({all,expect,event,id,now,work})
-        const label = work ? {assign:'Phân công',refer:'Chuyển bác sĩ',review_due:'Hẹn theo dõi',result:'Kết quả'}[work.kind] + ' · ' : ''
+        recordWork({ all, expect, event, id, now, work })
+        const label = work
+          ? {
+              assign: 'Phân công',
+              refer: 'Chuyển bác sĩ',
+              review_due: 'Hẹn theo dõi',
+              result: 'Kết quả',
+            }[work.kind] + ' · '
+          : ''
         event(id, now, 'support', actor.sub + ' · ' + label + note.trim())
         audit(
           now,

@@ -87,7 +87,7 @@ try {
   await page.goto(base + '/admin')
   await page.locator('nav').getByText('Giám sát Multi-Agent').click()
   await page.getByText('Chưa có phiên nào.').waitFor()
-  assert.equal(await page.locator('#agent-rows tr').count(), 14)
+  assert.equal(await page.locator('#agent-rows tr').count(), 15)
   await shot('empty')
 
   // Đèn phải sáng trong lúc lượt nói còn đang chạy, không phải chờ trang tải lại.

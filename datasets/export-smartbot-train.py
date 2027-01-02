@@ -2,6 +2,7 @@
 
 python datasets/export-smartbot-train.py            1.200 câu giai đoạn 16.4
 python datasets/export-smartbot-train.py --context  1.000 câu giai đoạn 16.5
+python datasets/export-smartbot-train.py --medication  mười ý định về thuốc, giai đoạn 29.1
 """
 from pathlib import Path
 import json
@@ -11,11 +12,15 @@ from openpyxl.styles import Alignment, Font, PatternFill
 
 root = Path(__file__).resolve().parent
 CONTEXT = "--context" in sys.argv
-source = "smartbot-context.json" if CONTEXT else "smartbot-train.json"
+MEDICATION = "--medication" in sys.argv
+source = "smartbot-medication.json" if MEDICATION else "smartbot-context.json" if CONTEXT else "smartbot-train.json"
 rows = json.loads((root / source).read_text(encoding="utf-8"))
-out = root / ("smartbot-import-165" if CONTEXT else "smartbot-import")
+out = root / ("smartbot-import-29" if MEDICATION else "smartbot-import-165" if CONTEXT else "smartbot-import")
 out.mkdir(exist_ok=True)
 FILES = {
+    r["group"]: f"{i}-{r['group'].replace('_', '-')}"
+    for i, r in enumerate({r["group"]: r for r in rows}.values(), 1)
+} if MEDICATION else {
     "negation": "1-phu-dinh", "past": "2-qua-khu", "other": "3-nguoi-khac",
     "hypothetical": "4-gia-dinh-tu-van", "everyday": "5-doi-thuong", "mixed": "6-nhieu-y-trai-nguoc",
     "urgent": "7-khan-that", "multi": "8-da-ngu-canh", "stt": "9-loi-nghe", "cut": "10-ngat-quang",
@@ -27,6 +32,19 @@ FILES = {
 # Giữ nguyên mô tả đang có trên console, vì import có thể ghi đè.
 backup = load_workbook(root / "smartbot-backup" / "truoc-16.4.xlsx", read_only=True).worksheets[0]
 DESCRIPTIONS = {r[1]: r[3] for r in backup.iter_rows(min_row=2, values_only=True) if r[1]}
+# Mười ý định mới chưa có trên console nên mô tả viết ở đây.
+DESCRIPTIONS |= {
+    "medication_name": "Người bệnh đọc tên thuốc đang uống",
+    "medication_unknown": "Không nhớ hoặc không đọc được tên thuốc",
+    "medication_mismatch": "Tên trên hộp khác với đơn hoặc khác lần trước",
+    "medication_confusion": "Lẫn lộn giữa các hộp, các viên thuốc",
+    "medication_correction": "Sửa lại tên thuốc vừa nói",
+    "medication_dose_confusion": "Không rõ liều, số viên hoặc giờ uống",
+    "medication_missing": "Thiếu một loại thuốc hoặc tìm không thấy thuốc",
+    "medication_possible_error": "Nghi đã uống nhầm hoặc uống trùng",
+    "medication_side_effect": "Kể chuyện khó chịu sau khi dùng thuốc",
+    "medication_multiple": "Đang dùng nhiều loại thuốc cùng lúc",
+}
 HEADER = ["STT", "Ý định (Tên intent bắt buộc chỉ chứa các chữ cái thường, số và gạch chân)", "Câu mẫu", "Mô tả"]
 for group, name in FILES.items():
     picked = sorted((r for r in rows if r["group"] == group), key=lambda r: r["intent"])

@@ -495,6 +495,48 @@ paths:
         '200':
           { description: Luồng text/event-stream, máy chủ đóng sau 10 phút để kiểm tra lại phiên }
 
+  /api/medication-checks:
+    get:
+      summary: Các lần đối chiếu tên thuốc, số lần theo trạng thái và tên hay bị nghe nhầm
+      security: [{ bearerAuth: ['cases:read'] }]
+      responses:
+        '200':
+          {
+            description: 'rows, count, misheard, unclear. Gợi ý của máy ở ai, kết luận của người ở staff',
+          }
+
+  /api/medication-checks/{id}:
+    get:
+      summary: Chi tiết một lần đối chiếu, gồm hội thoại, ghi âm và lịch sử thay đổi
+      security: [{ bearerAuth: ['cases:read'] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Chi tiết lần đối chiếu }
+        '404': { description: Không tìm thấy }
+    post:
+      summary: Nhận xử lý, ghi chú, chuyển người khác hoặc ghi kết luận. Chỉ bác sĩ được kết luận
+      security: [{ bearerAuth: ['cases:write'] }]
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [action]
+              properties:
+                action: { type: string, enum: [take, note, send, verify] }
+                to: { type: string, enum: [doctor, pharmacist] }
+                verdict: { type: string, enum: [correct, misheard, different, allowed, unknown] }
+                name: { type: string, maxLength: 80 }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '200': { description: Đã lưu }
+        '403': { description: Vai này không được ghi kết luận }
+        '409': { description: Đã có người nhận }
+
   /api/risk-tasks/{id}:
     post:
       summary: Bác sĩ duyệt hoặc bỏ qua đề xuất gọi hỏi thăm bổ sung

@@ -6,7 +6,7 @@ import { formatMs } from './services.js'
 const LANES = [
   ['Kiểm tra khẩn', ['safety']],
   ['Hiểu người bệnh', ['context', 'conversation', 'consistency']],
-  ['Chuyên môn', ['medication', 'knowledge', 'risk']],
+  ['Chuyên môn', ['medication', 'verification', 'knowledge', 'risk']],
   ['Quyết định', ['orchestrator']],
   ['Hành động', ['emergency', 'followup', 'summary', 'monitoring']],
 ]
