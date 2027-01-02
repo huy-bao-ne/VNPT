@@ -19,6 +19,7 @@ export const ANSWERS = {
   unsure: 'Không chắc chắn',
   pause: 'Yêu cầu tạm dừng',
   repeat: 'Yêu cầu nhắc lại',
+  redo: 'Báo nghe nhầm',
   urgent: 'Cần giúp khẩn',
   unclear: 'Nghe chưa rõ có hay không',
 }
@@ -237,7 +238,18 @@ function corrected(text) {
   // Sửa thành “chưa” thì ghi ngay. Sửa thành “rồi” có thể làm bác sĩ yên tâm nhầm nên hỏi lại một câu.
   return last.intent === 'confirm' ? { ...last, check: true } : last
 }
+// “Cháu nghe nhầm rồi”, “bác nói lộn”: câu vừa rồi sai, chứ không phải “rồi” cho câu đang hỏi.
+// Nói thêm một lời đáp ngắn cũng được. Kể sang chuyện khác thì vẫn đọc nguyên văn.
+const WRONG =
+  /(?<!\p{L})(?:(?:cháu|con|em|máy|bác|tôi|tui) )?(?:nghe|nói|trả lời|bấm) (?:nhầm|nhằm|lộn|lầm|sai)(?: (?:mất )?rồi| ý (?:bác|tôi)| câu (?:hỏi|trước|đó|vừa rồi|hồi nãy))*(?!\p{L})/u
+function toldWrong(text) {
+  const line = (text || '').normalize('NFC').toLowerCase()
+  if (line.length > 80 || !WRONG.test(line) || inspect(text).risk !== 'other') return false
+  const rest = clean(line.replace(WRONG, ' ').replace(/[,.…!?;:]+/g, ' '))
+  return words(rest).every((w) => !w || HEAD.has(w) || TAIL.has(w)) || Boolean(readPlain(rest))
+}
 export function readAnswer(text) {
+  if (toldWrong(text)) return make('redo')
   const fixed = text && text.length <= 120 && inspect(text).risk === 'other' && corrected(text)
   if (fixed) return fixed
   const found = readPlain(text)
@@ -435,6 +447,7 @@ export function confirmed(call, text) {
 }
 export function plainAnswer(call, answer, text) {
   if (!answer) return text
+  if (answer.intent === 'redo') return 'Nhắc lại'
   const kind = questionKind(call)
   // Câu hỏi xen ngang về triệu chứng mới thì kế hoạch đang tạm dừng, không có câu nào đang hỏi dở.
   const asked = kind === 'symptom' && call.turns.at(-1).plan?.now?.text?.toLowerCase()
@@ -455,6 +468,7 @@ const CHOICES = {
   danger: 'Bác có bị dấu hiệu nào vừa kể không ạ?',
   trend: 'Bác thấy đỡ hơn, vẫn vậy hay nặng hơn ạ?',
   callback: 'Bác đã được hỗ trợ rồi hay là chưa ạ?',
+  received: 'Bác đã nhận được thuốc rồi hay là chưa ạ?',
   clarify: 'Chuyện đó đang xảy ra ngay lúc này, đúng hay không đúng ạ?',
 }
 const CHECKS = {
@@ -559,11 +573,20 @@ export function askAgain(call, next, issues = []) {
   })
 }
 
+// Máy nghe nhầm mà trợ lý đã sang câu khác: lùi về câu người bệnh vừa trả lời, đúng giai đoạn và
+// kế hoạch lúc ấy. Còn đang hỏi đúng câu đó thì giữ nguyên.
+const goBack = (call) => {
+  const [asked, , now] = call.turns.slice(-3)
+  return call.phase === 'ask' && !now.asked && asked.phase && !asked.memory
+    ? { ...call, phase: asked.phase, turns: call.turns.slice(0, -2) }
+    : call
+}
 // Những lời đáp không trả lời câu hỏi: xin chờ, xin nhắc lại, hoặc nghe chưa rõ có hay không.
 // Câu hỏi đang dở được giữ nguyên cùng mọi trạng thái của nó.
 export function sideReply(call, answer, { unheard = false } = {}) {
   if (!answer || !['ask', 'follow', 'callback', 'clarify', 'count'].includes(call.phase))
     return null
+  if (answer.intent === 'redo') return sideReply(goBack(call), make('repeat'))
   const last = call.turns.at(-1)
   const kind = questionKind(call)
   const asked = last.asked || last.text
@@ -584,9 +607,11 @@ export function sideReply(call, answer, { unheard = false } = {}) {
   // Nhánh theo dõi triệu chứng đã có cách nhắc lại riêng, kèm giới hạn số lần.
   if (intent === 'repeat') return last.memory ? null : again()
   const symptom = kind === 'symptom'
+  // Ca xin thuốc thì hỏi lại đúng chuyện thuốc, để câu đáp ngắn “rồi” sau đó vẫn được hiểu đúng.
+  const received = kind === 'callback' && /thuốc/.test(asked)
   const choice = symptom
     ? `Bác còn ${last.plan.now.text.toLowerCase()} hay là đã hết rồi ạ?`
-    : CHOICES[kind] || ANY
+    : CHOICES[received ? 'received' : kind] || ANY
   if (answer.check) {
     const line = checkLine(kind, intent, last)
     return keep(line, { recall: line, check: intent })

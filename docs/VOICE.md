@@ -34,6 +34,7 @@ Mỗi bộ khóa có `TOKEN_ID`, `TOKEN_KEY` và `ACCESS_TOKEN` riêng. Khởi �
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------ |
 | Không bật được micro                 | Dùng địa chỉ loopback trong bảng chạy thử, cấp quyền micro và kiểm tra thiết bị đầu vào.               |
 | Có lời nhận dạng nhưng chưa rõ nguồn | Khi thiếu khóa STT, trình duyệt có thể dùng dịch vụ nhận dạng riêng. Kiểm tra lại trong phần thử VNPT. |
+| Rảnh tay nghe nhầm câu vừa nói       | Bấm **Sửa** để chỉnh chữ. Nếu đã sang câu khác, bấm **Trả lời lại** hoặc nói “Cháu nghe nhầm rồi”.     |
 | SmartBot không trả nhãn              | Kiểm tra Bot ID, quyền của bộ khóa và câu gửi sau khi lọc thông tin nhận dạng.                         |
 | Rảnh tay tự dừng                     | Chế độ này dừng khi chuyển tab, gác máy, nhận dạng lỗi hoặc không phát hiện lời nói trong 15 giây.     |
 | Cổng không có ca vừa thử             | Kiểm tra cổng, hồ sơ mẫu và mã ca. Phần thử SmartBot độc lập không ghi ca vào hàng đợi.                |

@@ -29,13 +29,15 @@ function status() {
   const next =
     disconnected || !navigator.onLine || s.offline
       ? 'Mất kết nối · Kiểm tra mạng và thử lại'
-      : s.speaking
-        ? 'Đang phản hồi'
-        : s.busy
-          ? 'Đang xử lý'
-          : s.listening
-            ? 'Đang nghe'
-            : ''
+      : document.querySelector('.talk-state')
+        ? '' // Màn đang gọi đã ghi trạng thái ngay trên câu hỏi.
+        : s.speaking
+          ? 'Đang phản hồi'
+          : s.busy
+            ? 'Đang xử lý'
+            : s.listening
+              ? 'Đang nghe'
+              : ''
   const text = bar.querySelector('strong')
   if (text.textContent !== next) text.textContent = next
 }

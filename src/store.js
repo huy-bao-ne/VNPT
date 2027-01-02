@@ -1271,6 +1271,9 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         },
         {
           ...msg('bot', next.reply),
+          // Giai đoạn của câu hỏi này, để lùi lại đúng chỗ khi máy nghe nhầm câu trả lời.
+          // Đã xác minh xong thì không lùi về bước xác minh.
+          ...(active.includes(next.phase) && next.phase !== 'verify' ? { phase: next.phase } : {}),
           decision,
           ...(next.memory ? { memory: next.memory } : {}),
           ...(next.suggestions ? { suggestions: next.suggestions } : {}),

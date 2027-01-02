@@ -1,5 +1,13 @@
 import { profileTabs, restoreTabs } from './patient360.js'
-import { workflow, bindWork } from './case-work.js'
+import {
+  bindWork,
+  caseProgress,
+  openPlan,
+  resultCard,
+  supplyOf,
+  whyOpen,
+  workflow,
+} from './case-work.js'
 import { analyticsPage } from './analytics.js'
 import { createDashboard } from './hospital.js'
 import { diary, dailySummary } from './wellness.js'
@@ -51,7 +59,7 @@ import {
 } from './agents.js'
 import { fieldView, renderFieldPage } from './field.js'
 import { renderServicesPage } from './services.js'
-import { boardCard, memoryCard, memoryForm, openSources } from './memory.js'
+import { boardCard, memoryCard, memoryForm, openSources, storyRow } from './memory.js'
 import {
   briefingCard,
   briefingHistory,
@@ -209,7 +217,9 @@ let need = ''
 const wide = matchMedia('(min-width: 1241px)')
 const sideBySide = () => isNurse() && wide.matches
 wide.addEventListener('change', () => isNurse() && $('.panels')?.classList.remove('view-case'))
+// Nhật ký của từng ca và cuộc gọi lại gần nhất, để vẽ lại ngay khi trang tự cập nhật.
 const caseEvents = new Map()
+const caseCalls = new Map()
 let data,
   selected,
   page = 'home',
@@ -1242,7 +1252,8 @@ function showDetail() {
     // Tên người bệnh không được nằm dưới thanh cảnh báo đang dính ở đầu trang.
     const { top } = $('#detail').getBoundingClientRect()
     const edge = Math.max(82, $('#alarm')?.getBoundingClientRect().bottom || 0) + 20
-    if (top < edge || top > innerHeight * 0.6) scrollBy({ top: top - edge })
+    // Cần khoảng 540px để thấy từ tên người bệnh tới nút chính mà không phải cuộn.
+    if (top < edge || top > innerHeight - 540) scrollBy({ top: top - edge })
     return
   }
   const opened = $('.panels').classList.contains('view-case')
@@ -1542,16 +1553,85 @@ function summaryBox(callId, lines, verified) {
       .join('')}</div>
   </section>`
 }
-function actions(c) {
+const STEPS = {
+  take: ['Tiếp nhận ca', 'UserRoundCheck'],
+  note: ['Ghi hỗ trợ', 'NotebookText'],
+  callback: ['Gọi lại xác nhận', 'PhoneCall'],
+  plan: ['Hẹn theo dõi', 'CalendarClock'],
+  cite: ['Xem lời xác nhận', 'MessageSquareText'],
+  timeline: ['Xem kết quả xử lý', 'ClipboardCheck'],
+}
+// Nút chính là việc tiếp theo của ca, các thao tác còn lại nằm ngay dưới.
+function actions(c, p) {
+  const step = (key, cl) =>
+    btn(key, ...STEPS[key], cl, key === 'cite' ? p.callId + '-' + p.turn : c.id)
   if (c.status === 'closed')
-    return btn('timeline', 'Xem kết quả xử lý', 'ClipboardCheck', 'btn wide', c.id)
-  if (c.status === 'new')
-    return btn('take', 'Tiếp nhận ca', 'UserRoundCheck', 'btn primary wide', c.id)
+    return (
+      (p.next === 'cite' ? step('cite', 'btn primary wide') : '') + step('timeline', 'btn wide')
+    )
+  const main = '<small>Việc tiếp theo</small>' + step(p.next, 'btn primary wide')
+  if (c.status === 'new') return main
   return (
-    btn('callback', 'Gọi lại xác nhận', 'PhoneCall', 'btn primary wide', c.id) +
-    btn('note', 'Ghi hỗ trợ', 'NotebookText', 'btn', c.id) +
+    main +
+    ['callback', 'note']
+      .filter((key) => key !== p.next)
+      .map((key) => step(key, 'btn'))
+      .join('') +
     btn('manual', 'Đóng ca có lý do', '', 'link', c.id)
   )
+}
+const progressOf = (c) => caseProgress(c, caseEvents.get(c.id), caseCalls.get(c.id))
+const caseUi = { esc, when, btn }
+// Phần của thẻ Xử lý ca thay đổi theo nhật ký. Chưa có nhật ký thì chưa biết việc tiếp theo.
+let dockHtml = ''
+function dockBody(c, p, loaded) {
+  const known = caseEvents.has(c.id) && (c.status !== 'closed' || p.shut)
+  if (c.status !== 'new' && !known && !loaded)
+    return '<p class="hint" role="status">Đang tải nhật ký ca…</p>'
+  return `${resultCard(c, p, caseUi) ? '' : whyOpen(c, esc)}${workflow(c, data.staff || [], p, caseUi)}
+        <div class="case-actions">${actions(c, p)}${
+          c.status === 'closed'
+            ? ''
+            : btn(
+                'dispatch115',
+                'Điều phối xe cấp cứu 115 (mô phỏng)',
+                'Siren',
+                c.priority === 0 ? 'btn urgent wide' : 'btn call-115',
+                c.id,
+              )
+        }</div>`
+}
+function drawProgress(c) {
+  const p = progressOf(c)
+  if ($('#live-steps')) $('#live-steps').innerHTML = caseSteps(c, p)
+  $('#live-result').innerHTML = resultCard(c, p, caseUi)
+  const html = dockBody(c, p, true)
+  // Đang phân công hoặc hẹn giờ thì không vẽ đè. Không có gì mới thì để yên nút đang bấm.
+  if (html === dockHtml || $('#live-progress [data-work][open]')) return
+  dockHtml = html
+  keepFocus(() => ($('#live-progress').innerHTML = html))
+}
+// Lời người bệnh trong lần gọi lại gần nhất. Cuộc gọi đã kết thúc thì chỉ cần tải một lần.
+async function loadCallback(c) {
+  const { callId } = progressOf(c)
+  const had = caseCalls.get(c.id)
+  if (callId && !(had?.id === callId && phases[had.phase])) {
+    const found = await api('calls/' + callId).catch(() => null)
+    if (found) caseCalls.set(c.id, found.call)
+  }
+  if (selected === c.id && data.cases.includes(c) && $('#live-progress')) drawProgress(c)
+}
+// Số ngày thuốc và ngày hẹn đặt cạnh tên ca, để biết ngay vì sao phải gọi.
+function supplyLine(c, p) {
+  const s = supplyOf(c, p)
+  if (!s) return ''
+  const supply = s.days
+    ? `Thuốc còn đủ khoảng <b>${s.days} ngày</b> theo đơn mẫu`
+    : 'Thuốc <b>không đủ thêm 1 ngày</b> theo đơn mẫu'
+  const visit = s.visit ? `Còn <b>${s.visit} ngày</b> đến lịch hẹn` : '<b>Hôm nay</b> là lịch hẹn'
+  return `<p class="case-supply ${s.days < s.visit ? 'short' : ''}">
+        <span>${icon('Pill', 16)}<span>${supply}</span></span>
+        <span>${icon('CalendarDays', 16)}<span>${visit}</span></span></p>`
 }
 let lastCallHistory = []
 let shownAssessment = null
@@ -1640,6 +1720,8 @@ function detail() {
         : 'Đã đóng'
     : states[c.status]
   const stamp = closed ? when(c.closed) : c.taken ? 'Nhận lúc ' + when(c.taken) : '<b id="due"></b>'
+  const progress = progressOf(c)
+  dockHtml = dockBody(c, progress)
   const folded = $('#vital-details')?.dataset.id === String(c.id) && !$('#vital-details').open
   const clipBadge = c.audioClip
     ? c.audioClip.destroyedAt
@@ -1657,39 +1739,27 @@ function detail() {
       ${btn('back', 'Danh sách', 'ArrowLeft', 'btn back')}
       <div><button class="case-name" data-do="person"data-id="${p.id}" title="Mở hồ sơ người bệnh"><span role="heading" aria-level="1">${esc(p.name)}</span></button>
       <div class="date">${icon('UserRound', 16)}${esc(p.sex || '')}${age ? `, ${age} tuổi` : ''} <button class="case-id" data-do="timeline" data-id="${c.id}">${code(c.id)} ${icon('History', 16)}</button></div></div>
-      <div class="case-topic">${badge(c)}<h2>${esc(c.issue)}</h2></div>
+      <div class="case-topic">${badge(c)}<h2>${esc(c.issue)}</h2>${supplyLine(c, p)}</div>
     </div>
-    ${isNurse() ? `<div id="live-steps">${caseSteps(c, caseEvents.get(c.id) || [])}</div>` : ''}
+    ${isNurse() ? `<div id="live-steps">${caseSteps(c, progress)}</div>` : ''}
     <div class="case-grid">
+      <div id="live-result">${resultCard(c, progress, caseUi)}</div>
       <div class="case-side"><section class="action-dock ${closed ? 'done' : c.priority === 0 ? 'hot' : ''}">
         <div class="dock-head">${closed || c.taken ? '' : '<span class="ring" id="due-ring" hidden><b></b><small>giây</small></span>'}
-          <div><h2>Xử lý ca &amp; Điều phối khẩn cấp</h2>
-          <div class="case-time"><span>${status}</span><span>${stamp}</span></div>
-          <small>${closed ? 'Ca đã đóng' : c.priority === 0 ? 'Ưu tiên xử lý ngay' : 'Theo dõi trực tiếp'}</small></div>
+          <div><h2>${c.priority === 0 && !closed ? 'Xử lý ca &amp; Điều phối khẩn cấp' : 'Xử lý ca'}</h2>
+          <div class="case-time">${closed ? `<span>${status}</span>` : ''}<span>${stamp}</span></div>
+          ${c.priority === 0 && !closed ? '<small>Ưu tiên xử lý ngay</small>' : ''}</div>
+          <span class="dock-state ${closed ? 'closed' : ''}">${closed ? 'Ca đã đóng' : status}</span>
         </div>
-        ${workflow(c, data.staff || [], esc)}
-        <div class="case-actions">
-          ${actions(c)}
-          ${
-            !closed
-              ? btn(
-                  'dispatch115',
-                  'Điều phối xe cấp cứu 115',
-                  'Siren',
-                  c.priority === 0 ? 'btn urgent wide' : 'btn urgent',
-                  c.id,
-                )
-              : ''
-          }
-        </div>
+        <div id="live-progress">${dockHtml}</div>
         <div class="secondary-actions">
           ${btn('person', 'Hồ sơ chi tiết', 'UserRound', 'dock-link', p.id)}
           ${btn('timeline', 'Xem nhật ký ca', 'History', 'dock-link', c.id)}
-          ${c.callId ? btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'dock-link', c.id) : btn('daily', 'Nhật ký số đo', 'Activity', 'dock-link', c.person)}
+          ${c.callId ? '' : btn('daily', 'Nhật ký số đo', 'Activity', 'dock-link', c.person)}
         </div>
       </section></div>
 
-      <div class="case-main"><section class="quote"><div class="quote-title"><h2>${c.callId ? 'Lời người bệnh mới nhất' : 'Thông tin ghi nhận'}</h2> <time>${when(c.created)}</time></div>
+      <div class="case-main"><section class="quote"><div class="quote-title"><h2>${c.callId ? 'Lý do mở ca' : 'Thông tin ghi nhận'}</h2> <time id="live-told">${toldAt(c)}</time></div>
         <p>“${esc(c.quote)}”</p>
         <button class="player" data-do="read" data-id="${c.id}" title="Đọc văn bản bằng ${data.voice.tts ? 'VNPT SmartVoice' : 'giọng trình duyệt'}"><span class="play">${icon('Play', 15)}</span>${waveform()}<span>Đọc lời kể</span></button>
         ${clipBadge}
@@ -1725,7 +1795,11 @@ function detail() {
       `${c.detail ? '<p class="hint case-note">' + esc(c.detail) + '</p>' : ''}
       ${summaryBox(c.callId, c.summary, c.summaryVerified)}
       <div id="live-ai-assessment"></div>
-      ${c.callId && data.voice?.stt ? `<div class="actions">${btn('summaryDraft', 'Tóm tắt bằng VNPT', 'FileText', 'btn', c.id)}</div>` : ''}`,
+      ${
+        c.callId
+          ? `<div class="actions" data-doctor>${data.voice?.stt ? btn('summaryDraft', 'Tóm tắt bằng VNPT', 'FileText', 'btn', c.id) : ''}${btn('hispush', 'Đẩy VNPT HIS', 'Hospital', 'btn', c.id)}</div>`
+          : ''
+      }`,
     )}
     ${tabPane(
       'case',
@@ -1761,7 +1835,8 @@ async function enrichDetail(c) {
     if (selected !== caseId || current !== $('#live-clinical-telemetry')) return
     contacts.set(caseId, tl.contact)
     caseEvents.set(caseId, tl.events)
-    if ($('#live-steps')) $('#live-steps').innerHTML = caseSteps(c, tl.events)
+    $('#live-told').textContent = toldAt(c)
+    loadCallback(c)
     $('#live-contact').innerHTML = contactPanel(c, tl.contact)
     const pFull = prof?.person
     if (pFull) {
@@ -1909,8 +1984,17 @@ async function enrichDetail(c) {
         : ''
     }
   } catch {
-    if (current?.isConnected) current.textContent = 'Không tải được dữ liệu. Mở hồ sơ để thử lại.'
+    if (!current?.isConnected) return
+    current.textContent = 'Không tải được dữ liệu. Mở hồ sơ để thử lại.'
+    drawProgress(c)
   }
+}
+// Vấn đề được báo lại thì ca lấy lời kể mới nhất, nên giờ đi kèm phải là giờ báo lại.
+function toldAt(c) {
+  const again = caseEvents
+    .get(c.id)
+    ?.find((e) => ['repeat', 'raise'].includes(e.action) && e.note.includes(`“${c.quote}”`))
+  return again ? 'Báo lại ' + when(again.at) : when(c.created)
 }
 function deadline() {
   const c = data.cases?.find((c) => c.id === selected)
@@ -2171,6 +2255,9 @@ function renderPatientProfilePage(payload) {
     : ''
 
   const tabs = profileTabs(payload, esc)
+  const story = storyRow(payload, (c) => data.cases.find((x) => x.id === c.id)?.owner, viewHelpers)
+  // Ca khẩn nằm trên thanh để không bị giấu theo trang. Không có ca khẩn thì nhường chỗ cho thanh.
+  const urgent = list.some((c) => c.priority === 0 && c.status !== 'closed')
   return `<div class="ehr-page">
     <section class="card box dark dossier-hero">
       <div class="hero-top">
@@ -2214,8 +2301,10 @@ function renderPatientProfilePage(payload) {
       </div>
     </section>
 
+    ${urgent ? story : ''}
     ${tabs.nav}
     ${tabs.start(0)}
+    ${urgent ? '' : story}
     ${reportCard(payload.report, p, viewHelpers, riskCard(payload.risk)) || riskCard(payload.risk)}
     ${boardCard(payload.board, viewHelpers)}
     <section class="card erase-card" data-doctor><div><b>Xóa dữ liệu theo yêu cầu</b><small>Dùng khi người bệnh rút đồng ý. Xóa họ tên, số điện thoại, lời kể, trí nhớ AI, báo cáo và ghi âm. Không khôi phục được.</small></div>${btn('erase', 'Xóa dữ liệu người bệnh', 'X', 'btn', id)}</section>
@@ -2415,10 +2504,13 @@ function choices(p) {
         normalize(call.turns.at(-1).text).includes('dep') ? 'Chân bác sưng lên.' : 'Đúng rồi.',
         'Không phải ạ.',
       ]
-    case 'callback':
-      if (call.turns.at(-1)?.text?.includes('nhận được thuốc'))
-        return ['Đã nhận được thuốc rồi.', 'Tôi chưa có thuốc.']
-      return ['Đã được hỗ trợ rồi.', 'Chưa được hỗ trợ.']
+    case 'callback': {
+      // Hỏi lại cho rõ thì câu hỏi gốc nằm ở asked.
+      const last = call.turns.at(-1)
+      return /thuốc/.test(last.asked || last.text)
+        ? ['Đã nhận được thuốc rồi.', 'Tôi chưa có thuốc.']
+        : ['Đã được hỗ trợ rồi.', 'Chưa được hỗ trợ.']
+    }
   }
   return []
 }
@@ -3810,6 +3902,9 @@ async function run(action, id) {
       showDetail()
       break
     }
+    case 'plan':
+      openPlan($('[data-work]'))
+      break
     case 'note':
       modal(
         'Ghi hỗ trợ · ' + code(n),

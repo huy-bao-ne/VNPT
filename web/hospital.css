@@ -1823,11 +1823,52 @@ main:has(.panels.view-case) .range {
   margin: 0;
   font-size: 18px;
 }
+.case-head > .case-topic {
+  flex: 1 1 290px;
+}
+.case-supply {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 2px 16px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.case-supply > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.case-supply > span > svg {
+  flex: none;
+}
+.case-supply b {
+  white-space: nowrap;
+  color: var(--ink);
+}
+.case-supply.short > :first-child b {
+  color: var(--act-ink);
+}
 .case-grid {
   display: grid;
+  grid-template-rows: auto 1fr;
   grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-  grid-template-areas: 'main side';
+  grid-template-areas: 'result side' 'main side';
   gap: 24px;
+}
+.case-grid:has(> #live-result:empty) {
+  grid-template-rows: auto;
+  grid-template-areas: 'main side';
+}
+#live-result {
+  grid-area: result;
+  min-width: 0;
+}
+#live-result:empty {
+  display: none;
 }
 .case-main {
   grid-area: main;
@@ -1864,8 +1905,67 @@ main:has(.panels.view-case) .range {
 }
 .dock-head {
   display: flex;
-  align-items: center;
-  gap: 16px;
+  align-items: flex-start;
+  gap: 10px 16px;
+}
+.dock-head > div {
+  flex: 1;
+  min-width: 0;
+}
+.dock-state {
+  flex: none;
+  padding: 4px 11px;
+  border-radius: 9px;
+  background: var(--act-bg);
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 700;
+  color: var(--act-ink);
+}
+.dock-state.closed {
+  background: var(--stable-bg);
+  color: var(--stable-ink);
+}
+.hot .dock-state {
+  background: #fff;
+  color: var(--urgent-ink);
+}
+.case-why {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  color: var(--muted);
+}
+.hot .case-why {
+  color: #fff;
+}
+/* Lời mở ca đã nằm ở thẻ Lý do mở ca ngay bên cạnh */
+@media (min-width: 1241px) {
+  body[data-level='doctor'] .case-why {
+    display: none;
+  }
+}
+#live-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.case-owner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+.case-owner > details {
+  flex: 999 1 230px;
+}
+.case-owner > details[open] {
+  flex-basis: 100%;
+}
+.case-owner > .btn {
+  flex: 1 1 auto;
+  min-height: 48px;
 }
 .dock-head h2 {
   font-size: 20px;
@@ -1908,20 +2008,36 @@ main:has(.panels.view-case) .range {
 }
 .case-actions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 10px;
   margin: 0;
   padding: 0;
   border: 0;
 }
+.case-actions > small {
+  flex: 1 0 100%;
+  margin-bottom: -6px;
+  font-size: 15px;
+  color: var(--muted);
+}
 .case-actions > .btn,
 .case-actions > .link {
-  flex: none;
+  flex: 1 1 200px;
   box-sizing: border-box;
-  width: 100%;
   min-height: 48px;
   border-radius: 12px;
   font-size: 16px;
+}
+.case-actions > .wide {
+  flex-basis: 100%;
+}
+.case-actions > .call-115 {
+  flex-basis: 300px;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--urgent-ink);
 }
 .case-actions > .btn.primary {
   min-height: 54px;
@@ -1951,8 +2067,8 @@ main:has(.panels.view-case) .range {
 }
 .secondary-actions {
   display: flex;
-  flex-direction: column;
-  gap: 0;
+  flex-flow: row wrap;
+  gap: 0 18px;
   margin: auto 0 0;
   padding: 10px 0 0;
   border: 0;
@@ -1965,7 +2081,6 @@ main:has(.panels.view-case) .range {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 100%;
   min-height: 48px;
   padding: 0 4px;
   border-radius: 10px;
@@ -1979,12 +2094,26 @@ main:has(.panels.view-case) .range {
   text-underline-offset: 3px;
 }
 .action-dock .suite {
-  padding: 14px 16px;
+  padding: 12px 16px;
   border-radius: 14px;
 }
 .action-dock .suite summary {
   font-size: 15px;
+  line-height: 1.45;
   font-weight: 600;
+}
+.action-dock .suite summary span {
+  margin-right: 10px;
+}
+.action-dock .suite summary small {
+  display: inline-block;
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.action-dock .suite summary small.danger {
+  font-weight: 600;
+  color: var(--urgent-ink);
 }
 .action-dock .suite[open] {
   display: grid;
@@ -2021,6 +2150,28 @@ main:has(.panels.view-case) .range {
   font-style: normal;
   letter-spacing: -0.01em;
   text-wrap: pretty;
+  overflow-wrap: anywhere;
+  color: var(--ink);
+}
+/* Kết quả gọi lại: màu chỉ đi kèm, tiêu đề đã nói rõ bằng chữ */
+.quote.case-result {
+  display: grid;
+  gap: 8px;
+  background: var(--act-bg);
+}
+.quote.case-result.helped {
+  background: var(--stable-bg);
+}
+.quote.case-result :is(.quote-title, p) {
+  margin: 0;
+}
+.quote.case-result h2 {
+  font-size: 20px;
+}
+.quote.case-result :is(time, small, .case-why) {
+  font-size: 15px;
+  line-height: 1.45;
+  letter-spacing: 0;
   color: var(--ink);
 }
 .player {
@@ -3668,6 +3819,61 @@ button.hd-row:hover {
 }
 .hero-facts .mono {
   color: #fff;
+}
+/* Diễn biến mới nhất: ca khẩn đứng đầu, rồi lời kể hôm trước cạnh hôm nay */
+.story {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+.story li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 18px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+}
+.story li > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 14px;
+}
+.story li > span {
+  font-weight: 600;
+}
+.story b {
+  font-size: 17px;
+  color: var(--ink);
+}
+.story .story-new {
+  grid-column: 1 / -1;
+  border-color: transparent;
+  background: var(--urgent-bg);
+  color: var(--urgent-ink);
+}
+.story .story-new :is(b, q) {
+  color: inherit;
+}
+.story .link {
+  padding-inline: 0;
+}
+[data-pane] > .story {
+  margin-bottom: 24px;
+}
+@media (min-width: 901px) {
+  .story:has(.story-new + li) {
+    grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  }
+  .story .story-new:not(:last-child) {
+    grid-column: auto;
+  }
 }
 .report-head {
   display: flex;
@@ -5860,6 +6066,10 @@ dialog .ib {
     grid-template-columns: minmax(0, 1fr);
   }
   .case-grid {
+    grid-template-rows: auto;
+    grid-template-areas: 'result' 'side' 'main';
+  }
+  .case-grid:has(> #live-result:empty) {
     grid-template-areas: 'side' 'main';
   }
   .calls-grid > .queue {
@@ -6448,7 +6658,8 @@ aside .side-bottom {
 }
 
 .card.dark #agent-now,
-.card.dark #agent-now * {
+.card.dark #agent-now > :not(.state),
+.card.dark #agent-now b {
   color: #c6d3e2;
 }
 .agent-lanes > li,
@@ -6466,6 +6677,45 @@ aside .side-bottom {
 }
 
 /* ── Cổng điều dưỡng ── */
+/* Chưa gọi lại thì thanh các bước đã ghi việc tiếp theo, không nhắc lại cạnh nút chính */
+body[data-level='nurse'] .case-grid:has(> #live-result:empty) .case-actions > small {
+  display: none;
+}
+/* Đủ gọn để lý do, kết quả gọi lại và nút chính nằm trong màn hình đầu tiên */
+body[data-level='nurse'] .case-grid {
+  gap: 16px;
+}
+body[data-level='nurse'] .case-result {
+  gap: 4px;
+  padding: 14px 20px;
+}
+body[data-level='nurse'] .case-result p:not(.case-why) {
+  font-size: 21px;
+  line-height: 1.35;
+}
+body[data-level='nurse'] .action-dock {
+  gap: 12px;
+  padding: 16px 20px;
+}
+body[data-level='nurse'] .dock-head > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 12px;
+}
+body[data-level='nurse'] #live-progress {
+  gap: 12px;
+}
+@media (min-width: 761px) {
+  body[data-level='nurse'] .case-actions > small {
+    flex: none;
+    align-self: center;
+    margin: 0 4px 0 0;
+  }
+  body[data-level='nurse'] .case-actions > small + .btn {
+    flex: 1 1 60%;
+  }
+}
 .call-subtabs > .subtab:has(small) {
   flex-direction: column;
   align-items: flex-start;
@@ -6488,12 +6738,10 @@ aside .side-bottom {
   color: var(--ink);
 }
 .case-steps {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
+  display: flex;
   gap: 8px;
   margin: 0;
-  padding: 16px 20px;
+  padding: 11px 18px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: #fff;
@@ -6501,23 +6749,31 @@ aside .side-bottom {
 }
 .case-steps li {
   margin: 0;
-  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 8px;
   min-width: 0;
   font-size: 15px;
-  line-height: 1.35;
-  text-align: center;
+  line-height: 1.3;
   color: var(--muted);
+}
+.case-steps li + li {
+  flex: 1 1 auto;
+}
+.case-steps small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.case-steps .now small {
+  font-weight: 700;
+  color: var(--acc-ink);
 }
 .case-steps li + li::before {
   content: '';
-  position: absolute;
-  top: 16px;
-  right: calc(50% + 24px);
-  left: calc(-50% + 16px);
+  flex: 1 1 10px;
+  min-width: 10px;
   height: 2px;
   background: var(--line);
 }
@@ -6527,9 +6783,10 @@ aside .side-bottom {
 .case-steps i {
   display: grid;
   place-items: center;
+  flex: none;
   box-sizing: border-box;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   border: 2px solid var(--line);
   border-radius: 50%;
   background: #fff;
@@ -7063,13 +7320,6 @@ aside .side-bottom {
   body[data-level='nurse'] .queue .danger-guide {
     flex: 1 0 auto;
   }
-  body[data-level='nurse'] .panels .secondary-actions {
-    flex-flow: row wrap;
-    gap: 0 18px;
-  }
-  body[data-level='nurse'] .panels .dock-link {
-    width: auto;
-  }
   body[data-level='nurse'] .panels .clinical-snapshot {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -7082,10 +7332,29 @@ aside .side-bottom {
   body[data-level='nurse'] .panels .detail .back {
     display: none;
   }
+  body[data-level='nurse'] .panels > .detail {
+    gap: 14px;
+  }
+  body[data-level='nurse'] .case-head {
+    gap: 4px 14px;
+  }
+  body[data-level='nurse'] .case-head > div:nth-child(2) {
+    flex-basis: 220px;
+  }
+  body[data-level='nurse'] .case-topic {
+    display: contents;
+  }
+  body[data-level='nurse'] .case-supply {
+    justify-content: flex-start;
+  }
   body[data-level='nurse'] .panels .case-grid {
     flex: 1;
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'result' 'side' 'main';
+  }
+  body[data-level='nurse'] .panels .case-grid:has(> #live-result:empty) {
+    grid-template-rows: auto 1fr;
     grid-template-areas: 'side' 'main';
   }
   body[data-level='nurse'] .panels .case-row {
@@ -7170,12 +7439,9 @@ aside .side-bottom {
 }
 @media (max-width: 760px) {
   .case-steps {
-    grid-auto-flow: row;
-    gap: 12px;
-  }
-  .case-steps li {
-    flex-direction: row;
-    text-align: left;
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 10px 14px;
   }
   .case-steps li + li::before {
     display: none;

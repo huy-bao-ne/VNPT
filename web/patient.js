@@ -15,6 +15,7 @@ import {
 } from './voice-client.js'
 import { isEcho } from './barge-in.js'
 import { createCallMonitor } from './call-monitor.js'
+import { askingAgain, fixWay } from './case-work.js'
 import icons from './icons.js'
 
 const $ = (s) => document.querySelector(s)
@@ -67,6 +68,7 @@ const state = {
   speaking: false,
   listening: false,
   fillerNote: '',
+  sending: '',
   pendingInterruptedDraft: false,
   draftThresholdMs: 500,
   mic: 'unused',
@@ -552,8 +554,20 @@ function elderlyChoices(p, call) {
         },
         { label: 'Không phải, tôi ổn', text: 'Không phải ạ.', tone: 'choice-ok' },
       ]
-    case 'callback':
-      if (call.turns.at(-1)?.text?.includes('nhận được thuốc'))
+    case 'callback': {
+      const last = call.turns.at(-1)
+      const medicine = /thuốc/.test(last.asked || last.text)
+      if (askingAgain(call))
+        return medicine
+          ? [
+              { label: 'Đã nhận đủ', text: 'Đã nhận đủ thuốc rồi.', tone: 'choice-ok' },
+              { label: 'Chưa nhận', text: 'Chưa nhận được thuốc.', tone: 'choice-warn' },
+            ]
+          : [
+              { label: 'Đã được hỗ trợ', text: 'Đã được hỗ trợ rồi.', tone: 'choice-ok' },
+              { label: 'Chưa được hỗ trợ', text: 'Chưa được hỗ trợ.', tone: 'choice-warn' },
+            ]
+      if (medicine)
         return [
           { label: 'Tôi đã nhận được thuốc', text: 'Đã nhận được thuốc rồi.', tone: 'choice-ok' },
           { label: 'Tôi chưa có thuốc', text: 'Tôi chưa có thuốc.', tone: 'choice-warn' },
@@ -566,9 +580,22 @@ function elderlyChoices(p, call) {
         },
         { label: 'Chưa, tôi vẫn cần hỗ trợ thêm', text: 'Chưa được hỗ trợ.', tone: 'choice-warn' },
       ]
+    }
     default:
       return []
   }
+}
+
+// Trạng thái bằng chữ ngay trên câu hỏi: lúc nào bác được nói, lúc nào cần chờ.
+function talkState() {
+  if (state.busy) return ['busy', icon('Clock3', 24), 'Đang xử lý']
+  if (micStatus.includes('xin quyền')) return ['busy', icon('Mic', 24), 'Đang mở micro']
+  if (state.speaking)
+    return ['', '<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span>', 'Trợ lý đang nói'] // prettier-ignore
+  if (!handsFree && !state.listening) return ['', icon('MessageSquareText', 24), 'Mời bác trả lời']
+  if (/nhận dạng|xử lý/.test(micStatus)) return ['busy', icon('Clock3', 24), 'Đang xử lý']
+  if (!micStatus || micStatus.startsWith('Chuẩn bị')) return ['busy', icon('Mic', 24), 'Chuẩn bị nghe'] // prettier-ignore
+  return ['live', icon('Mic', 24), 'Đang nghe bác']
 }
 
 let syncId = 0
@@ -684,7 +711,6 @@ function render() {
   if (!state.session?.role) return renderLogin()
   const p = currentPerson()
   if (!p) return
-  comfort(state,esc)
   syncMonitor()
   updateLab()
   renderDrawer()
@@ -733,16 +759,21 @@ function render() {
     screen = 'talk'
     // Màn hình đang nghe gọi: 1 câu hỏi thật to + nút trả lời cỡ đại + nút micro + nút khẩn đỏ
     const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
-    const choices = handsFree ? [] : elderlyChoices(p, call)
+    const unclear = askingAgain(call)
+    const choices = handsFree && !unclear ? [] : elderlyChoices(p, call)
     const canTalk = call.phase !== 'verify' && state.voice.stt && state.voice.tts
     const lastSpoken = call.turns
       .slice(3)
       .filter((t) => t.by === 'user' && !t.text.includes('[Đã ẩn'))
       .at(-1)
+    // Câu máy vừa nghe được hiện ngay khi đang gửi, để bác biết máy nghe đúng hay nhầm.
+    const heard = state.busy ? state.sending : lastSpoken?.answer === 'redo' ? '' : lastSpoken?.text
+    const fix = state.busy ? '' : fixWay(call)
+    const [tone, sign, now] = talkState()
     bodyHtml += `
       <div class="bot-prompt-card">
         <div class="prompt-label">
-          <span>${state.speaking ? '<span class="voice-bars" aria-hidden="true"><i></i><i></i><i></i></span> ' + (state.fillerNote ? esc(state.fillerNote) : 'Trợ lý đang đọc to…') : icon('AudioLines', 16) + ' Trợ lý CareLoop hỏi bác:'}</span>
+          <strong class="talk-state ${tone}" role="status">${sign} ${now}</strong>
           <span>#${call.id}</span>
         </div>
         <p class="prompt-text">${esc(lastBot?.text || '')}</p>
@@ -750,9 +781,32 @@ function render() {
       </div>
 
       <div class="choice-stack">
+        ${!handsFree && call.phase === 'ask' ? '<b class="sample-label">Gợi ý trả lời cho hồ sơ mẫu</b>' : ''}
+        <div class="choices ${unclear ? 'pair' : ''}">${choices
+          .map(
+            (c, idx) =>
+              `<button class="big-btn ${c.tone}" data-act="choice" data-id="${idx}" ${state.busy ? 'disabled' : ''}>${esc(c.label)}</button>`,
+          )
+          .join('')}</div>
+        ${
+          heard && (handsFree || unclear)
+            ? `<div class="heard ${unclear && !state.busy ? 'unclear' : ''}">
+          <p>Bác vừa nói · <q>${esc(heard)}</q></p>
+          ${
+            fix === 'edit'
+              ? `<button class="big-btn soft" data-act="fix">Sửa</button>
+          <small>${unclear ? '<b>Cháu chưa rõ ý bác.</b> Bác nói lại, hoặc chọn một câu ở trên.' : 'Cháu nghe nhầm thì bác nói lại, hoặc bấm Sửa.'}</small>`
+              : fix === 'redo'
+                ? `<button class="big-btn soft" data-act="redo">Trả lời lại</button>
+          <small>Cháu nghe nhầm thì bác bấm Trả lời lại.</small>`
+                : ''
+          }
+        </div>`
+            : ''
+        }
         ${
           canTalk
-            ? `<div class="free-talk ${handsFree ? 'live' : ''}">
+            ? `<div class="free-talk">
           ${
             handsFree
               ? ''
@@ -762,18 +816,10 @@ function render() {
           </div>`
           }
           ${handsFree && speaker && state.speaking ? '<button class="big-btn blue" data-act="speak-now">Dừng đọc để tôi nói</button>' : ''}
-          <small role="status">${handsFree ? esc(state.busy ? 'Đang xử lý lời bác…' : state.speaking ? (micStatus.includes('xin quyền') ? micStatus : 'Trợ lý đang nói · Bác cứ nói chen, trợ lý sẽ dừng lại') : micStatus || 'Chuẩn bị nghe…') : (speaker ? 'Có thể nói chen cả khi dùng loa ngoài. ' : 'Chế độ tai nghe: đeo tai nghe để trợ lý dừng nhanh hơn. ') + 'Tự gửi giọng nói tới VNPT khi ngừng nói. Chỉ dùng dữ liệu mẫu.'}</small>
-          ${handsFree && lastSpoken ? `<small>Bác vừa nói · ${esc(lastSpoken.text)}</small>` : ''}
+          <small>${handsFree ? esc(state.busy ? 'Bác chờ cháu một chút nhé.' : state.speaking && !micStatus.includes('xin quyền') ? state.fillerNote || 'Bác cứ nói chen, trợ lý sẽ dừng lại' : micStatus.includes('xin quyền') ? micStatus + ' Trình duyệt hỏi thì bác bấm Cho phép.' : micStatus || 'Bác chờ cháu mở micro nhé.') : (speaker ? 'Có thể nói chen cả khi dùng loa ngoài. ' : 'Chế độ tai nghe: đeo tai nghe để trợ lý dừng nhanh hơn. ') + 'Tự gửi giọng nói tới VNPT khi ngừng nói. Chỉ dùng dữ liệu mẫu.'}</small>
         </div>`
             : ''
         }
-        ${!handsFree && call.phase === 'ask' ? '<b class="sample-label">Gợi ý trả lời cho hồ sơ mẫu</b>' : ''}
-        ${choices
-          .map(
-            (c, idx) =>
-              `<button class="big-btn ${c.tone}" data-act="choice" data-id="${idx}" ${state.busy ? 'disabled' : ''}>${esc(c.label)}</button>`,
-          )
-          .join('')}
         ${
           call.phase === 'verify' || handsFree
             ? ''
@@ -823,7 +869,7 @@ function render() {
     const liveStatusBlock = call.caseId
       ? `<div class="live-tracker ${lc?.status === 'closed' ? 'done' : lc?.status === 'taken' ? 'taken' : 'waiting'}" role="status">
         <strong>${lc?.status === 'closed' ? 'Phòng khám đã đóng ca' : lc?.status === 'taken' ? 'Phòng khám đã tiếp nhận' : call.parent && !lc ? 'Đang cập nhật kết quả' : 'Đang chờ tiếp nhận'}</strong>
-        <span>${code(call.caseId)} · ${lc?.status === 'closed' ? (lc.resolution === 'confirm' ? 'Bác đã xác nhận được hỗ trợ.' : 'Nhân viên đã ghi lại kết quả xử lý.') : 'Trạng thái sẽ cập nhật trên màn hình này.'}</span>
+        <span>${code(call.caseId)} · ${lc?.status === 'closed' ? (lc.resolution === 'confirm' ? 'Bác đã xác nhận được hỗ trợ.' : 'Nhân viên đã ghi lại kết quả xử lý.') : lc?.status === 'taken' ? 'Đã có người nhận. Phòng khám sẽ gọi lại cho bác.' : 'Có người nhận thì màn hình này sẽ báo cho bác.'}</span>
         <ol class="track" aria-hidden="true">${['Chờ nhận', 'Có người nhận', 'Xong']
           .map((name, i) => `<li class="${i < step ? 'past' : i === step ? 'now' : ''}">${name}</li>`)
           .join('')}</ol>
@@ -873,6 +919,7 @@ function render() {
     if (typing) $('#reply-input').focus({ preventScroll: true })
   }
   if (previous && previous !== turn) window.scrollTo(0, 0)
+  comfort(state, esc)
 }
 
 // Cảnh báo của cuộc gọi: AI đang hỏi lại, mất mạng hoặc micro không hoạt động.
@@ -908,6 +955,7 @@ async function sendTurn(text, tapped = false, voiced = null) {
   syncId++
   stopAudio()
   state.busy = true
+  state.sending = text.trim()
   render()
   const interruptedDraft = state.pendingInterruptedDraft
   state.pendingInterruptedDraft = false
@@ -971,6 +1019,16 @@ window.addEventListener('pagehide', () => {
   stopAudio()
 })
 
+// Đưa câu máy nghe được vào ô gõ chữ, để bác sửa trước khi gửi.
+function editReply(text) {
+  const input = $('#reply-input')
+  if (!input) return
+  $('.extra-tools').open = true
+  input.value = text
+  input.focus()
+  toast('Bác kiểm tra lại rồi bấm Gửi nhé.')
+}
+
 function toggleMic(duringPlayback = false) {
   const initial = state.call
   if (!initial || initial.phase === 'verify' || (state.busy && !duringPlayback)) return
@@ -1031,12 +1089,7 @@ function toggleMic(duringPlayback = false) {
     }
     render()
     if (!text) return toast(err || 'Chưa nghe rõ. Bác thử nói lại hoặc gõ chữ nhé.')
-    const input = $('#reply-input')
-    if (!input) return
-    $('.extra-tools').open = true
-    input.value = text
-    input.focus()
-    toast('Bác kiểm tra lại rồi bấm Gửi nhé.')
+    editReply(text)
   }
   let quietAt = 0
   const waitMs = endOfSpeechWaitMs(initial.phase)
@@ -1300,6 +1353,14 @@ document.addEventListener('click', async (e) => {
       render()
     } else if (act === 'mic') {
       toggleMic()
+    } else if (act === 'redo') {
+      await sendTurn('Cháu nghe nhầm rồi.', true)
+    } else if (act === 'fix') {
+      const said = state.call.turns.findLast((t) => t.by === 'user')
+      leaveHandsFree()
+      stopAudio()
+      render()
+      editReply(said.text)
     }
   } catch (err) {
     state.busy = false

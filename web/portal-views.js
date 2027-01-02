@@ -867,21 +867,32 @@ export function medRow(p, { esc, icon, btn, avatar, short, pid }) {
     ${btn('start', 'Gọi cho bác', 'PhoneOutgoing', m.short ? 'btn primary' : 'btn', p.id)}</div>`
 }
 
-// Các bước của một ca. Mỗi bước là một nút đang có, đọc trạng thái từ nhật ký ca.
-export function caseSteps(c, events) {
-  const did = (...names) => events.some((e) => names.includes(e.action))
+// Các bước của một ca. Mỗi bước là một nút đang có, kèm chữ trạng thái để đọc được khi bỏ màu.
+// Bước gọi lại chỉ xong khi người bệnh xác nhận. Gọi rồi mà chưa được giúp thì ca vẫn ở bước này.
+export function caseSteps(c, p) {
+  const closed = c.status === 'closed'
+  const taken = c.status !== 'new'
+  // Nhật ký chưa tải xong thì để “…” chứ không đoán. Ca đã đóng thì ghi sẵn cách đóng rồi.
+  const waiting = taken && !p.loaded
+  const helped = p.helped || (closed && c.resolution === 'confirm')
+  const called = taken && !helped && p.outcome
   const steps = [
-    ['Nhận ca', Boolean(c.taken)],
-    ['Ghi hỗ trợ', did('support')],
-    ['Gọi lại xác nhận', did('call', 'confirm')],
-    ['Đóng ca', c.status === 'closed'],
+    ['Nhận ca', taken, 'Đã nhận'],
+    ['Ghi hỗ trợ', taken && p.supported, 'Đã ghi', waiting ? '…' : 'Chưa ghi'],
+    [
+      'Gọi lại xác nhận',
+      helped,
+      'Bác đã xác nhận',
+      closed ? 'Không có lời xác nhận' : waiting ? '…' : called || 'Chưa gọi',
+    ],
+    ['Đóng ca', closed, helped ? 'Tự đóng' : 'Đóng có lý do', 'Chưa đóng'],
   ]
-  const now = c.status === 'closed' ? -1 : steps.findLastIndex(([, done]) => done) + 1
+  const now = closed || waiting ? -1 : called ? 2 : steps.findLastIndex(([, done]) => done) + 1
   return `<ol class="case-steps" aria-label="Các bước của ca">${steps
-    .map(
-      ([name, done], i) =>
-        `<li class="${done ? 'done' : i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}><i>${i + 1}</i><span>${name}</span></li>`,
-    )
+    .map(([name, done, yes, no], i) => {
+      const state = done ? yes : i === now && !(i === 2 && called) ? 'Việc tiếp theo' : no
+      return `<li class="${done ? 'done' : i === now ? 'now' : ''}" ${i === now ? 'aria-current="step"' : ''}><i>${done ? '✓' : i + 1}</i><span>${name}<small>${state}</small></span></li>`
+    })
     .join('')}</ol>`
 }
 

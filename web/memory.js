@@ -53,6 +53,45 @@ function row(r, h) {
     </div>
   </li>`
 }
+const WEEK = 7 * 86400000
+const dayOf = (at) => Math.floor((at + 7 * 3600000) / 86400000)
+const SINCE = { improving: 'Đỡ ', resolved: 'Hết ' }
+// Lần kể mới nhất về một triệu chứng, đi cùng lần kể trước đó ở một cuộc gọi khác.
+export function lastPair(items, now) {
+  return items
+    .filter((r) => r.kind === 'symptom')
+    .map((r) => r.history.filter((x) => x.callId && x.quote))
+    .map(([last, ...older]) => [older.find((x) => x.callId !== last.callId), last])
+    .filter(([before, last]) => before && now - last.at < WEEK)
+    .sort((a, b) => b[1].at - a[1].at)[0]
+}
+// Ca khẩn đang mở đứng trước, rồi lời kể hôm trước cạnh lời kể hôm nay.
+export function storyRow({ memory, report, cases }, ownerOf, h, now = Date.now()) {
+  const { esc, btn, time, short, code } = h
+  const urgent = cases.find((c) => c.priority === 0 && c.status !== 'closed')
+  const pair = lastPair(memory?.items || [], now) || []
+  if (!urgent && !pair.length) return ''
+  const day = (at) =>
+    ['Hôm nay', 'Hôm qua', 'Hôm kia'][dayOf(now) - dayOf(at)] || 'Ngày ' + short(at)
+  const proof = (x) => btn('memory-source', 'Xem bằng chứng', '', 'link', `${x.callId}-${x.turn}`)
+  const told = (x) => {
+    const name = SINCE[x.status]
+      ? SINCE[x.status] + x.text[0].toLowerCase() + x.text.slice(1)
+      : x.text
+    return `<li><b>${day(x.at)} · ${esc(name)}</b><div><q>${esc(x.quote)}</q>${proof(x)}</div></li>`
+  }
+  const event = (c) => {
+    const turn = report?.current?.items
+      .find((i) => i.id === 'case:' + c.id)
+      ?.refs.find((r) => r.type === 'turn')
+    const owner = ownerOf(c)
+    const taken = owner ? esc(owner) + ' đã tiếp nhận' : 'Đã có người nhận'
+    return `<li class="story-new"><b>${day(c.created)} ${time(c.created)} · ${esc(c.issue)}</b>
+      <div>${c.quote ? `<q>${esc(c.quote)}</q>` : ''}${turn ? proof(turn) : btn('timeline', 'Xem nhật ký ca', '', 'link', c.id)}</div>
+      <span>${c.status === 'new' ? `Chưa có người nhận · ${code(c.id)} đang mở` : `${taken} · ${code(c.id)} vẫn đang mở`}</span></li>`
+  }
+  return `<ol class="story" aria-label="Diễn biến mới nhất">${urgent ? event(urgent) : ''}${pair.map(told).join('')}</ol>`
+}
 // Chín mục mà mọi Agent cùng đọc trong cuộc gọi. Bác sĩ thấy đúng những gì AI đang dựa vào.
 export function boardCard(b, { esc, when }) {
   if (!b) return ''
