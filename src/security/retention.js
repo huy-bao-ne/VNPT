@@ -104,6 +104,8 @@ export function erase({ run, all }, person) {
     'risk_log',
     'risk_tasks',
     'risk_state',
+    'medication_checks',
+    'medication_check_log',
   ])
     run(`DELETE FROM ${table} WHERE person=?`, id)
   for (const row of all('SELECT day,data FROM daily_briefings')) {

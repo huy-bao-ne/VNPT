@@ -37,6 +37,7 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | 🚨  | **Báo khẩn bằng luật rõ** | “Đau ngực, khó thở” mở ca khẩn ngay, không chờ mô hình AI. Quá hạn thì chuyển người trực dự phòng.                    |
 | 📡  | **Giám sát cuộc gọi**     | Người bệnh đột ngột im lặng, mất mạng hay hỏng micro thì trợ lý hỏi lại, báo bác sĩ và gọi lại (mô phỏng trên web).   |
 | 🧠  | **Nhớ người bệnh**        | Hỏi tiếp triệu chứng của lần trước, theo đơn thuốc và lời dặn của bác sĩ. Bác sĩ xem và sửa được.                     |
+| 💊  | **An toàn dùng thuốc**    | Người bệnh đọc tên thuốc khác đơn hoặc dễ nhầm thì trợ lý hỏi lại, rồi chuyển người kiểm tra. Máy không tự sửa đơn.   |
 | 📋  | **Báo cáo cho bác sĩ**    | Mỗi sáng biết ai cần xem trước và vì sao. Mỗi nhận định đều mở được câu nói hoặc số đo gốc.                           |
 | 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem từng Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi. |
 | 🔒  | **Giữ kín thông tin**     | Chưa xác minh thì không nhắc tới bệnh. Phần gửi sang GenAI để viết báo cáo không có tên, số đo hay lời kể.            |
@@ -47,7 +48,7 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | ----------------- | ---------- | ---------------------------------------------------------------------------------- |
 | **Người bệnh**    | `/patient` | Nhận cuộc gọi, trả lời bằng giọng nói hoặc chữ, gọi lại khi lỡ máy                 |
 | **Bác sĩ**        | `/doctor`  | Kiểm định tổng hợp của AI, tiếp nhận ca, đối chiếu thuốc, gọi lại xác nhận         |
-| **Điều dưỡng**    | `/nurse`   | Nhận ca, gọi lại, ghi hỗ trợ, duyệt lịch gọi và bàn giao ca        |
+| **Điều dưỡng**    | `/nurse`   | Nhận ca, gọi lại, ghi hỗ trợ, duyệt lịch gọi và bàn giao ca                        |
 | **Quản trị viên** | `/admin`   | Theo dõi quá tải, ca trực, dịch vụ VNPT và chất lượng AI. Không mở được hồ sơ bệnh |
 
 Mỗi cổng giữ phiên đăng nhập riêng nên có thể mở cả bốn trên một trình duyệt. Quyền của từng vai nằm trong [bảng phân quyền](src/security/policy.js).
@@ -126,7 +127,7 @@ Khi câu nghe ra giống một dấu hiệu khẩn nhưng chưa chắc, ví dụ
 
 Khi chỉ SmartBot cho là khẩn còn luật không thấy gì, máy cũng làm như vậy: mở ca ưu tiên ngay, hỏi lại một câu. Người bệnh xác nhận hoặc im lặng thì ca lên mức khẩn. Trên 150 câu khóa qua Speech to Text, 72/90 câu khẩn mở ca khẩn ngay, 18 câu còn lại mở ca ưu tiên. Không câu nào bị mất.
 
-Mỗi lượt nói đi qua [mười một Agent](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
+Mỗi lượt nói đi qua [các Agent A0 đến A12](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 
 | Mức nguy cơ        | Hệ thống tự làm                                         |
 | ------------------ | ------------------------------------------------------- |
@@ -241,19 +242,23 @@ flowchart LR
 
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 
+### Đối chiếu tên thuốc dễ nhầm
+
+Trên 500 câu chữ viết trước khi có thuật toán, máy không lần nào xác nhận nhầm thuốc và cả 40 câu khẩn vẫn đi đường khẩn. Máy **báo ngay 116/130 câu có tên dễ nhầm (89,2%), chưa đạt mục tiêu 98%**; tính cả hỏi lại là 129/130. VNPT Speech to Text nghe tên thuốc rất kém nên khi gọi thật máy sẽ phải hỏi lại nhiều. Chưa có dược sĩ rà soát dữ liệu. [Số đo và giới hạn](docs/NGHIEM-THU.md#an-toàn-dùng-thuốc-giai-đoạn-27-đến-29).
+
 ## Mã nguồn
 
 <details>
 <summary><strong>Bản đồ mã nguồn</strong></summary>
 
-| Thành phần | Điểm bắt đầu                                                                                                                                                                                                                                                                               |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Giao diện  | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js)                                                                                                   |
-| Máy chủ    | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml)                                                                                                                                                                                                                |
-| Hội thoại  | [Các Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                  |
-| Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
-| Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                        |
-| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [VNPT AI Benchmark](benchmark/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                            |
+| Thành phần | Điểm bắt đầu                                                                                                                                                                                                                                                                                                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Giao diện  | [Chọn cổng](web/home.html) · [Bác sĩ và quản trị viên](web/app.js) · [Điện thoại](web/patient.js) · [Xử lý âm thanh](web/voice-client.js) · [Đo im lặng và kết nối](web/call-monitor.js)                                                                                                                                                           |
+| Máy chủ    | [HTTP và điều phối](server.js) · [Đặc tả OpenAPI](openapi/careloop-v1.yaml)                                                                                                                                                                                                                                                                        |
+| Hội thoại  | [Các Agent và bộ điều phối](src/agents/README.md) · [Quy tắc an toàn](src/dialogue.js) · [Phân loại ý định](src/assistant.js) · [Tóm tắt](src/summary.js)                                                                                                                                                                                          |
+| Nghiệp vụ  | [Lịch gọi](src/clinical/scheduler.js) · [Giám sát cuộc gọi và gọi lại](src/clinical/call-monitor.js) · [Trí nhớ về người bệnh](src/clinical/memory.js) · [Báo cáo cho bác sĩ](src/clinical/report.js) · [Thuốc](src/medications.js) · [Đối chiếu tên thuốc](src/clinical/medicine-check.js) · [Giao dịch](src/store.js) · [Truy vấn](src/views.js) |
+| Dịch vụ    | [Bộ kết nối VNPT](src/vnpt/) · [SmartVoice](src/voice.js) · [Hàng đợi](src/jobs.js)                                                                                                                                                                                                                                                                |
+| Vận hành   | [Cài đặt và phân quyền](deploy/README.md) · [Dữ liệu mẫu](datasets/README.md) · [Mô hình thử nghiệm](ml/README.md) · [VNPT AI Benchmark](benchmark/README.md) · [AI Service](ai-service/README.md) · [Kiểm thử tự động](tests/)                                                                                                                    |
 
 </details>
 

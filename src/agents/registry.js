@@ -1,6 +1,7 @@
 // Danh bạ Agent theo thứ tự mã: A0 điều phối, mười vai trò chính và hai Agent hỗ trợ (A5, A9).
 import { orchestrator } from './resolver.js'
 import { emergency } from './emergency.js'
+import { verification } from './verification.js'
 import { context } from './context.js'
 import { conversation } from './conversation.js'
 import { safety } from './safety.js'
@@ -25,6 +26,7 @@ export const AGENTS = [
   monitoring,
   followup,
   emergency,
+  verification,
 ]
 // Phần khai báo cho trang giám sát, không có hàm.
 export const SUPPORT = ['consistency', 'monitoring']

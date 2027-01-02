@@ -607,6 +607,7 @@ for (const name of [
   'quality.js',
   'models.js',
   'agents.js',
+  'medicine.js',
   'field.js',
   'frame.js',
   'style.css',
@@ -1036,6 +1037,15 @@ const server = http.createServer(async (req, res) => {
           await read('reportVersion', [Number(version[1]), Number(version[2])]),
           '/api/people/:id/reports/:id',
         )
+      if (url === '/api/medication-checks')
+        return send(200, await read('medicationChecks', []), url)
+      const drugView = url.match(/^\/api\/medication-checks\/(\d+)$/)
+      if (drugView) {
+        const item = await read('medicationCheck', [Number(drugView[1])])
+        if (!item) return send(404, { error: 'Không tìm thấy lần đối chiếu thuốc.' }, url)
+        seen('people', item.person, actor)
+        return send(200, item, '/api/medication-checks/:id')
+      }
       const shared = url.match(/^\/api\/people\/(\d+)\/memory$/)
       if (shared) {
         const days = params.days === undefined ? undefined : Number(params.days)
@@ -1581,6 +1591,13 @@ const server = http.createServer(async (req, res) => {
           true,
         )
         return send(200, out, '/api/operations/boost-staff')
+      }
+
+      const drugMatch = url.match(/^\/api\/medication-checks\/(\d+)$/)
+      if (drugMatch) {
+        const staff = { sub: actor.sub, role: actor.role }
+        const out = await mutate('medicationAct', [Number(drugMatch[1]), data, staff])
+        return send(200, out, '/api/medication-checks/:id')
       }
 
       const taskMatch = url.match(/^\/api\/risk-tasks\/(\d+)$/)

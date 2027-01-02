@@ -39,6 +39,9 @@ const RULES = [
   ['POST', /^\/api\/calls(\/\d+\/(turn|end|no-answer|emergency-context|signal|hold))?$/, CALL],
   ['POST', /^\/api\/cases\/\d+\/(take|ack|note|dispatch-115)$/, ['cases:write']],
   ['POST', /^\/api\/risk-tasks\/\d+$/, ['cases:write']],
+  // Đối chiếu thuốc: bác sĩ và điều dưỡng cùng xem, nhận việc và ghi kết quả xác minh.
+  ['GET', /^\/api\/medication-checks(\/\d+)?$/, READ],
+  ['POST', /^\/api\/medication-checks\/\d+$/, ['cases:write']],
   ['POST', /^\/api\/cases\/\d+\/close$/, ['clinical:review']],
   ['POST', /^\/api\/cases\/\d+\/ai-review$/, ['clinical:review']],
   ['POST', /^\/api\/vnpt\/(smartvoice|smartbot)\/test$/, ['system:manage', 'patient:call']],

@@ -66,6 +66,30 @@ Giám sát: `/health` cho biết máy chủ còn chạy, `/ready` cho biết đ�
 
 Trong đợt này kiểm thử còn tìm ra một lỗi riêng tư: tên người vừa bị xóa hồ sơ vẫn có thể hiện trên bảng nguy cơ tối đa 5 phút. Đã sửa và có kiểm thử trong [security.test.js](../tests/security.test.js).
 
+## An toàn dùng thuốc, giai đoạn 27 đến 29
+
+Agent A12 đối chiếu tên thuốc người bệnh đọc với đơn. Nghe chưa rõ thì hỏi lại nhiều nhất hai lần, khác đơn thì mở ca cho người kiểm tra ở trang **An toàn dùng thuốc**.
+
+| Chỉ số trên 500 câu khóa               | Mục tiêu |        Đạt được |   Kết quả    |
+| -------------------------------------- | -------: | --------------: | :----------: |
+| Báo ngay khi đọc tên dễ nhầm khác đơn  |     ≥98% | 89,2% (116/130) | **Chưa đạt** |
+| Như trên, tính cả trường hợp hỏi lại   |        — | 99,2% (129/130) |      —       |
+| Báo khi đọc thuốc khác hẳn đơn         |        — |   75,7% (53/70) |      —       |
+| Cảnh báo đúng trên tổng số cảnh báo    |     ≥90% |  100% (169/169) |     Đạt      |
+| Tự xác nhận nhầm thuốc                 |        0 |               0 |     Đạt      |
+| Nhận ngay khi đọc đúng thuốc trong đơn |        — | 74,3% (104/140) |      —       |
+| Câu khẩn bị chậm vì hỏi tên thuốc      |        0 |            0/40 |     Đạt      |
+| Tự sửa đơn                             |        0 |               0 |     Đạt      |
+| Thời gian đối chiếu P95                |  ≤150 ms |           11 ms |     Đạt      |
+
+Chạy lại: `npm run benchmark:medication`.
+
+- **Đây là điểm câu chữ.** 500 câu do nhóm tự viết, khóa trước khi viết thuật toán. Sau lần chấm đầu, thuật toán có sửa theo bộ chỉnh riêng và chấm lại: số báo khác đơn tăng từ 49 lên 53, số còn lại gần như không đổi. [Lần chấm đầu](../benchmark/results/medication-first.json) được giữ lại.
+- **Qua giọng nói thì kém hơn nhiều.** VNPT Speech to Text nghe sai phần lớn tên thuốc, có tên thành từ không liên quan. Đọc đúng thuốc trong đơn bằng giọng máy, 211 lời chỉ có 14 lời được nhận ngay, 127 lời bị hỏi lại, 66 lời máy không nhận ra là đang nói tên thuốc. Đổi sang đơn khác, hơn 2.000 lượt thử không lần nào xác nhận nhầm.
+- **Chưa có dược sĩ rà soát** kho thuốc, cách đọc và cặp dễ nhầm.
+- Chưa có 300 bản ghi âm người thật.
+- Mười ý định SmartBot mới đã kiểm tra trùng và xuất tệp, chưa import lên console.
+
 ## Chưa làm
 
 - **Năm bài thử trình duyệt chưa theo kịp giao diện mới:** `report-ui`, `memory-ui`, `calls-ui`, `models-ui` và `browser`. Chúng tìm nội dung ở chỗ cũ nên dừng giữa chừng. Trước khi đổi giao diện, cả năm bài đều đạt.

@@ -57,7 +57,7 @@ test('Mỗi Agent khai báo đủ tên, nhiệm vụ, giới hạn và phương 
   const list = describeAgents()
   assert.deepEqual(
     list.map((a) => a.code),
-    Array.from({ length: 12 }, (_, i) => 'A' + i),
+    Array.from({ length: 13 }, (_, i) => 'A' + i),
   )
   for (const a of list) {
     assert(a.timeoutMs > 0 && a.fallback && a.task && a.access.sends && a.version, a.key)

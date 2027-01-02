@@ -33,6 +33,7 @@ import { buildBriefing, readReport, startOfDay } from './clinical/report.js'
 
 // Những việc ghi kèm số đo, đơn thuốc hoặc lý do đóng ca trong nhật ký kiểm toán.
 import { POLICY } from './security/retention.js'
+import { medicineViews } from './clinical/medicine-store.js'
 
 const RETENTION = POLICY.map(({ sql, ...rule }) => rule)
 const CLINICAL_AUDITS = new Set([
@@ -1026,6 +1027,7 @@ export function createViews(db, clock = Date.now) {
     )
   return {
     ...scheduleReader(db, all, revision),
+    ...medicineViews(db),
     state,
     alerts,
     reportDraft,
