@@ -4,7 +4,8 @@ python datasets/export-smartbot-train.py            1.200 câu giai đoạn 16.4
 python datasets/export-smartbot-train.py --context  1.000 câu giai đoạn 16.5
 python datasets/export-smartbot-train.py --g30      3.000 câu giai đoạn 30, bản đã trộn lại câu đệm
 python datasets/export-smartbot-train.py --medication  mười ý định về thuốc, giai đoạn 29.1
-python datasets/export-smartbot-train.py --g42      268 câu giai đoạn 42: đỡ với nặng, phủ định, người khác
+python datasets/export-smartbot-train.py --g42      266 câu giai đoạn 42: đỡ với nặng, phủ định, người khác
+python datasets/export-smartbot-train.py --g48      193 câu giai đoạn 48: các nhóm còn yếu
 """
 from pathlib import Path
 import json
@@ -16,21 +17,22 @@ root = Path(__file__).resolve().parent
 CONTEXT = "--context" in sys.argv
 MEDICATION = "--medication" in sys.argv
 G42 = "--g42" in sys.argv
-G30 = "--g30" in sys.argv or G42
+G48 = "--g48" in sys.argv
+G30 = "--g30" in sys.argv or G42 or G48
 source = "smartbot-medication.json" if MEDICATION else "smartbot-context.json" if CONTEXT else "smartbot-train.json"
 rows = json.loads((root / source).read_text(encoding="utf-8"))
 # Mỗi tệp của giai đoạn 30 gồm hai ý định, để import lần lượt.
 PAIRS = {
-    "1-khan-tro-nang": ["emergency", "worsening"], "2-khong-co": ["deny", "confirm"],
+    "1-khan-tro-nang": ["emergency", "worsening", "unresponsive"], "2-khong-co": ["deny", "confirm"],
     "3-chua-chac": ["not_done", "unsure"], "4-dien-bien": ["better", "same"],
     "5-goi-lai-cho": ["repeat", "pause"], "6-trieu-chung-tu-van": ["symptom", "health_advice"],
     "7-chuyen-khac": ["stable", "identity", "human", "appointment", "missed_call"],
 }
 if G30:
-    lines = (root / ("g42/train.jsonl" if G42 else "g30/train-mixed.jsonl")).read_text(encoding="utf-8").splitlines()
+    lines = (root / ("g48/train.jsonl" if G48 else "g42/train.jsonl" if G42 else "g30/train-mixed.jsonl")).read_text(encoding="utf-8").splitlines()
     owner = {intent: name for name, intents in PAIRS.items() for intent in intents}
     rows = [r | {"group": owner[r["intent"]]} for r in map(json.loads, lines)]
-out = root / ("smartbot-import-42" if G42 else "smartbot-import-30" if G30 else "smartbot-import-29" if MEDICATION else "smartbot-import-165" if CONTEXT else "smartbot-import")
+out = root / ("smartbot-import-48" if G48 else "smartbot-import-42" if G42 else "smartbot-import-30" if G30 else "smartbot-import-29" if MEDICATION else "smartbot-import-165" if CONTEXT else "smartbot-import")
 out.mkdir(exist_ok=True)
 FILES = {name: name for name in PAIRS} if G30 else {
     r["group"]: f"{i}-{r['group'].replace('_', '-')}"

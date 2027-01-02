@@ -138,7 +138,9 @@ Chấm bản thu tên thuốc bằng `npm run voice:medicines -- "D:/ban-thu/Car
 
 [g30/remix.js](g30/remix.js) trộn lại 3.000 câu, `python datasets/export-smartbot-train.py --g30` xuất tệp vào [smartbot-import-30](smartbot-import-30/). Bản trước khi nhập là [truoc-30.xlsx](smartbot-backup/truoc-30.xlsx). Đo bằng [new-220.json](new-220.json), 220 câu không trùng câu huấn luyện nào.
 
-Giai đoạn 42: [g42/build.js](g42/build.js) tạo 268 câu về đỡ với nặng, phủ định và người khác, xuất bằng `--g42` vào [smartbot-import-42](smartbot-import-42/). Chưa nhập lên VNPT. Đo bằng [new-218.json](new-218.json). Câu nhiều thuốc nằm ở [medication-multi-300.json](medication-multi-300.json), chỉ xem tổng số.
+Giai đoạn 42: [g42/build.js](g42/build.js) tạo 266 câu về đỡ với nặng, phủ định và người khác, xuất bằng `--g42` vào [smartbot-import-42](smartbot-import-42/). Đã nhập lên VNPT, bản trước khi nhập là [truoc-42.xlsx](smartbot-backup/truoc-42.xlsx). Đo bằng [new-218.json](new-218.json). Câu nhiều thuốc nằm ở [medication-multi-300.json](medication-multi-300.json), chỉ xem tổng số.
+
+Giai đoạn 48: [g48/build.js](g48/build.js) tạo 193 câu cho các nhóm còn yếu, xuất bằng `--g48` vào [smartbot-import-48](smartbot-import-48/). Đã nhập, bản trước khi nhập là [truoc-48.xlsx](smartbot-backup/truoc-48.xlsx). Kết quả ở [docs/AI-47-51.md](../docs/AI-47-51.md).
 
 ## Phiếu thu thập còn trống
 

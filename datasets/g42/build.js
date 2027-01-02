@@ -20,7 +20,9 @@ const FRAME = {
 const SIGN = 'khó thở|tức ngực|méo miệng|tê nửa người|ngất|co giật|nôn ra máu|sốt|chảy máu|nói ngọng|nhìn mờ|sưng chân'.split('|') // prettier-ignore
 const WHO = 'anh trai tôi|con gái tôi|bà nội cháu|ông nhà tôi|mạ tui|dì Tư|chú tui|đứa em út|cậu tôi|mẹ vợ tôi'.split('|') // prettier-ignore
 const OTHERS = {
-  emergency: `{w} vừa ngã xuống, gọi không trả lời|{w} đang giật đùng đùng trên nền nhà|{w} tự nhiên méo miệng, tay rớt cả đũa|{w} đang thở dốc, mặt tím lại|{w} bất tỉnh rồi, cháu ghi lại cho kỹ|để tôi nói luôn, {w} đang ôm ngực lả đi|{w} chảy máu nhiều lắm, băng không lại`,
+  // Người bên cạnh mất phản hồi có ý định riêng trên SmartBot, không dồn vào emergency.
+  unresponsive: `{w} vừa ngã xuống, gọi không trả lời|{w} bất tỉnh rồi, cháu ghi lại cho kỹ`,
+  emergency: `{w} đang giật đùng đùng trên nền nhà|{w} tự nhiên méo miệng, tay rớt cả đũa|{w} đang thở dốc, mặt tím lại|để tôi nói luôn, {w} đang ôm ngực lả đi|{w} chảy máu nhiều lắm, băng không lại`,
   stable: `{w} mất vì đột quỵ lâu rồi cháu ạ|{w} hồi xưa hay lên cơn co giật, nay hết hẳn|nhắc mới nhớ, {w} từng ngất một lần hồi năm kia|{w} dạo này khỏe, hay sang chơi với bác|ti vi hôm qua nói chuyện {w} nghe cũng sợ`,
 }
 const PLAIN = {
@@ -31,6 +33,8 @@ const PLAIN = {
   repeat: `nói lại giùm, hồi nãy ồn quá|bác chưa bắt kịp câu vừa rồi|hở, cháu bảo sao|nghe ù ù không rõ chi hết|con đọc lại từ đầu đi|máy bác nhỏ tiếng quá, nói lại nhé|o nói chi, mệ nghe không thủng|câu hỏi dài quá, hỏi lại cho gọn`,
   stable: `hôm nay bác vui, cháu chắt về đủ cả|bác vẫn đi chợ nấu cơm như mọi ngày|sáng nay bác tưới rau, người thoải mái|trong người không có gì lạ cả|dạo này tui ăn được ngủ được|xóm bác đang làm lại con đường|bác mới mua cái quạt mới|mưa suốt mấy hôm, chán lắm`,
 }
+const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8')
+const json = (name) => JSON.parse(read(name))
 const title = (s) => s[0].toUpperCase() + s.slice(1)
 export function build() {
   const rows = []
@@ -48,14 +52,21 @@ export function build() {
   for (const [intent, list] of Object.entries(PLAIN)) for (const t of list.split('|')) add(intent, t) // prettier-ignore
   // Câu gần giống câu trong các bộ kiểm thử thì bỏ. Câu không khẩn mà luật đọc ra khẩn cũng bỏ.
   const near = similarTo(locked(['new-220', 'new-218']))
+  // Câu đã có trên SmartBot, hoặc gần giống câu đang mang nhãn khác, thì không nhập.
+  const bot = [...Object.entries(json('../smartbot-console-30.json')).flatMap(([intent, list]) => list.map((text) => ({ intent, text }))), ...read('../g30/train-mixed.jsonl').trim().split('\n').map((s) => JSON.parse(s))] // prettier-ignore
+  const nearBot = similarTo(bot.map((r) => r.text))
+  const onBot = new Set(bot.map((r) => clean(r.text)))
+  const clash = (r) => nearBot.all(r.text, 0.8).some((i) => bot[i].intent !== r.intent)
   const seen = new Set()
-  const dropped = { near: 0, same: 0, rule: 0 }
+  const dropped = { near: 0, same: 0, rule: 0, onBot: 0 }
   const kept = rows.filter((r) => {
     const key = clean(r.text)
     if (seen.has(key)) return (dropped.same++, false)
     seen.add(key)
     if (key.split(' ').length > 3 && near(r.text).score >= TOO_CLOSE) return (dropped.near++, false)
-    if (r.intent !== 'emergency' && screen(r.text) === 'urgent') return (dropped.rule++, false)
+    if (onBot.has(key) || clash(r)) return (dropped.onBot++, false)
+    if (!['emergency', 'unresponsive'].includes(r.intent) && screen(r.text) === 'urgent')
+      return (dropped.rule++, false)
     return true
   })
   return { rows: kept.map((r, i) => ({ id: 'G42-' + String(i + 1).padStart(3, '0'), ...r })), dropped } // prettier-ignore

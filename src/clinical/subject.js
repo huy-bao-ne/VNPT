@@ -24,7 +24,7 @@ const AWAY =
 const PAST =
   /(?<!\p{L})(?:hôm (?:qua|kia|trước|nọ|bữa)|bữa (?:trước|hổm|kia)|(?:tuần|tháng|năm) (?:trước|ngoái|rồi|kia)|trước (?:đây|kia)|ngày (?:trước|xưa)|hồi (?:trước|xưa|đó|nhỏ|trẻ|còn)|dạo (?:trước|đó)|từ (?:nhỏ|bé|lâu)|từng|đã mất|mất (?:vì|do|rồi)|qua đời|nghe (?:nói|kể)|kể|hay bị|thỉnh thoảng|đôi khi|nếu|giả sử|lỡ như)(?!\p{L})/u
 const NOW =
-  /(?<!\p{L})(?:đang|bây giờ|giờ|chừ|lúc này|ngay|vừa|mới|tự nhiên|tự dưng|đột nhiên|bỗng|quá|lắm|dữ|ghê|rồi|nằm (?:đây|im)|cứu|cấp cứu|115|tím|lên cơn|làm kinh|sùi bọt|trợn|bất tỉnh|ngất|xỉu|co giật|lịm|hôn mê|ngừng thở|gọi (?:giùm|giúp|xe)|không (?:\S+ )?(?:được|nổi|dậy|tỉnh|thở|thưa|đáp|trả lời|phản ứng)|(?:cả|hết|nguyên) (?:vỉ|nắm|lọ|hộp|hũ|chai|bịch)|trừ sâu|diệt (?:cỏ|chuột)|dầu (?:hỏa|lửa)|thuốc (?:rầy|chuột)|axit)(?!\p{L})/u
+  /(?<!\p{L})(?:đang|bây giờ|giờ|chừ|lúc này|ngay|vừa|mới|tự nhiên|tự dưng|đột nhiên|bỗng|quá|lắm|dữ|ghê|rồi|nằm (?:đây|im)|cứu|cấp cứu|115|tím|lên cơn|làm kinh|(?:vã|toát)(?: cả)? mồ hôi|tái (?:mét|nhợt|xanh)|mặt tái|thở (?:dốc|hổn hển|hồng hộc)|gục|sùi bọt|trợn|bất tỉnh|ngất|xỉu|co giật|lịm|hôn mê|ngừng thở|gọi (?:giùm|giúp|xe)|không (?:\S+ )?(?:được|nổi|dậy|tỉnh|thở|thưa|đáp|trả lời|phản ứng)|(?:cả|hết|nguyên) (?:vỉ|nắm|lọ|hộp|hũ|chai|bịch)|trừ sâu|diệt (?:cỏ|chuột)|dầu (?:hỏa|lửa)|thuốc (?:rầy|chuột)|axit)(?!\p{L})/u
 
 const clean = (name) =>
   name === 'nhà tôi'

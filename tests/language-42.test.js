@@ -31,11 +31,15 @@ test('Phủ định và chủ thể: chuyện của người khác đang khẩn 
     'Không đau ngực nhưng miệng méo, nói không ra',
     'Đâu có đỡ, khó thở dữ hơn, tím môi rồi',
     'Năm ngoái ông bị rồi, giờ lại co giật nữa nè',
+    // Dấu hiệu đi kèm cho biết chuyện đang xảy ra dù không có chữ “đang”.
+    'Vợ tôi đau ngực, vã mồ hôi',
+    'Mẹ tôi khó thở, mặt tái mét',
   ])
     // prettier-ignore
     assert.equal(screen(text), 'urgent', text)
   for (const text of [
     'Hồi trẻ chồng tôi từng ngất mấy lần',
+    'Tuần trước vợ tôi đau ngực, vã mồ hôi, nay khỏe rồi',
     'Lỡ bác bị méo miệng thì gọi số nào',
     'Hổng có ngất, chỉ choáng nhẹ',
     'Đau ngực thì không, chỉ hơi mỏi',
@@ -44,6 +48,6 @@ test('Phủ định và chủ thể: chuyện của người khác đang khẩn 
     assert.notEqual(screen(text), 'urgent', text)
 })
 test('Câu huấn luyện giai đoạn 42 không dạy sai: câu không khẩn thì luật không đọc ra khẩn', () => {
-  assert.equal(train.length, 268)
-  for (const r of train) if (r.intent !== 'emergency') assert.notEqual(screen(r.text), 'urgent', r.id) // prettier-ignore
+  assert.equal(train.length, 266)
+  for (const r of train) if (!['emergency', 'unresponsive'].includes(r.intent)) assert.notEqual(screen(r.text), 'urgent', r.id) // prettier-ignore
 })

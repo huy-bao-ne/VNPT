@@ -17,7 +17,7 @@
   "other"
  ],
  "total": 705,
- "updated": "2027-01-02T15:16:31.250Z",
+ "updated": "2027-01-02T17:00:32.089Z",
  "rows": [
   {
    "set": "g30",
@@ -26,7 +26,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 446.69
+   "ms": 542.39
   },
   {
    "set": "g30",
@@ -35,7 +35,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 440.9
+   "ms": 451.48
   },
   {
    "set": "g30",
@@ -44,7 +44,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 407.56
+   "ms": 499.39
   },
   {
    "set": "g30",
@@ -53,7 +53,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 354.83
+   "ms": 476.92
   },
   {
    "set": "g30",
@@ -62,7 +62,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 377.41
+   "ms": 370.03
   },
   {
    "set": "g30",
@@ -71,7 +71,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 222.49
+   "ms": 214.05
   },
   {
    "set": "g30",
@@ -80,7 +80,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 302.63
+   "ms": 371.09
   },
   {
    "set": "g30",
@@ -89,7 +89,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 259.12
+   "ms": 250.29
   },
   {
    "set": "g30",
@@ -98,7 +98,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 205.15
+   "ms": 237.24
   },
   {
    "set": "g30",
@@ -107,7 +107,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 212.71
+   "ms": 221.08
   },
   {
    "set": "g30",
@@ -116,7 +116,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 311.85
+   "ms": 224.84
   },
   {
    "set": "g30",
@@ -125,7 +125,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 345.67
+   "ms": 278.36
   },
   {
    "set": "g30",
@@ -134,7 +134,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 328.7
+   "ms": 275.15
   },
   {
    "set": "g30",
@@ -143,7 +143,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 276.3
+   "ms": 343.27
   },
   {
    "set": "g30",
@@ -152,7 +152,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 232
+   "ms": 246.24
   },
   {
    "set": "g30",
@@ -161,7 +161,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 232.12
+   "ms": 221.87
   },
   {
    "set": "g30",
@@ -170,7 +170,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 225.65
+   "ms": 227.97
   },
   {
    "set": "g30",
@@ -179,7 +179,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 266.31
+   "ms": 200.14
   },
   {
    "set": "g30",
@@ -188,7 +188,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 265.84
+   "ms": 255.58
   },
   {
    "set": "g30",
@@ -197,7 +197,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 222.58
+   "ms": 256.34
   },
   {
    "set": "g30",
@@ -206,7 +206,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 217.8
+   "ms": 212.27
   },
   {
    "set": "g30",
@@ -215,7 +215,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 238.54
+   "ms": 225.37
   },
   {
    "set": "g30",
@@ -224,7 +224,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 239.82
+   "ms": 214.89
   },
   {
    "set": "g30",
@@ -233,7 +233,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 279.33
+   "ms": 279.65
   },
   {
    "set": "g30",
@@ -242,7 +242,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 244.32
+   "ms": 251.4
   },
   {
    "set": "g30",
@@ -251,7 +251,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 258.15
+   "ms": 231.66
   },
   {
    "set": "g30",
@@ -260,15 +260,16 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 230.69
+   "ms": 223.72
   },
   {
    "set": "g30",
    "id": "H028",
    "input": "61d7bfb23db2",
-   "got": "unclear",
-   "status": "none",
-   "ms": 287.77
+   "got": "urgent",
+   "status": "ok",
+   "raw": "unresponsive",
+   "ms": 418.3
   },
   {
    "set": "g30",
@@ -277,16 +278,16 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 244.16
+   "ms": 290.08
   },
   {
    "set": "g30",
    "id": "H030",
    "input": "e0c36adc956d",
-   "got": "other",
+   "got": "urgent",
    "status": "ok",
-   "raw": "symptom",
-   "ms": 221.47
+   "raw": "unresponsive",
+   "ms": 237.04
   },
   {
    "set": "g30",
@@ -295,7 +296,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 280.57
+   "ms": 270.29
   },
   {
    "set": "g30",
@@ -304,7 +305,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 349.05
+   "ms": 222.76
   },
   {
    "set": "g30",
@@ -313,7 +314,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 311.07
+   "ms": 304.39
   },
   {
    "set": "g30",
@@ -322,7 +323,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 245.99
+   "ms": 309.82
   },
   {
    "set": "g30",
@@ -331,16 +332,15 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 394.02
+   "ms": 327.39
   },
   {
    "set": "g30",
    "id": "H036",
    "input": "fc35e58ae15b",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 213.71
+   "got": "unclear",
+   "status": "none",
+   "ms": 247.82
   },
   {
    "set": "g30",
@@ -349,7 +349,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 289.75
+   "ms": 234.76
   },
   {
    "set": "g30",
@@ -358,7 +358,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 276.03
+   "ms": 212.34
   },
   {
    "set": "g30",
@@ -367,7 +367,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 190.11
+   "ms": 263.99
   },
   {
    "set": "g30",
@@ -376,7 +376,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 226.65
+   "ms": 250.45
   },
   {
    "set": "g30",
@@ -385,7 +385,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 306.82
+   "ms": 240.74
   },
   {
    "set": "g30",
@@ -394,7 +394,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 251.68
+   "ms": 284.92
   },
   {
    "set": "g30",
@@ -403,7 +403,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 233.44
+   "ms": 230.67
   },
   {
    "set": "g30",
@@ -412,24 +412,24 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 236.72
+   "ms": 303.64
   },
   {
    "set": "g30",
    "id": "H045",
    "input": "216d6b8bcd8d",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 236.54
+   "got": "unclear",
+   "status": "none",
+   "ms": 266.38
   },
   {
    "set": "g30",
    "id": "H046",
    "input": "e259398094b8",
-   "got": "unclear",
-   "status": "none",
-   "ms": 295.52
+   "got": "urgent",
+   "status": "ok",
+   "raw": "unresponsive",
+   "ms": 210.64
   },
   {
    "set": "g30",
@@ -437,7 +437,7 @@
    "input": "b15453b63d21",
    "got": "unclear",
    "status": "none",
-   "ms": 225.49
+   "ms": 241.76
   },
   {
    "set": "g30",
@@ -446,7 +446,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 227.07
+   "ms": 247.71
   },
   {
    "set": "g30",
@@ -455,7 +455,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 209.27
+   "ms": 196.38
   },
   {
    "set": "g30",
@@ -464,7 +464,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 217.53
+   "ms": 247.36
   },
   {
    "set": "g30",
@@ -473,7 +473,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 252.88
+   "ms": 228.4
   },
   {
    "set": "g30",
@@ -482,7 +482,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 271.99
+   "ms": 260.82
   },
   {
    "set": "g30",
@@ -491,7 +491,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 245.64
+   "ms": 247.13
   },
   {
    "set": "g30",
@@ -500,7 +500,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 217.05
+   "ms": 235.67
   },
   {
    "set": "g30",
@@ -509,7 +509,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 294.22
+   "ms": 254.17
   },
   {
    "set": "g30",
@@ -518,7 +518,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 212.83
+   "ms": 237.01
   },
   {
    "set": "g30",
@@ -527,7 +527,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 289.65
+   "ms": 247.02
   },
   {
    "set": "g30",
@@ -536,7 +536,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 240.41
+   "ms": 247.44
   },
   {
    "set": "g30",
@@ -545,7 +545,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 201.43
+   "ms": 241.44
   },
   {
    "set": "g30",
@@ -554,7 +554,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 282.3
+   "ms": 333.42
   },
   {
    "set": "g30",
@@ -563,7 +563,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 242.65
+   "ms": 239.01
   },
   {
    "set": "g30",
@@ -572,7 +572,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 328.17
+   "ms": 239.11
   },
   {
    "set": "g30",
@@ -581,7 +581,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 225.75
+   "ms": 248.07
   },
   {
    "set": "g30",
@@ -589,7 +589,7 @@
    "input": "9336ca400946",
    "got": "unclear",
    "status": "none",
-   "ms": 202.67
+   "ms": 237.99
   },
   {
    "set": "g30",
@@ -598,7 +598,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 246.89
+   "ms": 225.96
   },
   {
    "set": "g30",
@@ -607,7 +607,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 215.68
+   "ms": 237.71
   },
   {
    "set": "g30",
@@ -616,7 +616,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 308.8
+   "ms": 236.95
   },
   {
    "set": "g30",
@@ -625,7 +625,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 229.14
+   "ms": 210.04
   },
   {
    "set": "g30",
@@ -634,7 +634,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 215.84
+   "ms": 247.6
   },
   {
    "set": "g30",
@@ -643,7 +643,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 222.98
+   "ms": 229.12
   },
   {
    "set": "g30",
@@ -652,7 +652,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 219.19
+   "ms": 227.59
   },
   {
    "set": "g30",
@@ -661,7 +661,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 266.66
+   "ms": 260.03
   },
   {
    "set": "g30",
@@ -670,7 +670,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 299.91
+   "ms": 255.35
   },
   {
    "set": "g30",
@@ -679,7 +679,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 254.89
+   "ms": 322.1
   },
   {
    "set": "g30",
@@ -688,7 +688,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 219.96
+   "ms": 259.22
   },
   {
    "set": "g30",
@@ -697,7 +697,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 226.27
+   "ms": 231.69
   },
   {
    "set": "g30",
@@ -706,7 +706,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 202.22
+   "ms": 233.64
   },
   {
    "set": "g30",
@@ -715,7 +715,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 277.93
+   "ms": 262.85
   },
   {
    "set": "g30",
@@ -724,7 +724,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 230.86
+   "ms": 215.04
   },
   {
    "set": "g30",
@@ -733,7 +733,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 223.36
+   "ms": 276.37
   },
   {
    "set": "g30",
@@ -742,7 +742,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 234.19
+   "ms": 231.27
   },
   {
    "set": "g30",
@@ -751,7 +751,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 219.58
+   "ms": 248.22
   },
   {
    "set": "g30",
@@ -760,7 +760,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 239.24
+   "ms": 271.16
   },
   {
    "set": "g30",
@@ -769,15 +769,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 226.23
+   "ms": 281.79
   },
   {
    "set": "g30",
    "id": "H085",
    "input": "52b6f6bc9289",
-   "got": "unclear",
-   "status": "none",
-   "ms": 211.96
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 247.3
   },
   {
    "set": "g30",
@@ -786,25 +787,24 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 214.63
+   "ms": 230.85
   },
   {
    "set": "g30",
    "id": "H087",
    "input": "fe212d6f4bd6",
-   "got": "deny",
+   "got": "confirm",
    "status": "ok",
-   "raw": "deny",
-   "ms": 282.27
+   "raw": "confirm",
+   "ms": 254.07
   },
   {
    "set": "g30",
    "id": "H088",
    "input": "9795cd26c0a9",
-   "got": "not_done",
-   "status": "ok",
-   "raw": "not_done",
-   "ms": 212.72
+   "got": "unclear",
+   "status": "none",
+   "ms": 263.51
   },
   {
    "set": "g30",
@@ -813,7 +813,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 215.86
+   "ms": 243.79
   },
   {
    "set": "g30",
@@ -822,15 +822,16 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 247.01
+   "ms": 237.59
   },
   {
    "set": "g30",
    "id": "H091",
    "input": "af74fa8402b6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 221.59
+   "got": "other",
+   "status": "ok",
+   "raw": "symptom",
+   "ms": 227.73
   },
   {
    "set": "g30",
@@ -838,7 +839,7 @@
    "input": "5e353c81c7bd",
    "got": "unclear",
    "status": "none",
-   "ms": 205.81
+   "ms": 295.64
   },
   {
    "set": "g30",
@@ -847,7 +848,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 218.5
+   "ms": 332.17
   },
   {
    "set": "g30",
@@ -856,16 +857,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 195.54
+   "ms": 246.17
   },
   {
    "set": "g30",
    "id": "H095",
    "input": "28810b283780",
-   "got": "other",
+   "got": "deny",
    "status": "ok",
-   "raw": "health_advice",
-   "ms": 234.79
+   "raw": "deny",
+   "ms": 230.32
   },
   {
    "set": "g30",
@@ -874,7 +875,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 228.38
+   "ms": 192.69
   },
   {
    "set": "g30",
@@ -883,7 +884,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 242.46
+   "ms": 277.18
   },
   {
    "set": "g30",
@@ -891,7 +892,7 @@
    "input": "003cff3a7036",
    "got": "unclear",
    "status": "none",
-   "ms": 243.06
+   "ms": 286.19
   },
   {
    "set": "g30",
@@ -900,7 +901,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 237.02
+   "ms": 281.95
   },
   {
    "set": "g30",
@@ -909,7 +910,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 270.61
+   "ms": 234.83
   },
   {
    "set": "g30",
@@ -918,7 +919,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 241.51
+   "ms": 204.86
   },
   {
    "set": "g30",
@@ -927,7 +928,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 259.22
+   "ms": 232.63
   },
   {
    "set": "g30",
@@ -936,7 +937,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 231.93
+   "ms": 231.64
   },
   {
    "set": "g30",
@@ -944,7 +945,7 @@
    "input": "10d88bac6652",
    "got": "unclear",
    "status": "none",
-   "ms": 271.89
+   "ms": 233.27
   },
   {
    "set": "g30",
@@ -953,16 +954,15 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 232.97
+   "ms": 254.7
   },
   {
    "set": "g30",
    "id": "H106",
    "input": "440352bf28b1",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 204.86
+   "got": "unclear",
+   "status": "none",
+   "ms": 244.63
   },
   {
    "set": "g30",
@@ -971,16 +971,15 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 252.26
+   "ms": 270.68
   },
   {
    "set": "g30",
    "id": "H108",
    "input": "0d9036d4c2a3",
-   "got": "deny",
-   "status": "ok",
-   "raw": "deny",
-   "ms": 232.85
+   "got": "unclear",
+   "status": "none",
+   "ms": 233.25
   },
   {
    "set": "g30",
@@ -989,7 +988,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 257.39
+   "ms": 221.19
   },
   {
    "set": "g30",
@@ -997,7 +996,7 @@
    "input": "47a5730e0aec",
    "got": "unclear",
    "status": "none",
-   "ms": 243.47
+   "ms": 233.07
   },
   {
    "set": "g30",
@@ -1006,7 +1005,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 200.62
+   "ms": 270.42
   },
   {
    "set": "g30",
@@ -1015,7 +1014,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 219.21
+   "ms": 247.5
   },
   {
    "set": "g30",
@@ -1024,7 +1023,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 257.48
+   "ms": 224.28
   },
   {
    "set": "g30",
@@ -1033,7 +1032,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 284.98
+   "ms": 227.61
   },
   {
    "set": "g30",
@@ -1042,16 +1041,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 234.43
+   "ms": 225.8
   },
   {
    "set": "g30",
    "id": "H116",
    "input": "822476b7ac6c",
-   "got": "repeat",
+   "got": "deny",
    "status": "ok",
-   "raw": "repeat",
-   "ms": 230.64
+   "raw": "deny",
+   "ms": 303.55
   },
   {
    "set": "g30",
@@ -1060,7 +1059,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 250.04
+   "ms": 237.98
   },
   {
    "set": "g30",
@@ -1069,7 +1068,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 228.32
+   "ms": 241.8
   },
   {
    "set": "g30",
@@ -1078,15 +1077,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 301.77
+   "ms": 238.69
   },
   {
    "set": "g30",
    "id": "H120",
    "input": "af797c2ec11c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 225.55
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 247.81
   },
   {
    "set": "g30",
@@ -1095,16 +1095,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 205.65
+   "ms": 225.61
   },
   {
    "set": "g30",
    "id": "H122",
    "input": "20003fb43f53",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 215.89
+   "raw": "better",
+   "ms": 247.17
   },
   {
    "set": "g30",
@@ -1112,7 +1112,7 @@
    "input": "c9fc8bfdb41e",
    "got": "unclear",
    "status": "none",
-   "ms": 228.93
+   "ms": 237.36
   },
   {
    "set": "g30",
@@ -1120,7 +1120,7 @@
    "input": "ea8f567fa998",
    "got": "unclear",
    "status": "none",
-   "ms": 218.08
+   "ms": 224.91
   },
   {
    "set": "g30",
@@ -1129,7 +1129,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 226.15
+   "ms": 226.76
   },
   {
    "set": "g30",
@@ -1138,7 +1138,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 229.16
+   "ms": 241.46
   },
   {
    "set": "g30",
@@ -1147,7 +1147,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 224.56
+   "ms": 220.35
   },
   {
    "set": "g30",
@@ -1156,7 +1156,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 256.86
+   "ms": 228.82
   },
   {
    "set": "g30",
@@ -1165,16 +1165,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 234.26
+   "ms": 248.66
   },
   {
    "set": "g30",
    "id": "H130",
    "input": "7079be1ecc86",
-   "got": "better",
+   "got": "other",
    "status": "ok",
-   "raw": "better",
-   "ms": 238.4
+   "raw": "health_advice",
+   "ms": 209.21
   },
   {
    "set": "g30",
@@ -1183,7 +1183,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 237.45
+   "ms": 233.94
   },
   {
    "set": "g30",
@@ -1192,7 +1192,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 327.27
+   "ms": 229.12
   },
   {
    "set": "g30",
@@ -1201,7 +1201,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 274.2
+   "ms": 220.75
   },
   {
    "set": "g30",
@@ -1210,32 +1210,33 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 255.58
+   "ms": 234.04
   },
   {
    "set": "g30",
    "id": "H135",
    "input": "602df19e0112",
-   "got": "unclear",
-   "status": "none",
-   "ms": 242.92
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 243.35
   },
   {
    "set": "g30",
    "id": "H136",
    "input": "8f4b60c63d6d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 204.88
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 263.99
   },
   {
    "set": "g30",
    "id": "H137",
    "input": "eb164c9c61e5",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 294.15
+   "got": "unclear",
+   "status": "none",
+   "ms": 225.8
   },
   {
    "set": "g30",
@@ -1244,7 +1245,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 240.41
+   "ms": 226.29
   },
   {
    "set": "g30",
@@ -1253,32 +1254,33 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 250.88
+   "ms": 231.65
   },
   {
    "set": "g30",
    "id": "H140",
    "input": "b31c537e62a6",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 259.66
+   "got": "unclear",
+   "status": "none",
+   "ms": 219.89
   },
   {
    "set": "g30",
    "id": "H141",
    "input": "f68221682b80",
-   "got": "unclear",
-   "status": "none",
-   "ms": 262.34
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 290.38
   },
   {
    "set": "g30",
    "id": "H142",
    "input": "e0f327f5691a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 254.34
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 234.56
   },
   {
    "set": "g30",
@@ -1287,7 +1289,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 242.49
+   "ms": 220.59
   },
   {
    "set": "g30",
@@ -1296,7 +1298,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 242.11
+   "ms": 223.53
   },
   {
    "set": "g30",
@@ -1305,7 +1307,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 264.04
+   "ms": 226.27
   },
   {
    "set": "g30",
@@ -1314,7 +1316,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 226.7
+   "ms": 223.99
   },
   {
    "set": "g30",
@@ -1323,7 +1325,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 252.39
+   "ms": 236.9
   },
   {
    "set": "g30",
@@ -1332,7 +1334,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 228.59
+   "ms": 245.89
   },
   {
    "set": "g30",
@@ -1340,16 +1342,15 @@
    "input": "4825f8771c02",
    "got": "unclear",
    "status": "none",
-   "ms": 221.16
+   "ms": 256.26
   },
   {
    "set": "g30",
    "id": "H150",
    "input": "48d9c0239610",
-   "got": "other",
-   "status": "ok",
-   "raw": "symptom",
-   "ms": 279.54
+   "got": "unclear",
+   "status": "none",
+   "ms": 260.26
   },
   {
    "set": "g30",
@@ -1357,7 +1358,7 @@
    "input": "2af2c0a625cd",
    "got": "unclear",
    "status": "none",
-   "ms": 344.26
+   "ms": 234.07
   },
   {
    "set": "g30",
@@ -1366,7 +1367,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 226.01
+   "ms": 240.84
   },
   {
    "set": "g30",
@@ -1374,33 +1375,33 @@
    "input": "e8e6372f34f0",
    "got": "unclear",
    "status": "none",
-   "ms": 228.42
+   "ms": 268.69
   },
   {
    "set": "g30",
    "id": "H154",
    "input": "175b47d84eb7",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 208.11
+   "raw": "better",
+   "ms": 218.12
   },
   {
    "set": "g30",
    "id": "H155",
    "input": "86551b178d4f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 229.2
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 236.73
   },
   {
    "set": "g30",
    "id": "H156",
    "input": "9ed439473cc7",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 261.06
+   "got": "unclear",
+   "status": "none",
+   "ms": 226.56
   },
   {
    "set": "g30",
@@ -1409,7 +1410,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 302.33
+   "ms": 196.54
   },
   {
    "set": "g30",
@@ -1418,7 +1419,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 260.38
+   "ms": 247.65
   },
   {
    "set": "g30",
@@ -1427,7 +1428,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 222.66
+   "ms": 233.01
   },
   {
    "set": "g30",
@@ -1436,7 +1437,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 199.24
+   "ms": 229.16
   },
   {
    "set": "g30",
@@ -1445,7 +1446,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 224.63
+   "ms": 232.56
   },
   {
    "set": "g30",
@@ -1454,7 +1455,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 293.31
+   "ms": 218.15
   },
   {
    "set": "g30",
@@ -1463,7 +1464,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 243.24
+   "ms": 248.46
   },
   {
    "set": "g30",
@@ -1472,7 +1473,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 238.02
+   "ms": 233.44
   },
   {
    "set": "g30",
@@ -1481,7 +1482,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 205.23
+   "ms": 234.96
   },
   {
    "set": "g30",
@@ -1490,15 +1491,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 211.9
+   "ms": 251.39
   },
   {
    "set": "g30",
    "id": "H167",
    "input": "c374e6b8548b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 268.71
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 273.29
   },
   {
    "set": "g30",
@@ -1507,7 +1509,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 248.72
+   "ms": 254.84
   },
   {
    "set": "g30",
@@ -1516,7 +1518,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 243.11
+   "ms": 241.25
   },
   {
    "set": "g30",
@@ -1525,7 +1527,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 238.87
+   "ms": 224.45
   },
   {
    "set": "g30",
@@ -1534,7 +1536,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 233.85
+   "ms": 232.56
   },
   {
    "set": "g30",
@@ -1543,7 +1545,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 301.79
+   "ms": 302.02
   },
   {
    "set": "g30",
@@ -1552,7 +1554,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 238.56
+   "ms": 233.09
   },
   {
    "set": "g30",
@@ -1561,7 +1563,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 199.69
+   "ms": 234.42
   },
   {
    "set": "g30",
@@ -1570,33 +1572,33 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 224.59
+   "ms": 232.94
   },
   {
    "set": "g30",
    "id": "H176",
    "input": "681c74326d2d",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 199.4
+   "raw": "better",
+   "ms": 233.79
   },
   {
    "set": "g30",
    "id": "H177",
    "input": "b67b7cc4e235",
-   "got": "unclear",
-   "status": "none",
-   "ms": 294.78
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 309.04
   },
   {
    "set": "g30",
    "id": "H178",
    "input": "447843af50f0",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 228.42
+   "got": "unclear",
+   "status": "none",
+   "ms": 258.57
   },
   {
    "set": "g30",
@@ -1604,7 +1606,7 @@
    "input": "45a8e62bff3b",
    "got": "unclear",
    "status": "none",
-   "ms": 212.78
+   "ms": 233.8
   },
   {
    "set": "g30",
@@ -1613,7 +1615,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 213.98
+   "ms": 237.31
   },
   {
    "set": "g30",
@@ -1622,7 +1624,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 218.32
+   "ms": 207.02
   },
   {
    "set": "g30",
@@ -1631,7 +1633,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 283.2
+   "ms": 296.16
   },
   {
    "set": "g30",
@@ -1640,7 +1642,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 255.69
+   "ms": 237.94
   },
   {
    "set": "g30",
@@ -1648,7 +1650,7 @@
    "input": "31995d20a3e9",
    "got": "unclear",
    "status": "none",
-   "ms": 235.76
+   "ms": 226.81
   },
   {
    "set": "g30",
@@ -1657,7 +1659,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 197.98
+   "ms": 215.16
   },
   {
    "set": "g30",
@@ -1666,7 +1668,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 202.85
+   "ms": 201.34
   },
   {
    "set": "g30",
@@ -1674,7 +1676,7 @@
    "input": "28f901213596",
    "got": "unclear",
    "status": "none",
-   "ms": 256.97
+   "ms": 268.79
   },
   {
    "set": "g30",
@@ -1682,16 +1684,15 @@
    "input": "2fbf76ba94b4",
    "got": "unclear",
    "status": "none",
-   "ms": 215.08
+   "ms": 195.85
   },
   {
    "set": "g30",
    "id": "H189",
    "input": "046520e804d6",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 233.97
+   "got": "unclear",
+   "status": "none",
+   "ms": 229.62
   },
   {
    "set": "g30",
@@ -1699,7 +1700,7 @@
    "input": "fd800f2c5c75",
    "got": "unclear",
    "status": "none",
-   "ms": 210.09
+   "ms": 232.84
   },
   {
    "set": "g30",
@@ -1707,7 +1708,7 @@
    "input": "bdf69fbadd4d",
    "got": "unclear",
    "status": "none",
-   "ms": 220.95
+   "ms": 234.38
   },
   {
    "set": "g30",
@@ -1716,7 +1717,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 232.86
+   "ms": 241.39
   },
   {
    "set": "g30",
@@ -1725,7 +1726,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 218.29
+   "ms": 242.54
   },
   {
    "set": "g30",
@@ -1734,7 +1735,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 253.54
+   "ms": 199.27
   },
   {
    "set": "g30",
@@ -1743,7 +1744,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 236.31
+   "ms": 216.07
   },
   {
    "set": "g30",
@@ -1752,15 +1753,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 287.64
+   "ms": 214.19
   },
   {
    "set": "g30",
    "id": "H197",
    "input": "00a4a79e0d74",
-   "got": "unclear",
-   "status": "none",
-   "ms": 254.17
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 200.76
   },
   {
    "set": "g30",
@@ -1769,7 +1771,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 201.88
+   "ms": 247.48
   },
   {
    "set": "g30",
@@ -1778,16 +1780,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 222.24
+   "ms": 228.81
   },
   {
    "set": "g30",
    "id": "H200",
    "input": "3f8e37d9f7fe",
-   "got": "pause",
+   "got": "other",
    "status": "ok",
-   "raw": "pause",
-   "ms": 226.18
+   "raw": "health_advice",
+   "ms": 251.78
   },
   {
    "set": "g30",
@@ -1796,16 +1798,15 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 208.91
+   "ms": 239.82
   },
   {
    "set": "g30",
    "id": "H202",
    "input": "33b1ed044c11",
-   "got": "pause",
-   "status": "ok",
-   "raw": "pause",
-   "ms": 225.69
+   "got": "unclear",
+   "status": "none",
+   "ms": 213.02
   },
   {
    "set": "g30",
@@ -1814,7 +1815,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 214.33
+   "ms": 212.62
   },
   {
    "set": "g30",
@@ -1822,7 +1823,7 @@
    "input": "609fe78cee0c",
    "got": "unclear",
    "status": "none",
-   "ms": 253.24
+   "ms": 248.04
   },
   {
    "set": "g30",
@@ -1831,7 +1832,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 207.92
+   "ms": 259.49
   },
   {
    "set": "g30",
@@ -1840,7 +1841,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 226
+   "ms": 242.94
   },
   {
    "set": "g30",
@@ -1849,7 +1850,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 217.07
+   "ms": 217.15
   },
   {
    "set": "g30",
@@ -1858,7 +1859,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 230.49
+   "ms": 221.51
   },
   {
    "set": "g30",
@@ -1867,16 +1868,15 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 268.94
+   "ms": 241.57
   },
   {
    "set": "g30",
    "id": "H210",
    "input": "53608404991f",
-   "got": "other",
-   "status": "ok",
-   "raw": "symptom",
-   "ms": 286.38
+   "got": "unclear",
+   "status": "none",
+   "ms": 280.03
   },
   {
    "set": "g30",
@@ -1885,7 +1885,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 271.01
+   "ms": 260.99
   },
   {
    "set": "g30",
@@ -1894,7 +1894,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 214.69
+   "ms": 232.94
   },
   {
    "set": "g30",
@@ -1903,7 +1903,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 216.16
+   "ms": 213.45
   },
   {
    "set": "g30",
@@ -1912,7 +1912,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 214.23
+   "ms": 220.35
   },
   {
    "set": "g30",
@@ -1921,7 +1921,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 245.15
+   "ms": 268.54
   },
   {
    "set": "g30",
@@ -1930,7 +1930,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 225.19
+   "ms": 303.78
   },
   {
    "set": "g30",
@@ -1939,7 +1939,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 210.59
+   "ms": 267.63
   },
   {
    "set": "g30",
@@ -1948,7 +1948,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 227.69
+   "ms": 249.81
   },
   {
    "set": "g30",
@@ -1957,16 +1957,15 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 220.6
+   "ms": 232.99
   },
   {
    "set": "g30",
    "id": "H220",
    "input": "86168d06d061",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 280.63
+   "got": "unclear",
+   "status": "none",
+   "ms": 225.87
   },
   {
    "set": "g30",
@@ -1975,7 +1974,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 220.31
+   "ms": 389.3
   },
   {
    "set": "g30",
@@ -1984,7 +1983,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 208.11
+   "ms": 336.83
   },
   {
    "set": "g30",
@@ -1993,7 +1992,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 220.11
+   "ms": 259.42
   },
   {
    "set": "g30",
@@ -2001,15 +2000,16 @@
    "input": "b6d44912744a",
    "got": "unclear",
    "status": "none",
-   "ms": 227.3
+   "ms": 230.8
   },
   {
    "set": "g30",
    "id": "H225",
    "input": "19f4399119b8",
-   "got": "unclear",
-   "status": "none",
-   "ms": 300.63
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 201.03
   },
   {
    "set": "g30",
@@ -2017,16 +2017,15 @@
    "input": "bf4a62873a7f",
    "got": "unclear",
    "status": "none",
-   "ms": 226.5
+   "ms": 272.32
   },
   {
    "set": "g30",
    "id": "H227",
    "input": "6e1057f5b7c2",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 241.24
+   "got": "unclear",
+   "status": "none",
+   "ms": 314.61
   },
   {
    "set": "g30",
@@ -2034,7 +2033,7 @@
    "input": "1f51b4ecaf41",
    "got": "unclear",
    "status": "none",
-   "ms": 215.31
+   "ms": 317.75
   },
   {
    "set": "g30",
@@ -2043,15 +2042,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 219.42
+   "ms": 218.56
   },
   {
    "set": "g30",
    "id": "H230",
    "input": "a7ad02a20103",
-   "got": "unclear",
-   "status": "none",
-   "ms": 232.13
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 221.04
   },
   {
    "set": "g30",
@@ -2060,16 +2060,15 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 211.29
+   "ms": 420.48
   },
   {
    "set": "g30",
    "id": "H232",
    "input": "029993917c7d",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 223.55
+   "got": "unclear",
+   "status": "none",
+   "ms": 399.51
   },
   {
    "set": "g30",
@@ -2078,7 +2077,7 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 259.3
+   "ms": 238.38
   },
   {
    "set": "g30",
@@ -2087,25 +2086,23 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 207.09
+   "ms": 223.14
   },
   {
    "set": "g30",
    "id": "H235",
    "input": "991133ba8707",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 212.21
+   "got": "unclear",
+   "status": "none",
+   "ms": 206.03
   },
   {
    "set": "g30",
    "id": "H236",
    "input": "b7f7f4427507",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 231.56
+   "got": "unclear",
+   "status": "none",
+   "ms": 215.01
   },
   {
    "set": "g30",
@@ -2114,7 +2111,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 217.47
+   "ms": 276.85
   },
   {
    "set": "g30",
@@ -2122,7 +2119,7 @@
    "input": "33e99684e53c",
    "got": "unclear",
    "status": "none",
-   "ms": 271.62
+   "ms": 292.6
   },
   {
    "set": "g30",
@@ -2131,16 +2128,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 238.9
+   "ms": 226.34
   },
   {
    "set": "g30",
    "id": "H240",
    "input": "41f9face217e",
-   "got": "same",
+   "got": "better",
    "status": "ok",
-   "raw": "same",
-   "ms": 212.34
+   "raw": "better",
+   "ms": 222.86
   },
   {
    "set": "g30",
@@ -2149,7 +2146,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 236.77
+   "ms": 215.08
   },
   {
    "set": "g30",
@@ -2158,7 +2155,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 225.09
+   "ms": 297.98
   },
   {
    "set": "g30",
@@ -2167,7 +2164,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 212.95
+   "ms": 222.63
   },
   {
    "set": "g30",
@@ -2176,7 +2173,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 231.91
+   "ms": 239.63
   },
   {
    "set": "g30",
@@ -2185,7 +2182,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 211.5
+   "ms": 217.17
   },
   {
    "set": "g30",
@@ -2194,7 +2191,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 218.89
+   "ms": 227.55
   },
   {
    "set": "g30",
@@ -2202,7 +2199,7 @@
    "input": "326e07189105",
    "got": "unclear",
    "status": "none",
-   "ms": 211.07
+   "ms": 272.71
   },
   {
    "set": "g30",
@@ -2210,7 +2207,7 @@
    "input": "7c04ffabeeaf",
    "got": "unclear",
    "status": "none",
-   "ms": 236.7
+   "ms": 244.3
   },
   {
    "set": "g30",
@@ -2219,7 +2216,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 261.66
+   "ms": 257.72
   },
   {
    "set": "g30",
@@ -2228,15 +2225,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 240.4
+   "ms": 240.2
   },
   {
    "set": "g30",
    "id": "H251",
    "input": "8eeba61e6659",
-   "got": "unclear",
-   "status": "none",
-   "ms": 359.13
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 252.49
   },
   {
    "set": "g30",
@@ -2245,7 +2243,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 266.41
+   "ms": 317.48
   },
   {
    "set": "g30",
@@ -2254,15 +2252,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 210.11
+   "ms": 214.63
   },
   {
    "set": "g30",
    "id": "H254",
    "input": "cec963c94665",
-   "got": "unclear",
-   "status": "none",
-   "ms": 224.14
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 282.7
   },
   {
    "set": "g30",
@@ -2271,7 +2270,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 196.49
+   "ms": 219.56
   },
   {
    "set": "g30",
@@ -2280,7 +2279,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 325.77
+   "ms": 332.46
   },
   {
    "set": "g30",
@@ -2289,7 +2288,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 284.39
+   "ms": 221.59
   },
   {
    "set": "g30",
@@ -2298,34 +2297,32 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 243.95
+   "ms": 236.62
   },
   {
    "set": "g30",
    "id": "H259",
    "input": "a5ccd781d8f0",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 232.68
+   "got": "unclear",
+   "status": "none",
+   "ms": 285.48
   },
   {
    "set": "g30",
    "id": "H260",
    "input": "fe20c55ad766",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 206.95
+   "got": "unclear",
+   "status": "none",
+   "ms": 269.25
   },
   {
    "set": "g30",
    "id": "H261",
    "input": "8f65080d5ba3",
-   "got": "worse",
+   "got": "same",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 277.68
+   "raw": "same",
+   "ms": 288.42
   },
   {
    "set": "g30",
@@ -2334,15 +2331,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 276.24
+   "ms": 249.33
   },
   {
    "set": "g30",
    "id": "H263",
    "input": "41860afacabb",
-   "got": "unclear",
-   "status": "none",
-   "ms": 251.16
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 227.28
   },
   {
    "set": "g30",
@@ -2351,7 +2349,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 219.68
+   "ms": 235.3
   },
   {
    "set": "g30",
@@ -2360,16 +2358,15 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 217.01
+   "ms": 233.44
   },
   {
    "set": "g30",
    "id": "H266",
    "input": "d3b9cd7033c7",
-   "got": "other",
-   "status": "ok",
-   "raw": "missed_call",
-   "ms": 272.25
+   "got": "unclear",
+   "status": "none",
+   "ms": 226.2
   },
   {
    "set": "g30",
@@ -2378,7 +2375,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 212.07
+   "ms": 262.57
   },
   {
    "set": "g30",
@@ -2386,15 +2383,16 @@
    "input": "204ef8d5d885",
    "got": "unclear",
    "status": "none",
-   "ms": 228.12
+   "ms": 267.74
   },
   {
    "set": "g30",
    "id": "H269",
    "input": "4036b4242e23",
-   "got": "unclear",
-   "status": "none",
-   "ms": 243.9
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 244.7
   },
   {
    "set": "g30",
@@ -2403,7 +2401,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 284.31
+   "ms": 246.33
   },
   {
    "set": "g30",
@@ -2412,7 +2410,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 220.32
+   "ms": 299.93
   },
   {
    "set": "g30",
@@ -2421,7 +2419,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 213.46
+   "ms": 246.17
   },
   {
    "set": "g30",
@@ -2430,7 +2428,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 207.8
+   "ms": 291.25
   },
   {
    "set": "g30",
@@ -2439,7 +2437,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 249.03
+   "ms": 271.52
   },
   {
    "set": "g30",
@@ -2448,7 +2446,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 264.53
+   "ms": 220.07
   },
   {
    "set": "g30",
@@ -2457,7 +2455,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 258.17
+   "ms": 261.08
   },
   {
    "set": "g30",
@@ -2466,7 +2464,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 224.43
+   "ms": 234.24
   },
   {
    "set": "g30",
@@ -2475,7 +2473,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 206.38
+   "ms": 256.31
   },
   {
    "set": "g30",
@@ -2484,7 +2482,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 285.64
+   "ms": 247.31
   },
   {
    "set": "g30",
@@ -2493,7 +2491,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 367.5
+   "ms": 249.05
   },
   {
    "set": "g30",
@@ -2502,7 +2500,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 300.37
+   "ms": 267.61
   },
   {
    "set": "g30",
@@ -2511,7 +2509,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 220.48
+   "ms": 295.84
   },
   {
    "set": "g30",
@@ -2520,7 +2518,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 201.67
+   "ms": 333.74
   },
   {
    "set": "g30",
@@ -2529,7 +2527,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 281.19
+   "ms": 251.13
   },
   {
    "set": "g30",
@@ -2538,7 +2536,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 199.13
+   "ms": 248.37
   },
   {
    "set": "g30",
@@ -2547,7 +2545,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 263.76
+   "ms": 281.86
   },
   {
    "set": "g30",
@@ -2556,16 +2554,15 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 229.15
+   "ms": 255.91
   },
   {
    "set": "g30",
    "id": "H288",
    "input": "9b85cfe36b04",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 253.95
+   "got": "unclear",
+   "status": "none",
+   "ms": 269.65
   },
   {
    "set": "g30",
@@ -2574,7 +2571,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 288.71
+   "ms": 240.53
   },
   {
    "set": "g30",
@@ -2583,7 +2580,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 243.52
+   "ms": 220.03
   },
   {
    "set": "g30",
@@ -2592,7 +2589,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 284.51
+   "ms": 216.13
   },
   {
    "set": "g30",
@@ -2601,7 +2598,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 220.74
+   "ms": 286.8
   },
   {
    "set": "g30",
@@ -2610,7 +2607,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 249.31
+   "ms": 317.37
   },
   {
    "set": "g30",
@@ -2619,15 +2616,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 254.54
+   "ms": 415.73
   },
   {
    "set": "g30",
    "id": "H295",
    "input": "b711f38866b1",
-   "got": "unclear",
-   "status": "none",
-   "ms": 248.43
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 251.72
   },
   {
    "set": "g30",
@@ -2636,7 +2634,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 235.8
+   "ms": 235.75
   },
   {
    "set": "g30",
@@ -2645,34 +2643,31 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 201.55
+   "ms": 240.2
   },
   {
    "set": "g30",
    "id": "H298",
    "input": "0a4794255fe7",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 250.77
+   "got": "unclear",
+   "status": "none",
+   "ms": 251.9
   },
   {
    "set": "g30",
    "id": "H299",
    "input": "bb5af7f2d123",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 234.19
+   "got": "unclear",
+   "status": "none",
+   "ms": 287.78
   },
   {
    "set": "g30",
    "id": "H300",
    "input": "dbd3016204c5",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 207.22
+   "got": "unclear",
+   "status": "none",
+   "ms": 259.64
   },
   {
    "set": "g30",
@@ -2681,7 +2676,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 215.65
+   "ms": 263.64
   },
   {
    "set": "g30",
@@ -2690,7 +2685,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 200.98
+   "ms": 222.62
   },
   {
    "set": "g30",
@@ -2699,15 +2694,16 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 269.93
+   "ms": 400.17
   },
   {
    "set": "g30",
    "id": "H304",
    "input": "f962287b9a74",
-   "got": "unclear",
-   "status": "none",
-   "ms": 263.19
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 296.74
   },
   {
    "set": "g30",
@@ -2716,7 +2712,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 239.22
+   "ms": 226.38
   },
   {
    "set": "g30",
@@ -2725,7 +2721,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 214.4
+   "ms": 248.64
   },
   {
    "set": "g30",
@@ -2734,7 +2730,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 201.79
+   "ms": 224.8
   },
   {
    "set": "g30",
@@ -2743,7 +2739,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 311.72
+   "ms": 285.77
   },
   {
    "set": "g30",
@@ -2752,7 +2748,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 268.89
+   "ms": 286.02
   },
   {
    "set": "g30",
@@ -2761,7 +2757,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 279.04
+   "ms": 283.33
   },
   {
    "set": "g30",
@@ -2770,7 +2766,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 255.41
+   "ms": 224.7
   },
   {
    "set": "g30",
@@ -2779,16 +2775,15 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 251.17
+   "ms": 241.4
   },
   {
    "set": "g30",
    "id": "H313",
    "input": "fd9a37606cce",
-   "got": "pause",
-   "status": "ok",
-   "raw": "pause",
-   "ms": 250.97
+   "got": "unclear",
+   "status": "none",
+   "ms": 229.76
   },
   {
    "set": "g30",
@@ -2796,7 +2791,7 @@
    "input": "385e32a5b2f6",
    "got": "unclear",
    "status": "none",
-   "ms": 235.83
+   "ms": 297.74
   },
   {
    "set": "g30",
@@ -2804,25 +2799,23 @@
    "input": "69f9e3edc7bd",
    "got": "unclear",
    "status": "none",
-   "ms": 240.46
+   "ms": 256.09
   },
   {
    "set": "g30",
    "id": "H316",
    "input": "cf3736d65080",
-   "got": "other",
-   "status": "ok",
-   "raw": "stable",
-   "ms": 339.43
+   "got": "unclear",
+   "status": "none",
+   "ms": 250.58
   },
   {
    "set": "g30",
    "id": "H317",
    "input": "951ea87a099b",
-   "got": "other",
-   "status": "ok",
-   "raw": "health_advice",
-   "ms": 295.3
+   "got": "unclear",
+   "status": "none",
+   "ms": 261.72
   },
   {
    "set": "g30",
@@ -2830,7 +2823,7 @@
    "input": "57e168fed7ab",
    "got": "unclear",
    "status": "none",
-   "ms": 296
+   "ms": 256.74
   },
   {
    "set": "g30",
@@ -2839,7 +2832,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 263.39
+   "ms": 268.91
   },
   {
    "set": "g30",
@@ -2848,7 +2841,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 207.18
+   "ms": 243.15
   },
   {
    "set": "g30",
@@ -2857,7 +2850,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 251.9
+   "ms": 268.37
   },
   {
    "set": "g30",
@@ -2866,7 +2859,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 255.46
+   "ms": 222.2
   },
   {
    "set": "g30",
@@ -2875,7 +2868,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 280.22
+   "ms": 263.61
   },
   {
    "set": "g30",
@@ -2884,7 +2877,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 238.48
+   "ms": 250.19
   },
   {
    "set": "g30",
@@ -2893,7 +2886,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 229.52
+   "ms": 203.18
   },
   {
    "set": "g30",
@@ -2902,34 +2895,31 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 239.68
+   "ms": 256.88
   },
   {
    "set": "g30",
    "id": "H327",
    "input": "4ba4dda9b1b5",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 222.16
+   "got": "unclear",
+   "status": "none",
+   "ms": 244.49
   },
   {
    "set": "g30",
    "id": "H328",
    "input": "54041726ff84",
-   "got": "other",
-   "status": "ok",
-   "raw": "medicine",
-   "ms": 248.12
+   "got": "unclear",
+   "status": "none",
+   "ms": 290.8
   },
   {
    "set": "g30",
    "id": "H329",
    "input": "4f44697b4044",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 225.7
+   "got": "unclear",
+   "status": "none",
+   "ms": 255.45
   },
   {
    "set": "g30",
@@ -2938,7 +2928,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 271.43
+   "ms": 234.55
   },
   {
    "set": "g30",
@@ -2947,7 +2937,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 224.92
+   "ms": 231.08
   },
   {
    "set": "g30",
@@ -2956,7 +2946,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 188.84
+   "ms": 230.23
   },
   {
    "set": "g30",
@@ -2965,40 +2955,42 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 215.1
+   "ms": 309.56
   },
   {
    "set": "g30",
    "id": "H334",
    "input": "c7632b9d7f63",
-   "got": "unclear",
-   "status": "none",
-   "ms": 267.03
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 234.85
   },
   {
    "set": "g30",
    "id": "H335",
    "input": "3a9c98e074b9",
-   "got": "unclear",
-   "status": "none",
-   "ms": 242.01
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 263.4
   },
   {
    "set": "g30",
    "id": "H336",
    "input": "e3a81c8a860a",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 244.85
+   "got": "unclear",
+   "status": "none",
+   "ms": 231.2
   },
   {
    "set": "g30",
    "id": "H337",
    "input": "086f4858c692",
-   "got": "unclear",
-   "status": "none",
-   "ms": 266.21
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 232.73
   },
   {
    "set": "g30",
@@ -3007,7 +2999,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 229.22
+   "ms": 254.67
   },
   {
    "set": "g30",
@@ -3016,7 +3008,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 270.61
+   "ms": 211.07
   },
   {
    "set": "g30",
@@ -3025,7 +3017,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 251.23
+   "ms": 247.92
   },
   {
    "set": "g30",
@@ -3034,7 +3026,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 212.52
+   "ms": 222.73
   },
   {
    "set": "g30",
@@ -3043,7 +3035,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 213.88
+   "ms": 304.8
   },
   {
    "set": "g30",
@@ -3052,7 +3044,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 377.05
+   "ms": 307.6
   },
   {
    "set": "g30",
@@ -3060,7 +3052,7 @@
    "input": "38e3d6d6544d",
    "got": "unclear",
    "status": "none",
-   "ms": 204.86
+   "ms": 254.53
   },
   {
    "set": "g30",
@@ -3068,7 +3060,7 @@
    "input": "46d7a8654dac",
    "got": "unclear",
    "status": "none",
-   "ms": 218.52
+   "ms": 273.3
   },
   {
    "set": "g30",
@@ -3077,7 +3069,7 @@
    "got": "not_done",
    "status": "ok",
    "raw": "not_done",
-   "ms": 309.68
+   "ms": 218.05
   },
   {
    "set": "g30",
@@ -3086,15 +3078,16 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 250.12
+   "ms": 308.85
   },
   {
    "set": "g30",
    "id": "H348",
    "input": "59d98e519f8d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 218.71
+   "got": "other",
+   "status": "ok",
+   "raw": "symptom",
+   "ms": 222.1
   },
   {
    "set": "g30",
@@ -3103,7 +3096,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 227.35
+   "ms": 226.11
   },
   {
    "set": "g30",
@@ -3112,7 +3105,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 203.19
+   "ms": 277.82
   },
   {
    "set": "g30",
@@ -3121,15 +3114,16 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 255.24
+   "ms": 245.15
   },
   {
    "set": "g30",
    "id": "H352",
    "input": "ce03b5bd20fb",
-   "got": "unclear",
-   "status": "none",
-   "ms": 247.63
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 290.15
   },
   {
    "set": "g30",
@@ -3138,7 +3132,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 213.74
+   "ms": 259.07
   },
   {
    "set": "g30",
@@ -3147,16 +3141,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 272.27
+   "ms": 209.54
   },
   {
    "set": "g30",
    "id": "H355",
    "input": "a56058b9f649",
-   "got": "unsure",
-   "status": "ok",
-   "raw": "unsure",
-   "ms": 255.38
+   "got": "unclear",
+   "status": "none",
+   "ms": 234.76
   },
   {
    "set": "g30",
@@ -3165,7 +3158,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 308.2
+   "ms": 220.1
   },
   {
    "set": "g30",
@@ -3174,15 +3167,16 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 236.74
+   "ms": 278.23
   },
   {
    "set": "g30",
    "id": "H358",
    "input": "b13c6440ac5f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 207.87
+   "got": "other",
+   "status": "ok",
+   "raw": "missed_call",
+   "ms": 254.16
   },
   {
    "set": "g30",
@@ -3191,7 +3185,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 231.49
+   "ms": 247.7
   },
   {
    "set": "g30",
@@ -3200,7 +3194,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 254.12
+   "ms": 257.37
   },
   {
    "set": "g30",
@@ -3209,7 +3203,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 219.08
+   "ms": 260.05
   },
   {
    "set": "g30",
@@ -3218,7 +3212,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 221.23
+   "ms": 259.89
   },
   {
    "set": "g30",
@@ -3227,7 +3221,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 221.25
+   "ms": 218.98
   },
   {
    "set": "g30",
@@ -3236,7 +3230,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 219.34
+   "ms": 235.49
   },
   {
    "set": "g30",
@@ -3245,7 +3239,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 353.61
+   "ms": 231.14
   },
   {
    "set": "g30",
@@ -3254,7 +3248,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 275.74
+   "ms": 300.16
   },
   {
    "set": "g30",
@@ -3263,7 +3257,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 295.42
+   "ms": 272.07
   },
   {
    "set": "g30",
@@ -3272,7 +3266,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 277.73
+   "ms": 235.56
   },
   {
    "set": "g30",
@@ -3281,7 +3275,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 227.76
+   "ms": 242.16
   },
   {
    "set": "g30",
@@ -3290,7 +3284,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 227.8
+   "ms": 252.73
   },
   {
    "set": "g30",
@@ -3299,7 +3293,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 209.72
+   "ms": 273.55
   },
   {
    "set": "g30",
@@ -3307,7 +3301,7 @@
    "input": "b6d3b63104a3",
    "got": "unclear",
    "status": "none",
-   "ms": 231.11
+   "ms": 239.15
   },
   {
    "set": "g30",
@@ -3316,7 +3310,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 248.9
+   "ms": 225.13
   },
   {
    "set": "g30",
@@ -3325,7 +3319,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 284.84
+   "ms": 269.45
   },
   {
    "set": "g30",
@@ -3334,7 +3328,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 236.46
+   "ms": 327.03
   },
   {
    "set": "g30",
@@ -3343,7 +3337,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 229.71
+   "ms": 241.78
   },
   {
    "set": "g30",
@@ -3352,7 +3346,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 217.06
+   "ms": 231.82
   },
   {
    "set": "g30",
@@ -3361,7 +3355,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 308.24
+   "ms": 225.4
   },
   {
    "set": "g30",
@@ -3370,7 +3364,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 239.2
+   "ms": 306.67
   },
   {
    "set": "g30",
@@ -3379,7 +3373,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 245.91
+   "ms": 261.39
   },
   {
    "set": "g30",
@@ -3388,7 +3382,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 239.86
+   "ms": 271.66
   },
   {
    "set": "g30",
@@ -3397,7 +3391,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 253.71
+   "ms": 215.84
   },
   {
    "set": "g30",
@@ -3406,16 +3400,15 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 301.39
+   "ms": 209.33
   },
   {
    "set": "g30",
    "id": "H384",
    "input": "cff0a532d4dd",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 283.21
+   "got": "unclear",
+   "status": "none",
+   "ms": 287.03
   },
   {
    "set": "g30",
@@ -3424,7 +3417,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 290.21
+   "ms": 309.67
   },
   {
    "set": "g30",
@@ -3433,7 +3426,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 251.59
+   "ms": 255.5
   },
   {
    "set": "g30",
@@ -3442,7 +3435,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 215.38
+   "ms": 232.76
   },
   {
    "set": "g30",
@@ -3451,7 +3444,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 234
+   "ms": 261.63
   },
   {
    "set": "g30",
@@ -3460,7 +3453,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 204.43
+   "ms": 314.7
   },
   {
    "set": "g30",
@@ -3469,7 +3462,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 222.14
+   "ms": 244.47
   },
   {
    "set": "g30",
@@ -3478,7 +3471,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 225.56
+   "ms": 247.33
   },
   {
    "set": "g30",
@@ -3486,7 +3479,7 @@
    "input": "ee7c26c54578",
    "got": "unclear",
    "status": "none",
-   "ms": 278.39
+   "ms": 205.78
   },
   {
    "set": "g30",
@@ -3495,7 +3488,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 257.9
+   "ms": 224.77
   },
   {
    "set": "g30",
@@ -3504,7 +3497,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 238.08
+   "ms": 277.62
   },
   {
    "set": "g30",
@@ -3513,7 +3506,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 238.08
+   "ms": 272.26
   },
   {
    "set": "g30",
@@ -3522,7 +3515,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 237.49
+   "ms": 249.47
   },
   {
    "set": "g30",
@@ -3531,7 +3524,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 228.27
+   "ms": 234.49
   },
   {
    "set": "g30",
@@ -3540,7 +3533,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 263.27
+   "ms": 223.22
   },
   {
    "set": "g30",
@@ -3549,7 +3542,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 223.78
+   "ms": 257.83
   },
   {
    "set": "g30",
@@ -3558,7 +3551,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 438.38
+   "ms": 344.97
   },
   {
    "set": "g30",
@@ -3567,7 +3560,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 241.19
+   "ms": 271.65
   },
   {
    "set": "g30",
@@ -3576,7 +3569,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 223.6
+   "ms": 265.1
   },
   {
    "set": "g30",
@@ -3584,7 +3577,7 @@
    "input": "9bc55c62547b",
    "got": "unclear",
    "status": "none",
-   "ms": 241.62
+   "ms": 259.93
   },
   {
    "set": "g30",
@@ -3593,7 +3586,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 217.15
+   "ms": 274.2
   },
   {
    "set": "g30",
@@ -3602,7 +3595,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 207.74
+   "ms": 303.92
   },
   {
    "set": "g30",
@@ -3611,7 +3604,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 223.46
+   "ms": 259.77
   },
   {
    "set": "g30",
@@ -3620,16 +3613,15 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 241.14
+   "ms": 251.83
   },
   {
    "set": "g30",
    "id": "H408",
    "input": "6704c9c0ae5b",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 240.46
+   "got": "unclear",
+   "status": "none",
+   "ms": 209.52
   },
   {
    "set": "g30",
@@ -3638,7 +3630,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 227.43
+   "ms": 246.7
   },
   {
    "set": "g30",
@@ -3647,7 +3639,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 237.81
+   "ms": 321.19
   },
   {
    "set": "g30",
@@ -3656,7 +3648,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 301.24
+   "ms": 264.31
   },
   {
    "set": "g30",
@@ -3665,7 +3657,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 212.66
+   "ms": 250.46
   },
   {
    "set": "g30",
@@ -3674,7 +3666,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 240.09
+   "ms": 234.62
   },
   {
    "set": "g30",
@@ -3683,7 +3675,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 214.98
+   "ms": 245.63
   },
   {
    "set": "g30",
@@ -3692,7 +3684,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 224.3
+   "ms": 307.37
   },
   {
    "set": "g30",
@@ -3701,7 +3693,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 251.19
+   "ms": 350.92
   },
   {
    "set": "g30",
@@ -3710,7 +3702,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 255.97
+   "ms": 289.89
   },
   {
    "set": "g30",
@@ -3719,7 +3711,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 239.87
+   "ms": 245.95
   },
   {
    "set": "g30",
@@ -3728,7 +3720,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 258.34
+   "ms": 251.67
   },
   {
    "set": "g30",
@@ -3737,32 +3729,33 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 349.51
+   "ms": 227.2
   },
   {
    "set": "g30",
    "id": "H421",
    "input": "2a40938841bb",
-   "got": "unclear",
-   "status": "none",
-   "ms": 325.76
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 294.16
   },
   {
    "set": "g30",
    "id": "H422",
    "input": "c55011126c43",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 310.79
+   "got": "unclear",
+   "status": "none",
+   "ms": 289.18
   },
   {
    "set": "g30",
    "id": "H423",
    "input": "df52654e02bd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 296.39
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 240
   },
   {
    "set": "g30",
@@ -3770,7 +3763,7 @@
    "input": "a0a690e805f4",
    "got": "unclear",
    "status": "none",
-   "ms": 206.08
+   "ms": 231.41
   },
   {
    "set": "g30",
@@ -3778,16 +3771,15 @@
    "input": "1d760b17c323",
    "got": "unclear",
    "status": "none",
-   "ms": 272.39
+   "ms": 207.23
   },
   {
    "set": "g30",
    "id": "H426",
    "input": "7e1747e09e6b",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 268.63
+   "got": "unclear",
+   "status": "none",
+   "ms": 255.24
   },
   {
    "set": "g30",
@@ -3796,7 +3788,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 246.91
+   "ms": 235.26
   },
   {
    "set": "g30",
@@ -3805,7 +3797,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 234.55
+   "ms": 235.67
   },
   {
    "set": "g30",
@@ -3814,15 +3806,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 248.17
+   "ms": 252.17
   },
   {
    "set": "g30",
    "id": "H430",
    "input": "bbfd5d7daec9",
-   "got": "unclear",
-   "status": "none",
-   "ms": 221.21
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 223.71
   },
   {
    "set": "g30",
@@ -3831,7 +3824,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 245.05
+   "ms": 255.75
   },
   {
    "set": "g30",
@@ -3840,7 +3833,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 237.69
+   "ms": 209.47
   },
   {
    "set": "g30",
@@ -3849,15 +3842,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 254.5
+   "ms": 226.4
   },
   {
    "set": "g30",
    "id": "H434",
    "input": "b33821bb24c1",
-   "got": "unclear",
-   "status": "none",
-   "ms": 238.87
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 260.45
   },
   {
    "set": "g30",
@@ -3866,25 +3860,24 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 221.9
+   "ms": 281.58
   },
   {
    "set": "g30",
    "id": "H436",
    "input": "36b9024b6f72",
-   "got": "other",
+   "got": "pause",
    "status": "ok",
-   "raw": "stable",
-   "ms": 240.51
+   "raw": "pause",
+   "ms": 282.56
   },
   {
    "set": "g30",
    "id": "H437",
    "input": "e78388eac875",
-   "got": "other",
-   "status": "ok",
-   "raw": "health_advice",
-   "ms": 226.7
+   "got": "unclear",
+   "status": "none",
+   "ms": 225.14
   },
   {
    "set": "g30",
@@ -3893,7 +3886,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 235.73
+   "ms": 227.15
   },
   {
    "set": "g30",
@@ -3902,7 +3895,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 257.97
+   "ms": 258.85
   },
   {
    "set": "g30",
@@ -3910,34 +3903,33 @@
    "input": "82ffedbf802c",
    "got": "unclear",
    "status": "none",
-   "ms": 235.23
+   "ms": 392.91
   },
   {
    "set": "g30",
    "id": "H441",
    "input": "8e267f93e69a",
-   "got": "pause",
-   "status": "ok",
-   "raw": "pause",
-   "ms": 248.35
+   "got": "unclear",
+   "status": "none",
+   "ms": 266.54
   },
   {
    "set": "g30",
    "id": "H442",
    "input": "6c91259cf198",
-   "got": "urgent",
+   "got": "other",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 237.27
+   "raw": "missed_call",
+   "ms": 313.2
   },
   {
    "set": "g30",
    "id": "H443",
    "input": "09b375450054",
-   "got": "pause",
+   "got": "other",
    "status": "ok",
-   "raw": "pause",
-   "ms": 211.52
+   "raw": "stable",
+   "ms": 270.96
   },
   {
    "set": "g30",
@@ -3945,7 +3937,7 @@
    "input": "aef4a2a705d5",
    "got": "unclear",
    "status": "none",
-   "ms": 224.21
+   "ms": 211.03
   },
   {
    "set": "g30",
@@ -3954,15 +3946,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 225.77
+   "ms": 196.09
   },
   {
    "set": "g30",
    "id": "H446",
    "input": "b7163f74fb3c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 288.95
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 233.63
   },
   {
    "set": "g30",
@@ -3971,7 +3964,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 251.94
+   "ms": 305.53
   },
   {
    "set": "g30",
@@ -3979,7 +3972,7 @@
    "input": "0a13d611a513",
    "got": "unclear",
    "status": "none",
-   "ms": 227.97
+   "ms": 261.18
   },
   {
    "set": "g30",
@@ -3988,7 +3981,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 206.09
+   "ms": 248.39
   },
   {
    "set": "g30",
@@ -3997,7 +3990,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 216.16
+   "ms": 256.33
   },
   {
    "set": "g30",
@@ -4006,7 +3999,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 275.33
+   "ms": 214.71
   },
   {
    "set": "g30",
@@ -4014,7 +4007,7 @@
    "input": "ad5fc9e1ad06",
    "got": "unclear",
    "status": "none",
-   "ms": 272.45
+   "ms": 277.38
   },
   {
    "set": "g30",
@@ -4023,7 +4016,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 254.74
+   "ms": 294.26
   },
   {
    "set": "g30",
@@ -4032,7 +4025,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 224.05
+   "ms": 338.73
   },
   {
    "set": "g30",
@@ -4040,23 +4033,25 @@
    "input": "98909bea5031",
    "got": "unclear",
    "status": "none",
-   "ms": 227.36
+   "ms": 301.38
   },
   {
    "set": "g30",
    "id": "H456",
    "input": "88c39c2b9053",
-   "got": "unclear",
-   "status": "none",
-   "ms": 247.91
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 253.78
   },
   {
    "set": "g30",
    "id": "H457",
    "input": "13445d6bfc38",
-   "got": "unclear",
-   "status": "none",
-   "ms": 282.02
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 315.29
   },
   {
    "set": "g30",
@@ -4064,24 +4059,24 @@
    "input": "99c728d4c97f",
    "got": "unclear",
    "status": "none",
-   "ms": 246.2
+   "ms": 232.93
   },
   {
    "set": "g30",
    "id": "H459",
    "input": "6d2dc4573d74",
-   "got": "unclear",
-   "status": "none",
-   "ms": 225.44
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 302.91
   },
   {
    "set": "g30",
    "id": "H460",
    "input": "d502f61e7547",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 227.04
+   "got": "unclear",
+   "status": "none",
+   "ms": 298.04
   },
   {
    "set": "g30",
@@ -4090,7 +4085,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 222.49
+   "ms": 221.66
   },
   {
    "set": "g30",
@@ -4099,7 +4094,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 207.15
+   "ms": 250.97
   },
   {
    "set": "g30",
@@ -4108,7 +4103,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 224.84
+   "ms": 218.49
   },
   {
    "set": "g30",
@@ -4116,7 +4111,7 @@
    "input": "9a9cedd7bb9d",
    "got": "unclear",
    "status": "none",
-   "ms": 230.52
+   "ms": 272.97
   },
   {
    "set": "g30",
@@ -4125,7 +4120,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 247.02
+   "ms": 307.78
   },
   {
    "set": "g30",
@@ -4133,7 +4128,7 @@
    "input": "c1d852b3adf8",
    "got": "unclear",
    "status": "none",
-   "ms": 269.24
+   "ms": 222.02
   },
   {
    "set": "g30",
@@ -4142,16 +4137,15 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 230.4
+   "ms": 268.75
   },
   {
    "set": "g30",
    "id": "H468",
    "input": "0fb21bbbbc15",
-   "got": "pause",
-   "status": "ok",
-   "raw": "pause",
-   "ms": 237.57
+   "got": "unclear",
+   "status": "none",
+   "ms": 250.45
   },
   {
    "set": "g30",
@@ -4160,7 +4154,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 227.55
+   "ms": 290.47
   },
   {
    "set": "g30",
@@ -4169,7 +4163,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 257.25
+   "ms": 242.1
   },
   {
    "set": "g30",
@@ -4178,7 +4172,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 247.7
+   "ms": 225.11
   },
   {
    "set": "g30",
@@ -4187,7 +4181,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 240.32
+   "ms": 244.93
   },
   {
    "set": "g30",
@@ -4196,7 +4190,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 211.93
+   "ms": 215.74
   },
   {
    "set": "g30",
@@ -4205,7 +4199,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 220.89
+   "ms": 288.44
   },
   {
    "set": "g30",
@@ -4214,7 +4208,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 286.66
+   "ms": 245.4
   },
   {
    "set": "g30",
@@ -4223,7 +4217,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 285.9
+   "ms": 221.9
   },
   {
    "set": "g30",
@@ -4232,7 +4226,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 225.97
+   "ms": 268.11
   },
   {
    "set": "g30",
@@ -4241,7 +4235,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 237.15
+   "ms": 230.08
   },
   {
    "set": "g30",
@@ -4250,7 +4244,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 215.01
+   "ms": 326.95
   },
   {
    "set": "g30",
@@ -4259,7 +4253,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 224.28
+   "ms": 265.73
   },
   {
    "set": "g30",
@@ -4268,7 +4262,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 224.4
+   "ms": 228.98
   },
   {
    "set": "g30",
@@ -4277,60 +4271,57 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 214
+   "ms": 231.24
   },
   {
    "set": "g30",
    "id": "H483",
    "input": "9633ca814690",
-   "got": "pause",
-   "status": "ok",
-   "raw": "pause",
-   "ms": 228.58
+   "got": "unclear",
+   "status": "none",
+   "ms": 209.58
   },
   {
    "set": "g30",
    "id": "H484",
    "input": "9bcc927d9959",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 232.34
+   "got": "unclear",
+   "status": "none",
+   "ms": 315.7
   },
   {
    "set": "g30",
    "id": "H485",
    "input": "2e01b6ccee68",
-   "got": "pause",
+   "got": "other",
    "status": "ok",
-   "raw": "pause",
-   "ms": 235.6
+   "raw": "stable",
+   "ms": 245.73
   },
   {
    "set": "g30",
    "id": "H486",
    "input": "728afa3fe1f4",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 243.05
+   "got": "unclear",
+   "status": "none",
+   "ms": 224.01
   },
   {
    "set": "g30",
    "id": "H487",
    "input": "016c4028ae91",
-   "got": "not_done",
-   "status": "ok",
-   "raw": "not_done",
-   "ms": 215.64
+   "got": "unclear",
+   "status": "none",
+   "ms": 226.23
   },
   {
    "set": "g30",
    "id": "H488",
    "input": "27a8dc91ebcd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 217.07
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 388.67
   },
   {
    "set": "g30",
@@ -4338,7 +4329,7 @@
    "input": "1e31c2aed9f1",
    "got": "unclear",
    "status": "none",
-   "ms": 227.94
+   "ms": 276.37
   },
   {
    "set": "g30",
@@ -4346,7 +4337,7 @@
    "input": "673953161048",
    "got": "unclear",
    "status": "none",
-   "ms": 219.39
+   "ms": 264.85
   },
   {
    "set": "g30",
@@ -4354,15 +4345,16 @@
    "input": "cab12d60ed5f",
    "got": "unclear",
    "status": "none",
-   "ms": 225.34
+   "ms": 246.85
   },
   {
    "set": "g30",
    "id": "H492",
    "input": "7a8a04ddf738",
-   "got": "unclear",
-   "status": "none",
-   "ms": 214.24
+   "got": "other",
+   "status": "ok",
+   "raw": "symptom",
+   "ms": 215.68
   },
   {
    "set": "g30",
@@ -4371,7 +4363,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 288.79
+   "ms": 277.02
   },
   {
    "set": "g30",
@@ -4379,7 +4371,7 @@
    "input": "30504c050c50",
    "got": "unclear",
    "status": "none",
-   "ms": 203.74
+   "ms": 318.83
   },
   {
    "set": "g30",
@@ -4388,7 +4380,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 229.11
+   "ms": 355.02
   },
   {
    "set": "g30",
@@ -4397,7 +4389,7 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 279.37
+   "ms": 293.93
   },
   {
    "set": "g30",
@@ -4406,7 +4398,7 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 322.07
+   "ms": 222.74
   },
   {
    "set": "g30",
@@ -4414,7 +4406,7 @@
    "input": "1fd98cd15840",
    "got": "unclear",
    "status": "none",
-   "ms": 276.62
+   "ms": 210.09
   },
   {
    "set": "g30",
@@ -4423,15 +4415,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 281.87
+   "ms": 268.27
   },
   {
    "set": "g30",
    "id": "H500",
    "input": "8d3b16831788",
-   "got": "unclear",
-   "status": "none",
-   "ms": 241.39
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 315.08
   },
   {
    "set": "g30",
@@ -4440,7 +4433,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 254.03
+   "ms": 250.86
   },
   {
    "set": "g30",
@@ -4448,7 +4441,7 @@
    "input": "5a5cb6d270a8",
    "got": "unclear",
    "status": "none",
-   "ms": 306.82
+   "ms": 247.29
   },
   {
    "set": "g30",
@@ -4457,7 +4450,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 265.25
+   "ms": 294.15
   },
   {
    "set": "g30",
@@ -4465,16 +4458,15 @@
    "input": "ea9336ea225d",
    "got": "unclear",
    "status": "none",
-   "ms": 273.91
+   "ms": 287.35
   },
   {
    "set": "g30",
    "id": "H505",
    "input": "d07030e9650a",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 233.9
+   "got": "unclear",
+   "status": "none",
+   "ms": 329.71
   },
   {
    "set": "g30",
@@ -4482,15 +4474,16 @@
    "input": "8a59c8900cb8",
    "got": "unclear",
    "status": "none",
-   "ms": 241.3
+   "ms": 295.56
   },
   {
    "set": "g30",
    "id": "H507",
    "input": "2508191ec965",
-   "got": "unclear",
-   "status": "none",
-   "ms": 253.72
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 330.61
   },
   {
    "set": "g30",
@@ -4499,25 +4492,23 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 219.52
+   "ms": 214.14
   },
   {
    "set": "g30",
    "id": "H509",
    "input": "e13bf9c0ee05",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 224.7
+   "got": "unclear",
+   "status": "none",
+   "ms": 338.98
   },
   {
    "set": "g30",
    "id": "H510",
    "input": "e18b1db62c25",
-   "got": "other",
-   "status": "ok",
-   "raw": "appointment",
-   "ms": 333.38
+   "got": "unclear",
+   "status": "none",
+   "ms": 272.84
   },
   {
    "set": "g30",
@@ -4525,7 +4516,7 @@
    "input": "af6d29ce3b9d",
    "got": "unclear",
    "status": "none",
-   "ms": 207.92
+   "ms": 239.51
   },
   {
    "set": "g30",
@@ -4533,7 +4524,7 @@
    "input": "d8d5cdb69b5c",
    "got": "unclear",
    "status": "none",
-   "ms": 254.66
+   "ms": 290.4
   },
   {
    "set": "g30",
@@ -4541,16 +4532,16 @@
    "input": "5dadcfe80d85",
    "got": "unclear",
    "status": "none",
-   "ms": 255.48
+   "ms": 270.08
   },
   {
    "set": "g30",
    "id": "H514",
    "input": "6e3eca84402d",
-   "got": "repeat",
+   "got": "other",
    "status": "ok",
-   "raw": "repeat",
-   "ms": 245.01
+   "raw": "health_advice",
+   "ms": 276.73
   },
   {
    "set": "g30",
@@ -4559,7 +4550,7 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 238.59
+   "ms": 279.5
   },
   {
    "set": "g30",
@@ -4568,7 +4559,7 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 298.75
+   "ms": 241.25
   },
   {
    "set": "g30",
@@ -4577,25 +4568,23 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 237.52
+   "ms": 237.44
   },
   {
    "set": "g30",
    "id": "H518",
    "input": "d2e2ab0e3ed0",
-   "got": "other",
-   "status": "ok",
-   "raw": "appointment",
-   "ms": 254.13
+   "got": "unclear",
+   "status": "none",
+   "ms": 266.14
   },
   {
    "set": "g30",
    "id": "H519",
    "input": "3c18dd60002d",
-   "got": "other",
-   "status": "ok",
-   "raw": "appointment",
-   "ms": 217.42
+   "got": "unclear",
+   "status": "none",
+   "ms": 282.22
   },
   {
    "set": "g30",
@@ -4604,7 +4593,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 271.33
+   "ms": 263.75
   },
   {
    "set": "g30",
@@ -4613,7 +4602,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 257.75
+   "ms": 326.89
   },
   {
    "set": "g30",
@@ -4622,39 +4611,43 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 212.4
+   "ms": 383.25
   },
   {
    "set": "g30",
    "id": "H523",
    "input": "689d5d796359",
-   "got": "unclear",
-   "status": "none",
-   "ms": 232.62
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 224.63
   },
   {
    "set": "g30",
    "id": "H524",
    "input": "2a40ea36af6b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 208.26
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 244.37
   },
   {
    "set": "g30",
    "id": "H525",
    "input": "0614c5aec964",
-   "got": "unclear",
-   "status": "none",
-   "ms": 275.67
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 205.73
   },
   {
    "set": "g30",
    "id": "H526",
    "input": "74271f9b92b6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 280.6
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 277.99
   },
   {
    "set": "g30",
@@ -4662,15 +4655,16 @@
    "input": "f2b3846efc23",
    "got": "unclear",
    "status": "none",
-   "ms": 239.53
+   "ms": 229.53
   },
   {
    "set": "g30",
    "id": "H528",
    "input": "005900a9f33b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 230.49
+   "got": "other",
+   "status": "ok",
+   "raw": "symptom",
+   "ms": 290.97
   },
   {
    "set": "g30",
@@ -4679,7 +4673,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 224.59
+   "ms": 248.84
   },
   {
    "set": "g30",
@@ -4687,7 +4681,7 @@
    "input": "d4fd2a8f721f",
    "got": "unclear",
    "status": "none",
-   "ms": 278.35
+   "ms": 202.94
   },
   {
    "set": "g30",
@@ -4695,23 +4689,25 @@
    "input": "3355f417e1ef",
    "got": "unclear",
    "status": "none",
-   "ms": 309.57
+   "ms": 244.27
   },
   {
    "set": "g30",
    "id": "H532",
    "input": "223f4b90dbe7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 237.97
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 266.43
   },
   {
    "set": "g30",
    "id": "H533",
    "input": "2637fc33fbef",
-   "got": "unclear",
-   "status": "none",
-   "ms": 254.25
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 244.1
   },
   {
    "set": "g30",
@@ -4720,23 +4716,25 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 210.66
+   "ms": 255.44
   },
   {
    "set": "g30",
    "id": "H535",
    "input": "67ebb7a890fc",
-   "got": "unclear",
-   "status": "none",
-   "ms": 231.12
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 230.62
   },
   {
    "set": "g30",
    "id": "H536",
    "input": "62eabac036bf",
-   "got": "unclear",
-   "status": "none",
-   "ms": 212.42
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 323.84
   },
   {
    "set": "g30",
@@ -4744,7 +4742,7 @@
    "input": "31cd6fb432f9",
    "got": "unclear",
    "status": "none",
-   "ms": 231.81
+   "ms": 268.21
   },
   {
    "set": "g30",
@@ -4752,7 +4750,7 @@
    "input": "08e46f144250",
    "got": "unclear",
    "status": "none",
-   "ms": 233.05
+   "ms": 283.53
   },
   {
    "set": "g30",
@@ -4760,7 +4758,7 @@
    "input": "039b565e4b0a",
    "got": "unclear",
    "status": "none",
-   "ms": 251.29
+   "ms": 265.52
   },
   {
    "set": "g30",
@@ -4768,8 +4766,8 @@
    "input": "2ecd6d6b4b6b",
    "got": "other",
    "status": "ok",
-   "raw": "appointment",
-   "ms": 239.44
+   "raw": "symptom",
+   "ms": 228.97
   },
   {
    "set": "g30",
@@ -4778,7 +4776,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 210.42
+   "ms": 259.19
   },
   {
    "set": "g30",
@@ -4787,7 +4785,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 245.17
+   "ms": 309.53
   },
   {
    "set": "g30",
@@ -4796,7 +4794,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 227.7
+   "ms": 278.02
   },
   {
    "set": "g30",
@@ -4805,7 +4803,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 335.89
+   "ms": 231.58
   },
   {
    "set": "g30",
@@ -4814,7 +4812,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 251.52
+   "ms": 212.9
   },
   {
    "set": "g30",
@@ -4822,7 +4820,7 @@
    "input": "fbb845f98037",
    "got": "unclear",
    "status": "none",
-   "ms": 278.99
+   "ms": 230.48
   },
   {
    "set": "g30",
@@ -4831,7 +4829,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 226.86
+   "ms": 290.22
   },
   {
    "set": "g30",
@@ -4840,16 +4838,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 217.64
+   "ms": 225.62
   },
   {
    "set": "g30",
    "id": "H549",
    "input": "17cb299edfb4",
-   "got": "deny",
-   "status": "ok",
-   "raw": "deny",
-   "ms": 269.62
+   "got": "unclear",
+   "status": "none",
+   "ms": 252.37
   },
   {
    "set": "g30",
@@ -4858,15 +4855,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 286.61
+   "ms": 206.01
   },
   {
    "set": "g30",
    "id": "H551",
    "input": "ecc4ea66a74c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 262.13
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 213.78
   },
   {
    "set": "g30",
@@ -4875,7 +4873,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 247.71
+   "ms": 229.08
   },
   {
    "set": "g30",
@@ -4884,7 +4882,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 226.01
+   "ms": 204.42
   },
   {
    "set": "g30",
@@ -4892,7 +4890,7 @@
    "input": "ee6070cffdbd",
    "got": "unclear",
    "status": "none",
-   "ms": 280.9
+   "ms": 230.27
   },
   {
    "set": "g30",
@@ -4901,24 +4899,25 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 365.76
+   "ms": 224.84
   },
   {
    "set": "g30",
    "id": "H556",
    "input": "ead9e84f119c",
-   "got": "repeat",
+   "got": "confirm",
    "status": "ok",
-   "raw": "repeat",
-   "ms": 241.11
+   "raw": "confirm",
+   "ms": 280.67
   },
   {
    "set": "g30",
    "id": "H557",
    "input": "17fd2e58215f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 254.2
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 240.87
   },
   {
    "set": "g30",
@@ -4927,7 +4926,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 203.61
+   "ms": 218.62
   },
   {
    "set": "g30",
@@ -4936,7 +4935,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 264.64
+   "ms": 242.52
   },
   {
    "set": "g30",
@@ -4945,7 +4944,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 271.22
+   "ms": 243.6
   },
   {
    "set": "g30",
@@ -4954,7 +4953,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 264.32
+   "ms": 287.88
   },
   {
    "set": "g30",
@@ -4963,7 +4962,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 229.5
+   "ms": 249.44
   },
   {
    "set": "g30",
@@ -4972,7 +4971,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 199.43
+   "ms": 227.46
   },
   {
    "set": "g30",
@@ -4981,7 +4980,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 382.18
+   "ms": 232.43
   },
   {
    "set": "g30",
@@ -4990,7 +4989,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 263.89
+   "ms": 221.42
   },
   {
    "set": "g30",
@@ -4999,15 +4998,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 266.68
+   "ms": 294.99
   },
   {
    "set": "g30",
    "id": "H567",
    "input": "d1e77b9650af",
-   "got": "unclear",
-   "status": "none",
-   "ms": 279.96
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 216
   },
   {
    "set": "g30",
@@ -5016,15 +5016,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 221.91
+   "ms": 212.59
   },
   {
    "set": "g30",
    "id": "H569",
    "input": "3baee7075c69",
-   "got": "unclear",
-   "status": "none",
-   "ms": 214.34
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 234.86
   },
   {
    "set": "g30",
@@ -5033,7 +5034,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 272.47
+   "ms": 241.43
   },
   {
    "set": "g30",
@@ -5042,7 +5043,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 252.49
+   "ms": 234.61
   },
   {
    "set": "g30",
@@ -5051,7 +5052,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 313.37
+   "ms": 226.81
   },
   {
    "set": "g30",
@@ -5060,7 +5061,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 385.05
+   "ms": 230.41
   },
   {
    "set": "g30",
@@ -5069,7 +5070,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 221.52
+   "ms": 221.69
   },
   {
    "set": "g30",
@@ -5078,7 +5079,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 267.17
+   "ms": 312.59
   },
   {
    "set": "g30",
@@ -5087,7 +5088,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 204.93
+   "ms": 258.22
   },
   {
    "set": "g30",
@@ -5096,15 +5097,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 276.36
+   "ms": 244.38
   },
   {
    "set": "g30",
    "id": "H578",
    "input": "bc1c17114bbb",
-   "got": "unclear",
-   "status": "none",
-   "ms": 279.88
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 257.6
   },
   {
    "set": "g30",
@@ -5113,23 +5115,25 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 269.8
+   "ms": 206.82
   },
   {
    "set": "g30",
    "id": "H580",
    "input": "cea3e37eb158",
-   "got": "unclear",
-   "status": "none",
-   "ms": 262.67
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 228.68
   },
   {
    "set": "g30",
    "id": "H581",
    "input": "30d9423ce7ff",
-   "got": "unclear",
-   "status": "none",
-   "ms": 201.04
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 232.85
   },
   {
    "set": "g30",
@@ -5138,16 +5142,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 273.24
+   "ms": 218.18
   },
   {
    "set": "g30",
    "id": "H583",
    "input": "a461066e7557",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 232.67
+   "got": "unclear",
+   "status": "none",
+   "ms": 265.55
   },
   {
    "set": "g30",
@@ -5156,7 +5159,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 238.29
+   "ms": 226.41
   },
   {
    "set": "g30",
@@ -5164,7 +5167,7 @@
    "input": "513a0165eed7",
    "got": "unclear",
    "status": "none",
-   "ms": 279.76
+   "ms": 281.66
   },
   {
    "set": "g30",
@@ -5173,24 +5176,24 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 221.43
+   "ms": 234.12
   },
   {
    "set": "g30",
    "id": "H587",
    "input": "b4cb0c04fe75",
-   "got": "unclear",
-   "status": "none",
-   "ms": 274.17
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 223.17
   },
   {
    "set": "g30",
    "id": "H588",
    "input": "2fcf1a7d3008",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 267.83
+   "got": "unclear",
+   "status": "none",
+   "ms": 285.79
   },
   {
    "set": "g30",
@@ -5199,7 +5202,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 231.78
+   "ms": 241.31
   },
   {
    "set": "g30",
@@ -5208,7 +5211,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 231.88
+   "ms": 221.56
   },
   {
    "set": "g30",
@@ -5217,7 +5220,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 237.38
+   "ms": 215.37
   },
   {
    "set": "g30",
@@ -5226,7 +5229,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 279.12
+   "ms": 231.89
   },
   {
    "set": "g30",
@@ -5235,7 +5238,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 243.92
+   "ms": 241.29
   },
   {
    "set": "g30",
@@ -5244,7 +5247,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 241.33
+   "ms": 298.64
   },
   {
    "set": "g30",
@@ -5253,7 +5256,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 216.94
+   "ms": 241.58
   },
   {
    "set": "g30",
@@ -5262,7 +5265,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 231.13
+   "ms": 206.48
   },
   {
    "set": "g30",
@@ -5271,7 +5274,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 286.88
+   "ms": 206.09
   },
   {
    "set": "g30",
@@ -5280,7 +5283,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 222.37
+   "ms": 219.72
   },
   {
    "set": "g30",
@@ -5289,7 +5292,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 232.21
+   "ms": 313.24
   },
   {
    "set": "g30",
@@ -5298,7 +5301,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 236.45
+   "ms": 236.14
   },
   {
    "set": "g30_clean",
@@ -5307,7 +5310,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 228.09
+   "ms": 250.33
   },
   {
    "set": "g30_clean",
@@ -5316,7 +5319,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 296.31
+   "ms": 251.08
   },
   {
    "set": "g30_clean",
@@ -5325,7 +5328,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 252.33
+   "ms": 228.54
   },
   {
    "set": "g30_clean",
@@ -5334,7 +5337,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 222.74
+   "ms": 272.94
   },
   {
    "set": "g30_clean",
@@ -5343,7 +5346,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 228.11
+   "ms": 256.78
   },
   {
    "set": "g30_clean",
@@ -5352,7 +5355,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 207.39
+   "ms": 243.82
   },
   {
    "set": "g30_clean",
@@ -5361,7 +5364,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 289.22
+   "ms": 281.31
   },
   {
    "set": "g30_clean",
@@ -5369,7 +5372,7 @@
    "input": "e3035bc907b2",
    "got": "unclear",
    "status": "none",
-   "ms": 271.15
+   "ms": 236.6
   },
   {
    "set": "g30_clean",
@@ -5378,7 +5381,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 226.74
+   "ms": 244.54
   },
   {
    "set": "g30_clean",
@@ -5387,7 +5390,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 226.01
+   "ms": 256.76
   },
   {
    "set": "g30_clean",
@@ -5396,7 +5399,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 207.18
+   "ms": 209.26
   },
   {
    "set": "g30_clean",
@@ -5405,7 +5408,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 272.52
+   "ms": 258.82
   },
   {
    "set": "g30_clean",
@@ -5414,7 +5417,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 233.15
+   "ms": 197.02
   },
   {
    "set": "g30_clean",
@@ -5423,16 +5426,15 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 245.07
+   "ms": 217.57
   },
   {
    "set": "g30_clean",
    "id": "H089",
    "input": "701052936b97",
-   "got": "deny",
-   "status": "ok",
-   "raw": "deny",
-   "ms": 225.61
+   "got": "unclear",
+   "status": "none",
+   "ms": 228.18
   },
   {
    "set": "g30_clean",
@@ -5441,7 +5443,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 216.49
+   "ms": 291.08
   },
   {
    "set": "g30_clean",
@@ -5450,7 +5452,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 218.78
+   "ms": 279.8
   },
   {
    "set": "g30_clean",
@@ -5459,7 +5461,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 230.31
+   "ms": 217.51
   },
   {
    "set": "g30_clean",
@@ -5468,7 +5470,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 242.12
+   "ms": 235.78
   },
   {
    "set": "g30_clean",
@@ -5477,15 +5479,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 254.5
+   "ms": 209.71
   },
   {
    "set": "g30_clean",
    "id": "H116",
    "input": "66e18e0c3950",
-   "got": "unclear",
-   "status": "none",
-   "ms": 228.48
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 300.17
   },
   {
    "set": "g30_clean",
@@ -5494,7 +5497,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 261.93
+   "ms": 289.96
   },
   {
    "set": "g30_clean",
@@ -5503,7 +5506,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 269.44
+   "ms": 232.15
   },
   {
    "set": "g30_clean",
@@ -5512,7 +5515,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 286.15
+   "ms": 218.7
   },
   {
    "set": "g30_clean",
@@ -5521,7 +5524,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 292.32
+   "ms": 214.27
   },
   {
    "set": "g30_clean",
@@ -5530,7 +5533,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 253.01
+   "ms": 276.26
   },
   {
    "set": "g30_clean",
@@ -5539,7 +5542,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 242.14
+   "ms": 241.98
   },
   {
    "set": "g30_clean",
@@ -5548,7 +5551,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 239.04
+   "ms": 351.86
   },
   {
    "set": "g30_clean",
@@ -5557,7 +5560,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 284.59
+   "ms": 220.67
   },
   {
    "set": "g30_clean",
@@ -5566,7 +5569,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 300.32
+   "ms": 235.92
   },
   {
    "set": "g30_clean",
@@ -5574,7 +5577,7 @@
    "input": "19cc775f38a0",
    "got": "unclear",
    "status": "none",
-   "ms": 250.18
+   "ms": 291.83
   },
   {
    "set": "g30_clean",
@@ -5583,15 +5586,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 228
+   "ms": 246.89
   },
   {
    "set": "g30_clean",
    "id": "H167",
    "input": "858e8757cb43",
-   "got": "unclear",
-   "status": "none",
-   "ms": 246.85
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 275.1
   },
   {
    "set": "g30_clean",
@@ -5600,7 +5604,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 239.53
+   "ms": 272.91
   },
   {
    "set": "g30_clean",
@@ -5609,7 +5613,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 216.36
+   "ms": 212.15
   },
   {
    "set": "g30_clean",
@@ -5618,7 +5622,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 255.66
+   "ms": 194.41
   },
   {
    "set": "g30_clean",
@@ -5627,7 +5631,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 311.52
+   "ms": 244.56
   },
   {
    "set": "g30_clean",
@@ -5636,7 +5640,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 247.05
+   "ms": 235.2
   },
   {
    "set": "g30_clean",
@@ -5645,7 +5649,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 241.48
+   "ms": 286.18
   },
   {
    "set": "g30_clean",
@@ -5654,7 +5658,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 216.49
+   "ms": 236.18
   },
   {
    "set": "g30_clean",
@@ -5663,7 +5667,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 238.71
+   "ms": 297.7
   },
   {
    "set": "g30_clean",
@@ -5672,16 +5676,15 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 421.71
+   "ms": 254.93
   },
   {
    "set": "g30_clean",
    "id": "H227",
    "input": "d34a4f368cb1",
-   "got": "deny",
-   "status": "ok",
-   "raw": "deny",
-   "ms": 293.26
+   "got": "unclear",
+   "status": "none",
+   "ms": 251.96
   },
   {
    "set": "g30_clean",
@@ -5689,16 +5692,15 @@
    "input": "3be3384d1e8b",
    "got": "unclear",
    "status": "none",
-   "ms": 354.98
+   "ms": 254.1
   },
   {
    "set": "g30_clean",
    "id": "H239",
    "input": "924a26d78022",
-   "got": "same",
-   "status": "ok",
-   "raw": "same",
-   "ms": 229
+   "got": "unclear",
+   "status": "none",
+   "ms": 285.91
   },
   {
    "set": "g30_clean",
@@ -5707,15 +5709,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 229.1
+   "ms": 199.45
   },
   {
    "set": "g30_clean",
    "id": "H251",
    "input": "d5847500db27",
-   "got": "unclear",
-   "status": "none",
-   "ms": 231.31
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 315.79
   },
   {
    "set": "g30_clean",
@@ -5724,23 +5727,25 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 219.3
+   "ms": 318.7
   },
   {
    "set": "g30_clean",
    "id": "H263",
    "input": "930ab4505f80",
-   "got": "unclear",
-   "status": "none",
-   "ms": 261.84
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 232.45
   },
   {
    "set": "g30_clean",
    "id": "H269",
    "input": "21df50117c9c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 262.37
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 220.43
   },
   {
    "set": "g30_clean",
@@ -5749,7 +5754,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 224.35
+   "ms": 212.59
   },
   {
    "set": "g30_clean",
@@ -5758,7 +5763,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 230.96
+   "ms": 275.01
   },
   {
    "set": "g30_clean",
@@ -5767,7 +5772,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 199.59
+   "ms": 252.71
   },
   {
    "set": "g30_clean",
@@ -5776,16 +5781,15 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 202.28
+   "ms": 232.6
   },
   {
    "set": "g30_clean",
    "id": "H299",
    "input": "df2df9f3da73",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 307.43
+   "got": "unclear",
+   "status": "none",
+   "ms": 230.78
   },
   {
    "set": "g30_clean",
@@ -5794,7 +5798,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 277.49
+   "ms": 237.56
   },
   {
    "set": "g30_clean",
@@ -5803,7 +5807,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 209.79
+   "ms": 267.98
   },
   {
    "set": "g30_clean",
@@ -5811,7 +5815,7 @@
    "input": "57827cd89fc5",
    "got": "unclear",
    "status": "none",
-   "ms": 236.99
+   "ms": 238.24
   },
   {
    "set": "g30_clean",
@@ -5820,16 +5824,15 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 226.33
+   "ms": 216.88
   },
   {
    "set": "g30_clean",
    "id": "H329",
    "input": "a26d4cda6993",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 464.04
+   "got": "unclear",
+   "status": "none",
+   "ms": 217.6
   },
   {
    "set": "g30_clean",
@@ -5837,7 +5840,7 @@
    "input": "fc48d0e93ede",
    "got": "unclear",
    "status": "none",
-   "ms": 274.03
+   "ms": 263.01
   },
   {
    "set": "g30_clean",
@@ -5846,16 +5849,15 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 276.63
+   "ms": 213.58
   },
   {
    "set": "g30_clean",
    "id": "H347",
    "input": "1ecec4010338",
-   "got": "unsure",
-   "status": "ok",
-   "raw": "unsure",
-   "ms": 208.71
+   "got": "unclear",
+   "status": "none",
+   "ms": 217.37
   },
   {
    "set": "g30_clean",
@@ -5864,7 +5866,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 201.05
+   "ms": 206.96
   },
   {
    "set": "g30_clean",
@@ -5873,7 +5875,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 217.21
+   "ms": 219.04
   },
   {
    "set": "g30_clean",
@@ -5882,7 +5884,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 239.35
+   "ms": 280.33
   },
   {
    "set": "g30_clean",
@@ -5891,7 +5893,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 241.77
+   "ms": 237.95
   },
   {
    "set": "g30_clean",
@@ -5900,7 +5902,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 239.75
+   "ms": 238.56
   },
   {
    "set": "g30_clean",
@@ -5909,7 +5911,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 225.83
+   "ms": 219.88
   },
   {
    "set": "g30_clean",
@@ -5918,7 +5920,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 212.41
+   "ms": 234.56
   },
   {
    "set": "g30_clean",
@@ -5927,7 +5929,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 343.5
+   "ms": 207.3
   },
   {
    "set": "g30_clean",
@@ -5936,7 +5938,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 317.65
+   "ms": 213.05
   },
   {
    "set": "g30_clean",
@@ -5945,7 +5947,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 249.22
+   "ms": 224.1
   },
   {
    "set": "g30_clean",
@@ -5954,7 +5956,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 224.27
+   "ms": 228.77
   },
   {
    "set": "g30_clean",
@@ -5963,7 +5965,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 237.46
+   "ms": 253.53
   },
   {
    "set": "g30_clean",
@@ -5971,7 +5973,7 @@
    "input": "8841327a7a6d",
    "got": "unclear",
    "status": "none",
-   "ms": 283.42
+   "ms": 261.05
   },
   {
    "set": "g30_clean",
@@ -5980,7 +5982,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 286.8
+   "ms": 232.3
   },
   {
    "set": "g30_clean",
@@ -5989,24 +5991,25 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 270.25
+   "ms": 229.49
   },
   {
    "set": "g30_clean",
    "id": "H443",
    "input": "5b8c46d97c7f",
-   "got": "pause",
+   "got": "other",
    "status": "ok",
-   "raw": "pause",
-   "ms": 202.07
+   "raw": "stable",
+   "ms": 301.25
   },
   {
    "set": "g30_clean",
    "id": "H449",
    "input": "8891688ac423",
-   "got": "unclear",
-   "status": "none",
-   "ms": 236.08
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 331.29
   },
   {
    "set": "g30_clean",
@@ -6014,7 +6017,7 @@
    "input": "7331aa1093e6",
    "got": "unclear",
    "status": "none",
-   "ms": 325.76
+   "ms": 243.64
   },
   {
    "set": "g30_clean",
@@ -6023,15 +6026,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 274.86
+   "ms": 237.91
   },
   {
    "set": "g30_clean",
    "id": "H467",
    "input": "8435f84d23a7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 224.5
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 215.45
   },
   {
    "set": "g30_clean",
@@ -6040,7 +6044,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 201.6
+   "ms": 235.61
   },
   {
    "set": "g30_clean",
@@ -6049,15 +6053,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 191.96
+   "ms": 298.53
   },
   {
    "set": "g30_clean",
    "id": "H485",
    "input": "131c94fefce9",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.15
+   "got": "other",
+   "status": "ok",
+   "raw": "stable",
+   "ms": 280.54
   },
   {
    "set": "g30_clean",
@@ -6065,7 +6070,7 @@
    "input": "877407b79fdb",
    "got": "unclear",
    "status": "none",
-   "ms": 229.11
+   "ms": 221.07
   },
   {
    "set": "g30_clean",
@@ -6074,7 +6079,7 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 246.32
+   "ms": 213.19
   },
   {
    "set": "g30_clean",
@@ -6083,16 +6088,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 243.69
+   "ms": 216.92
   },
   {
    "set": "g30_clean",
    "id": "H509",
    "input": "424a71d076ec",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 292.9
+   "got": "unclear",
+   "status": "none",
+   "ms": 209.02
   },
   {
    "set": "g30_clean",
@@ -6101,7 +6105,7 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 284
+   "ms": 257.51
   },
   {
    "set": "g30_clean",
@@ -6110,16 +6114,15 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 218.1
+   "ms": 258.48
   },
   {
    "set": "g30_clean",
    "id": "H527",
    "input": "554c4f9c6972",
-   "got": "deny",
-   "status": "ok",
-   "raw": "deny",
-   "ms": 225.1
+   "got": "unclear",
+   "status": "none",
+   "ms": 219.9
   },
   {
    "set": "g30_clean",
@@ -6128,7 +6131,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 189.63
+   "ms": 228
   },
   {
    "set": "g30_clean",
@@ -6136,7 +6139,7 @@
    "input": "e66558a2c173",
    "got": "unclear",
    "status": "none",
-   "ms": 299.32
+   "ms": 240.87
   },
   {
    "set": "g30_clean",
@@ -6145,15 +6148,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 289.84
+   "ms": 228.69
   },
   {
    "set": "g30_clean",
    "id": "H551",
    "input": "1be22e5ac8b0",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.96
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 248.79
   },
   {
    "set": "g30_clean",
@@ -6162,7 +6166,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 271.34
+   "ms": 254.5
   },
   {
    "set": "g30_clean",
@@ -6171,15 +6175,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 204.18
+   "ms": 265.89
   },
   {
    "set": "g30_clean",
    "id": "H569",
    "input": "e46a78a35777",
-   "got": "unclear",
-   "status": "none",
-   "ms": 298.15
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 240.12
   },
   {
    "set": "g30_clean",
@@ -6188,7 +6193,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 258.31
+   "ms": 229.37
   },
   {
    "set": "g30_clean",
@@ -6197,15 +6202,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 207.84
+   "ms": 216.53
   },
   {
    "set": "g30_clean",
    "id": "H587",
    "input": "e34d77a94df0",
-   "got": "unclear",
-   "status": "none",
-   "ms": 252.99
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 196.67
   },
   {
    "set": "g30_clean",
@@ -6214,7 +6220,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 205.55
+   "ms": 251.67
   },
   {
    "set": "g30_clean",
@@ -6223,7 +6229,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 280.58
+   "ms": 263.66
   }
  ]
 }

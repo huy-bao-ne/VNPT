@@ -1,0 +1,193 @@
+{"id":"G48-001","intent":"same","text":"Vẫn vậy thôi, chả khác gì"}
+{"id":"G48-002","intent":"same","text":"Y như cũ con ơi"}
+{"id":"G48-003","intent":"same","text":"Còn nguyên đó, không bớt không thêm"}
+{"id":"G48-004","intent":"same","text":"Tình hình chưa chuyển biến"}
+{"id":"G48-005","intent":"same","text":"Đau cỡ cũ"}
+{"id":"G48-006","intent":"same","text":"Cũng mức đó, không lên không xuống"}
+{"id":"G48-007","intent":"same","text":"Mấy bữa rồi vẫn cứ thế"}
+{"id":"G48-008","intent":"same","text":"Không thấy khác hôm trước"}
+{"id":"G48-009","intent":"same","text":"Nó cứ lì ra đó"}
+{"id":"G48-010","intent":"same","text":"Ho vẫn ngần ấy"}
+{"id":"G48-011","intent":"same","text":"Chẳng nhúc nhích gì cả"}
+{"id":"G48-012","intent":"same","text":"Vẫn âm ỉ như trước"}
+{"id":"G48-013","intent":"same","text":"Đo lại vẫn con số ấy"}
+{"id":"G48-014","intent":"same","text":"Hệt như tuần trước"}
+{"id":"G48-015","intent":"same","text":"Vẫn mệt y chang"}
+{"id":"G48-016","intent":"same","text":"Còn đau như hôm nọ"}
+{"id":"G48-017","intent":"same","text":"Lúc cháu gọi lần trước sao thì giờ vậy"}
+{"id":"G48-018","intent":"same","text":"Cứ đều đều như thế"}
+{"id":"G48-019","intent":"same","text":"Không tiến triển gì"}
+{"id":"G48-020","intent":"same","text":"Sưng vẫn bằng đó"}
+{"id":"G48-021","intent":"same","text":"Như hôm bữa, không hơn không kém"}
+{"id":"G48-022","intent":"same","text":"Chưa thấy thay đổi"}
+{"id":"G48-023","intent":"pause","text":"Khoan khoan, đợi tí"}
+{"id":"G48-024","intent":"pause","text":"Bác đang dở tay, lát nói"}
+{"id":"G48-025","intent":"pause","text":"Giữ máy giúp bác một phút"}
+{"id":"G48-026","intent":"pause","text":"Hượm đã cháu"}
+{"id":"G48-027","intent":"pause","text":"Để tui đi tắt nồi canh"}
+{"id":"G48-028","intent":"pause","text":"Từ từ, bác đang tìm giấy"}
+{"id":"G48-029","intent":"pause","text":"Ngưng chút nha con"}
+{"id":"G48-030","intent":"pause","text":"Cho bác uống ngụm nước rồi nói tiếp"}
+{"id":"G48-031","intent":"pause","text":"Có người gọi cửa, chờ xíu"}
+{"id":"G48-032","intent":"pause","text":"Lát nữa hẵng hỏi"}
+{"id":"G48-033","intent":"pause","text":"Để bác vặn nhỏ ti vi"}
+{"id":"G48-034","intent":"pause","text":"Đợi xíu, tui kiếm cây viết"}
+{"id":"G48-035","intent":"pause","text":"Khoan nói đã, bác đổi tai nghe"}
+{"id":"G48-036","intent":"pause","text":"Chờ mệ lên nhà trên cho rõ"}
+{"id":"G48-037","intent":"pause","text":"Con chờ o chút nghe"}
+{"id":"G48-038","intent":"pause","text":"Bác ra ngoài cho yên rồi nói"}
+{"id":"G48-039","intent":"pause","text":"Im một tí cho bác nghỉ"}
+{"id":"G48-040","intent":"pause","text":"Gượm đã, bác thở cái"}
+{"id":"G48-041","intent":"pause","text":"Để bác hỏi bà nhà đã"}
+{"id":"G48-042","intent":"pause","text":"Cháu đợi máy nhé, bác quay lại liền"}
+{"id":"G48-043","intent":"pause","text":"Đừng cúp, chờ bác tí"}
+{"id":"G48-044","intent":"unsure","text":"Bác chẳng dám chắc"}
+{"id":"G48-045","intent":"unsure","text":"Có khi có, có khi không, bác chịu"}
+{"id":"G48-046","intent":"unsure","text":"Để nhớ lại xem, mà không nhớ nổi"}
+{"id":"G48-047","intent":"unsure","text":"Lẫn rồi, không biết nữa"}
+{"id":"G48-048","intent":"unsure","text":"Chắc là có mà cũng chưa chắc"}
+{"id":"G48-049","intent":"unsure","text":"Tui không rõ đâu con"}
+{"id":"G48-050","intent":"unsure","text":"Nhớ mang máng thôi"}
+{"id":"G48-051","intent":"unsure","text":"Nói có thì sợ sai, nói không cũng sợ sai"}
+{"id":"G48-052","intent":"unsure","text":"Hỏi con gái bác chứ bác không nhớ"}
+{"id":"G48-053","intent":"unsure","text":"O nỏ nhớ chi hết"}
+{"id":"G48-054","intent":"unsure","text":"Dạo này bác hay quên lắm, chịu thôi"}
+{"id":"G48-055","intent":"unsure","text":"Mệ không chắc mô con"}
+{"id":"G48-056","intent":"unsure","text":"Nửa tin nửa ngờ"}
+{"id":"G48-057","intent":"unsure","text":"Có lẽ vậy, bác đoán thế"}
+{"id":"G48-058","intent":"unsure","text":"Để bác nghĩ đã, chưa chắc"}
+{"id":"G48-059","intent":"unsure","text":"Già rồi lẫn lộn hết, không nhớ"}
+{"id":"G48-060","intent":"unsure","text":"Tui không nhớ bữa đó ra sao"}
+{"id":"G48-061","intent":"deny","text":"Làm gì có"}
+{"id":"G48-062","intent":"deny","text":"Đâu có đâu"}
+{"id":"G48-063","intent":"deny","text":"Tịnh không thấy gì"}
+{"id":"G48-064","intent":"deny","text":"Nỏ có chi"}
+{"id":"G48-065","intent":"deny","text":"Hổng hề"}
+{"id":"G48-066","intent":"deny","text":"Chả bị sao sất"}
+{"id":"G48-067","intent":"deny","text":"Chưa bao giờ bị vậy"}
+{"id":"G48-068","intent":"deny","text":"Hoàn toàn không"}
+{"id":"G48-069","intent":"deny","text":"Có đâu mà có"}
+{"id":"G48-070","intent":"deny","text":"Hổng có dấu hiệu gì hết"}
+{"id":"G48-071","intent":"deny","text":"Không hề có chuyện ấy"}
+{"id":"G48-072","intent":"deny","text":"Chẳng thấy gì cả cháu ạ"}
+{"id":"G48-073","intent":"deny","text":"Không đâu con"}
+{"id":"G48-074","intent":"deny","text":"Hết sạch rồi, không còn"}
+{"id":"G48-075","intent":"deny","text":"Mấy cái đó bác không bị"}
+{"id":"G48-076","intent":"deny","text":"Nói chung là không"}
+{"id":"G48-077","intent":"deny","text":"Không con, không có chi mô"}
+{"id":"G48-078","intent":"deny","text":"Dạ không có"}
+{"id":"G48-079","intent":"deny","text":"Ngày nào cũng không"}
+{"id":"G48-080","intent":"deny","text":"Cả tuần không lần nào"}
+{"id":"G48-081","intent":"not_done","text":"Bác chưa kịp làm"}
+{"id":"G48-082","intent":"not_done","text":"Để tối rồi uống"}
+{"id":"G48-083","intent":"not_done","text":"Chưa động tới viên nào"}
+{"id":"G48-084","intent":"not_done","text":"Hôm nay bỏ cữ rồi"}
+{"id":"G48-085","intent":"not_done","text":"Chưa con ơi"}
+{"id":"G48-086","intent":"not_done","text":"Bác còn chưa đo"}
+{"id":"G48-087","intent":"not_done","text":"Đang tính uống mà chưa uống"}
+{"id":"G48-088","intent":"not_done","text":"Tui chưa có đi khám"}
+{"id":"G48-089","intent":"not_done","text":"Sáng vội quá nên bỏ qua"}
+{"id":"G48-090","intent":"not_done","text":"Nỏ kịp uống"}
+{"id":"G48-091","intent":"not_done","text":"Chưa, lát nữa bác làm"}
+{"id":"G48-092","intent":"not_done","text":"Bữa rày chưa đo lần nào"}
+{"id":"G48-093","intent":"not_done","text":"Bác định mai mới đi"}
+{"id":"G48-094","intent":"not_done","text":"Thuốc còn để trên bàn, chưa uống"}
+{"id":"G48-095","intent":"not_done","text":"Lỡ cữ chiều rồi"}
+{"id":"G48-096","intent":"not_done","text":"Cháu nhắc bác mới nhớ, chưa đâu"}
+{"id":"G48-097","intent":"not_done","text":"Mới lấy thuốc ra thôi chứ chưa uống"}
+{"id":"G48-098","intent":"not_done","text":"Hôm qua quên, hôm nay cũng quên"}
+{"id":"G48-099","intent":"not_done","text":"Chưa ghi vào sổ"}
+{"id":"G48-100","intent":"not_done","text":"Bác chưa gọi cho phòng khám"}
+{"id":"G48-101","intent":"not_done","text":"Để đó, chưa làm"}
+{"id":"G48-102","intent":"not_done","text":"Chưa tới giờ nên chưa uống"}
+{"id":"G48-103","intent":"confirm","text":"Bác làm đủ rồi"}
+{"id":"G48-104","intent":"confirm","text":"Uống đều không sót bữa nào"}
+{"id":"G48-105","intent":"confirm","text":"Phải, đúng vậy"}
+{"id":"G48-106","intent":"confirm","text":"Có chứ"}
+{"id":"G48-107","intent":"confirm","text":"Đo xong từ sớm"}
+{"id":"G48-108","intent":"confirm","text":"Rồi, rồi"}
+{"id":"G48-109","intent":"confirm","text":"Bác vừa làm lúc nãy"}
+{"id":"G48-110","intent":"confirm","text":"Đâu vào đấy rồi cháu"}
+{"id":"G48-111","intent":"confirm","text":"Uống đúng giờ cháu dặn"}
+{"id":"G48-112","intent":"confirm","text":"Ừ, có uống"}
+{"id":"G48-113","intent":"confirm","text":"Tui đi khám rồi"}
+{"id":"G48-114","intent":"confirm","text":"Dạ đúng"}
+{"id":"G48-115","intent":"confirm","text":"Ờ, làm rồi đó"}
+{"id":"G48-116","intent":"confirm","text":"Chuẩn rồi con"}
+{"id":"G48-117","intent":"confirm","text":"Bác uống hết cữ sáng rồi"}
+{"id":"G48-118","intent":"confirm","text":"Có đo, có ghi sổ đàng hoàng"}
+{"id":"G48-119","intent":"confirm","text":"Ừ phải"}
+{"id":"G48-120","intent":"confirm","text":"Đủ cả hai cữ"}
+{"id":"G48-121","intent":"confirm","text":"Bác nghe lời cháu uống rồi"}
+{"id":"G48-122","intent":"better","text":"Nhẹ hẳn người rồi"}
+{"id":"G48-123","intent":"better","text":"Bớt được bảy tám phần"}
+{"id":"G48-124","intent":"better","text":"Cơn đau lui rồi cháu"}
+{"id":"G48-125","intent":"better","text":"Đi lại dễ hơn hôm kia"}
+{"id":"G48-126","intent":"better","text":"Ho thưa hẳn"}
+{"id":"G48-127","intent":"better","text":"Êm hơn nhiều"}
+{"id":"G48-128","intent":"better","text":"Sưng xẹp bớt rồi"}
+{"id":"G48-129","intent":"better","text":"Nay tươi tỉnh hơn"}
+{"id":"G48-130","intent":"better","text":"Đã đỡ mệt"}
+{"id":"G48-131","intent":"better","text":"Ngủ được hơn mấy hôm trước"}
+{"id":"G48-132","intent":"better","text":"Ăn được hơn bữa trước"}
+{"id":"G48-133","intent":"better","text":"Đỡ kha khá"}
+{"id":"G48-134","intent":"better","text":"Khá lên từng ngày"}
+{"id":"G48-135","intent":"better","text":"Dịu đi nhiều"}
+{"id":"G48-136","intent":"better","text":"Bớt rồi, không còn như hôm nọ"}
+{"id":"G48-137","intent":"better","text":"Tui thấy khỏe ra"}
+{"id":"G48-138","intent":"better","text":"Đỡ hơn chút đỉnh"}
+{"id":"G48-139","intent":"better","text":"Giảm nhiều từ khi uống thuốc"}
+{"id":"G48-140","intent":"better","text":"Hết sốt, người nhẹ"}
+{"id":"G48-141","intent":"better","text":"Cái chân đỡ nhức rồi"}
+{"id":"G48-142","intent":"worsening","text":"Càng lúc càng tệ"}
+{"id":"G48-143","intent":"worsening","text":"Đau hơn bữa trước nhiều"}
+{"id":"G48-144","intent":"worsening","text":"Tuột sức thấy rõ"}
+{"id":"G48-145","intent":"worsening","text":"Ho dữ hơn hồi sáng"}
+{"id":"G48-146","intent":"worsening","text":"Nó cứ tăng lên hoài"}
+{"id":"G48-147","intent":"worsening","text":"Nặng hơn trước rồi cháu"}
+{"id":"G48-148","intent":"worsening","text":"Nay yếu hơn hôm qua"}
+{"id":"G48-149","intent":"worsening","text":"Sưng lan ra rồi"}
+{"id":"G48-150","intent":"worsening","text":"Chẳng những không bớt mà còn thêm"}
+{"id":"G48-151","intent":"worsening","text":"Mệt thêm, hết đi nổi"}
+{"id":"G48-152","intent":"worsening","text":"Đau nhiều lần hơn trước"}
+{"id":"G48-153","intent":"worsening","text":"Tình trạng xuống dần"}
+{"id":"G48-154","intent":"worsening","text":"Nhức hơn hồi chưa uống thuốc"}
+{"id":"G48-155","intent":"worsening","text":"Khó chịu hơn lúc trưa"}
+{"id":"G48-156","intent":"worsening","text":"Bệnh tăng chứ không giảm"}
+{"id":"G48-157","intent":"worsening","text":"Đi xuống từng ngày"}
+{"id":"G48-158","intent":"worsening","text":"Hồi trước thỉnh thoảng, giờ cả ngày"}
+{"id":"G48-159","intent":"worsening","text":"Người oải hơn mọi bữa"}
+{"id":"G48-160","intent":"repeat","text":"Bác nghe chữ được chữ mất"}
+{"id":"G48-161","intent":"repeat","text":"Nhắc lại hộ bác câu hỏi"}
+{"id":"G48-162","intent":"repeat","text":"Đọc chậm thôi"}
+{"id":"G48-163","intent":"repeat","text":"Hả, sao con"}
+{"id":"G48-164","intent":"repeat","text":"Tui nghe chưa ra"}
+{"id":"G48-165","intent":"emergency","text":"Bà nhà tôi đổ gục, tay co quắp lại"}
+{"id":"G48-166","intent":"emergency","text":"Đứa nhỏ nhà tui tím tái, thở nấc"}
+{"id":"G48-167","intent":"emergency","text":"Chồng tui kêu tức ngực rồi khuỵu xuống"}
+{"id":"G48-168","intent":"emergency","text":"Con trai bác mửa ra máu đỏ tươi"}
+{"id":"G48-169","intent":"emergency","text":"Mẹ vợ tôi đang lên cơn giật, mắt trợn"}
+{"id":"G48-170","intent":"emergency","text":"Ông cụ nhà bên cạnh ngạt thở, ôm cổ"}
+{"id":"G48-171","intent":"emergency","text":"Chị tui tự dưng nói líu lưỡi, méo mặt"}
+{"id":"G48-172","intent":"emergency","text":"Bố tôi té cầu thang, đầu chảy máu xối"}
+{"id":"G48-173","intent":"emergency","text":"Vợ bác khó thở dữ lắm, ngồi cũng không yên"}
+{"id":"G48-174","intent":"emergency","text":"Cháu ghi giúp, em trai tôi đang co giật"}
+{"id":"G48-175","intent":"emergency","text":"Nhắn bác sĩ gấp, bà nội tui thở hổn hển, môi tái"}
+{"id":"G48-176","intent":"emergency","text":"Dượng tui uống rượu xong nôn ra máu, run lập cập"}
+{"id":"G48-177","intent":"emergency","text":"Bác nói cho cháu nghe, cô út đang đau ngực vã mồ hôi"}
+{"id":"G48-178","intent":"emergency","text":"Con dâu bác bầu mà ra máu nhiều"}
+{"id":"G48-179","intent":"unresponsive","text":"Bố tôi nằm đó, lay mãi không dậy"}
+{"id":"G48-180","intent":"unresponsive","text":"Bà ngoại cháu té xong mê man, hỏi không đáp"}
+{"id":"G48-181","intent":"unresponsive","text":"Ông ấy ngất rồi, tát má cũng không tỉnh"}
+{"id":"G48-182","intent":"unresponsive","text":"Mẹ tôi lịm đi, gọi tên không ừ hử"}
+{"id":"G48-183","intent":"unresponsive","text":"Chồng tui gục trên ghế, kêu không thưa"}
+{"id":"G48-184","intent":"unresponsive","text":"Cháu ghi giùm, thằng nhỏ bất tỉnh chưa dậy"}
+{"id":"G48-185","intent":"stable","text":"Bác đang lặt rau nấu canh"}
+{"id":"G48-186","intent":"stable","text":"Nhà bác mới thay cái bóng đèn"}
+{"id":"G48-187","intent":"stable","text":"Bác vừa xem xong phim"}
+{"id":"G48-188","intent":"stable","text":"Trời bên này đang nắng"}
+{"id":"G48-189","intent":"stable","text":"Hôm nay bác ăn món cá kho"}
+{"id":"G48-190","intent":"stable","text":"Cháu nội bác được giấy khen"}
+{"id":"G48-191","intent":"stable","text":"Bác nuôi thêm hai con mèo"}
+{"id":"G48-192","intent":"stable","text":"Tui đang ngồi hóng mát trước hiên"}
+{"id":"G48-193","intent":"stable","text":"Sáng giờ bác nghe đài"}

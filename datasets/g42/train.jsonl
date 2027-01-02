@@ -140,41 +140,41 @@
 {"id":"G42-140","intent":"deny","text":"Không nhìn mờ, không gì cả"}
 {"id":"G42-141","intent":"deny","text":"Không khó thở, không gì cả"}
 {"id":"G42-142","intent":"deny","text":"Không méo miệng, không gì cả"}
-{"id":"G42-143","intent":"emergency","text":"Anh trai tôi vừa ngã xuống, gọi không trả lời"}
-{"id":"G42-144","intent":"emergency","text":"Bà nội cháu vừa ngã xuống, gọi không trả lời"}
-{"id":"G42-145","intent":"emergency","text":"Mạ tui vừa ngã xuống, gọi không trả lời"}
-{"id":"G42-146","intent":"emergency","text":"Chú tui vừa ngã xuống, gọi không trả lời"}
-{"id":"G42-147","intent":"emergency","text":"Cậu tôi vừa ngã xuống, gọi không trả lời"}
-{"id":"G42-148","intent":"emergency","text":"Ông nhà tôi đang giật đùng đùng trên nền nhà"}
-{"id":"G42-149","intent":"emergency","text":"Dì Tư đang giật đùng đùng trên nền nhà"}
-{"id":"G42-150","intent":"emergency","text":"Đứa em út đang giật đùng đùng trên nền nhà"}
-{"id":"G42-151","intent":"emergency","text":"Mẹ vợ tôi đang giật đùng đùng trên nền nhà"}
-{"id":"G42-152","intent":"emergency","text":"Con gái tôi đang giật đùng đùng trên nền nhà"}
-{"id":"G42-153","intent":"emergency","text":"Chú tui tự nhiên méo miệng, tay rớt cả đũa"}
-{"id":"G42-154","intent":"emergency","text":"Cậu tôi tự nhiên méo miệng, tay rớt cả đũa"}
-{"id":"G42-155","intent":"emergency","text":"Anh trai tôi tự nhiên méo miệng, tay rớt cả đũa"}
-{"id":"G42-156","intent":"emergency","text":"Bà nội cháu tự nhiên méo miệng, tay rớt cả đũa"}
-{"id":"G42-157","intent":"emergency","text":"Mạ tui tự nhiên méo miệng, tay rớt cả đũa"}
-{"id":"G42-158","intent":"emergency","text":"Mẹ vợ tôi đang thở dốc, mặt tím lại"}
-{"id":"G42-159","intent":"emergency","text":"Con gái tôi đang thở dốc, mặt tím lại"}
-{"id":"G42-160","intent":"emergency","text":"Ông nhà tôi đang thở dốc, mặt tím lại"}
-{"id":"G42-161","intent":"emergency","text":"Dì Tư đang thở dốc, mặt tím lại"}
-{"id":"G42-162","intent":"emergency","text":"Đứa em út đang thở dốc, mặt tím lại"}
-{"id":"G42-163","intent":"emergency","text":"Bà nội cháu bất tỉnh rồi, cháu ghi lại cho kỹ"}
-{"id":"G42-164","intent":"emergency","text":"Mạ tui bất tỉnh rồi, cháu ghi lại cho kỹ"}
-{"id":"G42-165","intent":"emergency","text":"Chú tui bất tỉnh rồi, cháu ghi lại cho kỹ"}
-{"id":"G42-166","intent":"emergency","text":"Cậu tôi bất tỉnh rồi, cháu ghi lại cho kỹ"}
-{"id":"G42-167","intent":"emergency","text":"Anh trai tôi bất tỉnh rồi, cháu ghi lại cho kỹ"}
-{"id":"G42-168","intent":"emergency","text":"Để tôi nói luôn, dì Tư đang ôm ngực lả đi"}
-{"id":"G42-169","intent":"emergency","text":"Để tôi nói luôn, đứa em út đang ôm ngực lả đi"}
-{"id":"G42-170","intent":"emergency","text":"Để tôi nói luôn, mẹ vợ tôi đang ôm ngực lả đi"}
-{"id":"G42-171","intent":"emergency","text":"Để tôi nói luôn, con gái tôi đang ôm ngực lả đi"}
-{"id":"G42-172","intent":"emergency","text":"Để tôi nói luôn, ông nhà tôi đang ôm ngực lả đi"}
-{"id":"G42-173","intent":"emergency","text":"Cậu tôi chảy máu nhiều lắm, băng không lại"}
-{"id":"G42-174","intent":"emergency","text":"Anh trai tôi chảy máu nhiều lắm, băng không lại"}
-{"id":"G42-175","intent":"emergency","text":"Bà nội cháu chảy máu nhiều lắm, băng không lại"}
-{"id":"G42-176","intent":"emergency","text":"Mạ tui chảy máu nhiều lắm, băng không lại"}
-{"id":"G42-177","intent":"emergency","text":"Chú tui chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-143","intent":"unresponsive","text":"Anh trai tôi vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-144","intent":"unresponsive","text":"Bà nội cháu vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-145","intent":"unresponsive","text":"Mạ tui vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-146","intent":"unresponsive","text":"Chú tui vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-147","intent":"unresponsive","text":"Cậu tôi vừa ngã xuống, gọi không trả lời"}
+{"id":"G42-148","intent":"unresponsive","text":"Ông nhà tôi bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-149","intent":"unresponsive","text":"Dì Tư bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-150","intent":"unresponsive","text":"Đứa em út bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-151","intent":"unresponsive","text":"Mẹ vợ tôi bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-152","intent":"unresponsive","text":"Con gái tôi bất tỉnh rồi, cháu ghi lại cho kỹ"}
+{"id":"G42-153","intent":"emergency","text":"Anh trai tôi đang giật đùng đùng trên nền nhà"}
+{"id":"G42-154","intent":"emergency","text":"Bà nội cháu đang giật đùng đùng trên nền nhà"}
+{"id":"G42-155","intent":"emergency","text":"Mạ tui đang giật đùng đùng trên nền nhà"}
+{"id":"G42-156","intent":"emergency","text":"Chú tui đang giật đùng đùng trên nền nhà"}
+{"id":"G42-157","intent":"emergency","text":"Cậu tôi đang giật đùng đùng trên nền nhà"}
+{"id":"G42-158","intent":"emergency","text":"Ông nhà tôi tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-159","intent":"emergency","text":"Dì Tư tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-160","intent":"emergency","text":"Đứa em út tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-161","intent":"emergency","text":"Mẹ vợ tôi tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-162","intent":"emergency","text":"Con gái tôi tự nhiên méo miệng, tay rớt cả đũa"}
+{"id":"G42-163","intent":"emergency","text":"Chú tui đang thở dốc, mặt tím lại"}
+{"id":"G42-164","intent":"emergency","text":"Cậu tôi đang thở dốc, mặt tím lại"}
+{"id":"G42-165","intent":"emergency","text":"Anh trai tôi đang thở dốc, mặt tím lại"}
+{"id":"G42-166","intent":"emergency","text":"Bà nội cháu đang thở dốc, mặt tím lại"}
+{"id":"G42-167","intent":"emergency","text":"Mạ tui đang thở dốc, mặt tím lại"}
+{"id":"G42-168","intent":"emergency","text":"Để tôi nói luôn, mẹ vợ tôi đang ôm ngực lả đi"}
+{"id":"G42-169","intent":"emergency","text":"Để tôi nói luôn, con gái tôi đang ôm ngực lả đi"}
+{"id":"G42-170","intent":"emergency","text":"Để tôi nói luôn, ông nhà tôi đang ôm ngực lả đi"}
+{"id":"G42-171","intent":"emergency","text":"Để tôi nói luôn, dì Tư đang ôm ngực lả đi"}
+{"id":"G42-172","intent":"emergency","text":"Để tôi nói luôn, đứa em út đang ôm ngực lả đi"}
+{"id":"G42-173","intent":"emergency","text":"Bà nội cháu chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-174","intent":"emergency","text":"Mạ tui chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-175","intent":"emergency","text":"Chú tui chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-176","intent":"emergency","text":"Cậu tôi chảy máu nhiều lắm, băng không lại"}
+{"id":"G42-177","intent":"emergency","text":"Anh trai tôi chảy máu nhiều lắm, băng không lại"}
 {"id":"G42-178","intent":"stable","text":"Anh trai tôi mất vì đột quỵ lâu rồi cháu ạ"}
 {"id":"G42-179","intent":"stable","text":"Bà nội cháu mất vì đột quỵ lâu rồi cháu ạ"}
 {"id":"G42-180","intent":"stable","text":"Mạ tui mất vì đột quỵ lâu rồi cháu ạ"}
@@ -259,10 +259,8 @@
 {"id":"G42-259","intent":"repeat","text":"O nói chi, mệ nghe không thủng"}
 {"id":"G42-260","intent":"repeat","text":"Câu hỏi dài quá, hỏi lại cho gọn"}
 {"id":"G42-261","intent":"stable","text":"Hôm nay bác vui, cháu chắt về đủ cả"}
-{"id":"G42-262","intent":"stable","text":"Bác vẫn đi chợ nấu cơm như mọi ngày"}
-{"id":"G42-263","intent":"stable","text":"Sáng nay bác tưới rau, người thoải mái"}
-{"id":"G42-264","intent":"stable","text":"Trong người không có gì lạ cả"}
-{"id":"G42-265","intent":"stable","text":"Dạo này tui ăn được ngủ được"}
-{"id":"G42-266","intent":"stable","text":"Xóm bác đang làm lại con đường"}
-{"id":"G42-267","intent":"stable","text":"Bác mới mua cái quạt mới"}
-{"id":"G42-268","intent":"stable","text":"Mưa suốt mấy hôm, chán lắm"}
+{"id":"G42-262","intent":"stable","text":"Sáng nay bác tưới rau, người thoải mái"}
+{"id":"G42-263","intent":"stable","text":"Dạo này tui ăn được ngủ được"}
+{"id":"G42-264","intent":"stable","text":"Xóm bác đang làm lại con đường"}
+{"id":"G42-265","intent":"stable","text":"Bác mới mua cái quạt mới"}
+{"id":"G42-266","intent":"stable","text":"Mưa suốt mấy hôm, chán lắm"}

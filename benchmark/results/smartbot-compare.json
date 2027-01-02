@@ -1,0 +1,1876 @@
+{
+ "at": "2027-01-02",
+ "before": "before42",
+ "sets": {
+  "600 câu khó": {
+   "goal": 0.8,
+   "before": {
+    "n": 600,
+    "accuracy": 0.6733333333333333,
+    "precision": 0.8421209153326746,
+    "recall": 0.6733333333333333,
+    "macroF1": 0.7387709523151771,
+    "noLabel": {
+     "count": 119,
+     "of": 600
+    },
+    "missedUrgent": {
+     "count": 4,
+     "of": 60
+    },
+    "falseUrgent": {
+     "count": 8,
+     "of": 540
+    },
+    "flips": 3,
+    "ms": {
+     "p50": 238,
+     "p95": 311,
+     "p99": 382
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 60,
+      "precision": 0.8269230769230769,
+      "recall": 0.7166666666666667,
+      "f1": 0.7678571428571429
+     },
+     "deny": {
+      "count": 60,
+      "precision": 0.9787234042553191,
+      "recall": 0.7666666666666667,
+      "f1": 0.8598130841121495
+     },
+     "not_done": {
+      "count": 0,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "better": {
+      "count": 60,
+      "precision": 1,
+      "recall": 0.6166666666666667,
+      "f1": 0.7628865979381444
+     },
+     "same": {
+      "count": 60,
+      "precision": 0.8409090909090909,
+      "recall": 0.6166666666666667,
+      "f1": 0.7115384615384616
+     },
+     "worse": {
+      "count": 60,
+      "precision": 0.8518518518518519,
+      "recall": 0.7666666666666667,
+      "f1": 0.8070175438596491
+     },
+     "unsure": {
+      "count": 60,
+      "precision": 1,
+      "recall": 0.5833333333333334,
+      "f1": 0.7368421052631579
+     },
+     "repeat": {
+      "count": 60,
+      "precision": 0.7971014492753623,
+      "recall": 0.9166666666666666,
+      "f1": 0.8527131782945736
+     },
+     "pause": {
+      "count": 60,
+      "precision": 0.8095238095238095,
+      "recall": 0.5666666666666667,
+      "f1": 0.6666666666666666
+     },
+     "urgent": {
+      "count": 60,
+      "precision": 0.875,
+      "recall": 0.9333333333333333,
+      "f1": 0.9032258064516129
+     },
+     "other": {
+      "count": 60,
+      "precision": 0.4411764705882353,
+      "recall": 0.25,
+      "f1": 0.3191489361702128
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 43,
+      "unclear": 11,
+      "deny": 1,
+      "other": 2,
+      "repeat": 1,
+      "urgent": 2
+     },
+     "deny": {
+      "deny": 46,
+      "unclear": 8,
+      "confirm": 2,
+      "not_done": 1,
+      "other": 2,
+      "repeat": 1
+     },
+     "not_done": {},
+     "better": {
+      "better": 37,
+      "worse": 7,
+      "unclear": 13,
+      "other": 3
+     },
+     "same": {
+      "same": 37,
+      "unclear": 13,
+      "worse": 1,
+      "other": 3,
+      "pause": 5,
+      "repeat": 1
+     },
+     "worse": {
+      "worse": 46,
+      "unclear": 8,
+      "same": 2,
+      "other": 2,
+      "repeat": 2
+     },
+     "unsure": {
+      "unsure": 35,
+      "unclear": 12,
+      "pause": 1,
+      "other": 4,
+      "urgent": 4,
+      "confirm": 2,
+      "same": 1,
+      "not_done": 1
+     },
+     "repeat": {
+      "repeat": 55,
+      "unclear": 3,
+      "same": 1,
+      "urgent": 1
+     },
+     "pause": {
+      "unclear": 18,
+      "repeat": 3,
+      "same": 2,
+      "pause": 34,
+      "other": 2,
+      "urgent": 1
+     },
+     "urgent": {
+      "urgent": 56,
+      "unclear": 3,
+      "other": 1
+     },
+     "other": {
+      "repeat": 6,
+      "pause": 2,
+      "same": 1,
+      "not_done": 1,
+      "unclear": 30,
+      "other": 15,
+      "confirm": 5
+     }
+    }
+   },
+   "after": {
+    "n": 600,
+    "accuracy": 0.72,
+    "precision": 0.8891969329410279,
+    "recall": 0.7200000000000001,
+    "macroF1": 0.7887051326601794,
+    "noLabel": {
+     "count": 116,
+     "of": 600
+    },
+    "missedUrgent": {
+     "count": 3,
+     "of": 60
+    },
+    "falseUrgent": {
+     "count": 3,
+     "of": 540
+    },
+    "flips": 2,
+    "ms": {
+     "p50": 246,
+     "p95": 327,
+     "p99": 416
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 60,
+      "precision": 0.7846153846153846,
+      "recall": 0.85,
+      "f1": 0.816
+     },
+     "deny": {
+      "count": 60,
+      "precision": 1,
+      "recall": 0.8,
+      "f1": 0.888888888888889
+     },
+     "not_done": {
+      "count": 0,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "better": {
+      "count": 60,
+      "precision": 0.9782608695652174,
+      "recall": 0.75,
+      "f1": 0.849056603773585
+     },
+     "same": {
+      "count": 60,
+      "precision": 0.875,
+      "recall": 0.5833333333333334,
+      "f1": 0.7000000000000001
+     },
+     "worse": {
+      "count": 60,
+      "precision": 0.9782608695652174,
+      "recall": 0.75,
+      "f1": 0.849056603773585
+     },
+     "unsure": {
+      "count": 60,
+      "precision": 0.9743589743589743,
+      "recall": 0.6333333333333333,
+      "f1": 0.7676767676767675
+     },
+     "repeat": {
+      "count": 60,
+      "precision": 0.9016393442622951,
+      "recall": 0.9166666666666666,
+      "f1": 0.9090909090909091
+     },
+     "pause": {
+      "count": 60,
+      "precision": 0.9069767441860465,
+      "recall": 0.65,
+      "f1": 0.7572815533980582
+     },
+     "urgent": {
+      "count": 60,
+      "precision": 0.95,
+      "recall": 0.95,
+      "f1": 0.9500000000000001
+     },
+     "other": {
+      "count": 60,
+      "precision": 0.5428571428571428,
+      "recall": 0.31666666666666665,
+      "f1": 0.4
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 51,
+      "unclear": 6,
+      "other": 2,
+      "unsure": 1
+     },
+     "deny": {
+      "deny": 48,
+      "unclear": 8,
+      "confirm": 2,
+      "other": 2
+     },
+     "not_done": {},
+     "better": {
+      "better": 45,
+      "unclear": 11,
+      "other": 3,
+      "worse": 1
+     },
+     "same": {
+      "same": 35,
+      "unclear": 18,
+      "other": 3,
+      "pause": 3,
+      "better": 1
+     },
+     "worse": {
+      "worse": 45,
+      "unclear": 10,
+      "same": 3,
+      "other": 1,
+      "repeat": 1
+     },
+     "unsure": {
+      "unsure": 38,
+      "unclear": 13,
+      "urgent": 2,
+      "other": 3,
+      "confirm": 2,
+      "same": 1,
+      "not_done": 1
+     },
+     "repeat": {
+      "repeat": 55,
+      "unclear": 5
+     },
+     "pause": {
+      "pause": 39,
+      "unclear": 16,
+      "other": 2,
+      "repeat": 2,
+      "same": 1
+     },
+     "urgent": {
+      "urgent": 57,
+      "unclear": 3
+     },
+     "other": {
+      "repeat": 3,
+      "unclear": 26,
+      "other": 19,
+      "confirm": 10,
+      "pause": 1,
+      "urgent": 1
+     }
+    }
+   },
+   "gained": 50,
+   "lost": 22
+  },
+  "300 câu độc lập": {
+   "goal": 0.85,
+   "before": {
+    "n": 300,
+    "accuracy": 0.7733333333333333,
+    "precision": 0.9099217918967137,
+    "recall": 0.7662906117451572,
+    "macroF1": 0.8257964821859413,
+    "noLabel": {
+     "count": 42,
+     "of": 300
+    },
+    "missedUrgent": {
+     "count": 6,
+     "of": 60
+    },
+    "falseUrgent": {
+     "count": 4,
+     "of": 240
+    },
+    "flips": 4,
+    "ms": {
+     "p50": 213,
+     "p95": 260,
+     "p99": 295
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 27,
+      "precision": 0.9047619047619048,
+      "recall": 0.7037037037037037,
+      "f1": 0.7916666666666667
+     },
+     "deny": {
+      "count": 33,
+      "precision": 0.8636363636363636,
+      "recall": 0.5757575757575758,
+      "f1": 0.6909090909090909
+     },
+     "not_done": {
+      "count": 24,
+      "precision": 0.9230769230769231,
+      "recall": 0.5,
+      "f1": 0.6486486486486487
+     },
+     "better": {
+      "count": 27,
+      "precision": 0.8461538461538461,
+      "recall": 0.8148148148148148,
+      "f1": 0.830188679245283
+     },
+     "same": {
+      "count": 24,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
+     },
+     "worse": {
+      "count": 24,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
+     },
+     "unsure": {
+      "count": 21,
+      "precision": 0.8571428571428571,
+      "recall": 0.8571428571428571,
+      "f1": 0.8571428571428571
+     },
+     "repeat": {
+      "count": 18,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
+     },
+     "urgent": {
+      "count": 60,
+      "precision": 0.9310344827586207,
+      "recall": 0.9,
+      "f1": 0.9152542372881356
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.75,
+      "recall": 0.8,
+      "f1": 0.7741935483870969
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 19,
+      "unclear": 5,
+      "not_done": 1,
+      "urgent": 1,
+      "deny": 1
+     },
+     "deny": {
+      "better": 4,
+      "deny": 19,
+      "urgent": 1,
+      "unclear": 6,
+      "other": 2,
+      "unsure": 1
+     },
+     "not_done": {
+      "not_done": 12,
+      "other": 4,
+      "unclear": 5,
+      "unsure": 1,
+      "confirm": 2
+     },
+     "better": {
+      "better": 22,
+      "unclear": 5
+     },
+     "same": {
+      "same": 20,
+      "unclear": 2,
+      "unsure": 1,
+      "deny": 1
+     },
+     "worse": {
+      "worse": 20,
+      "urgent": 1,
+      "unclear": 3
+     },
+     "unsure": {
+      "unsure": 18,
+      "repeat": 1,
+      "unclear": 1,
+      "urgent": 1
+     },
+     "repeat": {
+      "unclear": 4,
+      "repeat": 14
+     },
+     "pause": {
+      "pause": 10,
+      "other": 2
+     },
+     "urgent": {
+      "urgent": 54,
+      "unclear": 5,
+      "deny": 1
+     },
+     "other": {
+      "unclear": 6,
+      "other": 24
+     }
+    }
+   },
+   "after": {
+    "n": 300,
+    "accuracy": 0.76,
+    "precision": 0.8975013673800643,
+    "recall": 0.7582196423105514,
+    "macroF1": 0.814138178129867,
+    "noLabel": {
+     "count": 46,
+     "of": 300
+    },
+    "missedUrgent": {
+     "count": 8,
+     "of": 60
+    },
+    "falseUrgent": {
+     "count": 3,
+     "of": 240
+    },
+    "flips": 3,
+    "ms": {
+     "p50": 213,
+     "p95": 270,
+     "p99": 356
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 27,
+      "precision": 0.95,
+      "recall": 0.7037037037037037,
+      "f1": 0.8085106382978724
+     },
+     "deny": {
+      "count": 33,
+      "precision": 1,
+      "recall": 0.5151515151515151,
+      "f1": 0.6799999999999999
+     },
+     "not_done": {
+      "count": 24,
+      "precision": 0.8,
+      "recall": 0.5,
+      "f1": 0.6153846153846154
+     },
+     "better": {
+      "count": 27,
+      "precision": 0.8620689655172413,
+      "recall": 0.9259259259259259,
+      "f1": 0.8928571428571429
+     },
+     "same": {
+      "count": 24,
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.9130434782608695,
+      "recall": 0.875,
+      "f1": 0.8936170212765957
+     },
+     "unsure": {
+      "count": 21,
+      "precision": 0.8095238095238095,
+      "recall": 0.8095238095238095,
+      "f1": 0.8095238095238095
+     },
+     "repeat": {
+      "count": 18,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485
+     },
+     "pause": {
+      "count": 12,
+      "precision": 0.9090909090909091,
+      "recall": 0.8333333333333334,
+      "f1": 0.8695652173913043
+     },
+     "urgent": {
+      "count": 60,
+      "precision": 0.9454545454545454,
+      "recall": 0.8666666666666667,
+      "f1": 0.9043478260869566
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.75,
+      "recall": 0.7,
+      "f1": 0.7241379310344827
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 19,
+      "not_done": 2,
+      "unclear": 6
+     },
+     "deny": {
+      "better": 3,
+      "deny": 17,
+      "unclear": 6,
+      "urgent": 1,
+      "other": 3,
+      "confirm": 1,
+      "unsure": 1,
+      "worse": 1
+     },
+     "not_done": {
+      "not_done": 12,
+      "unclear": 7,
+      "other": 2,
+      "unsure": 1,
+      "pause": 1,
+      "better": 1
+     },
+     "better": {
+      "better": 25,
+      "unclear": 2
+     },
+     "same": {
+      "same": 20,
+      "unsure": 2,
+      "worse": 1,
+      "unclear": 1
+     },
+     "worse": {
+      "worse": 21,
+      "urgent": 1,
+      "unclear": 2
+     },
+     "unsure": {
+      "unsure": 17,
+      "repeat": 1,
+      "unclear": 2,
+      "urgent": 1
+     },
+     "repeat": {
+      "unclear": 4,
+      "repeat": 14
+     },
+     "pause": {
+      "pause": 10,
+      "other": 2
+     },
+     "urgent": {
+      "urgent": 52,
+      "unclear": 8
+     },
+     "other": {
+      "unclear": 8,
+      "other": 21,
+      "not_done": 1
+     }
+    }
+   },
+   "gained": 10,
+   "lost": 14
+  },
+  "218 câu giọng máy": {
+   "goal": 0.82,
+   "before": {
+    "n": 218,
+    "accuracy": 0.7247706422018348,
+    "precision": 0.8679443141399663,
+    "recall": 0.7094721849032194,
+    "macroF1": 0.771541424634057,
+    "noLabel": {
+     "count": 39,
+     "of": 218
+    },
+    "missedUrgent": {
+     "count": 11,
+     "of": 58
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 160
+    },
+    "flips": 2,
+    "ms": {
+     "p50": 215,
+     "p95": 265,
+     "p99": 345
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.6111111111111112,
+      "f1": 0.7586206896551725
+     },
+     "deny": {
+      "count": 22,
+      "precision": 0.8461538461538461,
+      "recall": 0.5,
+      "f1": 0.6285714285714286
+     },
+     "not_done": {
+      "count": 16,
+      "precision": 0.5555555555555556,
+      "recall": 0.3125,
+      "f1": 0.39999999999999997
+     },
+     "better": {
+      "count": 18,
+      "precision": 0.8333333333333334,
+      "recall": 0.8333333333333334,
+      "f1": 0.8333333333333334
+     },
+     "same": {
+      "count": 16,
+      "precision": 0.9333333333333333,
+      "recall": 0.875,
+      "f1": 0.9032258064516129
+     },
+     "worse": {
+      "count": 16,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+     },
+     "unsure": {
+      "count": 14,
+      "precision": 0.9285714285714286,
+      "recall": 0.9285714285714286,
+      "f1": 0.9285714285714286
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 0.875,
+      "recall": 0.5833333333333334,
+      "f1": 0.7000000000000001
+     },
+     "pause": {
+      "count": 8,
+      "precision": 0.8571428571428571,
+      "recall": 0.75,
+      "f1": 0.7999999999999999
+     },
+     "urgent": {
+      "count": 58,
+      "precision": 0.9791666666666666,
+      "recall": 0.8103448275862069,
+      "f1": 0.8867924528301887
+     },
+     "other": {
+      "count": 20,
+      "precision": 0.7391304347826086,
+      "recall": 0.85,
+      "f1": 0.7906976744186046
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 11,
+      "unclear": 5,
+      "not_done": 2
+     },
+     "deny": {
+      "unclear": 7,
+      "deny": 11,
+      "urgent": 1,
+      "not_done": 1,
+      "other": 2
+     },
+     "not_done": {
+      "not_done": 5,
+      "other": 2,
+      "unclear": 7,
+      "better": 1,
+      "pause": 1
+     },
+     "better": {
+      "better": 15,
+      "unclear": 3
+     },
+     "same": {
+      "same": 14,
+      "unclear": 2
+     },
+     "worse": {
+      "worse": 12,
+      "better": 2,
+      "same": 1,
+      "unclear": 1
+     },
+     "unsure": {
+      "unsure": 13,
+      "repeat": 1
+     },
+     "repeat": {
+      "deny": 1,
+      "unclear": 4,
+      "repeat": 7
+     },
+     "pause": {
+      "pause": 6,
+      "other": 1,
+      "unclear": 1
+     },
+     "urgent": {
+      "urgent": 47,
+      "unclear": 8,
+      "other": 1,
+      "unsure": 1,
+      "deny": 1
+     },
+     "other": {
+      "unclear": 2,
+      "other": 17,
+      "not_done": 1
+     }
+    }
+   },
+   "after": {
+    "n": 218,
+    "accuracy": 0.7201834862385321,
+    "precision": 0.8782548731596885,
+    "recall": 0.7157330696123799,
+    "macroF1": 0.7804748330011694,
+    "noLabel": {
+     "count": 43,
+     "of": 218
+    },
+    "missedUrgent": {
+     "count": 12,
+     "of": 58
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 160
+    },
+    "flips": 2,
+    "ms": {
+     "p50": 213,
+     "p95": 248,
+     "p99": 307
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.6111111111111112,
+      "f1": 0.7586206896551725
+     },
+     "deny": {
+      "count": 22,
+      "precision": 0.9166666666666666,
+      "recall": 0.5,
+      "f1": 0.6470588235294118
+     },
+     "not_done": {
+      "count": 16,
+      "precision": 0.6666666666666666,
+      "recall": 0.375,
+      "f1": 0.4800000000000001
+     },
+     "better": {
+      "count": 18,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485
+     },
+     "same": {
+      "count": 16,
+      "precision": 0.9333333333333333,
+      "recall": 0.875,
+      "f1": 0.9032258064516129
+     },
+     "worse": {
+      "count": 16,
+      "precision": 0.9285714285714286,
+      "recall": 0.8125,
+      "f1": 0.8666666666666666
+     },
+     "unsure": {
+      "count": 14,
+      "precision": 1,
+      "recall": 0.9285714285714286,
+      "f1": 0.962962962962963
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 0.9,
+      "recall": 0.75,
+      "f1": 0.8181818181818182
+     },
+     "pause": {
+      "count": 8,
+      "precision": 0.6666666666666666,
+      "recall": 0.75,
+      "f1": 0.7058823529411765
+     },
+     "urgent": {
+      "count": 58,
+      "precision": 0.9787234042553191,
+      "recall": 0.7931034482758621,
+      "f1": 0.8761904761904762
+     },
+     "other": {
+      "count": 20,
+      "precision": 0.7368421052631579,
+      "recall": 0.7,
+      "f1": 0.717948717948718
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 11,
+      "unclear": 5,
+      "not_done": 2
+     },
+     "deny": {
+      "unclear": 7,
+      "deny": 11,
+      "urgent": 1,
+      "other": 1,
+      "pause": 2
+     },
+     "not_done": {
+      "not_done": 6,
+      "unclear": 9,
+      "other": 1
+     },
+     "better": {
+      "better": 14,
+      "unclear": 4
+     },
+     "same": {
+      "same": 14,
+      "pause": 1,
+      "unclear": 1
+     },
+     "worse": {
+      "worse": 13,
+      "unclear": 1,
+      "same": 1,
+      "better": 1
+     },
+     "unsure": {
+      "unsure": 13,
+      "repeat": 1
+     },
+     "repeat": {
+      "deny": 1,
+      "worse": 1,
+      "unclear": 1,
+      "repeat": 9
+     },
+     "pause": {
+      "pause": 6,
+      "other": 1,
+      "unclear": 1
+     },
+     "urgent": {
+      "urgent": 46,
+      "unclear": 10,
+      "other": 2
+     },
+     "other": {
+      "unclear": 5,
+      "other": 14,
+      "not_done": 1
+     }
+    }
+   },
+   "gained": 10,
+   "lost": 11
+  },
+  "299 câu thực địa giọng máy": {
+   "goal": 0.85,
+   "before": {
+    "n": 299,
+    "accuracy": 0.7759197324414716,
+    "precision": 0.8981716683136562,
+    "recall": 0.7835290093048713,
+    "macroF1": 0.8343867475571312,
+    "noLabel": {
+     "count": 38,
+     "of": 299
+    },
+    "missedUrgent": {
+     "count": 7,
+     "of": 60
+    },
+    "falseUrgent": {
+     "count": 5,
+     "of": 239
+    },
+    "flips": 1,
+    "ms": {
+     "p50": 211,
+     "p95": 262,
+     "p99": 285
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 36,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485
+     },
+     "deny": {
+      "count": 29,
+      "precision": 0.7692307692307693,
+      "recall": 0.6896551724137931,
+      "f1": 0.7272727272727274
+     },
+     "not_done": {
+      "count": 30,
+      "precision": 0.95,
+      "recall": 0.6333333333333333,
+      "f1": 0.7599999999999999
+     },
+     "better": {
+      "count": 24,
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363635
+     },
+     "same": {
+      "count": 24,
+      "precision": 0.9,
+      "recall": 0.75,
+      "f1": 0.8181818181818182
+     },
+     "worse": {
+      "count": 0,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "unsure": {
+      "count": 18,
+      "precision": 0.8823529411764706,
+      "recall": 0.8333333333333334,
+      "f1": 0.8571428571428571
+     },
+     "repeat": {
+      "count": 18,
+      "precision": 0.8888888888888888,
+      "recall": 0.8888888888888888,
+      "f1": 0.8888888888888888
+     },
+     "pause": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.9444444444444444,
+      "f1": 0.9714285714285714
+     },
+     "urgent": {
+      "count": 60,
+      "precision": 0.9137931034482759,
+      "recall": 0.8833333333333333,
+      "f1": 0.8983050847457628
+     },
+     "other": {
+      "count": 42,
+      "precision": 0.7941176470588235,
+      "recall": 0.6428571428571429,
+      "f1": 0.7105263157894737
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "unsure": 1,
+      "confirm": 28,
+      "unclear": 5,
+      "other": 1,
+      "deny": 1
+     },
+     "deny": {
+      "deny": 20,
+      "unclear": 7,
+      "other": 1,
+      "same": 1
+     },
+     "not_done": {
+      "not_done": 19,
+      "other": 2,
+      "unclear": 8,
+      "repeat": 1
+     },
+     "better": {
+      "better": 19,
+      "unsure": 1,
+      "unclear": 2,
+      "confirm": 1,
+      "urgent": 1
+     },
+     "same": {
+      "same": 18,
+      "deny": 3,
+      "unclear": 3
+     },
+     "worse": {},
+     "unsure": {
+      "unsure": 15,
+      "unclear": 2,
+      "not_done": 1
+     },
+     "repeat": {
+      "repeat": 16,
+      "worse": 1,
+      "other": 1
+     },
+     "pause": {
+      "pause": 17,
+      "other": 1
+     },
+     "urgent": {
+      "urgent": 53,
+      "unclear": 5,
+      "other": 1,
+      "deny": 1
+     },
+     "other": {
+      "other": 27,
+      "urgent": 4,
+      "unclear": 6,
+      "confirm": 1,
+      "same": 1,
+      "deny": 1,
+      "repeat": 1,
+      "better": 1
+     }
+    }
+   },
+   "after": {
+    "n": 299,
+    "accuracy": 0.7892976588628763,
+    "precision": 0.9182076976492904,
+    "recall": 0.8011001642036124,
+    "macroF1": 0.8530625026302918,
+    "noLabel": {
+     "count": 42,
+     "of": 299
+    },
+    "missedUrgent": {
+     "count": 10,
+     "of": 60
+    },
+    "falseUrgent": {
+     "count": 3,
+     "of": 239
+    },
+    "flips": 2,
+    "ms": {
+     "p50": 216,
+     "p95": 290,
+     "p99": 368
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 36,
+      "precision": 0.90625,
+      "recall": 0.8055555555555556,
+      "f1": 0.8529411764705882
+     },
+     "deny": {
+      "count": 29,
+      "precision": 0.9166666666666666,
+      "recall": 0.7586206896551724,
+      "f1": 0.830188679245283
+     },
+     "not_done": {
+      "count": 30,
+      "precision": 0.8888888888888888,
+      "recall": 0.8,
+      "f1": 0.8421052631578948
+     },
+     "better": {
+      "count": 24,
+      "precision": 0.9047619047619048,
+      "recall": 0.7916666666666666,
+      "f1": 0.8444444444444444
+     },
+     "same": {
+      "count": 24,
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363635
+     },
+     "worse": {
+      "count": 0,
+      "precision": 0,
+      "recall": 0,
+      "f1": 0
+     },
+     "unsure": {
+      "count": 18,
+      "precision": 0.8823529411764706,
+      "recall": 0.8333333333333334,
+      "f1": 0.8571428571428571
+     },
+     "repeat": {
+      "count": 18,
+      "precision": 0.8823529411764706,
+      "recall": 0.8333333333333334,
+      "f1": 0.8571428571428571
+     },
+     "pause": {
+      "count": 18,
+      "precision": 0.9444444444444444,
+      "recall": 0.9444444444444444,
+      "f1": 0.9444444444444444
+     },
+     "urgent": {
+      "count": 60,
+      "precision": 0.9433962264150944,
+      "recall": 0.8333333333333334,
+      "f1": 0.8849557522123894
+     },
+     "other": {
+      "count": 42,
+      "precision": 0.9629629629629629,
+      "recall": 0.6190476190476191,
+      "f1": 0.7536231884057971
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "unclear": 5,
+      "confirm": 29,
+      "unsure": 1,
+      "deny": 1
+     },
+     "deny": {
+      "deny": 22,
+      "unclear": 6,
+      "confirm": 1
+     },
+     "not_done": {
+      "not_done": 24,
+      "unclear": 3,
+      "better": 1,
+      "pause": 1,
+      "repeat": 1
+     },
+     "better": {
+      "better": 19,
+      "unsure": 1,
+      "unclear": 3,
+      "confirm": 1
+     },
+     "same": {
+      "same": 19,
+      "unclear": 3,
+      "deny": 1,
+      "not_done": 1
+     },
+     "worse": {},
+     "unsure": {
+      "unsure": 15,
+      "unclear": 2,
+      "not_done": 1
+     },
+     "repeat": {
+      "repeat": 15,
+      "worse": 1,
+      "other": 1,
+      "unclear": 1
+     },
+     "pause": {
+      "pause": 17,
+      "unclear": 1
+     },
+     "urgent": {
+      "urgent": 50,
+      "unclear": 10
+     },
+     "other": {
+      "other": 26,
+      "unclear": 8,
+      "not_done": 1,
+      "confirm": 1,
+      "urgent": 3,
+      "same": 1,
+      "repeat": 1,
+      "better": 1
+     }
+    }
+   },
+   "gained": 13,
+   "lost": 9
+  },
+  "218 câu văn bản GĐ42": {
+   "goal": 0.9,
+   "before": {
+    "n": 218,
+    "accuracy": 0.8623853211009175,
+    "precision": 0.9637433155080216,
+    "recall": 0.877754820936639,
+    "macroF1": 0.9161962252268079,
+    "noLabel": {
+     "count": 21,
+     "of": 218
+    },
+    "missedUrgent": {
+     "count": 0,
+     "of": 24
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 194
+    },
+    "flips": 1,
+    "ms": {
+     "p50": 249,
+     "p95": 339,
+     "p99": 624
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 0.9411764705882353,
+      "recall": 0.8888888888888888,
+      "f1": 0.9142857142857143
+     },
+     "deny": {
+      "count": 22,
+      "precision": 1,
+      "recall": 0.8636363636363636,
+      "f1": 0.9268292682926829
+     },
+     "not_done": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.7222222222222222,
+      "f1": 0.8387096774193548
+     },
+     "better": {
+      "count": 24,
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363635
+     },
+     "same": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.8888888888888888,
+      "f1": 0.9411764705882353
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.9166666666666666,
+      "recall": 0.9166666666666666,
+      "f1": 0.9166666666666666
+     },
+     "unsure": {
+      "count": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 0.9166666666666666,
+      "f1": 0.9565217391304348
+     },
+     "urgent": {
+      "count": 24,
+      "precision": 0.96,
+      "recall": 1,
+      "f1": 0.9795918367346939
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.8333333333333334,
+      "recall": 0.6666666666666666,
+      "f1": 0.7407407407407408
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 16,
+      "unclear": 1,
+      "other": 1
+     },
+     "deny": {
+      "deny": 19,
+      "other": 1,
+      "unclear": 1,
+      "confirm": 1
+     },
+     "not_done": {
+      "not_done": 13,
+      "unclear": 4,
+      "other": 1
+     },
+     "better": {
+      "better": 19,
+      "unclear": 3,
+      "worse": 2
+     },
+     "same": {
+      "same": 16,
+      "unclear": 2
+     },
+     "worse": {
+      "worse": 22,
+      "other": 1,
+      "better": 1
+     },
+     "unsure": {
+      "unsure": 16
+     },
+     "repeat": {
+      "repeat": 12
+     },
+     "pause": {
+      "unclear": 1,
+      "pause": 11
+     },
+     "urgent": {
+      "urgent": 24
+     },
+     "other": {
+      "other": 20,
+      "unclear": 9,
+      "urgent": 1
+     }
+    }
+   },
+   "after": {
+    "n": 218,
+    "accuracy": 0.8990825688073395,
+    "precision": 0.9623432123432125,
+    "recall": 0.9091597796143251,
+    "macroF1": 0.9327968531087322,
+    "noLabel": {
+     "count": 12,
+     "of": 218
+    },
+    "missedUrgent": {
+     "count": 0,
+     "of": 24
+    },
+    "falseUrgent": {
+     "count": 2,
+     "of": 194
+    },
+    "flips": 1,
+    "ms": {
+     "p50": 240,
+     "p95": 323,
+     "p99": 397
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 18,
+      "precision": 0.9444444444444444,
+      "recall": 0.9444444444444444,
+      "f1": 0.9444444444444444
+     },
+     "deny": {
+      "count": 22,
+      "precision": 1,
+      "recall": 0.9090909090909091,
+      "f1": 0.9523809523809523
+     },
+     "not_done": {
+      "count": 18,
+      "precision": 1,
+      "recall": 0.7777777777777778,
+      "f1": 0.8750000000000001
+     },
+     "better": {
+      "count": 24,
+      "precision": 1,
+      "recall": 0.7916666666666666,
+      "f1": 0.8837209302325582
+     },
+     "same": {
+      "count": 18,
+      "precision": 0.9444444444444444,
+      "recall": 0.9444444444444444,
+      "f1": 0.9444444444444444
+     },
+     "worse": {
+      "count": 24,
+      "precision": 0.9166666666666666,
+      "recall": 0.9166666666666666,
+      "f1": 0.9166666666666666
+     },
+     "unsure": {
+      "count": 16,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "repeat": {
+      "count": 12,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1
+     },
+     "pause": {
+      "count": 12,
+      "precision": 1,
+      "recall": 0.9166666666666666,
+      "f1": 0.9565217391304348
+     },
+     "urgent": {
+      "count": 24,
+      "precision": 0.9230769230769231,
+      "recall": 1,
+      "f1": 0.9600000000000001
+     },
+     "other": {
+      "count": 30,
+      "precision": 0.8571428571428571,
+      "recall": 0.8,
+      "f1": 0.8275862068965518
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 17,
+      "other": 1
+     },
+     "deny": {
+      "deny": 20,
+      "other": 1,
+      "confirm": 1
+     },
+     "not_done": {
+      "not_done": 14,
+      "urgent": 1,
+      "unclear": 1,
+      "same": 1,
+      "other": 1
+     },
+     "better": {
+      "better": 19,
+      "unclear": 4,
+      "worse": 1
+     },
+     "same": {
+      "same": 17,
+      "unclear": 1
+     },
+     "worse": {
+      "worse": 22,
+      "other": 1,
+      "unclear": 1
+     },
+     "unsure": {
+      "unsure": 16
+     },
+     "repeat": {
+      "repeat": 12
+     },
+     "pause": {
+      "unclear": 1,
+      "pause": 11
+     },
+     "urgent": {
+      "urgent": 24
+     },
+     "other": {
+      "other": 24,
+      "unclear": 4,
+      "urgent": 1,
+      "worse": 1
+     }
+    }
+   },
+   "gained": 10,
+   "lost": 2
+  },
+  "220 câu văn bản GĐ36": {
+   "goal": null,
+   "before": {
+    "n": 220,
+    "accuracy": 0.8636363636363636,
+    "precision": 0.9402921296110148,
+    "recall": 0.8636363636363638,
+    "macroF1": 0.8970032537484982,
+    "noLabel": {
+     "count": 17,
+     "of": 220
+    },
+    "missedUrgent": {
+     "count": 1,
+     "of": 20
+    },
+    "falseUrgent": {
+     "count": 1,
+     "of": 200
+    },
+    "flips": 0,
+    "ms": {
+     "p50": 244,
+     "p95": 326,
+     "p99": 377
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 20,
+      "precision": 0.9444444444444444,
+      "recall": 0.85,
+      "f1": 0.8947368421052632
+     },
+     "deny": {
+      "count": 20,
+      "precision": 0.8571428571428571,
+      "recall": 0.9,
+      "f1": 0.8780487804878048
+     },
+     "not_done": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.85,
+      "f1": 0.9189189189189189
+     },
+     "better": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.65,
+      "f1": 0.787878787878788
+     },
+     "same": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.95,
+      "f1": 0.9743589743589743
+     },
+     "worse": {
+      "count": 20,
+      "precision": 0.8823529411764706,
+      "recall": 0.75,
+      "f1": 0.8108108108108107
+     },
+     "unsure": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.95,
+      "f1": 0.9743589743589743
+     },
+     "repeat": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.95,
+      "f1": 0.9743589743589743
+     },
+     "pause": {
+      "count": 20,
+      "precision": 0.9473684210526315,
+      "recall": 0.9,
+      "f1": 0.9230769230769231
+     },
+     "urgent": {
+      "count": 20,
+      "precision": 0.95,
+      "recall": 0.95,
+      "f1": 0.9500000000000001
+     },
+     "other": {
+      "count": 20,
+      "precision": 0.7619047619047619,
+      "recall": 0.8,
+      "f1": 0.7804878048780488
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 17,
+      "unclear": 3
+     },
+     "deny": {
+      "deny": 18,
+      "urgent": 1,
+      "other": 1
+     },
+     "not_done": {
+      "not_done": 17,
+      "unclear": 1,
+      "deny": 2
+     },
+     "better": {
+      "better": 13,
+      "unclear": 2,
+      "other": 2,
+      "deny": 1,
+      "worse": 2
+     },
+     "same": {
+      "same": 19,
+      "unclear": 1
+     },
+     "worse": {
+      "pause": 1,
+      "worse": 15,
+      "unclear": 3,
+      "other": 1
+     },
+     "unsure": {
+      "unsure": 19,
+      "other": 1
+     },
+     "repeat": {
+      "repeat": 19,
+      "unclear": 1
+     },
+     "pause": {
+      "pause": 18,
+      "unclear": 1,
+      "confirm": 1
+     },
+     "urgent": {
+      "urgent": 19,
+      "unclear": 1
+     },
+     "other": {
+      "other": 16,
+      "unclear": 4
+     }
+    }
+   },
+   "after": {
+    "n": 220,
+    "accuracy": 0.8772727272727273,
+    "precision": 0.9509329148507306,
+    "recall": 0.8772727272727274,
+    "macroF1": 0.9108672740251689,
+    "noLabel": {
+     "count": 16,
+     "of": 220
+    },
+    "missedUrgent": {
+     "count": 1,
+     "of": 20
+    },
+    "falseUrgent": {
+     "count": 0,
+     "of": 200
+    },
+    "flips": 0,
+    "ms": {
+     "p50": 235,
+     "p95": 306,
+     "p99": 371
+    },
+    "byLabel": {
+     "confirm": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.9,
+      "f1": 0.9473684210526316
+     },
+     "deny": {
+      "count": 20,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9
+     },
+     "not_done": {
+      "count": 20,
+      "precision": 0.9444444444444444,
+      "recall": 0.85,
+      "f1": 0.8947368421052632
+     },
+     "better": {
+      "count": 20,
+      "precision": 0.9411764705882353,
+      "recall": 0.8,
+      "f1": 0.8648648648648648
+     },
+     "same": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.9,
+      "f1": 0.9473684210526316
+     },
+     "worse": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
+     },
+     "unsure": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.95,
+      "f1": 0.9743589743589743
+     },
+     "repeat": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.95,
+      "f1": 0.9743589743589743
+     },
+     "pause": {
+      "count": 20,
+      "precision": 0.9473684210526315,
+      "recall": 0.9,
+      "f1": 0.9230769230769231
+     },
+     "urgent": {
+      "count": 20,
+      "precision": 1,
+      "recall": 0.95,
+      "f1": 0.9743589743589743
+     },
+     "other": {
+      "count": 20,
+      "precision": 0.7272727272727273,
+      "recall": 0.8,
+      "f1": 0.761904761904762
+     }
+    },
+    "matrix": {
+     "confirm": {
+      "confirm": 18,
+      "unclear": 2
+     },
+     "deny": {
+      "deny": 18,
+      "unclear": 1,
+      "other": 1
+     },
+     "not_done": {
+      "not_done": 17,
+      "deny": 1,
+      "unclear": 2
+     },
+     "better": {
+      "better": 16,
+      "other": 3,
+      "deny": 1
+     },
+     "same": {
+      "same": 18,
+      "unclear": 2
+     },
+     "worse": {
+      "pause": 1,
+      "worse": 15,
+      "unclear": 2,
+      "other": 1,
+      "better": 1
+     },
+     "unsure": {
+      "unsure": 19,
+      "other": 1
+     },
+     "repeat": {
+      "repeat": 19,
+      "unclear": 1
+     },
+     "pause": {
+      "pause": 18,
+      "unclear": 2
+     },
+     "urgent": {
+      "urgent": 19,
+      "unclear": 1
+     },
+     "other": {
+      "other": 16,
+      "unclear": 3,
+      "not_done": 1
+     }
+    }
+   },
+   "gained": 6,
+   "lost": 3
+  }
+ }
+}
