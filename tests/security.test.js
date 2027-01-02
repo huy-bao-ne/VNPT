@@ -11,7 +11,7 @@ import { createViews } from '../src/views.js'
 const day = 86400000
 const can = (method, url) => requiredScopes(method, url).some((s) => ROLE_SCOPES.nurse.includes(s))
 
-test('Điều dưỡng xem hồ sơ và hỗ trợ ca, không làm thay việc của bác sĩ', () => {
+test('Điều dưỡng xử lý ca và đối chiếu đơn thuốc, không làm thay việc của bác sĩ', () => {
   for (const [method, url] of [
     ['GET', '/api/state'],
     ['GET', '/api/alerts'],
@@ -24,17 +24,26 @@ test('Điều dưỡng xem hồ sơ và hỗ trợ ca, không làm thay việc c
     ['POST', '/api/cases/1/ack'],
     ['POST', '/api/cases/1/note'],
     ['POST', '/api/cases/1/dispatch-115'],
+    ['POST', '/api/cases/1/close'],
+    ['GET', '/api/audio/CLIP-1'],
+    ['GET', '/api/vnpt'],
+    ['GET', '/api/prescriptions/image/1'],
+    ['POST', '/api/prescriptions/ocr'],
+    ['POST', '/api/vnpt/smartreader/scan'],
+    ['POST', '/api/vnpt/smartreader/confirm'],
   ])
     assert.equal(can(method, url), true, method + ' ' + url)
   for (const [method, url] of [
-    ['POST', '/api/cases/1/close'],
     ['POST', '/api/cases/1/ai-review'],
     ['POST', '/api/people/1/report/review'],
     ['POST', '/api/people/1/memory'],
     ['POST', '/api/people/1/erase'],
-    ['POST', '/api/prescriptions/confirm'],
+    ['POST', '/api/vnpt/smartvoice/summary'],
+    ['POST', '/api/vnpt/his/push-summary'],
+    ['POST', '/api/audio/CLIP-1/shred'],
+    ['POST', '/api/wellness'],
+    ['GET', '/api/governance'],
     ['POST', '/api/governance'],
-    ['GET', '/api/audio/CLIP-1'],
     ['GET', '/api/models'],
     ['GET', '/api/vault'],
     ['POST', '/api/chua-khai-bao'],
@@ -47,11 +56,13 @@ test('Điều dưỡng xem hồ sơ và hỗ trợ ca, không làm thay việc c
     )
 })
 
-test('Điều dưỡng vào cổng bác sĩ, không vào được cổng quản trị', () => {
+test('Điều dưỡng chỉ đăng nhập ở cổng điều dưỡng', () => {
   const a = access({})
   const at = (portal) => ({ url: '/', headers: { 'x-careloop-client': portal } })
-  a.checkPortal(at('doctor'), 'nurse')
-  assert.throws(() => a.checkPortal(at('admin'), 'nurse'), { status: 403 })
+  a.checkPortal(at('nurse'), 'nurse')
+  for (const portal of ['doctor', 'admin', 'patient'])
+    assert.throws(() => a.checkPortal(at(portal), 'nurse'), { status: 403 })
+  assert.throws(() => a.checkPortal(at('nurse'), 'doctor'), { status: 403 })
   // Máy chủ thật: chưa đặt mật khẩu thì vai này không đăng nhập được.
   const real = access({ CARELOOP_SECURE: '1', CARELOOP_DOCTOR_PASSWORD: 'mat-khau-thu-nghiem' })
   assert.throws(() => real.login({ role: 'nurse', password: '' }, 'loopback'), { status: 401 })
@@ -121,6 +132,34 @@ test('Nhật ký kiểm toán ghi ai mở hồ sơ nào, không sửa và không
     .all()
     .map((r) => r.action)
   assert.deepEqual(left, ['view_record', 'retention'])
+})
+
+test('Điều dưỡng đóng ca và xác nhận đơn thuốc thì nhật ký ghi tên điều dưỡng', (t) => {
+  const s = createStore()
+  t.after(() => s.db.close())
+  const nurse = { sub: 'Điều dưỡng trực', role: 'nurse' }
+  const row = (action) =>
+    s.db.prepare('SELECT * FROM audit_log WHERE action=? ORDER BY id DESC').get(action)
+  const { id } = s.db.prepare("SELECT id FROM cases WHERE status='new'").get()
+  s.take(id, nurse)
+  assert.throws(() => s.close(id, 'ngắn', nurse))
+  s.close(id, 'Đã gọi lại, bác đã đỡ.', nurse)
+  assert.equal(s.getCase(id).status, 'closed')
+  assert.equal(row('close_case').role, 'nurse')
+  const { note } = s.db
+    .prepare("SELECT note FROM events WHERE caseId=? AND action='manual'")
+    .get(id)
+  assert.match(note, /^Điều dưỡng trực đóng ca/)
+
+  const before = s.profile(3)
+  const { med, daily, dispensed, days, condition } = before
+  s.applySmartReader(3, { med, daily, dispensed, days, condition }, 'offline_review', {
+    before,
+    actor: nurse.sub,
+    role: nurse.role,
+  })
+  const rx = row('offline_prescription_confirm')
+  assert.deepEqual([rx.actor, rx.role, rx.scope], [nurse.sub, 'nurse', 'prescriptions:check'])
 })
 
 test('Quét hết hạn giữ hồ sơ, ca đang mở và thông báo của ca đang mở', (t) => {
@@ -203,4 +242,48 @@ test('Xóa theo yêu cầu: không còn tên, số điện thoại, lời nói h
   assert.throws(() => s.erasePerson(12, 'Đã xóa theo yêu cầu', doctor), { status: 404 })
   for (const page of ['home', 'people', 'phone', 'cases', 'ops'])
     assert(!JSON.stringify(v.state({ page }).people || []).includes('Đã xóa theo yêu cầu'), page)
+})
+
+test('Xóa theo yêu cầu khi trang bác sĩ đang mở: tên biến mất ngay, không chờ bảng nguy cơ tính lại', (t) => {
+  const clock = { now: +new Date('2027-01-02T08:00:00+07:00') }
+  const s = createStore(':memory:', true, () => clock.now)
+  t.after(() => s.db.close())
+  const doctor = { sub: 'Bác sĩ trực', role: 'doctor' }
+  const v = createViews(s.db, () => clock.now)
+  const pages = ['home', 'people', 'phone', 'cases', 'history', 'ops']
+  const look = (page) => v.state({ page, dashboard: 'day' })
+  const sees = (name) => pages.filter((page) => JSON.stringify(look(page)).includes(name))
+  const erase = (id) => {
+    const { name } = s.profile(id)
+    // Trang đã tải trước lúc xóa nên bảng nguy cơ đang nằm trong bộ nhớ.
+    assert(sees(name).length > 0)
+    for (const c of s.db
+      .prepare("SELECT id,status FROM cases WHERE person=? AND status!='closed'")
+      .all(id)) {
+      if (c.status === 'new') s.take(c.id)
+      s.close(c.id, 'Đã liên hệ và xử lý xong.')
+    }
+    const before = v.revision()
+    s.erasePerson(id, name, doctor)
+    clock.now += 1000
+    assert.deepEqual(sees(name), [], 'còn tên người số ' + id)
+    for (const list of [v.briefing(), v.briefingHistory(), v.alerts(), v.schedule({ q: name })])
+      assert(!JSON.stringify(list).includes(name))
+    assert(v.revision() > before, 'màn hình khác phải biết để tải lại')
+    const { dashboard } = look('home')
+    assert(dashboard.rows.length > 0)
+    assert(!dashboard.rows.some((r) => r.id === id))
+  }
+  // Người đứng đầu danh sách cần can thiệp: bác sĩ xử lý xong ca rồi xóa ngay.
+  erase(look('home').risk.queue[0].personId)
+  // Người chưa có cuộc gọi hay ghi âm nào.
+  const quiet = s.db
+    .prepare(
+      `SELECT id FROM people p WHERE mode!='erased' AND NOT EXISTS (SELECT 1 FROM calls WHERE person=p.id)
+       AND NOT EXISTS (SELECT 1 FROM cases WHERE person=p.id)
+       AND NOT EXISTS (SELECT 1 FROM d3_clips WHERE pseudoId=p.pseudoId) ORDER BY id`,
+    )
+    .get()
+  assert(quiet, 'dữ liệu mẫu cần một người chưa có cuộc gọi')
+  erase(quiet.id)
 })

@@ -3,7 +3,15 @@ let person,
   q = '',
   from = '',
   to = ''
-const names = ['Tổng quan', 'Tiền sử', 'Thuốc', 'Chỉ số', 'Cuộc gọi & ca', 'Nhật ký']
+// Sáu phần của hồ sơ gom thành bốn nhóm. Nhóm có hai phần thì hiện thêm thanh nhỏ bên dưới.
+const names = ['Tổng hợp', 'Bệnh án 12 tháng', 'Thuốc', 'Chỉ số', 'Cuộc gọi & ca', 'Nhật ký']
+const groups = [
+  ['Tổng hợp', [0]],
+  ['Bệnh án 12 tháng', [1]],
+  ['Thuốc và số đo', [2, 3]],
+  ['Trò chuyện và ca mở', [4, 5]],
+]
+const groupOf = (i) => groups.find(([, list]) => list.includes(i))[1][0]
 const date = (t) => new Date(t + 25200000).toISOString().slice(0, 10)
 export function profileTabs(payload, esc) {
   const p = payload.person
@@ -37,10 +45,23 @@ export function profileTabs(payload, esc) {
   ]
   entries.sort((a, b) => b[0] - a[0])
   const journal = `<div class="suite"><h2>Nhật ký gần đây</h2><p>14 cuộc gọi gần nhất, 30 sự kiện nguy cơ và tối đa 100 ghi nhận mỗi nhóm.</p><div class="suite-tools"><label>Tìm lịch sử<input type="search" data-find="q" value="${esc(q)}"></label><label>Từ ngày<input type="date" data-find="from" value="${from}"></label><label>Đến ngày<input type="date" data-find="to" value="${to}"></label></div><p role="status" id="match"></p>${entries.map(([at, k, text, a, id]) => `<article data-day="${date(at)}"><small>${new Date(at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })} · ${esc(k)}</small><p>${esc(text)}</p>${id ? `<button class="link" data-do="${a}" data-id="${id}">Xem chi tiết</button>` : ''}</article>`).join('')}</div>`
+  const h12 = payload.history12m
+  const notes = [
+    'Báo cáo và mức nguy cơ',
+    h12 ? `${h12.totalVisits} lượt khám, ${h12.hospitalizations} lần nhập viện` : 'Chưa có dữ liệu',
+    `${esc(p.med || 'Theo đơn')}, ${payload.readings.length} lần đo`,
+    `${payload.callHistory.length} cuộc gọi, ${payload.total} ca`,
+  ]
   return {
-    nav: `<div class="suite-tabs" aria-label="Hồ sơ 360">${names.map((n, i) => `<button data-pt="${i}" aria-pressed="${tab === i}">${n}</button>`).join('')}</div>`,
+    nav: `<div class="suite-tabs" role="group" aria-label="Hồ sơ 360">${groups.map(([n, [i]], k) => `<button data-pt="${i}" aria-pressed="${groupOf(tab) === i}"><b>${n}</b><small>${notes[k]}</small></button>`).join('')}</div>
+    ${groups
+      .filter(([, list]) => list.length > 1)
+      .map(
+        ([n, [a, b]]) =>
+          `<div class="seg" role="group" aria-label="${n}" data-pg="${a}" ${groupOf(tab) === a ? '' : 'hidden'}><button data-ps="${a}" aria-pressed="${tab === a}">${names[a]}</button><button data-pt="${b}" aria-pressed="${tab === b}">${names[b]}</button></div>`,
+      )
+      .join('')}`,
     start: (i) => `<div data-pane="${i}" ${tab === i ? '' : 'hidden'}>`,
-    info: `<div class="suite">Dị ứng · ${esc(p.allergies || 'Chưa có dữ liệu')}<br>Liên hệ khẩn · ${esc(p.relative && p.relPhone ? p.relativeName + ' · ' + p.relPhone : 'Chưa có liên hệ được phép')}<br>Tái khám · ${esc(p.days ?? '—')} ngày theo hồ sơ, chưa có giờ hẹn xác nhận</div>`,
     charts:
       '<div class="suite suite-grid">' +
       [
@@ -78,11 +99,15 @@ document.addEventListener('input', (e) => {
   filter()
 })
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-pt]')
+  const b = e.target.closest('[data-pt], [data-ps]')
   if (!b) return
-  tab = Number(b.dataset.pt)
-  for (const t of document.querySelectorAll('[data-pt]'))
-    t.setAttribute('aria-pressed', String(t === b))
+  tab = Number(b.dataset.pt ?? b.dataset.ps)
+  for (const t of document.querySelectorAll('.suite-tabs [data-pt]'))
+    t.setAttribute('aria-pressed', String(Number(t.dataset.pt) === groupOf(tab)))
+  for (const t of document.querySelectorAll('[data-pg] button'))
+    t.setAttribute('aria-pressed', String(Number(t.dataset.pt ?? t.dataset.ps) === tab))
+  for (const bar of document.querySelectorAll('[data-pg]'))
+    bar.hidden = Number(bar.dataset.pg) !== groupOf(tab)
   for (const pane of document.querySelectorAll('[data-pane]'))
     pane.hidden = Number(pane.dataset.pane) !== tab
   filter()

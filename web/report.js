@@ -1,5 +1,6 @@
 // Tổng hợp sức khỏe cho bác sĩ và báo cáo đầu ngày. Số liệu và nguồn đều do máy chủ trả về,
 // màn hình chỉ trình bày, không tự tính hay suy diễn thêm.
+import { tabBar, tabPane } from './frame.js'
 const TREND = { up: 'Tăng', down: 'Giảm', same: 'Đi ngang' }
 const STATUS = {
   draft: ['p1', 'Chờ bác sĩ xem xét'],
@@ -201,7 +202,8 @@ document.addEventListener(
   true,
 )
 
-export function reportCard(report, person, h) {
+// Báo cáo nằm cạnh thẻ mức nguy cơ (side). Nội dung dài chia thành bốn phần, bấm để chuyển.
+export function reportCard(report, person, h, side = '') {
   if (!report?.current) return ''
   const { esc, btn, when, riskTag, icon, age } = h
   const { fresh, version, data } = pick(report)
@@ -212,9 +214,10 @@ export function reportCard(report, person, h) {
   const a = current.adherence
   const eventRow = (e, where) =>
     `<li class="tone-${esc(e.tone)}">${span(h, e)}<span>${esc(e.text)}</span>${evidence(h, `${where}:${e.id}`, e.refs.length)}</li>`
-  return `<section class="card report-card" aria-label="Tổng hợp sức khỏe bằng AI">
+  return `<section class="report-card" aria-label="Tổng hợp sức khỏe bằng AI">
+    <div class="duo"><div class="card box">
     <div class="report-head">
-      <div><h2>${icon('ClipboardCheck', 19)} Tổng hợp sức khỏe bằng AI</h2>
+      <div><h2>Tổng hợp sức khỏe bằng AI</h2>
         <p><b>${esc(person.name)}</b> · ${age(person)} · Bệnh nền: ${esc(person.condition || 'chưa ghi nhận')}</p>
         <p>Mức nguy cơ hiện tại ${riskTag(current.risk)}</p></div>
       <div class="report-state"><span class="pill ${status[0]}"><i></i>${status[1]}</span>
@@ -224,24 +227,50 @@ export function reportCard(report, person, h) {
     <div class="report-summary">${summaryText(data, h)}
       <small>${data.edits?.summary ? `${esc(data.edits.summary.actor)} viết lại ${when(data.edits.summary.at)}.` : MODE[version?.mode || 'template']}
       ${fresh ? (data.edits?.summary ? btn('report-restore', 'Khôi phục', '', 'link', 'summary') : btn('report-edit', 'Sửa đoạn này', '', 'link', 'summary')) : ''}</small></div>
-    <h3>Nội dung bác sĩ cần xem xét</h3>
-    ${data.items.length ? `<ul class="report-items">${data.items.map((i) => itemRow(i, data, fresh, h)).join('')}</ul>` : `<p class="hint">${data.talks ? 'Dữ liệu 7 ngày qua không có nội dung nào chạm tiêu chí cần xem xét.' : 'Chưa trò chuyện được cuộc nào trong 7 ngày qua nên chưa đủ thông tin để nhận định.'}</p>`}
-    <h3>Số liệu</h3>
-    ${table(data, h)}
-    <p class="report-dose"><b>Dùng thuốc theo lời người bệnh, 30 ngày:</b> ${a.month.took} lần báo đã uống, ${a.month.missed} lần báo quên, ${a.month.silent} cuộc gọi không nhắc tới thuốc. Đây không phải số viên đã uống thật.</p>
-    <h3>Diễn biến đáng chú ý trong 7 ngày</h3>
-    ${data.notable.length ? `<ol class="report-events">${data.notable.map((e) => eventRow(e, 'notable')).join('')}</ol>` : '<p class="hint">Không có diễn biến đáng chú ý.</p>'}
-    <h3>Xu hướng 30 ngày</h3>
-    ${chart(current.chart, h)}
+    <div class="report-foot">
+      <div class="actions">${fresh && version.status !== 'confirmed' ? btn('report-confirm', 'Xác nhận báo cáo', 'CircleCheckBig', 'btn primary', version.id) : ''}
+        ${btn('report-history', `Lịch sử báo cáo (${report.history.length})`, 'NotebookText', 'btn')}</div>
+      <small>Tổng hợp từ lời kể và số đo, không phải chẩn đoán, không gợi ý đổi thuốc. Tiêu chí là bản nháp, chưa được chuyên gia y tế thẩm định.</small></div>
+    </div>${side}</div>
+    <div class="card box">
+    <div class="box-head"><h2>Nội dung bác sĩ cần xem xét</h2>${tabBar(
+      'report',
+      [
+        ['Cần xem xét', String(data.items.length)],
+        ['Số liệu'],
+        ['Diễn biến 7 ngày'],
+        ['Xu hướng 30 ngày'],
+      ],
+      'Các phần của báo cáo',
+      'seg',
+    )}</div>
+    ${tabPane(
+      'report',
+      0,
+      `${data.items.length ? `<ul class="report-items">${data.items.map((i) => itemRow(i, data, fresh, h)).join('')}</ul>` : `<p class="hint">${data.talks ? 'Dữ liệu 7 ngày qua không có nội dung nào chạm tiêu chí cần xem xét.' : 'Chưa trò chuyện được cuộc nào trong 7 ngày qua nên chưa đủ thông tin để nhận định.'}</p>`}`,
+    )}
+    ${tabPane(
+      'report',
+      1,
+      `${table(data, h)}
+    <p class="report-dose"><b>Dùng thuốc theo lời người bệnh, 30 ngày:</b> ${a.month.took} lần báo đã uống, ${a.month.missed} lần báo quên, ${a.month.silent} cuộc gọi không nhắc tới thuốc. Đây không phải số viên đã uống thật.</p>`,
+    )}
+    ${tabPane(
+      'report',
+      2,
+      `${data.notable.length ? `<ol class="report-events">${data.notable.map((e) => eventRow(e, 'notable')).join('')}</ol>` : '<p class="hint">Không có diễn biến đáng chú ý.</p>'}`,
+    )}
+    ${tabPane(
+      'report',
+      3,
+      `${chart(current.chart, h)}
     <details class="report-timeline" ${showTimeline ? 'open' : ''}><summary>Dòng thời gian sức khỏe 30 ngày (${current.timeline.length} mốc)</summary>
       <ol class="report-events">${current.timeline
         .toReversed()
         .map((e) => eventRow(e, 'timeline'))
-        .join('')}</ol></details>
-    <div class="report-foot">
-      <small>Tổng hợp từ lời kể và số đo, không phải chẩn đoán, không gợi ý đổi thuốc. Tiêu chí là bản nháp, chưa được chuyên gia y tế thẩm định.</small>
-      <div class="actions">${btn('report-history', `Lịch sử báo cáo (${report.history.length})`, 'NotebookText', 'btn')}
-        ${fresh && version.status !== 'confirmed' ? btn('report-confirm', 'Xác nhận báo cáo', 'CircleCheckBig', 'btn primary', version.id) : ''}</div></div>
+        .join('')}</ol></details>`,
+    )}
+    </div>
   </section>`
 }
 

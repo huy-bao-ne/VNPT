@@ -70,9 +70,9 @@ test('Ba luồng bác sĩ, quản trị viên và người bệnh có quyền t�
   assert.equal(allowed('device_gateway', 'POST', '/api/devices/readings'), true)
 })
 
-test('Ba cổng giữ ba phiên riêng trên cùng một trình duyệt', () => {
+test('Mỗi cổng giữ một phiên riêng trên cùng một trình duyệt', () => {
   const a = access({})
-  const roles = ['doctor', 'admin', 'patient']
+  const roles = ['doctor', 'nurse', 'admin', 'patient']
   const at = (portal, cookie, url) => ({ url, headers: { 'x-careloop-client': portal, cookie } })
   const cookie = roles
     .map((role) => a.setCookie(at(role), a.login({ role }, 'loopback').token).split(';')[0])
@@ -83,6 +83,10 @@ test('Ba cổng giữ ba phiên riêng trên cùng một trình duyệt', () => 
   // Ảnh và liên kết tải tệp không gửi được header.
   assert.equal(a.authorize(at(undefined, cookie, '/api/prescriptions/image/1')).role, 'doctor')
   assert.equal(a.authorize(at(undefined, cookie, '/api/datasets?portal=admin')).role, 'admin')
+  assert.equal(
+    a.authorize(at(undefined, cookie, '/api/prescriptions/image/1?portal=nurse')).role,
+    'nurse',
+  )
   assert.throws(() => a.checkPortal(at('admin'), 'doctor'), { status: 403 })
   assert.match(a.setCookie(at('patient')), /^careloop_patient=;.*Max-Age=0$/)
 })

@@ -621,25 +621,28 @@ function renderDrawer() {
         { id: 'male_south', label: 'Nam miền Nam (VNPT)' },
       ]
   const activeRegion = state.ttsRegion || state.voice.defaultRegion || 'female_north'
+  const choice = (name, value, on, label, off = '') =>
+    `<label class="tile-choice"><input type="radio" name="${name}" value="${esc(value)}" ${on ? 'checked' : ''} ${off}><span>${label}</span></label>`
+  const voiceLabel = (label) => {
+    const [, sex, place] = label.replace(' (VNPT)', '').match(/^(\S+) (.+)$/) || [, label, '']
+    return `<b>${esc(sex)}</b> ${esc(place)}`
+  }
   drawer.innerHTML = `
     <div class="demo-grid">
+      <h2>Hồ sơ và giọng đọc</h2>
       <label class="field">Đóng vai người bệnh mẫu
         <select id="pick-person" ${state.busy || ACTIVE_PHASES.has(state.call?.phase) ? 'disabled' : ''}>
           ${state.people.map((x) => `<option value="${x.id}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)} (${x.year})</option>`).join('')}
         </select>
       </label>
-      <label class="field">Giọng đọc VNPT SmartVoice (3 miền)
-        <select id="pick-region" ${state.voice.tts ? '' : 'disabled'}>
-          ${voices.map((v) => `<option value="${esc(v.id)}" ${v.id === activeRegion ? 'selected' : ''}>${esc(v.label)}</option>`).join('')}
-        </select>
-      </label>
-      <label class="field">Tốc độ nói cho người cao tuổi
-        <select id="pick-speed">
-          <option value="0.9" ${state.ttsSpeed === 0.9 ? 'selected' : ''}>0,9x · Chậm rõ (khuyên dùng)</option>
-          <option value="1" ${state.ttsSpeed === 1 ? 'selected' : ''}>1,0x · Chuẩn</option>
-          <option value="1.1" ${state.ttsSpeed === 1.1 ? 'selected' : ''}>1,1x · Nhanh hơn</option>
-        </select>
-      </label>
+      <fieldset><legend>Giọng đọc VNPT SmartVoice (3 miền)</legend><div class="tile-group voices">
+        ${voices.map((v) => choice('pick-region', v.id, v.id === activeRegion, voiceLabel(v.label), state.voice.tts ? '' : 'disabled')).join('')}
+      </div></fieldset>
+      <fieldset><legend>Tốc độ nói cho người cao tuổi</legend><div class="tile-group">
+        ${choice('pick-speed', '0.9', state.ttsSpeed === 0.9, '<b>0,9x</b> Chậm rõ (khuyên dùng)')}
+        ${choice('pick-speed', '1', state.ttsSpeed === 1, '<b>1,0x</b> Chuẩn')}
+        ${choice('pick-speed', '1.1', state.ttsSpeed === 1.1, '<b>1,1x</b> Nhanh hơn')}
+      </div></fieldset>
       <label class="toggle-row">
         <input type="checkbox" id="pick-sound" ${state.ttsEnabled ? 'checked' : ''}>
         <span>Tự động đọc to câu hỏi</span>
@@ -650,15 +653,14 @@ function renderDrawer() {
 function renderLogin() {
   $('#app').innerHTML = `
     <div class="phone-shell">
-      <div class="phone-screen">
+      <div class="phone-screen scr-home">
         <div class="caller-header">
-          <div class="verified-tag">CareLoop · Cuộc gọi thử</div>
-          <div class="callmark">${icon('PhoneCall', 32)}</div>
+          <div class="caller-top"><img class="callmark" src="/logo.svg" alt=""><div class="verified-tag">CareLoop · Cuộc gọi thử</div></div>
           <h1>Mở Điện thoại Người bệnh</h1>
           <p>Nhập mật khẩu phiên thử để bắt đầu.</p>
         </div>
         <div class="screen-body">
-          <form id="patient-login" style="display:grid;gap:12px">
+          <form id="patient-login" class="choice-stack">
             <input type="hidden" name="role" value="patient">
             <label class="field">Mật khẩu người bệnh (CARELOOP_PATIENT_PASSWORD)
               <input name="password" type="password" required autocomplete="current-password">
@@ -698,34 +700,37 @@ function render() {
   const isActive = Boolean(call && ACTIVE_PHASES.has(call.phase))
 
   let bodyHtml = isLive(call) && !state.incoming ? alertsHtml() : ''
+  // Kiểu màn và các nút nằm cố định ở cuối màn.
+  let screen = 'home'
+  let dockHtml = ''
 
   // Chuông gọi đến từ bác sĩ (khi bên Cổng Bệnh viện bấm Gọi lại xác nhận)
   if (state.incoming && !isActive) {
+    screen = 'ring'
     bodyHtml += `
       <div class="ring-banner">
         <strong>${icon('PhoneIncoming', 22)} Phòng khám đang gọi cho bác!</strong>
         <p>${esc(state.voiceBrandname)} gọi ${state.incoming.callback ? 'lại vì cuộc gọi vừa rồi bị gián đoạn.' : state.incoming.parent ? 'xác nhận bác đã được hỗ trợ chưa.' : 'để hỏi thăm bác.'}</p>
-        <div class="choice-stack">
-          <button class="big-btn green" data-act="pickup" data-id="${state.incoming.id}">${icon('PhoneCall', 22)} Nghe máy</button>
-          <button class="big-btn soft" data-act="decline" data-id="${state.incoming.id}">Để sau</button>
-        </div>
       </div>`
+    dockHtml = `<div class="ring-actions">
+          <button class="big-btn soft" data-act="decline" data-id="${state.incoming.id}">Để sau</button>
+          <button class="big-btn green" data-act="pickup" data-id="${state.incoming.id}">${icon('PhoneCall', 24)} Nghe máy</button>
+        </div>`
   } else if (!call) {
     bodyHtml += `
       <div class="greeting-box">
-        <div class="receiver">${icon('PhoneIncoming', 38)}</div>
-        <h2>Chào bác ${esc(p.name.split(' ').at(-1))}!</h2>
         <p>Bác có thể trả lời bằng giọng nói hoặc chọn câu trả lời trên màn hình.</p>
       </div>
       ${state.missedId ? '<button class="big-btn blue" data-act="return-call">Gọi lại phòng khám</button>' : ''}
       <button class="big-btn green" data-act="start" ${state.busy ? 'disabled' : ''}>
         ${icon('PhoneCall', 24)} Nhận cuộc gọi hỏi thăm ngay
       </button>
-      <button class="big-btn soft" data-act="advice">Hỏi về sức khỏe</button>
-      <button class="big-btn red" data-act="sos-now" ${state.busy ? 'disabled' : ''}>
-        ${icon('Siren', 24)} GỌI KHẨN CẤP NGAY (PHÍM 5)
+      <button class="big-btn soft" data-act="advice">Hỏi về sức khỏe</button>`
+    dockHtml = `<button class="big-btn red" data-act="sos-now" ${state.busy ? 'disabled' : ''}>
+        ${icon('TriangleAlert', 28)} <span>GỌI KHẨN CẤP NGAY (PHÍM 5)</span>
       </button>`
   } else if (isActive) {
+    screen = 'talk'
     // Màn hình đang nghe gọi: 1 câu hỏi thật to + nút trả lời cỡ đại + nút micro + nút khẩn đỏ
     const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
     const choices = handsFree ? [] : elderlyChoices(p, call)
@@ -742,11 +747,6 @@ function render() {
         </div>
         <p class="prompt-text">${esc(lastBot?.text || '')}</p>
         ${sourceHtml(lastBot?.source)}
-        <div class="replay-row">
-          <button class="big-btn soft" style="min-height:46px;font-size:15px" data-act="replay">
-            ${icon('Volume2', 18)} Nghe lại câu hỏi
-          </button>
-        </div>
       </div>
 
       <div class="choice-stack">
@@ -761,9 +761,6 @@ function render() {
             <label><input type="checkbox" id="slow-mode" ${slowPause ? 'checked' : ''}> Chờ lâu hơn khi tôi nói chậm</label>
           </div>`
           }
-          <button class="big-btn ${handsFree ? 'soft' : 'green'}" data-act="handsfree" ${state.busy && !handsFree ? 'disabled' : ''}>
-            ${icon('Mic', 22)} ${handsFree ? 'Tắt rảnh tay' : 'Bật trò chuyện rảnh tay'}
-          </button>
           ${handsFree && speaker && state.speaking ? '<button class="big-btn blue" data-act="speak-now">Dừng đọc để tôi nói</button>' : ''}
           <small role="status">${handsFree ? esc(state.busy ? 'Đang xử lý lời bác…' : state.speaking ? (micStatus.includes('xin quyền') ? micStatus : 'Trợ lý đang nói · Bác cứ nói chen, trợ lý sẽ dừng lại') : micStatus || 'Chuẩn bị nghe…') : (speaker ? 'Có thể nói chen cả khi dùng loa ngoài. ' : 'Chế độ tai nghe: đeo tai nghe để trợ lý dừng nhanh hơn. ') + 'Tự gửi giọng nói tới VNPT khi ngừng nói. Chỉ dùng dữ liệu mẫu.'}</small>
           ${handsFree && lastSpoken ? `<small>Bác vừa nói · ${esc(lastSpoken.text)}</small>` : ''}
@@ -785,45 +782,56 @@ function render() {
         </button>
         <small role="status">${esc(micStatus || (state.voice.stt ? 'Ghi tối đa 30 giây và gửi giọng nói đến VNPT. CareLoop không lưu bản ghi này.' : 'Dùng nhận dạng giọng nói của trình duyệt.'))} Kiểm tra lời vừa nói trước khi bấm Gửi.</small>`
         }
+      </div>`
+    dockHtml = `
+      <div class="tools">
+        <button class="tool" data-act="replay">${icon('Volume2', 24)}<span>Nghe lại <i>câu hỏi</i></span></button>
+        <details class="extra-tools">
+          <summary class="tool">${icon('FileText', 24)}<span>Gõ chữ <i>hoặc xem lại lời thoại (${call.turns.length} lượt)</i></span></summary>
+          <form id="patient-reply" class="reply-form">
+            <input id="reply-input" maxlength="500" aria-label="Câu trả lời của bác" placeholder="Gõ câu trả lời tại đây…" autocomplete="off" required>
+            <button type="submit">Gửi</button>
+          </form>
+          <div class="mini-log">
+            ${call.turns
+              .map(
+                (t) =>
+                  `<div class="${t.by}"><b>${t.by === 'bot' ? 'Trợ lý:' : 'Bác:'}</b> ${esc(t.text)}</div>`,
+              )
+              .join('')}
+          </div>
+        </details>
+        ${
+          canTalk
+            ? `<button class="tool ${handsFree ? 'on' : ''}" data-act="handsfree" aria-pressed="${Boolean(handsFree)}" ${state.busy && !handsFree ? 'disabled' : ''}>${icon('Mic', 24)}<span><i>${handsFree ? 'Tắt' : 'Bật trò chuyện'}</i> Rảnh tay</span></button>`
+            : ''
+        }
+        ${call.phase === 'verify' && call.turns.length === 1 ? `<button class="tool" data-act="noanswer">${icon('PhoneOff', 24)}<span>Không bắt máy</span></button>` : ''}
+        <button class="tool" data-act="hangup">${icon('PhoneOff', 24)}<span>Gác máy</span></button>
       </div>
-
       <button class="big-btn red" data-act="emergency" ${state.busy ? 'disabled' : ''}>
-        ${icon('Siren', 22)} PHÍM 5 · BÁO KHẨN CẤP NGAY
-      </button>
-
-      <details class="extra-tools">
-        <summary>Gõ chữ hoặc xem lại lời thoại (${call.turns.length} lượt)</summary>
-        <form id="patient-reply" class="reply-form">
-          <input id="reply-input" maxlength="500" placeholder="Gõ câu trả lời tại đây…" autocomplete="off" required>
-          <button type="submit">Gửi</button>
-        </form>
-        <div class="mini-log">
-          ${call.turns
-            .map(
-              (t) =>
-                `<div class="${t.by}"><b>${t.by === 'bot' ? 'Trợ lý:' : 'Bác:'}</b> ${esc(t.text)}</div>`,
-            )
-            .join('')}
-        </div>
-      </details>
-        <div class="two-col">
-          ${call.phase === 'verify' && call.turns.length === 1 ? `<button class="big-btn soft" style="min-height:44px;font-size:14px" data-act="noanswer">Không bắt máy</button>` : '<span></span>'}
-          <button class="big-btn soft" style="min-height:44px;font-size:14px" data-act="hangup">Gác máy</button>
-        </div>`
+        ${icon('TriangleAlert', 28)} <span>PHÍM 5 · BÁO KHẨN CẤP NGAY</span>
+      </button>`
   } else {
     // Màn hình kết thúc cuộc gọi rõ ràng, trấn an người bệnh
     const lc = state.liveCase?.id === call.caseId ? state.liveCase : null
     const isUrgent = call.phase === 'case' && (lc?.priority ?? call.priority) === 0
+    screen = isUrgent ? 'sos' : 'end'
+    const step = lc?.status === 'closed' ? 2 : lc?.status === 'taken' ? 1 : 0
     const lastBot = [...call.turns].reverse().find((t) => t.by === 'bot')
     const held = isHeld(call)
     const liveStatusBlock = call.caseId
       ? `<div class="live-tracker ${lc?.status === 'closed' ? 'done' : lc?.status === 'taken' ? 'taken' : 'waiting'}" role="status">
         <strong>${lc?.status === 'closed' ? 'Phòng khám đã đóng ca' : lc?.status === 'taken' ? 'Phòng khám đã tiếp nhận' : call.parent && !lc ? 'Đang cập nhật kết quả' : 'Đang chờ tiếp nhận'}</strong>
         <span>${code(call.caseId)} · ${lc?.status === 'closed' ? (lc.resolution === 'confirm' ? 'Bác đã xác nhận được hỗ trợ.' : 'Nhân viên đã ghi lại kết quả xử lý.') : 'Trạng thái sẽ cập nhật trên màn hình này.'}</span>
+        <ol class="track" aria-hidden="true">${['Chờ nhận', 'Có người nhận', 'Xong']
+          .map((name, i) => `<li class="${i < step ? 'past' : i === step ? 'now' : ''}">${name}</li>`)
+          .join('')}</ol>
       </div>`
       : ''
     bodyHtml += `
       <div class="result-card ${isUrgent ? 'urgent' : ''}">
+        <i class="mark">${icon(isUrgent ? 'PhoneCall' : call.dropped || ['missed', 'failed', 'dropped'].includes(call.phase) ? 'PhoneOff' : 'Check', 28)}</i>
         <strong>${esc(call.dropped ? END_LABELS.dropped : END_LABELS[call.phase] || 'Đã xong cuộc gọi')}</strong>
         <div>${call.dropped || call.phase === 'dropped' ? 'Cháu chưa nghe bác trả lời. Phòng khám sẽ tự gọi lại cho bác.' : call.phase === 'missed' ? 'Bác có thể gọi lại khi thuận tiện.' : call.phase === 'ended' ? 'Bác đã gác máy.' : esc(lastBot?.text || '')}</div>
         ${call.phase === 'missed' ? '<button class="big-btn blue" data-act="return-call">Gọi lại phòng khám</button>' : ''}
@@ -838,23 +846,25 @@ function render() {
             </div>`
           : ''
       }
-      <button class="big-btn blue" data-act="reset">
-        ${icon(held ? 'PhoneOff' : 'ArrowLeft', 20)} ${held ? 'Gác máy' : 'Quay về màn hình chính'}
+`
+    dockHtml = `<button class="big-btn blue" data-act="reset">
+        ${icon(held ? 'PhoneOff' : 'ArrowLeft', 22)} ${held ? 'Gác máy' : 'Quay về màn hình chính'}
       </button>`
   }
 
   $('#app').dataset.turn = turn
   $('#app').innerHTML = `
     <div class="phone-shell">
-      <div class="phone-screen">
+      <div class="phone-screen scr-${screen}">
         <div class="caller-header">
-          <div class="verified-tag">CareLoop · Cuộc gọi thử</div>
-          <div class="callmark">${icon('PhoneCall', 32)}</div>
-          <h1>${esc(state.voiceBrandname)}</h1>
+          <div class="caller-top"><img class="callmark" src="/logo.svg" alt=""><h1>${esc(state.voiceBrandname)}</h1><div class="verified-tag">CareLoop · Cuộc gọi thử</div></div>
+          ${screen === 'home' ? `<h2>Chào bác ${esc(p.name.split(' ').at(-1))}!</h2>` : ''}
           <p>${state.incoming ? 'Cuộc gọi đến' : call ? (call.parent ? 'Bác sĩ gọi lại xác nhận' : 'Trợ lý gọi hỏi thăm sức khỏe') : 'Bác ' + esc(p.name) + ' · Đang chờ cuộc gọi'}</p>
         </div>
-        <div class="screen-body">${bodyHtml}</div>
-        <div class="safety-pledge">${icon('ShieldCheck', 15)}<span>Không gọi 115 thật. Phòng khám không bao giờ hỏi tiền, mã OTP hay số CCCD qua điện thoại.</span></div>
+        <div class="screen-body">${bodyHtml}
+          <div class="safety-pledge">${icon('ShieldCheck', 22)}<span>Không gọi 115 thật. Phòng khám không bao giờ hỏi tiền, mã OTP hay số CCCD qua điện thoại.</span></div>
+        </div>
+        ${dockHtml ? `<div class="dock">${dockHtml}</div>` : ''}
       </div>
     </div>`
   if (editing && $('.extra-tools')) {
@@ -1317,11 +1327,11 @@ document.addEventListener('change', async (e) => {
       render()
     }
     localStorage.patientSound = String(state.ttsEnabled)
-  } else if (e.target.id === 'pick-region') {
+  } else if (e.target.name === 'pick-region') {
     state.ttsRegion = e.target.value
     localStorage.patientTtsRegion = state.ttsRegion
     updateDialectBtn()
-  } else if (e.target.id === 'pick-speed') {
+  } else if (e.target.name === 'pick-speed') {
     state.ttsSpeed = Number(e.target.value) || 1
     localStorage.patientTtsSpeed = String(state.ttsSpeed)
   }

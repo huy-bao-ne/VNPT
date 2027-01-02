@@ -11,13 +11,11 @@ const ACTORS = {
 }
 
 // Mỗi cổng giữ một cookie riêng để mở song song trên một trình duyệt. Ảnh và liên kết tải tệp
-// không gửi được header nên quản trị viên khai báo cổng bằng ?portal=, còn lại mặc định là bác sĩ.
-const PORTALS = ['doctor', 'admin', 'patient']
+// không gửi được header nên khai báo cổng bằng ?portal=, không khai báo thì mặc định là bác sĩ.
+const PORTALS = ['doctor', 'nurse', 'admin', 'patient']
 const portalOf = (req) =>
   req.headers['x-careloop-client'] ||
   new URL(req.url || '/', 'http://localhost').searchParams.get('portal')
-// Điều dưỡng dùng chung cổng với bác sĩ, khác nhau ở quyền.
-export const portalFor = (role) => (role === 'nurse' ? 'doctor' : role)
 const cookieOf = (req) => {
   const portal = portalOf(req)
   return 'careloop_' + (PORTALS.includes(portal) ? portal : 'doctor')
@@ -84,7 +82,7 @@ export function access(env) {
   // Vai nào đăng nhập ở cổng của vai đó.
   function checkPortal(req, role) {
     const portal = portalOf(req)
-    if (PORTALS.includes(portal) && portal !== portalFor(role))
+    if (PORTALS.includes(portal) && portal !== role)
       throw fault(403, 'Tài khoản này thuộc cổng khác.')
   }
   function setCookie(req, token = '') {

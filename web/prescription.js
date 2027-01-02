@@ -1,3 +1,5 @@
+import { clientHeaders } from './voice-client.js'
+
 // Render only pixels to strip file metadata before OCR. No local file path is sent.
 export function mountPrescription(samples, api) {
   const form = document.querySelector('#smartreader-form')
@@ -55,7 +57,11 @@ export function mountPrescription(samples, api) {
     source.value = file ? '' : sample.rawText
     status.textContent = 'Đang mở ảnh…'
     const link = control('rx-link')
-    link.href = '/api/prescriptions/image/' + sample.personId
+    link.href =
+      '/api/prescriptions/image/' +
+      sample.personId +
+      '?portal=' +
+      clientHeaders['X-CareLoop-Client']
     link.hidden = !!file
     if (cloud) cloud.hidden = !!file
     try {
@@ -139,7 +145,7 @@ export function mountPrescription(samples, api) {
         throw Error('Ảnh sau chuyển đổi quá lớn. Cắt sát nội dung đơn rồi thử lại.')
       const response = await fetch('/api/prescriptions/ocr', {
         method: 'POST',
-        headers: { 'Content-Type': 'image/png' },
+        headers: { 'Content-Type': 'image/png', ...clientHeaders },
         body,
         signal: AbortSignal.timeout(35000),
       })

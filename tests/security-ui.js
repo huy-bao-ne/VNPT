@@ -55,9 +55,10 @@ try {
   const ask = (page, method, path, body) =>
     page.evaluate(
       async ([method, path, body]) => {
+        const portal = document.body.dataset.portal
         const r = await fetch('/api/' + path, {
           method,
-          headers: { 'Content-Type': 'application/json', 'X-CareLoop-Client': 'doctor' },
+          headers: { 'Content-Type': 'application/json', 'X-CareLoop-Client': portal },
           body: body && JSON.stringify(body),
         })
         return [r.status, await r.json()]
@@ -65,51 +66,53 @@ try {
       [method, path, body],
     )
   const doctor = await open('/doctor', { width: 1440, height: 1000 })
-  const person = async () => {
-    await doctor.goto(baseUrl + '/doctor')
-    await doctor.getByRole('button', { name: 'Người bệnh', exact: true }).first().click()
-    await doctor.locator(`[data-do=person][data-id="${PATIENT}"]`).first().click()
-    await doctor.locator('.board').waitFor()
+  const person = async (page, path) => {
+    await page.goto(baseUrl + path)
+    await page.getByRole('button', { name: 'Người bệnh', exact: true }).first().click()
+    await page.locator(`[data-do=person][data-id="${PATIENT}"]`).first().click()
+    await page.locator('.board').waitFor()
   }
-  await person()
+  await person(doctor, '/doctor')
   assert.equal(await doctor.locator('[data-do=erase]').isVisible(), true)
   await shot(doctor, 'security-doctor')
   const [, profile] = await ask(doctor, 'GET', 'people/' + PATIENT)
   const { name } = profile.person
 
-  // Điều dưỡng: cùng cổng, ít mục hơn, không thấy nút của bác sĩ, máy chủ cũng chặn.
-  await doctor.locator('[data-do=profile]').click()
-  await Promise.all([
-    doctor.waitForEvent('load'),
-    doctor.getByRole('button', { name: 'Thử với quyền điều dưỡng' }).click(),
-  ])
-  await doctor.locator('.profile').getByText('Điều dưỡng', { exact: true }).waitFor()
-  assert.equal(await doctor.getByRole('button', { name: 'Đối chiếu đơn thuốc' }).count(), 0)
-  assert.equal(await doctor.getByRole('button', { name: 'Phác đồ & Câu hỏi AI' }).count(), 0)
-  await person()
-  for (const action of ['erase', 'memory-edit', 'memory-add', 'report-confirm', 'playclip'])
-    for (const el of await doctor.locator(`[data-do=${action}]`).all())
+  // Điều dưỡng: cổng và phiên riêng, không thấy nút của bác sĩ, máy chủ cũng chặn.
+  const nurse = await open('/nurse', { width: 1440, height: 1000 })
+  await nurse.locator('.profile').getByText('Điều dưỡng', { exact: true }).waitFor()
+  assert.equal(await nurse.getByRole('button', { name: 'Phác đồ & Câu hỏi AI' }).count(), 0)
+  await person(nurse, '/nurse')
+  for (const action of ['erase', 'memory-edit', 'memory-add', 'report-confirm'])
+    for (const el of await nurse.locator(`[data-do=${action}]`).all())
       assert.equal(await el.isVisible(), false, action)
-  await shot(doctor, 'security-nurse')
-  const [, { cases }] = await ask(doctor, 'GET', 'state?page=cases&filter=new')
+  await shot(nurse, 'security-nurse')
+  const [, { cases }] = await ask(nurse, 'GET', 'state?page=cases&filter=new')
   const caseId = cases[0].id
-  assert.equal((await ask(doctor, 'POST', `cases/${caseId}/take`, {}))[0], 200)
-  assert.equal((await ask(doctor, 'POST', `cases/${caseId}/note`, { note: 'Đã gọi lại.' }))[0], 200)
+  assert.equal((await ask(nurse, 'POST', `cases/${caseId}/take`, {}))[0], 200)
+  assert.equal((await ask(nurse, 'POST', `cases/${caseId}/note`, { note: 'Đã gọi lại.' }))[0], 200)
   for (const [path, body] of [
-    [`cases/${caseId}/close`, { note: 'Tự đóng ca cho nhanh.' }],
+    [`cases/${caseId}/ai-review`, { verdict: 'agree', sign: 'ổn định' }],
     [`people/${PATIENT}/erase`, { name }],
     ['governance', { protocol: { code: 'THA-v2.1' } }],
   ])
-    assert.equal((await ask(doctor, 'POST', path, body))[0], 403, path)
+    assert.equal((await ask(nurse, 'POST', path, body))[0], 403, path)
+  assert.equal((await ask(nurse, 'GET', 'vnpt'))[0], 200)
+  const closing = { note: 'Đã gọi lại, bác đã đỡ.' }
+  assert.equal((await ask(nurse, 'POST', `cases/${caseId}/close`, closing))[0], 200)
 
-  // Quay lại quyền bác sĩ và xóa dữ liệu theo yêu cầu.
-  assert.equal((await ask(doctor, 'POST', 'auth/token', { role: 'doctor' }))[0], 200)
+  // Hai phiên cùng mở, không phiên nào thay phiên kia.
+  assert.equal((await ask(doctor, 'GET', 'session'))[1].role, 'doctor')
+  assert.equal((await ask(nurse, 'GET', 'session'))[1].role, 'nurse')
+  await nurse.close()
+
+  // Bác sĩ xóa dữ liệu theo yêu cầu.
   const [, mine] = await ask(doctor, 'GET', 'people/' + PATIENT)
   for (const c of mine.cases.filter((c) => c.status !== 'closed')) {
     await ask(doctor, 'POST', `cases/${c.id}/take`, {})
     await ask(doctor, 'POST', `cases/${c.id}/close`, { note: 'Đã liên hệ và xử lý xong.' })
   }
-  await person()
+  await person(doctor, '/doctor')
   await doctor.locator('[data-do=erase]').click()
   await doctor.locator('#erase input').fill('Tên Khác')
   await doctor.getByRole('button', { name: 'Xóa vĩnh viễn' }).click()
@@ -124,9 +127,16 @@ try {
 
   // Quản trị viên: thấy ai đã mở hồ sơ nào bằng mã ẩn danh, và bảng chính sách lưu trữ.
   const admin = await open('/admin', { width: 1440, height: 1000 })
+  await admin.getByRole('button', { name: 'Hệ thống và dữ liệu' }).click()
   await admin.getByRole('button', { name: 'Bảo mật & Ghi âm' }).click()
-  await admin.getByText('Chính sách lưu trữ và xóa dữ liệu').waitFor()
-  const text = await admin.locator('main').innerText()
+  let text = ''
+  const tabs = admin.locator('[data-tt=vault]')
+  await tabs.first().waitFor()
+  for (const tab of await tabs.all()) {
+    await tab.click()
+    text += await admin.locator('main').innerText()
+  }
+  assert(text.includes('Chính sách lưu trữ và xóa dữ liệu'))
   for (const word of ['view_record', 'erase_person', 'denied', '(nurse)', '365 ngày'])
     assert(text.includes(word), word)
   assert(!text.includes(name))

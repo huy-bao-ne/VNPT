@@ -1,4 +1,5 @@
 // Trang Trạng thái dịch vụ của quản trị viên: tám dịch vụ và thời gian từng công đoạn cuộc gọi.
+import { tabBar, tabPane } from './frame.js'
 const TONE = { ok: 'good', configured: 'idle', fallback: 'warn', missing: 'idle' }
 const toneOf = (state) => TONE[state] || 'bad'
 export const formatMs = (ms) =>
@@ -11,9 +12,24 @@ export const formatMs = (ms) =>
 export function renderServicesPage({ services, timing }, helpers) {
   const count = (tone) => services.filter((s) => toneOf(s.state) === tone).length
   const { icon, btn } = helpers
+  const { total } = timing
   return `<div class="service-page">
-    <section class="card">
-      <div class="panel-title"><h2>Dịch vụ cuộc gọi đang dùng</h2>
+    ${tabBar(
+      'services',
+      [
+        ['Dịch vụ đang dùng', `${count('good')} hoạt động, ${count('warn')} dùng dự phòng`],
+        [
+          'Tốc độ trả lời',
+          total.count ? `Trung vị ${formatMs(total.p50)} một lượt` : 'Chưa có lượt nói',
+        ],
+      ],
+      'Các phần của Trạng thái dịch vụ',
+    )}
+    ${tabPane(
+      'services',
+      0,
+      `<section class="card box">
+      <div class="box-head"><h2>Dịch vụ cuộc gọi đang dùng</h2>
         ${btn('service-test', 'Kiểm tra tất cả', 'RefreshCw', 'btn primary', 'all')}</div>
       <div class="detail-body">
         <p class="service-summary" role="status">
@@ -28,8 +44,9 @@ export function renderServicesPage({ services, timing }, helpers) {
         </div>
         <p class="hint">${icon('CircleHelp', 15)} Mỗi lần kiểm tra gửi một câu mẫu hoặc ảnh đơn giả lập tới VNPT và có thể tính vào hạn mức. Trạng thái cũng tự cập nhật theo cuộc gọi thật. Khởi động lại máy chủ thì các dịch vụ trở về chưa kiểm tra.</p>
       </div>
-    </section>
-    ${timingCard(timing, helpers)}
+    </section>`,
+    )}
+    ${tabPane('services', 1, timingCard(timing, helpers))}
   </div>`
 }
 
@@ -71,8 +88,8 @@ function timingCard({ stages, total, cut, late, slowest }, { esc }) {
         ? `<div class="time-bar" title="Trung vị ${formatMs(r.p50)}, P95 ${formatMs(r.p95)}"><i style="width:${at(r.p95)}"></i><b style="width:${at(r.p50)}"></b>${r.target ? `<u style="left:${at(r.target)}"></u>` : ''}</div>`
         : ''
     }</td></tr>`
-  return `<section class="card" aria-label="Thời gian mỗi lượt nói">
-    <div class="panel-title"><h2>Mỗi lượt nói mất bao lâu</h2><small>7 ngày gần nhất</small></div>
+  return `<section class="card box" aria-label="Thời gian mỗi lượt nói">
+    <div class="box-head"><h2>Mỗi lượt nói mất bao lâu</h2><small>7 ngày gần nhất</small></div>
     <div class="detail-body">
       ${
         rows.some((r) => r.count)

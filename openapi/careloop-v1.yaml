@@ -129,7 +129,7 @@ paths:
                     format: password,
                     description: Bắt buộc trừ khi chọn vai trong bản thử trên máy cá nhân,
                   }
-                role: { type: string, enum: [doctor, admin, patient, device_gateway] }
+                role: { type: string, enum: [doctor, nurse, admin, patient, device_gateway] }
       responses:
         '200': { description: Đã cấp JWT kèm scopes theo vai trò }
 

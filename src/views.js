@@ -339,6 +339,8 @@ export function createViews(db, clock = Date.now) {
         all('SELECT person,after_id FROM baseline_resets ORDER BY person'),
         // Nhận đơn thuốc mới có thể đổi bệnh nền trong hồ sơ.
         one("SELECT max(id) AS n FROM vnpt_logs WHERE action='ocr_prescription'").n,
+        // Người vừa được xóa theo yêu cầu phải rời bảng ngay nên tính lại từ đầu.
+        count("people WHERE mode='erased'"),
       ]),
     }
   }

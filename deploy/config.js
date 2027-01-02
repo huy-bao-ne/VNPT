@@ -7,6 +7,7 @@ const keys = [
   'REDIS_PASSWORD',
   'INTERNAL_KEY',
   'CARELOOP_DOCTOR_PASSWORD',
+  'CARELOOP_NURSE_PASSWORD',
   'CARELOOP_ADMIN_PASSWORD',
   'CARELOOP_PATIENT_PASSWORD',
   'CARELOOP_DEVICE_PASSWORD',
@@ -22,9 +23,11 @@ if (!existsSync('data/cluster.env')) {
   // Tệp tạo từ bản cũ chưa có mật khẩu của vai mới. Chỉ thêm dòng thiếu, giữ nguyên các dòng đang có.
   const text = readFileSync('data/cluster.env', 'utf8')
   const current = parseEnv(text)
-  const missing = ['CARELOOP_ADMIN_PASSWORD', 'CARELOOP_PATIENT_PASSWORD'].filter(
-    (key) => !current[key],
-  )
+  const missing = [
+    'CARELOOP_NURSE_PASSWORD',
+    'CARELOOP_ADMIN_PASSWORD',
+    'CARELOOP_PATIENT_PASSWORD',
+  ].filter((key) => !current[key])
   if (missing.length)
     appendFileSync(
       'data/cluster.env',

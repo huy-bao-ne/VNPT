@@ -1,4 +1,5 @@
 // Trang Đánh giá chất lượng AI của quản trị viên: điểm so với mục tiêu, từng lần chấm, từng câu sai.
+import { tabBar, tabPane } from './frame.js'
 export const INTENTS = {
   confirm: 'Xác nhận',
   not_done: 'Chưa thực hiện',
@@ -122,9 +123,10 @@ export function renderQualityPage(data, helpers) {
   const { esc, icon, when } = helpers
   const open = runs.find((r) => r.id === data.run)
   const judged = runs.find((r) => r.id === best)
-  return `<div class="quality-page">
-    <section class="card">
-      <div class="panel-title"><h2>So với mục tiêu</h2>
+  const goals = criteria(data)
+  const met = goals.filter((c) => c.ok).length
+  const goalCard = `<section class="card box">
+      <div class="box-head"><h2>So với mục tiêu</h2>
         <label class="btn primary file-btn">${icon('FileUp', 16)} Tải kết quả bản thu<input type="file" id="quality-file" accept="application/json,.json"></label></div>
       <div class="detail-body">
         ${
@@ -137,7 +139,7 @@ export function renderQualityPage(data, helpers) {
             : ''
         }
         <table class="time-table goal-table"><thead><tr><th>Chỉ số</th><th>Mục tiêu</th><th>Lần chấm đầu</th><th>Bản đang chạy</th><th>Kết quả</th></tr></thead>
-          <tbody>${criteria(data)
+          <tbody>${goals
             .map(
               (c) =>
                 `<tr><th scope="row">${c.name}</th><td data-label="Mục tiêu">${c.goal}</td><td data-label="Lần chấm đầu">${c.first}</td><td data-label="Bản đang chạy"><b>${c.now}</b></td><td data-label="Kết quả">${state(c.ok)}</td></tr>`,
@@ -145,9 +147,42 @@ export function renderQualityPage(data, helpers) {
             .join('')}</tbody></table>
         <p class="hint">${icon('CircleHelp', 15)} Các chỉ số phục vụ đánh giá kỹ thuật, chưa thay cho thẩm định y tế. Cột “Lần chấm đầu” đáng tin nhất, vì lúc đó chưa ai sửa luật theo các câu sai của bộ này.</p>
       </div>
-    </section>
-    ${open ? runCard(data, open, helpers) + casesCard(data, open, helpers) : ''}
+    </section>`
+  const bar = tabBar(
+    'quality',
+    [
+      [
+        'Chỗ nghe hiểu sai',
+        open
+          ? `${data.cases.filter((c) => !c.now.right).length} câu sai trên ${open.now.total ?? open.before.total} câu`
+          : 'Chưa có lần chấm',
+      ],
+      ['So với mục tiêu', `${met} chỉ số đạt, ${goals.length - met} chưa đạt`],
+      ['Từng lần chấm', `${runs.length} lần chấm`],
+    ],
+    'Các phần của Đánh giá chất lượng AI',
+  )
+  const none = `<section class="card box"><div class="empty">Chưa có lần chấm nào.</div></section>`
+  return `<div class="quality-page">${bar}
+    ${tabPane('quality', 0, open ? causeCard(data, open) + casesCard(data, open, helpers) : none)}
+    ${tabPane('quality', 1, goalCard)}
+    ${tabPane('quality', 2, open ? runCard(data, open, helpers) : none)}
   </div>`
+}
+
+// Câu nói đi qua năm khâu. Mỗi ô là một câu bản đang chạy vẫn hiểu sai, xếp theo khâu gây lỗi.
+function causeCard({ cases }, run) {
+  const wrong = cases.filter((c) => !c.now.right)
+  return `<section class="card box dark cause-card"><div><h2>Chỗ trợ lý nghe hiểu sai</h2>
+    <p>${run.before.total} câu đi qua năm khâu. Mỗi ô là một câu sai của bản đang chạy.</p></div>
+    <ol>${Object.entries(CAUSES)
+      .map(([k, name], i) => {
+        const list = wrong.filter((c) => (c.now.cause || c.cause) === k)
+        return `<li><i>${i + 1}</i><b>${name}</b><strong>${run.now.causes[k]} câu</strong><small>${CAUSE_HINTS[k]}</small>
+          <span aria-hidden="true">${list.map((c) => `<u class="${c.region === 'central' ? 'mid' : ''}"></u>`).join('')}</span></li>`
+      })
+      .join('')}</ol>
+    <p class="cause-key"><u class="mid"></u> Miền Trung <u></u> Miền Bắc và miền Nam</p></section>`
 }
 
 function runCard({ runs }, run, { esc, when, btn }) {
@@ -167,8 +202,8 @@ function runCard({ runs }, run, { esc, when, btn }) {
     ['Báo khẩn nhầm', (s) => s.falseUrgent],
   ]
   const noisy = Object.keys(NOISES).filter((k) => run.before.noise[k])
-  return `<section class="card" aria-label="Kết quả từng lần chấm">
-    <div class="panel-title"><h2>Từng lần chấm</h2>
+  return `<section class="card box" aria-label="Kết quả từng lần chấm">
+    <div class="box-head"><h2>Từng lần chấm</h2>
       ${run.mine ? btn('quality-remove', 'Xóa lần chấm này', 'Trash2', 'btn', run.id) : ''}</div>
     <div class="detail-body">
       <label class="quality-pick"><span>Lần chấm</span><select id="quality-run">${runs
@@ -257,8 +292,8 @@ function casesCard({ cases }, run, { esc, icon, btn }) {
         <div><dt>Sau khi sửa</dt><dd><span class="state ${tone}"><i></i>${label}</span>${c.status === 'right' ? '' : `<br>AI hiểu là <b>${INTENTS[c.now.got]}</b>`}</dd></div></dl>
     </article>`
   }
-  return `<section class="card" aria-label="Từng câu kiểm thử">
-    <div class="panel-title"><h2>Từng câu kiểm thử</h2><small role="status">${list.length} câu</small></div>
+  return `<section class="card box" aria-label="Từng câu kiểm thử">
+    <div class="box-head"><h2>Từng câu kiểm thử</h2><small role="status">${list.length} câu</small></div>
     <div class="detail-body">
       <div class="quality-filters">
         ${choose('show', 'Hiện', SHOW)}

@@ -1,12 +1,12 @@
 .suite,
 .suite-tabs {
   background: white;
-  border: 1px solid #dfe6f2;
+  border: 1px solid var(--line);
   border-radius: 15px;
   padding: 18px;
   margin: 12px 0;
   min-width: 0;
-  color: #173351;
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 .suite-tabs,
@@ -21,8 +21,8 @@
 }
 .suite-tabs button,
 .suite button:not(.link) {
-  color: #24467b;
-  background: #eef4ff;
+  color: var(--acc-ink);
+  background: var(--ground);
   border-radius: 9px;
   padding: 10px 14px;
   font-weight: 600;
@@ -30,11 +30,11 @@
 }
 .suite-tabs button[aria-pressed='true'],
 .suite button:hover {
-  background: #235acb;
+  background: var(--acc);
   color: white;
 }
 .suite small {
-  color: #526784;
+  color: var(--muted);
 }
 .suite-grid {
   display: grid;
@@ -43,7 +43,7 @@
   align-items: start;
 }
 .suite article {
-  border-top: 1px solid #dfe6f2;
+  border-top: 1px solid var(--line);
   padding: 12px 0;
   min-width: 0;
 }
@@ -57,13 +57,13 @@
   max-width: 100%;
 }
 .suite :is(input, select, textarea) {
-  border: 1px solid #acbdd4;
+  border: 1px solid var(--line);
   border-radius: 8px;
   min-height: 42px;
   max-width: 100%;
   min-width: 0;
   padding: 8px;
-  color: #183454;
+  color: var(--ink);
   background: white;
 }
 [data-pane] {
@@ -75,7 +75,7 @@
 }
 .suite :focus-visible,
 .suite-tabs :focus-visible {
-  outline: 3px solid #175ac8;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 .suite table {
@@ -86,7 +86,7 @@
 .suite th {
   text-align: left;
   padding: 10px;
-  border-bottom: 1px solid #e2e9f2;
+  border-bottom: 1px solid var(--line);
 }
 .suite-scroll {
   overflow: auto;
@@ -102,7 +102,7 @@
   .suite-tabs button {
     flex: 1;
     padding: 9px;
-    font-size: 13px;
+    font-size: 14px;
   }
   .suite-tools label {
     width: 100%;
@@ -117,5 +117,8 @@
   }
   #analysis article {
     break-inside: avoid;
+  }
+  #analysis .pane[data-tp][hidden] {
+    display: flex !important;
   }
 }

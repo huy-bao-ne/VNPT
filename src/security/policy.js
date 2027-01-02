@@ -1,8 +1,10 @@
-// Bảng phân quyền API: bác sĩ (hồ sơ, ca và kiểm định), điều dưỡng (xem hồ sơ, hỗ trợ ca), quản trị
-// viên (vận hành), người bệnh (cuộc gọi).
+// Bảng phân quyền API: bác sĩ (hồ sơ, ca và kiểm định), điều dưỡng (xem hồ sơ, xử lý ca, đối chiếu đơn
+// thuốc), quản trị viên (vận hành), người bệnh (cuộc gọi).
 // Mỗi dòng ghi phương thức, đường dẫn và các quyền được chấp nhận, chỉ cần có một trong số đó.
 // Xem hồ sơ: bác sĩ và điều dưỡng.
 const READ = ['records:clinical', 'records:read']
+// Đọc ảnh đơn, đối chiếu và xác nhận vào hồ sơ.
+const RX = ['records:clinical', 'prescriptions:check']
 const CALL = ['cases:write', 'patient:call']
 const RULES = [
   ['POST', /^\/api\/knowledge$/, CALL],
@@ -17,7 +19,8 @@ const RULES = [
   ['POST', /^\/api\/agents\/sync$/, ['system:manage']],
   ['POST', /^\/api\/quality(\/[\w-]+\/remove)?$/, ['system:manage']],
   ['POST', /^\/api\/field(\/[\w-]{36}\/(start|finish|rate|withdraw))?$/, ['system:manage']],
-  ['GET', /^\/api\/(vnpt|governance)$/, ['system:read', 'records:clinical']],
+  ['GET', /^\/api\/vnpt$/, ['system:read', ...RX]],
+  ['GET', /^\/api\/governance$/, ['system:read', 'records:clinical']],
   ['GET', /^\/api\/(state|revision)$/, ['cases:read', 'system:read', 'patient:call']],
   ['GET', /^\/api\/(alerts|stream)$/, ['cases:read']],
   ['GET', /^\/api\/schedule$/, ['schedule:manage']],
@@ -34,16 +37,17 @@ const RULES = [
   ['GET', /^\/api\/cases\/\d+$/, ['cases:read', 'patient:call']],
   ['GET', /^\/api\/audio\/[^/]+$/, ['audio:decrypt']],
   ['POST', /^\/api\/audio\/[^/]+\/shred$/, ['system:manage']],
-  ['*', /^\/api\/prescriptions\//, ['records:clinical']],
+  ['*', /^\/api\/prescriptions\//, RX],
   ['POST', /^\/api\/(voice\/(stt|tts|filler)|telemetry\/voice)$/, CALL],
   ['POST', /^\/api\/calls(\/\d+\/(turn|end|no-answer|emergency-context|signal|hold))?$/, CALL],
   ['POST', /^\/api\/cases\/\d+\/(take|ack|note|dispatch-115)$/, ['cases:write']],
   ['POST', /^\/api\/risk-tasks\/\d+$/, ['cases:write']],
-  ['POST', /^\/api\/cases\/\d+\/close$/, ['clinical:review']],
+  ['POST', /^\/api\/cases\/\d+\/close$/, ['clinical:review', 'cases:close']],
   ['POST', /^\/api\/cases\/\d+\/ai-review$/, ['clinical:review']],
   ['POST', /^\/api\/vnpt\/(smartvoice|smartbot)\/test$/, ['system:manage', 'patient:call']],
   ['POST', /^\/api\/vnpt\/(ekyc\/verify|his\/pull)$/, ['system:manage']],
-  ['POST', /^\/api\/vnpt\/(smartvoice\/summary|smartreader\/\w+)$/, ['records:clinical']],
+  ['POST', /^\/api\/vnpt\/smartvoice\/summary$/, ['records:clinical']],
+  ['POST', /^\/api\/vnpt\/smartreader\/\w+$/, RX],
   ['POST', /^\/api\/vnpt\/vncallbot\/\w+$/, ['schedule:manage']],
   ['POST', /^\/api\/governance$/, ['governance:write', 'system:manage']],
   ['POST', /^\/api\/operations\/boost-staff$/, ['system:manage']],

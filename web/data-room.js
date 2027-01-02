@@ -33,30 +33,43 @@ const regions = { north: 'Bắc', central: 'Trung', south: 'Nam' }
 export function renderDataRoom(ctx, { esc, icon, btn }) {
   const list = ctx.datasets
   const groups = ['Tham chiếu y khoa VN', 'Hồ sơ mẫu', 'Kịch bản', 'Mô phỏng', 'Kế hoạch']
+  const most = Math.max(...list.map((d) => d.count))
   return `<div class="data-room">
- <section class="card data-banner">
-  <div><small>ĐỀ ÁN · MỤC 4.3 VÀ 6.1</small><h2>Hồ sơ và dữ liệu hội thoại</h2>
+ <section class="card box dark data-banner">
+  <div class="box-head"><div><small>ĐỀ ÁN · MỤC 4.3 VÀ 6.1</small><h2>Hồ sơ và dữ liệu hội thoại</h2>
   <p>${list.length} bộ dữ liệu · ${ctx.totalRecords - ctx.planned} mục mẫu và mô phỏng · ${ctx.planned} mục kế hoạch</p></div>
-  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 300 câu thực địa', 'Mic', 'btn', 'answers')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div>
+  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 300 câu thực địa', 'Mic', 'btn', 'answers')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div></div>
+  <div class="data-share" aria-hidden="true">${groups
+    .map((g, i) =>
+      list
+        .filter((d) => d.kind === g)
+        .map((d) => `<i class="k${i}" style="flex-grow:${d.count}"></i>`)
+        .join(''),
+    )
+    .join('')}</div>
+  <p class="data-key">${groups.map((g, i) => `<span><i class="k${i}"></i>${g}, ${list.filter((d) => d.kind === g).reduce((n, d) => n + d.count, 0)} mục</span>`).join('')}</p>
  </section>
- <section class="card data-notice">
- ${icon('AudioLines', 22)}<div><b>Giọng thật cần thu riêng</b>
- <p>Bộ thực địa cần 30 người, mỗi miền 10 người, mỗi người 10 câu, ưu tiên người lớn tuổi. Bộ đóng vai cần 10 người từ 60 tuổi. Không tính văn bản hoặc âm mẫu vào tiến độ. Bản thu nằm trong thư mục do bạn chọn.</p></div>
- </section>
+ <section class="card box">
+ <h2>Các bộ dữ liệu</h2>
  ${groups
    .map(
      (group) =>
-       `<h2 class="data-group">${group}</h2><div class="dataset-grid">${list
+       `<div><h3 class="data-group">${group}</h3>${list
          .filter((d) => d.kind === group)
          .map(
            (d) => `
- <button data-do="viewds" data-id="${esc(d.key)}" class="card dataset">
- <div><b>${esc(d.title)}</b><strong>${d.count}</strong></div>
- <p>${esc(d.note)}</p><small>${d.unique < d.count ? d.unique + ' nội dung riêng · ' : ''}Xem dữ liệu ${icon('ChevronRight', 14)}</small></button>`,
+ <button data-do="viewds" data-id="${esc(d.key)}" class="dataset">
+ <span><b>${esc(d.title)}</b><small>${esc(d.note)}</small></span>
+ <span class="ds-count"><strong>${d.count}</strong><i aria-hidden="true"><u style="width:${(d.count / most) * 100}%"></u></i></span>
+ <small>${d.unique < d.count ? d.unique + ' nội dung riêng · ' : ''}Xem dữ liệu</small>${icon('ChevronRight', 18)}</button>`,
          )
          .join('')}</div>`,
    )
    .join('')}
+ </section>
+ <section class="card box soft"><h2>Giọng thật cần thu riêng</h2>
+ <p>Bộ thực địa cần 30 người, mỗi miền 10 người, mỗi người 10 câu, ưu tiên người lớn tuổi. Bộ đóng vai cần 10 người từ 60 tuổi. Không tính văn bản hoặc âm mẫu vào tiến độ. Bản thu nằm trong thư mục do bạn chọn.</p>
+ </section>
  </div>`
 }
 export async function browse(id, { api, modal, esc, btn }) {

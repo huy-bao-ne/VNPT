@@ -1,3 +1,4 @@
+import { tabBar, tabPane } from './frame.js'
 const day = 86400000
 const vn = (t) => new Date(t + 25200000).toISOString().slice(0, 10)
 let start = vn(Date.now() - 29 * day),
@@ -32,8 +33,15 @@ function csv(rows) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000)
 }
 export function analyticsPage(api, esc) {
-  const root = document.querySelector('main')
-  root.innerHTML = `<h1>Phân tích CareLoop</h1><section class="suite" id="analysis"><div class="suite-tools"><label>Từ ngày<input type="date" value="${start}"></label><label>Đến ngày<input type="date" value="${end}"></label><button id="apply-range">Phân tích</button><button id="csv">Xuất CSV</button><button id="pdf">In / PDF</button></div><div id="summary"></div></section>`
+  const block = ([name, rows], i) => {
+    const bars = [1, 2, 4, 5].includes(i),
+      max = bars ? Math.max(1, ...rows.map((r) => r[1])) : 1
+    return `<article class="card box"><h2>${esc(name)}</h2>${i === 7 ? '<p>Nguồn benchmark/REPORT.md và comparison.csv · 01/01/2027. Số đo ngoại tuyến cố định, không áp dụng bộ lọc ngày. — là chưa có số đo.</p>' : ''}${!rows.length ? 'Chưa có dữ liệu' : '<div class="suite-scroll"><table>' + rows.map((row) => '<tr>' + row.map((v, j) => '<td>' + esc(v) + (bars && j === 0 ? '<meter min="0" max="' + max + '" value="' + row[1] + '"></meter>' : '') + '</td>').join('') + '</tr>').join('') + '</table></div>'}</article>`
+  }
+  document.querySelector('#head').innerHTML =
+    '<div class="heading"><div><h1>Phân tích CareLoop</h1></div></div>'
+  const root = document.querySelector('#content')
+  root.innerHTML = `<section class="suite" id="analysis"><div class="card box suite-tools"><label>Từ ngày<input type="date" value="${start}"></label><label>Đến ngày<input type="date" value="${end}"></label><button id="apply-range" class="btn primary">Phân tích</button><button id="csv" class="btn">Xuất CSV</button><button id="pdf" class="btn">In / PDF</button></div><div id="summary"></div></section>`
   const host = root.querySelector('#summary'),
     save = root.querySelector('#csv'),
     pdf = root.querySelector('#pdf')
@@ -59,15 +67,25 @@ export function analyticsPage(api, esc) {
         a +
         ' — ' +
         b +
-        '</b> · Dữ liệu vận hành của hệ thống. Ca nhận tính cho người tiếp nhận, tồn và đóng tính theo người phụ trách cuối. Thời lượng giám sát chỉ là ước tính.</p><div class="suite-grid">' +
-        groups
-          .map(([name, rows], i) => {
-            const bars = [1, 2, 4, 5].includes(i),
-              max = bars ? Math.max(1, ...rows.map((r) => r[1])) : 1
-            return `<article style="${i >= 6 ? 'grid-column:1/-1' : ''}"><h2>${esc(name)}</h2>${i === 7 ? '<p>Nguồn benchmark/REPORT.md và comparison.csv · 01/01/2027. Số đo ngoại tuyến cố định, không áp dụng bộ lọc ngày. — là chưa có số đo.</p>' : ''}${!rows.length ? 'Chưa có dữ liệu' : '<div class="suite-scroll"><table>' + rows.map((row) => '<tr>' + row.map((v, j) => '<td>' + esc(v) + (bars && j === 0 ? '<meter min="0" max="' + max + '" value="' + row[1] + '"></meter>' : '') + '</td>').join('') + '</tr>').join('') + '</table></div>'}</article>`
-          })
-          .join('') +
-        '</div>'
+        '</b> · Dữ liệu vận hành của hệ thống. Ca nhận tính cho người tiếp nhận, tồn và đóng tính theo người phụ trách cuối. Thời lượng giám sát chỉ là ước tính.</p>' +
+        tabBar(
+          'analysis',
+          [
+            ['Người bệnh và liên lạc', 'Nhóm, bệnh nền, nguy cơ, cuộc gọi'],
+            ['Theo thời gian', 'Giờ bắt đầu và từng ngày'],
+            ['Nhân viên và mô hình', 'Ca mở trong kỳ, benchmark SmartBot'],
+          ],
+          'Các phần của Phân tích',
+        ) +
+        [[0, 1, 2, 3], [4, 5], groups.map((_, i) => i).slice(6)]
+          .map((part, k) =>
+            tabPane(
+              'analysis',
+              k,
+              '<div class="suite-grid">' + part.map((i) => block(groups[i], i)).join('') + '</div>',
+            ),
+          )
+          .join('')
       save.disabled = pdf.disabled = false
     } catch {
       host.innerHTML = '<p role="alert">Không thể tải. Bấm Phân tích để thử lại.</p>'

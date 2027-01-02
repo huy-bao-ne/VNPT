@@ -6,13 +6,154 @@
     <title>CareLoop × VNPT · Chọn cổng</title>
     <link rel="icon" href="/logo.svg" />
     <link rel="stylesheet" href="/style.css" />
+    <style>
+      body.home {
+        background: #f0f4ff;
+        color: #101c38;
+        font-family: 'Be Vietnam Pro', Inter, Arial, sans-serif;
+      }
+      .home .portal-home {
+        max-width: 1328px;
+        gap: 34px;
+      }
+      .home .portal-head img {
+        width: 64px;
+        height: 64px;
+      }
+      .home .portal-head h1 {
+        margin: 10px 0 8px;
+        font-size: 40px;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+      }
+      .home :is(.portal-head p, .portal-foot) {
+        font-size: 17px;
+        color: #4a5878;
+      }
+      .home .portal-foot {
+        font-size: 16px;
+      }
+      .home .portal-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+      }
+      .home .portal-card {
+        --deep: #16337a;
+        --deep2: #254a9e;
+        --tone: #2256d6;
+        --on: #ccdaff;
+        display: grid;
+        grid-template-rows: auto auto auto 1fr auto;
+        padding: 0;
+        border: 1px solid #d5dff7;
+        border-radius: 24px;
+        background: linear-gradient(var(--deep), var(--deep)) top / 100% 190px no-repeat #fff;
+        box-shadow: none;
+        overflow: hidden;
+      }
+      .home .portal-card[data-portal='nurse'] {
+        --deep: #0a4650;
+        --deep2: #14606b;
+        --tone: #0b6f79;
+        --on: #bfe3e5;
+      }
+      .home .portal-card[data-portal='admin'] {
+        --deep: #1a2432;
+        --deep2: #32445c;
+        --tone: #2a5f94;
+        --on: #c6d3e2;
+      }
+      .home .portal-card[data-portal='patient'] {
+        --deep: #0b4f94;
+        --deep2: #1d68b3;
+        --tone: #0b66c3;
+        --on: #cfe4fa;
+      }
+      .home .portal-card:hover {
+        border-color: var(--tone);
+        box-shadow: 0 10px 28px rgba(16, 28, 56, 0.14);
+      }
+      .home .portal-icon {
+        margin: 24px 24px 0;
+        border-radius: 15px;
+        background: var(--deep2);
+        color: #fff;
+      }
+      .home .portal-card h2 {
+        margin: 14px 24px 2px;
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+      }
+      .home .portal-card p {
+        min-height: 58px;
+        margin: 0 24px;
+        font-size: 16px;
+        color: var(--on);
+      }
+      .home .portal-card ul {
+        display: grid;
+        align-content: start;
+        gap: 13px;
+        margin: 24px;
+        padding: 0;
+        list-style: none;
+        font-size: 16px;
+        line-height: 1.45;
+        color: #101c38;
+      }
+      .home .portal-card li {
+        position: relative;
+        margin: 0;
+        padding-left: 30px;
+        color: inherit;
+      }
+      .home .portal-card li::before {
+        content: '';
+        position: absolute;
+        left: 5px;
+        top: 3px;
+        width: 6px;
+        height: 11px;
+        border: solid var(--tone);
+        border-width: 0 2.5px 2.5px 0;
+        transform: rotate(42deg);
+      }
+      .home .portal-go {
+        margin: 0 24px 24px;
+        padding: 13px;
+        border-radius: 14px;
+        background: var(--tone);
+        font-size: 17px;
+      }
+      @media (max-width: 1180px) {
+        .home .portal-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+      @media (max-width: 820px) {
+        .home .portal-home {
+          align-content: start;
+        }
+        .home .portal-head h1 {
+          font-size: 32px;
+        }
+        .home .portal-card {
+          background-size: 100% 170px;
+        }
+        .home .portal-card p {
+          min-height: 0;
+          height: 50px;
+        }
+      }
+    </style>
   </head>
   <body class="home">
     <main class="portal-home">
       <header class="portal-head">
         <img src="/logo.svg" alt="" />
         <h1>CareLoop × VNPT</h1>
-        <p>Chọn cổng để vào. Ba cổng có thể mở cùng lúc trên một trình duyệt.</p>
+        <p>Chọn cổng để vào. Bốn cổng có thể mở cùng lúc trên một trình duyệt.</p>
       </header>
       <div class="portal-grid">
         <a class="portal-card" data-portal="doctor" href="/doctor">
@@ -42,6 +183,33 @@
             <li>Đối chiếu đơn thuốc, duyệt phác đồ</li>
           </ul>
           <b class="portal-go">Vào cổng bác sĩ</b></a
+        >
+        <a class="portal-card" data-portal="nurse" href="/nurse">
+          <span class="portal-icon"
+            ><svg
+              width="26"
+              height="26"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="1.85"
+              aria-hidden="true"
+            >
+              <path d="M8 3 4 7l4 4" />
+              <path d="M4 7h16" />
+              <path d="m16 21 4-4-4-4" />
+              <path d="M20 17H4" /></svg
+          ></span>
+          <h2>Cổng điều dưỡng</h2>
+          <p>Gọi người bệnh, sắp lịch và nhắc thuốc.</p>
+          <ul>
+            <li>Ca cần gọi, xử lý khi bác gặp nguy hiểm</li>
+            <li>Duyệt lịch gọi, nhắc khi bỏ lỡ cuộc gọi</li>
+            <li>Thêm người bệnh, bàn giao ca</li>
+          </ul>
+          <b class="portal-go">Vào cổng điều dưỡng</b></a
         >
         <a class="portal-card" data-portal="admin" href="/admin">
           <span class="portal-icon"

@@ -563,11 +563,12 @@ async function receive(req, limit) {
   return Buffer.concat(chunks)
 }
 
-// Ba cổng có địa chỉ riêng, trang gốc để chọn cổng.
+// Mỗi cổng có địa chỉ riêng, trang gốc để chọn cổng.
 const PAGES = {
   '/': '/home.html',
   '/demo': '/demo.html',
   '/doctor': '/index.html',
+  '/nurse': '/index.html',
   '/admin': '/index.html',
   '/patient': '/patient.html',
 }
@@ -896,7 +897,8 @@ const server = http.createServer(async (req, res) => {
       if (url === '/api/vnpt') {
         const ov = await read('vnptOverview', [])
         const readiness = vnpt.tokenReadiness()
-        // Bác sĩ chỉ cần đơn mẫu để đối chiếu. Cấu hình và nhật ký kết nối dành cho quản trị viên.
+        // Bác sĩ và điều dưỡng chỉ cần đơn mẫu để đối chiếu.
+        // Cấu hình và nhật ký kết nối dành cho quản trị viên.
         if (actor.role !== 'admin')
           return send(
             200,

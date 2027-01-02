@@ -536,7 +536,7 @@ export function callMonitor(db) {
   }
   const caseClosed = (id, now) => {
     const c = one("SELECT * FROM callbacks WHERE caseId=? AND status IN ('queued','ringing')", id)
-    if (c) closeCallback(c.person, now, 'cancelled', 'Bác sĩ đã đóng ca, dừng gọi lại.')
+    if (c) closeCallback(c.person, now, 'cancelled', 'Ca đã đóng, dừng gọi lại.')
   }
 
   // Chạy mỗi giây trên máy chủ, nên vẫn phát hiện được khi trình duyệt tắt hẳn hoặc rớt mạng.

@@ -2358,7 +2358,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         now,
         pending?.actor || 'VNPT SmartReader OCR',
         pending?.role || 'doctor',
-        'records:clinical',
+        pending?.role === 'nurse' ? 'prescriptions:check' : 'records:clinical',
         mode === 'offline_review' ? 'offline_prescription_confirm' : 'vnpt_smartreader_sync',
         p.pseudoId || refId,
         detail,
@@ -2943,7 +2943,11 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
         )
         const now = clock()
         close(id, now, 'manual', actor.sub + ' đóng ca • ' + note.trim(), actor)
-        settle(getCase(id).person, now, 'bác sĩ đóng ' + caseCode(id))
+        settle(
+          getCase(id).person,
+          now,
+          (actor.role === 'nurse' ? 'điều dưỡng' : 'bác sĩ') + ' đóng ' + caseCode(id),
+        )
       }),
     end: (id) =>
       tx(() => {

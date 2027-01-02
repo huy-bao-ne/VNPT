@@ -1,5 +1,6 @@
 // Trang Giám sát Multi-Agent của quản trị viên: sơ đồ sáng theo từng bước, bảng trạng thái,
 // dòng thời gian từng lượt, lịch sử quyết định và phát lại. Máy chủ không gửi lời nói hay tên người bệnh.
+import { tabBar, tabPane } from './frame.js'
 import { formatMs } from './services.js'
 
 const LANES = [
@@ -104,8 +105,19 @@ export function renderAgentsPage(data, helpers) {
     `${s.id.slice(0, 6).toUpperCase()} · ${time(s.at)} · ${s.turns} lượt · ${esc(s.outcome)}`
   const listed = sessions.some((s) => s.id === session)
   return `<div class="agents-page"><div id="agent-sync">${syncNote(data.sync, helpers)}</div>
-    <section class="card" aria-label="Sơ đồ Agent">
-      <div class="panel-title"><h2>Luồng Agent</h2><div id="agent-now" role="status"></div></div>
+    ${tabBar(
+      'agents',
+      [
+        ['Luồng Agent', session ? `${sessions.length} phiên gần đây` : 'Chưa có phiên nào'],
+        ['Trạng thái từng Agent', `${data.agents.length} Agent, khai báo và số liệu`],
+      ],
+      'Các phần của Giám sát Multi-Agent',
+    )}
+    ${tabPane(
+      'agents',
+      0,
+      `<section class="card box dark" aria-label="Sơ đồ Agent">
+      <div class="box-head"><h2>Luồng Agent</h2><div id="agent-now" role="status"></div></div>
       <div class="detail-body">
         ${
           session
@@ -124,14 +136,19 @@ export function renderAgentsPage(data, helpers) {
         <div id="agent-map"></div>
         <p class="hint">${icon('CircleHelp', 15)} Đèn được làm chậm để kịp nhìn, số mili giây là thời gian thật. Gặp dấu hiệu khẩn, A3 chuyển thẳng tới A0 và A11 mở ca, không chờ A2, A5 hay dịch vụ ngoài.</p>
       </div></section>
-    <section class="card" aria-label="Trạng thái Agent">
-      <div class="panel-title"><h2>Trạng thái từng Agent</h2><small id="agent-scope"></small></div>
-      <div class="detail-body"><table class="time-table agent-table"><thead><tr><th>Agent</th><th>Trạng thái</th><th>Công nghệ</th><th>Nguồn</th><th>Độ trễ</th></tr></thead><tbody id="agent-rows"></tbody></table></div></section>
-    <section class="card" aria-label="Dòng thời gian" ${session ? '' : 'hidden'}>
-      <div class="panel-title"><h2>Dòng thời gian của lượt</h2><small id="agent-total"></small></div>
+    <section class="card box" aria-label="Dòng thời gian" ${session ? '' : 'hidden'}>
+      <div class="box-head"><h2>Dòng thời gian của lượt</h2><small id="agent-total"></small></div>
       <div class="detail-body" id="agent-time"></div></section>
-    ${session ? historyCard(data, helpers) : ''}
-    ${registryCard(data, helpers)}
+    ${session ? historyCard(data, helpers) : ''}`,
+    )}
+    ${tabPane(
+      'agents',
+      1,
+      `<section class="card box" aria-label="Trạng thái Agent">
+      <div class="box-head"><h2>Trạng thái từng Agent</h2><small id="agent-scope"></small></div>
+      <div class="detail-body"><table class="time-table agent-table"><thead><tr><th>Agent</th><th>Trạng thái</th><th>Công nghệ</th><th>Nguồn</th><th>Độ trễ</th></tr></thead><tbody id="agent-rows"></tbody></table></div></section>
+    ${registryCard(data, helpers)}`,
+    )}
   </div>`
 }
 
@@ -312,7 +329,7 @@ function historyCard({ agents, runs }, { esc, time, icon }) {
           : ''
       }</div></li>`
     })
-  return `<section class="card" aria-label="Lịch sử quyết định"><div class="panel-title"><h2>Lịch sử quyết định</h2><small>Giữ 30 ngày</small></div><div class="detail-body">
+  return `<section class="card box" aria-label="Lịch sử quyết định"><div class="box-head"><h2>Lịch sử quyết định</h2><small>Giữ 30 ngày</small></div><div class="detail-body">
     ${rows.length ? `<ol class="agent-history">${rows.join('')}</ol>` : '<p class="agent-empty">Phiên mới mở, chưa có quyết định nào.</p>'}
     <p class="hint">${icon('ShieldCheck', 15)} Không lưu tên, lời nói, tên thuốc hay số đo. Mã phiên là mã ngẫu nhiên, không dò ngược được người bệnh. Bác sĩ xem lời thoại gốc trong hồ sơ.</p></div></section>`
 }
@@ -320,7 +337,7 @@ function historyCard({ agents, runs }, { esc, time, icon }) {
 function registryCard({ agents }, { esc }) {
   const list = (items) => items.map(esc).join(', ') || 'Không'
   const fact = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`
-  return `<section class="card" aria-label="Khai báo Agent"><div class="panel-title"><h2>Khai báo và số liệu từng Agent</h2><small>Từ các lượt gần đây</small></div><div class="detail-body agent-list">${agents
+  return `<section class="card box" aria-label="Khai báo Agent"><div class="box-head"><h2>Khai báo và số liệu từng Agent</h2><small>Từ các lượt gần đây</small></div><div class="detail-body agent-list">${agents
     .map(
       (
         a,

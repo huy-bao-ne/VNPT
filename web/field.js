@@ -70,11 +70,32 @@ const options = (list, hint) =>
 export function renderFieldPage(data, helpers) {
   const open = data.trials.find((t) => t.id === fieldView.open)
   return `<div class="quality-page field-page">
-    ${open ? trialCard(open, helpers) : ''}
-    ${reportCard(data.report, helpers)}
-    ${open ? '' : newCard(data, helpers)}
+    ${peopleCard(data)}
+    ${open ? trialCard(open, helpers) : newCard(data, helpers)}
     ${listCard(data.trials, helpers)}
+    ${reportCard(data.report, helpers)}
   </div>`
+}
+
+// Mỗi chấm là một mã người tham gia, xếp theo ba miền.
+function peopleCard({ codes, trials }) {
+  const by = new Map(trials.map((t) => [t.code, t]))
+  const dot = (c) => {
+    const t = by.get(c)
+    return `<i class="${!t ? '' : t.ratings ? 'done' : 'open'}">${c}</i>`
+  }
+  return `<section class="card box dark people-card"><div class="box-head"><h2>${codes.length} người tham gia</h2>
+    <p class="people-key"><span><i></i>Chưa có người</span><span><i class="open"></i>Đang mở phiên</span><span><i class="done"></i>Đã xong</span></p></div>
+    ${[
+      ['B', 'Miền Bắc'],
+      ['T', 'Miền Trung'],
+      ['N', 'Miền Nam'],
+    ]
+      .map(([k, name]) => {
+        const list = codes.filter((c) => c[0] === k)
+        return `<div class="people-row"><div><b>${name}</b><small>${list.filter((c) => by.has(c)).length} trên ${list.length} người</small></div><div aria-hidden="true">${list.map(dot).join('')}</div></div>`
+      })
+      .join('')}</section>`
 }
 
 function groupRows(title, names, groups) {
@@ -101,8 +122,8 @@ function reportCard(r, { icon, btn }) {
     Object.entries(REGIONS)
       .map(([k, name]) => `${name.slice(5)} ${list[k] || 0}/${r.target.perRegion}`)
       .join(', ')
-  return `<section class="card" aria-label="Báo cáo thực nghiệm">
-    <div class="panel-title"><h2>Báo cáo thực nghiệm</h2>${btn('capture', 'Thu giọng người tham gia', 'Mic', 'btn', 'answers')}</div>
+  return `<section class="card box" aria-label="Báo cáo thực nghiệm">
+    <div class="box-head"><h2>Báo cáo thực nghiệm</h2>${btn('capture', 'Thu giọng người tham gia', 'Mic', 'btn', 'answers')}</div>
     <div class="detail-body">
       <p class="quality-from">Đã thu giọng <b>${r.readers.count}/${r.target.people} người</b> (${regions(r.readers.region)}). Đã trải nghiệm <b>${r.trials.count}/${r.target.people} người</b> (${regions(r.trials.region)}).</p>
       <div class="quality-split">
@@ -151,8 +172,8 @@ function newCard({ codes, trials }, { icon }) {
   const used = new Set(trials.map((t) => t.code))
   const free = codes.filter((c) => !used.has(c))
   const region = { B: 'Bắc', T: 'Trung', N: 'Nam' }
-  return `<section class="card" aria-label="Mở phiên trải nghiệm">
-    <div class="panel-title"><h2>Mở phiên cho một người</h2></div>
+  return `<section class="card box" aria-label="Mở phiên trải nghiệm">
+    <div class="box-head"><h2>Mở phiên cho một người</h2></div>
     <div class="detail-body">
       <p class="quality-from">Chỉ dùng tình huống giả định và hồ sơ mẫu. Không ghi tên, số điện thoại hay bệnh thật của người tham gia.</p>
       ${
@@ -201,8 +222,8 @@ function trialCard(t, { btn, esc }) {
             )
       }</div></li>`
   }
-  return `<section class="card" aria-label="Phiên đang mở">
-    <div class="panel-title"><h2>Phiên ${esc(t.code)}</h2>${btn('field-open', 'Đóng phiên này', 'X', 'btn', '')}</div>
+  return `<section class="card box" aria-label="Phiên đang mở">
+    <div class="box-head"><h2>Phiên ${esc(t.code)}</h2>${btn('field-open', 'Đóng phiên này', 'X', 'btn', '')}</div>
     <div class="detail-body">
       <p class="quality-from">${REGIONS[t.region]}, ${AGES[t.ageGroup].toLowerCase()}, ${DEVICES[t.device].toLowerCase()}, ${NOISES[t.noise].toLowerCase()}. Hồ sơ mẫu số <b>${t.person}</b>.</p>
       <ol class="field-tasks">${Object.entries(TASKS).map(task).join('')}</ol>
@@ -230,8 +251,8 @@ function trialCard(t, { btn, esc }) {
 
 function listCard(trials, { btn, when, esc }) {
   if (!trials.length) return ''
-  return `<section class="card" aria-label="Các phiên đã mở">
-    <div class="panel-title"><h2>Các phiên đã mở</h2><small>${trials.length} người</small></div>
+  return `<section class="card box" aria-label="Các phiên đã mở">
+    <div class="box-head"><h2>Các phiên đã mở</h2><small>${trials.length} người</small></div>
     <div class="detail-body"><table class="time-table"><thead><tr><th>Mã</th><th>Người tham gia</th><th>Tiến độ</th><th></th></tr></thead><tbody>${trials
       .map((t) => {
         const done = Object.keys(TASKS).filter((k) => t.tasks[k]?.result).length

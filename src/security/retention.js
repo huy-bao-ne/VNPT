@@ -139,6 +139,8 @@ export function erase({ run, all }, person) {
     `UPDATE d2_clinical SET year=0,sex='',condition='',med='',daily=0,days=0,dispensed=0,mode='erased' WHERE pseudoId=?`,
     person.pseudoId,
   )
+  // Màn hình đang mở và bảng nguy cơ tạm giữ trong bộ nhớ đều chờ số này đổi mới tải lại.
+  run('UPDATE changes SET v=v+1 WHERE id=1')
 }
 const namesPerson = (text, p) =>
   Boolean(text) && [p.name, p.phone, p.relPhone, p.relativeName].some((x) => x && text.includes(x))

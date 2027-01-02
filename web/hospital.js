@@ -1,6 +1,6 @@
 const levels = ['stable', 'watch', 'act', 'urgent']
 const titles = ['Ổn định', 'Cần theo dõi', 'Cần can thiệp', 'Khẩn cấp']
-const colors = ['#0aa77b', '#eab00d', '#f37b2a', '#e74a60']
+const colors = ['#12946a', '#e0a800', '#e06a00', '#d11a2a']
 const units = { day: '7 ngày', week: '8 tuần', month: '6 tháng' }
 const keys = ['owner', 'condition', 'level']
 const vn = (t, monthly = false) =>
@@ -25,17 +25,18 @@ function line(v, w, h, max, mini = false) {
   }
   return `<path d="${path} V${h} H0 Z" fill="currentColor" opacity="${mini ? 0.1 : 0.045}"/><path d="${path}" fill="none" stroke="currentColor" stroke-width="${mini ? 2 : 2.6}" vector-effect="non-scaling-stroke"/>`
 }
+// Mỗi cột là một kỳ, xếp chồng số người ở từng mức. Rê chuột hoặc Tab vào cột để xem số.
 function trend(series, starts, unit) {
-  const max = 4 * Math.max(1, Math.ceil(Math.max(...series.flat()) / 4))
+  const totals = starts.map((_, j) => series.reduce((n, v) => n + v[j], 0))
+  const step = Math.max(1, Math.ceil(Math.max(...totals) / 3))
   return `<div class="hd-legend">${titles.map((t, i) => '<span>' + dot(colors[i]) + t + '</span>').join('')}</div>
- <div class="hd-plot">${[0, 1, 2, 3, 4].map((n) => `<div style="bottom:${25 * n}%"><span>${(n * max) / 4}</span></div>`).join('')}
- <svg viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">${series.map((v, i) => (v.some(Boolean) ? `<g color="${colors[i]}">${line(v, 600, 160, max)}</g>` : '')).join('')}</svg>
+ <div class="hd-plot">${[0, 1, 2, 3].map((n) => `<div style="bottom:${(100 * n) / 3}%"><span>${n * step}</span></div>`).join('')}
  ${starts
    .map((s, j) => {
      const date = vn(s, unit === 'month')
      const desc = titles.map((t, i) => t + ' ' + series[i][j]).join(', ')
-     return `<button type="button" aria-label="${date}, ${desc}" style="left:${(100 * j) / (starts.length - 1)}%;width:${88 / starts.length}%">
- ${series.map((v, i) => (v.some(Boolean) ? `<em style="bottom:${(100 * v[j]) / max}%;background:${colors[i]}"></em>` : '')).join('')}
+     return `<button type="button" aria-label="${date}, ${desc}">
+ <u style="height:${(100 * totals[j]) / (3 * step)}%">${series.map((v, i) => (v[j] ? `<em style="flex-grow:${v[j]};background:${colors[i]}"></em>` : '')).join('')}</u>
  <span>${date}</span><b style="${j < 2 ? 'left:0' : j > starts.length - 3 ? 'right:0' : 'left:50%;transform:translateX(-50%)'}">${date}${titles.map((t, i) => '<small>' + dot(colors[i]) + t + ' · ' + series[i][j] + '</small>').join('')}</b></button>`
    })
    .join('')}</div>`
@@ -49,8 +50,8 @@ function phone(rows, icon) {
     !n
       ? '<p class="hd-none">Chưa có cuộc gọi trong kỳ.</p>'
       : `
- <div class="hd-summary"><div class="hd-ring" style="background:conic-gradient(#3968e8 ${(100 * ok) / n}%,#ef6376 0 ${(100 * (ok + fail)) / n}%,#a7b6ce 0 ${(100 * (ok + fail + active)) / n}%,#e1a120 0)"><div><strong>${n}</strong>Cuộc gọi</div></div>
- <div>${[ok, fail, active, pending].map((v, i) => `<div>${dot(['#3968e8', '#ef6376', '#a7b6ce', '#e1a120'][i])}${['Thành công', 'Thất bại', 'Đang gọi', 'Chờ hỗ trợ'][i]}<b>${v}</b></div>`).join('')}</div></div>
+ <div class="hd-summary"><div class="hd-ring" style="background:conic-gradient(var(--acc) ${(100 * ok) / n}%,#e06a00 0 ${(100 * (ok + fail)) / n}%,#a3b0c0 0 ${(100 * (ok + fail + active)) / n}%,#e0a800 0)"><div><strong>${n}</strong>Cuộc gọi</div></div>
+ <div>${[ok, fail, active, pending].map((v, i) => `<div>${dot(['var(--acc)', '#e06a00', '#a3b0c0', '#e0a800'][i])}${['Thành công', 'Thất bại', 'Đang gọi', 'Chờ hỗ trợ'][i]}<b>${v}</b></div>`).join('')}</div></div>
  <div class="hd-back">${icon('PhoneForwarded', 17)} Trong đó có <b>${again}</b> lượt gọi lại</div>`
   }</section>`
 }
@@ -117,18 +118,18 @@ export function createDashboard({ icon, esc, refresh, open }) {
  <section class="hd-box hd-table"><div class="hd-top"><h2>${list ? titles[levels.indexOf(list)] || 'Chưa đủ dữ liệu' : 'Người bệnh cần ưu tiên'} <sup>${queue.length}</sup></h2>${list ? action('priority', 'Về ưu tiên') : queue.length > 4 ? action('expand', expanded ? 'Thu gọn' : 'Xem tất cả ' + icon('ArrowRight', 15)) : ''}</div>
  ${
    queue.length
-     ? `<div class="hd-row hd-label"><span>Người bệnh</span><span>Nguy cơ</span><span>Lý do</span><span>Bác sĩ</span></div>${queue
+     ? `<div class="hd-row hd-label"><span>Người bệnh</span><span>Nguy cơ</span><span>${units[d.unit]} qua</span><span>Lý do</span><span>Bác sĩ</span></div>${queue
          .slice(0, expanded ? limit : 4)
          .map(
            (p) =>
-             `<button class="hd-row" data-hd="person-${p.id}"><span><u>${esc(
+             `<button class="hd-row" data-hd="person-${p.id}"><span><u class="risk-${p.level}">${esc(
                p.name
                  .trim()
                  .split(/ +/)
                  .slice(-2)
                  .map((x) => x[0])
                  .join(''),
-             )}</u><span><b>${esc(p.name)}</b><small>${esc(p.condition)}</small></span></span><span class="risk-tag risk-${p.level}"><i></i>${titles[levels.indexOf(p.level)] || 'Chưa phân mức'}</span><span>${esc(p.reason)}</span><span>${esc(p.owner)}</span>${icon('ChevronRight', 17)}</button>`,
+             )}</u><span><b>${esc(p.name)}</b><small>${esc(p.condition)}</small></span></span><span class="risk-tag risk-${p.level}"><i></i>${titles[levels.indexOf(p.level)] || 'Chưa phân mức'}</span><span class="hd-days" role="img" aria-label="Diễn biến: ${p.history.map((k) => titles[levels.indexOf(k)] || 'chưa phân mức').join(', ')}">${p.history.map((k) => dot(colors[levels.indexOf(k)] || '#a3b0c0')).join('')}</span><span>${esc(p.reason)}</span><span>${esc(p.owner)}</span>${icon('ChevronRight', 17)}</button>`,
          )
          .join('')}`
      : '<div class="hd-none">Không có người bệnh trong nhóm này.</div>'

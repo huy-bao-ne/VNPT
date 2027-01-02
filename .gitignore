@@ -6,7 +6,10 @@ data/
 *.sqlite*
 test-results/
 *.zip
-
+.claude/
+.agents/
+.codex/
+skills-lock.json
 
 CareLoop-Roleplay/
 CareLoop-Sentences/

@@ -41,15 +41,16 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | 🧩  | **Giám sát Multi-Agent**  | Quản trị viên xem mười Agent sáng theo từng bước, dùng API thật hay dự phòng, mất bao lâu, và phát lại được cuộc gọi. |
 | 🔒  | **Giữ kín thông tin**     | Chưa xác minh thì không nhắc tới bệnh. Phần gửi sang GenAI để viết báo cáo không có tên, số đo hay lời kể.            |
 
-### Ba cổng, ba vai
+### Bốn cổng, bốn vai
 
 | Cổng              | Địa chỉ    | Làm được gì                                                                        |
 | ----------------- | ---------- | ---------------------------------------------------------------------------------- |
 | **Người bệnh**    | `/patient` | Nhận cuộc gọi, trả lời bằng giọng nói hoặc chữ, gọi lại khi lỡ máy                 |
 | **Bác sĩ**        | `/doctor`  | Kiểm định tổng hợp của AI, tiếp nhận ca, đối chiếu thuốc, gọi lại xác nhận         |
+| **Điều dưỡng**    | `/nurse`   | Nhận ca, gọi lại, đóng ca, duyệt lịch gọi, đối chiếu đơn thuốc, bàn giao ca        |
 | **Quản trị viên** | `/admin`   | Theo dõi quá tải, ca trực, dịch vụ VNPT và chất lượng AI. Không mở được hồ sơ bệnh |
 
-Mỗi cổng giữ phiên đăng nhập riêng nên có thể mở cả ba trên một trình duyệt. Quyền của từng vai nằm trong [bảng phân quyền](src/security/policy.js).
+Mỗi cổng giữ phiên đăng nhập riêng nên có thể mở cả bốn trên một trình duyệt. Quyền của từng vai nằm trong [bảng phân quyền](src/security/policy.js).
 
 <table>
   <tr>
@@ -165,7 +166,7 @@ Mở [127.0.0.1:3210](http://127.0.0.1:3210/) để chọn cổng. Nên đặt c
 
 | Muốn thử                                     | Cách mở                                             | Địa chỉ                                  |
 | -------------------------------------------- | --------------------------------------------------- | ---------------------------------------- |
-| Cả ba cổng trên Windows                      | `CareLoop.cmd`                                      | [127.0.0.1:3210](http://127.0.0.1:3210/) |
+| Cả bốn cổng trên Windows                     | `CareLoop.cmd`                                      | [127.0.0.1:3210](http://127.0.0.1:3210/) |
 | Thử giọng nói trên Windows với dữ liệu riêng | `CareLoop-Web.cmd`                                  | [127.0.0.1:3215](http://127.0.0.1:3215/) |
 | Phân quyền, PostgreSQL và hàng đợi Redis     | [Cụm Windows hoặc Docker Compose](deploy/README.md) | [127.0.0.1:3210](http://127.0.0.1:3210/) |
 

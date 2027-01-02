@@ -2,26 +2,29 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 8px;
+  gap: 8px;
+  padding: 10px 24px;
   flex-wrap: wrap;
-  color: #10325d;
-  background: #f4f8ff;
+  border-bottom: 1px solid var(--hair);
+  color: var(--ink);
+  background: #fff;
 }
 .comfort button,
 .comfort-info button {
-  padding: 10px 14px;
-  border-radius: 13px;
-  border: 1px solid #b0c8e6;
-  color: #123c76;
-  background: white;
+  padding: 8px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: #fff;
   font: inherit;
-  font-weight: 650;
+  font-size: 16px;
+  font-weight: 600;
 }
 .comfort [aria-pressed='true'],
 .comfort-info button {
-  background: #124da9;
-  color: white;
+  border-color: var(--acc);
+  background: var(--acc);
+  color: #fff;
 }
 .comfort strong {
   flex-basis: 100%;
@@ -33,26 +36,22 @@
 .comfort-info {
   width: min(94vw, 530px);
   border: 0;
-  border-radius: 20px;
+  border-radius: 24px;
   font-size: 18px;
   line-height: 1.6;
-  color: #122f54;
-  padding: 22px;
+  color: var(--ink);
+  padding: 24px;
   max-height: 86dvh;
   overflow-wrap: anywhere;
 }
 .comfort-info::backdrop {
-  background: #09214290;
+  background: rgba(8, 24, 44, 0.55);
 }
 body button,
 body .top-btn {
   min-height: 46px;
   min-width: 46px;
   white-space: normal;
-}
-body .big-btn {
-  min-height: 60px;
-  font-size: 19px;
 }
 body :focus-visible {
   outline: 4px solid #d48900 !important;
@@ -99,10 +98,14 @@ body.care-contrast button[aria-pressed='true'] {
   background: #ffdb54 !important;
 }
 @media (max-width: 600px) {
+  .comfort {
+    padding: 8px 12px;
+    gap: 6px;
+  }
   .comfort button {
-    flex: 1 1 110px;
-    padding: 6px;
-    font-size: 16px;
+    flex: 1 1 auto;
+    padding: 6px 4px;
+    font-size: clamp(14px, 3.85vw, 15px);
   }
   .topbar,
   .topbar-actions {

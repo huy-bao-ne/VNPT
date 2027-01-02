@@ -1,6 +1,7 @@
 // Tab So sánh mô hình: bộ luật đang dùng trong cuộc gọi, PhoBERT và XLM-R trên cùng một lời đáp.
 // Quản trị viên chỉ thấy số tổng hợp. Bác sĩ thấy thêm từng câu để xác nhận nhãn đúng.
 import { INTENTS } from './quality.js'
+import { tabBar, tabPane } from './frame.js'
 
 const MODELS = { phobert: 'PhoBERT', xlmr: 'XLM-R' }
 const STATUS = {
@@ -54,9 +55,22 @@ export const pickChecks = (rows, show) =>
 export function renderModelsPage(data, helpers) {
   const { summary, rows } = data
   const empty = `<section class="card"><div class="empty">${helpers.icon('ScanSearch', 20)} Chưa có lượt nào để so sánh. Số liệu xuất hiện sau khi người bệnh trả lời trong cuộc gọi.</div></section>`
+  if (!summary.count)
+    return `<div class="quality-page models-page">${serviceCard(data, helpers)}${empty}</div>`
+  const open = rows && pickChecks(rows, 'open').length
   return `<div class="quality-page models-page">
-    ${serviceCard(data, helpers)}
-    ${summary.count ? summaryCard(data) + (rows ? checksCard(rows, summary, helpers) : '') : empty}
+    ${tabBar(
+      'models',
+      [
+        ['Mô hình chạy đối chiếu', SERVICE[data.service.state][1]],
+        ['Mức đồng thuận', `${percent(summary.agree.rate)} cả ba cùng nhãn`],
+        ...(rows ? [['Bác sĩ xác nhận nhãn', `${open} câu chờ xác nhận`]] : []),
+      ],
+      'Các phần của So sánh mô hình',
+    )}
+    ${tabPane('models', 0, serviceCard(data, helpers))}
+    ${tabPane('models', 1, summaryCard(data))}
+    ${rows ? tabPane('models', 2, rightCard(summary) + checksCard(rows, summary, helpers)) : ''}
   </div>`
 }
 
@@ -64,8 +78,8 @@ function serviceCard({ service, stats, target, summary }, { esc, icon }) {
   const lost = stats.timeout + stats.offline + stats.bad + stats.busy
   const speed = (name, t, note = '') =>
     `<tr><th scope="row">${name}${note ? `<small>${note}</small>` : ''}</th><td data-label="P50">${t.count ? ms(t.p50) : '—'}</td><td data-label="P95"><b>${t.count ? ms(t.p95) : '—'}</b></td><td data-label="Mục tiêu P95">${state(t.ok == null ? ['idle', 'Chưa đo'] : t.ok ? ['good', 'Đạt'] : ['bad', 'Chưa đạt'])}</td></tr>`
-  return `<section class="card" aria-label="Dịch vụ mô hình">
-    <div class="panel-title"><h2>Mô hình chạy đối chiếu</h2>${state(SERVICE[service.state])}</div>
+  return `<section class="card box" aria-label="Dịch vụ mô hình">
+    <div class="box-head"><h2>Mô hình chạy đối chiếu</h2>${state(SERVICE[service.state])}</div>
     <div class="detail-body">
       <p class="quality-from">Người bệnh luôn nhận câu trả lời từ hệ thống hiện tại. Hai mô hình chạy sau đó để so sánh, <b>không đổi câu trả lời và không hạ cảnh báo khẩn</b>.${WHY[service.state] ? ' ' + WHY[service.state] : ''}</p>
       <table class="time-table"><thead><tr><th>Thời gian suy luận trên CPU</th><th>P50</th><th>P95</th><th>Mục tiêu P95 ≤ ${target} ms</th></tr></thead><tbody>
@@ -85,42 +99,65 @@ function serviceCard({ service, stats, target, summary }, { esc, icon }) {
     </div></section>`
 }
 
+// Ba cách hiểu ở ba đỉnh, số trên cạnh là tỷ lệ hai bên cùng nhãn.
+function triangle(s) {
+  const edge = (cls, r) =>
+    `<div class="tri-edge ${cls}"><b>${percent(r.rate)}</b><small>${r.count}/${r.of}</small></div>`
+  const node = (cls, name, note) =>
+    `<div class="tri-node ${cls}"><b>${name}</b><small>${note}</small></div>`
+  return `<div class="tri"><svg viewBox="0 0 100 70" preserveAspectRatio="none" aria-hidden="true"><path d="M50 12 14 58H86Z"/></svg>
+    ${node('top', 'Bộ luật', 'đang dùng')}${node('left', 'PhoBERT', 'tin ' + percent(s.models.phobert.confidence))}${node('right', 'XLM-R', 'tin ' + percent(s.models.xlmr.confidence))}
+    ${edge('e1', s.pairs.rule_phobert)}${edge('e2', s.pairs.rule_xlmr)}${edge('e3', s.pairs.phobert_xlmr)}
+    <div class="tri-mid"><strong>${percent(s.agree.rate)}</strong><small>cả ba cùng nhãn</small></div></div>`
+}
+const fact = (name, value) => `<div><span>${name}</span><b>${value}</b></div>`
+
 function summaryCard({ summary: s }) {
-  const row = (name, value) => `<tr><th scope="row">${name}</th><td>${value}</td></tr>`
-  return `<section class="card" aria-label="Kết quả so sánh">
-    <div class="panel-title"><h2>Kết quả so sánh</h2><small>${s.count} câu</small></div>
-    <div class="detail-body">
-      <dl class="model-facts">
-        <div><dt>Cả ba cùng nhãn</dt><dd>${percent(s.agree.rate)}<small>${s.agree.count}/${s.agree.of} câu</small></dd></div>
-        <div><dt>Ưu tiên xem xét</dt><dd>${s.urgentOpen}<small>câu liên quan nguy cơ khẩn, chưa xác nhận</small></dd></div>
-        <div><dt>Bác sĩ đã xác nhận</dt><dd>${s.judged}<small>câu có nhãn đúng</small></dd></div>
-      </dl>
-      <div class="quality-split">
-        <table class="time-table model-pairs"><thead><tr><th>Chỉ số</th><th>Kết quả</th></tr></thead><tbody>
-          ${row('Bộ luật và PhoBERT cùng nhãn', part(s.pairs.rule_phobert))}
-          ${row('Bộ luật và XLM-R cùng nhãn', part(s.pairs.rule_xlmr))}
-          ${row('PhoBERT và XLM-R cùng nhãn', part(s.pairs.phobert_xlmr))}
-          ${row('Độ tự tin trung bình của PhoBERT', percent(s.models.phobert.confidence))}
-          ${row('Độ tự tin trung bình của XLM-R', percent(s.models.xlmr.confidence))}
-          ${row('Bộ luật báo khẩn nhưng PhoBERT không thấy', s.missed.phobert + ' câu')}
-          ${row('Bộ luật báo khẩn nhưng XLM-R không thấy', s.missed.xlmr + ' câu')}
-          ${
-            s.judged
-              ? row('Bộ luật đúng với nhãn bác sĩ', part(s.right.rule)) +
-                row('PhoBERT đúng với nhãn bác sĩ', part(s.right.phobert)) +
-                row('XLM-R đúng với nhãn bác sĩ', part(s.right.xlmr))
-              : ''
-          }
-        </tbody></table>
-        <table class="time-table model-pairs"><thead><tr><th>Nhãn của bộ luật</th><th>Số câu</th><th>Có mô hình lệch</th></tr></thead><tbody>${s.labels
-          .map(
-            (l) =>
-              `<tr><th scope="row">${INTENTS[l.label]}</th><td data-label="Số câu">${l.of}</td><td data-label="Có mô hình lệch">${part(l)}</td></tr>`,
-          )
-          .join('')}</tbody></table>
+  const most = Math.max(1, ...s.labels.map((l) => l.of))
+  return `<div class="duo even" role="group" aria-label="Kết quả so sánh">
+    <section class="card box">
+      <div class="box-head"><h2>Kết quả so sánh</h2><small>${s.count} câu</small></div>
+      ${triangle(s)}
+      <div class="fact-list">
+        ${fact('Cả ba cùng nhãn', part(s.agree))}
+        ${fact('Ưu tiên xem xét', `${s.urgentOpen} <small>câu liên quan nguy cơ khẩn, chưa xác nhận</small>`)}
+        ${fact('Bác sĩ đã xác nhận', `${s.judged} <small>câu có nhãn đúng</small>`)}
+      </div>
+      <p class="hint">“Tin” là độ tự tin trung bình của mô hình.</p>
+    </section>
+    <section class="card box">
+      <h2>Nhãn của bộ luật</h2>
+      <table class="time-table label-bars"><thead><tr><th>Nhãn của bộ luật</th><th>Số câu</th><th>Có mô hình lệch</th></tr></thead><tbody>${s.labels
+        .map(
+          (l) =>
+            `<tr><th scope="row">${INTENTS[l.label]}</th><td data-label="Số câu"><span class="label-bar" aria-hidden="true"><i style="width:${(l.of / most) * 100}%"><u style="width:${(l.rate || 0) * 100}%"></u></i></span><b>${l.of}</b></td><td data-label="Có mô hình lệch">${part(l)}</td></tr>`,
+        )
+        .join('')}</tbody></table>
+      <div class="fact-list">
+        ${fact('Bộ luật báo khẩn nhưng PhoBERT không thấy', s.missed.phobert + ' câu')}
+        ${fact('Bộ luật báo khẩn nhưng XLM-R không thấy', s.missed.xlmr + ' câu')}
+        ${
+          s.judged
+            ? fact('Bộ luật đúng với nhãn bác sĩ', part(s.right.rule)) +
+              fact('PhoBERT đúng với nhãn bác sĩ', part(s.right.phobert)) +
+              fact('XLM-R đúng với nhãn bác sĩ', part(s.right.xlmr))
+            : ''
+        }
       </div>
       ${s.judged ? '<p class="quality-from">Bác sĩ thường xác nhận các câu bị lệch trước, nên tỷ lệ đúng ở đây thấp hơn thực tế.</p>' : ''}
-    </div></section>`
+    </section></div>`
+}
+
+// Mỗi ô là một câu đã có nhãn bác sĩ, ô đậm là câu hiểu đúng.
+function rightCard(s) {
+  if (!s.judged) return ''
+  const row = (name, r) => {
+    const n = Math.min(r.of, 20)
+    const on = r.of ? Math.round((r.count / r.of) * n) : 0
+    return `<div><span>${name}</span><span class="cells" aria-hidden="true">${Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('')}</span><span>đúng <b>${r.count} trên ${r.of}</b></span></div>`
+  }
+  return `<section class="card box soft"><div class="box-head"><h2>Nhãn bác sĩ xác nhận</h2><b>${s.judged} câu</b></div>
+    <div class="right-rows">${row('Bộ luật', s.right.rule)}${row('PhoBERT', s.right.phobert)}${row('XLM-R', s.right.xlmr)}</div></section>`
 }
 
 function checksCard(all, summary, { esc, icon, btn }) {
@@ -145,8 +182,8 @@ function checksCard(all, summary, { esc, icon, btn }) {
       )
       .join('')}</select>
       <div>${btn('model-label', r.label ? 'Sửa nhãn' : 'Xác nhận', 'Check', 'btn', r.id)}${btn('model-remove', 'Xóa', '', 'btn', r.id)}</div></td></tr>`
-  return `<section class="card" aria-label="Từng câu so sánh">
-    <div class="panel-title"><h2>Từng câu so sánh</h2>${
+  return `<section class="card box" aria-label="Từng câu so sánh">
+    <div class="box-head"><h2>Từng câu so sánh</h2>${
       summary.judged
         ? btn('model-export', `Xuất ${summary.judged} câu đã xác nhận`, 'FileText')
         : ''
