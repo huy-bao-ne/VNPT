@@ -78,7 +78,11 @@ test('Huyết áp đọc bằng chữ', () => {
   assert.equal(inspect('Huyết áp một trăm hai mươi trên tám mươi').risk, 'other')
 })
 test('Câu méo nghi là khẩn: báo bác sĩ ngay rồi mới hỏi một câu ngắn', (t) => {
-  const garbled = 'Tôi mệt quá thích cô nở nổi'
+  // Cả luật và bộ phân loại cùng cho là khẩn thì báo khẩn ngay, không hỏi trước.
+  const [both] = talk(t, ['Tôi mệt quá thích cô nở nổi'])
+  assert.deepEqual([both.phase, both.priority], ['case', 0])
+  // Chỉ luật nghi thì mở ca ưu tiên rồi hỏi lại.
+  const garbled = 'Tay cầm đũa bị rơi'
   const [asked, sure] = talk(t, [garbled, 'Đúng rồi'])
   assert.equal(asked.phase, 'clarify')
   assert.equal(asked.priority, 1)
@@ -179,7 +183,7 @@ test('Luật thấy dấu hiệu khẩn thì báo khẩn ngay, không hỏi lạ
 })
 test('Cùng một ca được nâng lên khẩn, kể cả khi xưng hô không phải “bác”', (t) => {
   for (const year of [1940, 1980, 1995])
-    for (const line of [ODD, 'Tôi mệt quá thích cô nở nổi']) {
+    for (const line of [ODD, 'Tay cầm đũa bị rơi']) {
       const store = createStore(':memory:', true, () => Date.UTC(2027, 0, 1, 2))
       t.after(() => store.db.close())
       store.db.prepare('UPDATE people SET year=? WHERE id=1').run(year)

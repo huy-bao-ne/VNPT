@@ -123,9 +123,11 @@ SmartBot không gửi kèm độ tin cậy, nên CareLoop tự đặt điều ki
 
 [Lớp chuẩn hóa](src/clinical/speech-normalizer.js) sửa chữ nghe nhầm và tiếng địa phương, ví dụ “thở hỏng nổi” thành “thở không nổi”. Lời gốc luôn được lưu và hiện cạnh câu đã sửa. Chuẩn hóa chỉ thêm được cảnh báo khẩn, không gỡ được.
 
-Khi câu nghe ra giống một dấu hiệu khẩn nhưng chưa chắc, ví dụ “Tôi mệt quá thích cô nở nổi”, máy [báo bác sĩ ngay](src/clinical/mishear.js) rồi mới hỏi lại một câu ngắn. Câu về sức khỏe mà [rời rạc](src/clinical/speech-trust.js) thì không gửi SmartBot đoán.
+Khi câu nghe ra giống một dấu hiệu khẩn nhưng chưa chắc, ví dụ “Tay cầm đũa bị rơi”, máy [báo bác sĩ ngay](src/clinical/mishear.js) rồi mới hỏi lại một câu ngắn. Nếu [bộ phân loại trên máy chủ](src/clinical/intent-model.js) cũng cho là khẩn thì mở ca khẩn luôn, không hỏi trước. Câu về sức khỏe mà [rời rạc](src/clinical/speech-trust.js) thì không gửi SmartBot đoán.
 
 Khi chỉ SmartBot cho là khẩn còn luật không thấy gì, máy cũng làm như vậy: mở ca ưu tiên ngay, hỏi lại một câu. Người bệnh xác nhận hoặc im lặng thì ca lên mức khẩn. Trên 150 câu khóa qua Speech to Text, 72/90 câu khẩn mở ca khẩn ngay, 18 câu còn lại mở ca ưu tiên. Không câu nào bị mất.
+
+Khi SmartBot không có nhãn hoặc mất kết nối, bộ phân loại trên máy chủ đoán thay, không gọi dịch vụ nào. Nhãn của nó cũng phải được người bệnh xác nhận như nhãn SmartBot. [Kết quả đo giai đoạn 30–34](docs/AI-30-34.md).
 
 Mỗi lượt nói đi qua [các Agent A0 đến A12](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 

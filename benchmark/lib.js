@@ -152,7 +152,7 @@ export async function measureAll({
   }
   const save = (state) => {
     const list = keyed.filter((r) => done.has(r)).map((r) => done.get(r))
-    writeResult(method, { method, name: METHODS[method], state, note, supported, total: rows.length, updated: new Date().toISOString(), rows: list }, folder) // prettier-ignore
+    writeResult(method, { method, name: METHODS[method] || method, state, note, supported, total: rows.length, updated: new Date().toISOString(), rows: list }, folder) // prettier-ignore
   }
   const put = (r, result) => {
     done.set(r, { set: r.set, id: r.id, input: r.input, ...result })
@@ -172,7 +172,9 @@ export async function measureAll({
       queue.push(r)
     }
   }
-  log(`${METHODS[method]}: đã có ${done.size}/${rows.length} câu, cần đo ${queue.length} câu.`)
+  log(
+    `${METHODS[method] || method}: đã có ${done.size}/${rows.length} câu, cần đo ${queue.length} câu.`,
+  )
   let stopped = null
   let used = 0
   async function one(r) {

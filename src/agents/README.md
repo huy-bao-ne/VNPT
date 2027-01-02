@@ -25,6 +25,7 @@ flowchart LR
 - **Luật khẩn chạy đầu tiên.** Câu khẩn đi thẳng tới giao dịch mở ca, không qua bộ điều phối và không chờ dịch vụ ngoài.
 - **Mô hình chỉ chọn ý định trong danh sách đã duyệt.** Nhãn lạ, câu trả lời tự do hay đề nghị về thuốc đều bị bỏ. Mô hình thêm được cảnh báo, không gỡ được cảnh báo của luật.
 - **SmartBot chỉ được hỏi khi bộ luật chưa hiểu**, và đứng trước GenAI. Không có GenAI thì cuộc gọi vẫn chạy đủ. SmartBot không có nhãn thì A2 hỏi lại người bệnh một lần, lời kể vẫn được báo bác sĩ ngay.
+- **SmartBot không có nhãn hoặc lỗi thì [bộ phân loại trên máy chủ](../clinical/intent-model.js) đoán thay** (`local_model`). Nó theo đúng mọi chốt dành cho nhãn SmartBot và bỏ qua lời đáp một hai chữ.
 - **Nhãn SmartBot chưa phải lời người bệnh.** “Đồng ý”, “không có”, “đỡ hơn” phải được người bệnh xác nhận. Câu hỏi về dấu hiệu khẩn không bao giờ dùng nhãn này. Luật nằm ở `botAnswer` trong [answers.js](../clinical/answers.js).
 - **Nhãn phải có căn cứ trong lời nói.** [bot-labels.js](../clinical/bot-labels.js) so nhãn với lời vừa nói và câu vừa hỏi, không khớp thì hỏi lại. Lời nói rõ là chuyện thường ngày mà bị gắn nhãn khẩn thì chưa mở ca, chỉ hỏi thẳng “Bác đang cần giúp khẩn cấp ngay lúc này, đúng không ạ?”.
 - **Dấu hiệu khẩn được xét hai lần**, trên câu gốc và câu đã [chuẩn hóa](../clinical/speech-normalizer.js), rồi lấy mức nặng hơn.

@@ -5,8 +5,9 @@ import { isActive } from './clinical/subject.js'
 import { symptomsIn } from './clinical/risk.js'
 import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
-import { BOT_ANSWERS, botMayAnswer, readAnswer } from './clinical/answers.js'
+import { BOT_ANSWERS, GUESSED, botMayAnswer, readAnswer } from './clinical/answers.js'
 import { fitLabel } from './clinical/bot-labels.js'
+import { localIntent } from './clinical/intent-model.js'
 import { normalizeSpeech } from './clinical/speech-normalizer.js'
 import { speechIssues } from './clinical/speech-trust.js'
 import { estimateMedication } from './cusum.js'
@@ -219,7 +220,18 @@ export async function chat(
   if (local.intent === 'unknown' && speechIssues(text).length)
     return trend ? null : { ...local, source: 'speech_check' }
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
-  if (trend && (!smartBot?.configured || !smartBot.hasBotId)) return null
+  // Không có nhãn từ dịch vụ thì bộ phân loại trên máy chủ đoán thay, qua cùng các điều kiện.
+  const own = (source = 'local') => {
+    const label = local.intent === 'unknown' ? localIntent(clean) : null
+    const fitted = label && (BOT_ANSWERS.includes(label) ? label : fitLabel(label, text))
+    const intent = urgentIntent(fitted) && nothingNow(contextOf(text)) ? 'check_emergency' : fitted
+    if (trend)
+      return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'local_model' } : null
+    return intent && intent !== 'unknown' && intent !== 'unclear'
+      ? { ...local, intent, source: 'local_model' }
+      : { ...local, source }
+  }
+  if (trend && (!smartBot?.configured || !smartBot.hasBotId)) return own()
   // SmartBot đứng trước GenAI. Không có GenAI thì cuộc gọi vẫn chạy đủ.
   if (local.intent === 'unknown' && smartBot?.configured && smartBot.hasBotId) {
     try {
@@ -244,7 +256,10 @@ export async function chat(
       const intent =
         urgentIntent(fitted) && nothingNow(contextOf(text)) ? 'check_emergency' : fitted
       if (trend)
-        return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'vnpt_smartbot' } : null
+        return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'vnpt_smartbot' } : own()
+      // SmartBot trả “fallback” nghĩa là không hiểu, nên để bộ phân loại trên máy chủ thử.
+      const mine = intent === 'fallback' ? own() : null
+      if (mine?.source === 'local_model') return mine
       if (
         intent === 'check_emergency' ||
         Object.hasOwn(smartBotRoutes, intent) ||
@@ -252,8 +267,8 @@ export async function chat(
       )
         return { ...local, intent, source: 'vnpt_smartbot' }
     } catch {
-      if (trend) return null
-      if (!model && !vnptGenAi) return offline ?? { ...local, source: 'fallback' }
+      if (trend) return own()
+      if (!model && !vnptGenAi) return offline ?? own('fallback')
     }
   }
   const context = call.turns
@@ -288,7 +303,7 @@ export async function chat(
       return { intent: value.intent, source: 'vnpt_genai', ...(note ? { note } : {}) }
     }
   }
-  if (!model) return offline ?? local
+  if (!model) return offline ?? own()
   try {
     const response = await request('http://127.0.0.1:11434/v1/chat/completions', {
       method: 'POST',
@@ -331,7 +346,7 @@ export function dialogueBranch(c, p, text, base, decision, consult = educational
     )
   // Luật không thấy dấu hiệu nào mà chỉ SmartBot cho là khẩn: báo bác sĩ ngay ở mức ưu tiên rồi hỏi
   // lại một câu. Người bệnh xác nhận, hoặc im lặng, thì ca được nâng lên khẩn.
-  if (urgentIntent(decision?.intent) && decision.source === 'vnpt_smartbot' && c.phase === 'ask')
+  if (urgentIntent(decision?.intent) && GUESSED.has(decision.source) && c.phase === 'ask')
     return {
       phase: 'clarify',
       probe: true,
@@ -341,7 +356,7 @@ export function dialogueBranch(c, p, text, base, decision, consult = educational
         issue:
           decision.intent === 'unresponsive'
             ? 'Cần xác minh lời kể · SmartBot nghi không đáp ứng'
-            : 'Cần xác minh lời kể · SmartBot nghi khẩn',
+            : `Cần xác minh lời kể · ${decision.source === 'local_model' ? 'Máy chủ' : 'SmartBot'} nghi khẩn`,
         detail: [
           'Luật chưa thấy dấu hiệu khẩn. Đang hỏi lại người bệnh.',
           base.phase === 'case' && base.issue !== 'Cần kiểm tra lời kể' ? base.issue : '',

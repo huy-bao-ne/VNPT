@@ -1,5 +1,6 @@
 import { contactState } from './continuity.js'
 import { inspect, normalize, urgentIssue } from '../dialogue.js'
+import { GUESSED } from './answers.js'
 import { active } from './phases.js'
 import { caseCode, caseWriter } from './cases.js'
 
@@ -239,7 +240,7 @@ export function callMonitor(db) {
     const guessed =
       call.phase === 'ask' &&
       (last.check || last.choice) &&
-      recent.some((t) => t.decision?.source === 'vnpt_smartbot')
+      recent.some((t) => GUESSED.has(t.decision?.source))
     if (!doubting && !guessed) return null
     const { id } = cases.report({
       person: call.person,

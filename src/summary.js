@@ -1,4 +1,5 @@
 import { urgentIntent } from './assistant.js'
+import { GUESSED } from './clinical/answers.js'
 import { normalize, parsePillCount, screen } from './dialogue.js'
 import { describeMention, isActive } from './clinical/subject.js'
 import { parseBloodPressure } from './cusum.js'
@@ -37,9 +38,12 @@ export function buildSummary(call, caseItem = null) {
     const pills = parsePillCount(normalize(t.text))
     const risk = screen(t.text)
 
-    if (nextBot?.decision?.source === 'vnpt_smartbot' && urgentIntent(nextBot.decision.intent)) {
+    if (GUESSED.has(nextBot?.decision?.source) && urgentIntent(nextBot.decision.intent)) {
       lines.push({
-        category: 'Cảnh báo khẩn · SmartBot',
+        category:
+          nextBot.decision.source === 'local_model'
+            ? 'Cảnh báo khẩn · Máy chủ đoán'
+            : 'Cảnh báo khẩn · SmartBot',
         summary: 'Người trực cần xác minh khẩn theo nhãn ' + nextBot.decision.intent,
         turn,
         quote: t.text,

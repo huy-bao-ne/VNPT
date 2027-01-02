@@ -30,6 +30,7 @@ const SOURCE = {
   vnpt_genai: ['api', 'VNPT GenAI'],
   vnpt_smartbot: ['api', 'VNPT SmartBot'],
   llm: ['local', 'Mô hình ngôn ngữ trên máy chủ'],
+  local_model: ['local', 'Bộ phân loại trên máy chủ'],
   smartbot_snapshot: ['local', 'Câu mẫu đã lưu'],
   speech_check: ['local', 'Kiểm tra lời nghe được'],
   local: ['local', 'Bộ hiểu ý trên máy chủ'],
@@ -71,12 +72,13 @@ export const conversation = defineAgent({
   // Kết quả lạ bị bỏ, kể cả khi mô hình trả đúng kiểu dữ liệu. Không nhận câu trả lời tự do.
   accept(decision) {
     if (!decision) return null
-    const { intent, source, note, queued } = decision
+    const { intent, source, note, queued, medicineTalk } = decision
     return {
       intent: KNOWN_INTENTS.has(intent) ? intent : 'unknown',
       source: Object.hasOwn(SOURCE, source) ? source : 'fallback',
       ...(note ? { note } : {}),
       ...(queued ? { queued } : {}),
+      ...(['name', 'error'].includes(medicineTalk) ? { medicineTalk } : {}),
     }
   },
   report(decision, { trace = [] } = {}) {

@@ -67,13 +67,11 @@ export function historyWindow({ all }, person, now, days) {
     observations,
     questions,
     handoffs: events.slice(0, 200),
-    changes: changes
-      .slice(0, 200)
-      .map(({ actor, ...entry }) => ({
-        ...entry,
-        provider: actor ? 'staff' : 'caller',
-        confidence: actor ? 1 : null,
-      })),
+    changes: changes.slice(0, 200).map(({ actor, ...entry }) => ({
+      ...entry,
+      provider: actor ? 'staff' : 'caller',
+      confidence: actor ? 1 : null,
+    })),
     truncated: calls.length > 100 || events.length > 200 || changes.length > 200,
   }
 }

@@ -1,4 +1,5 @@
 import { urgentSpeech } from './clinical/urgent-speech.js'
+import { soundsUrgent } from './clinical/intent-model.js'
 import { equivalentSpeech } from './clinical/continuity.js'
 import { parseBloodPressure } from './cusum.js'
 import { dangers, withoutThings } from './clinical/danger.js'
@@ -169,7 +170,12 @@ function evaluateSpeech(text) {
   const initial = inspectOriginal(text)
   if (initial.risk === 'urgent') return initial
   const signal = urgentSpeech(text)
-  return signal && (signal.risk === 'urgent' || initial.risk === 'other') ? signal : initial
+  const found = signal && (signal.risk === 'urgent' || initial.risk === 'other') ? signal : initial
+  // Luật nghe giống dấu hiệu khẩn nhưng chưa chắc, bộ phân loại đọc cả câu cũng cho là khẩn: hai căn
+  // cứ riêng thì báo khẩn ngay, không chờ hỏi lại. Chỉ nâng mức, không bao giờ hạ. Chờ chuyên môn duyệt.
+  if (found.risk === 'unclear' && found.heard && soundsUrgent(text))
+    return { ...found, risk: 'urgent', symptoms: ['urgent_review'] }
+  return found
 }
 function inspectOriginal(text) {
   let found = judge(text)

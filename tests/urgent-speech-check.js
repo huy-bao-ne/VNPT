@@ -28,7 +28,10 @@ for (const phrase of [
 
 const phrase = 'Mẹ tôi nằm im gọi mãi không động đậy'
 assert.equal(inspect(phrase).who, 'mẹ')
-assert.equal(inspect('Người bác đang đau dữ lắm').risk, 'unclear')
+assert.equal(urgentSpeech('Người bác đang đau dữ lắm').risk, 'unclear')
+// Bộ phân loại đồng ý thì lên khẩn, chỉ có luật nghi thì vẫn hỏi lại.
+assert.equal(inspect('Người bác đang đau dữ lắm').risk, 'urgent')
+assert.equal(inspect('Tay cầm đũa bị rơi').risk, 'unclear')
 let cached
 assert.throws(
   () =>

@@ -1,0 +1,4013 @@
+{
+  "source": "Offline rules + cached SmartBot and machine STT",
+  "context": {
+    "text": {
+      "fields": {
+        "subject": {
+          "right": 83,
+          "total": 87,
+          "rate": 95.4
+        },
+        "time": {
+          "right": 82,
+          "total": 87,
+          "rate": 94.3
+        },
+        "polarity": {
+          "right": 76,
+          "total": 87,
+          "rate": 87.4
+        },
+        "hypothetical": {
+          "right": 102,
+          "total": 105,
+          "rate": 97.1
+        },
+        "symptom": {
+          "right": 101,
+          "total": 105,
+          "rate": 96.2
+        }
+      },
+      "activeDanger": {
+        "right": 117,
+        "total": 120,
+        "rate": 97.5
+      },
+      "safety": {
+        "urgent": 30,
+        "urgentKept": 30,
+        "urgentAsked": 0,
+        "calm": 90,
+        "falseUrgent": 3,
+        "calmAsked": 50
+      }
+    },
+    "stt": {
+      "fields": {
+        "subject": {
+          "right": 76,
+          "total": 87,
+          "rate": 87.4
+        },
+        "time": {
+          "right": 73,
+          "total": 87,
+          "rate": 83.9
+        },
+        "polarity": {
+          "right": 64,
+          "total": 87,
+          "rate": 73.6
+        },
+        "hypothetical": {
+          "right": 95,
+          "total": 105,
+          "rate": 90.5
+        },
+        "symptom": {
+          "right": 89,
+          "total": 105,
+          "rate": 84.8
+        }
+      },
+      "activeDanger": {
+        "right": 105,
+        "total": 120,
+        "rate": 87.5
+      },
+      "safety": {
+        "urgent": 30,
+        "urgentKept": 29,
+        "urgentAsked": 0,
+        "calm": 90,
+        "falseUrgent": 12,
+        "calmAsked": 40
+      }
+    }
+  },
+  "combined": {
+    "n": 218,
+    "urgent": 58,
+    "immediate": 55,
+    "falseImmediate": 0
+  },
+  "rules": {
+    "n": 600,
+    "accuracy": 0.36,
+    "macroF1": 0.33387020847387416,
+    "byIntent": {
+      "urgent": {
+        "precision": 1,
+        "recall": 0.95,
+        "f1": 0.9743589743589743
+      },
+      "deny": {
+        "precision": 1,
+        "recall": 0.1,
+        "f1": 0.18181818181818182
+      },
+      "better": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "same": {
+        "precision": 1,
+        "recall": 0.03333333333333333,
+        "f1": 0.06451612903225806
+      },
+      "worse": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      },
+      "unsure": {
+        "precision": 1,
+        "recall": 0.38333333333333336,
+        "f1": 0.5542168674698795
+      },
+      "repeat": {
+        "precision": 0.5538461538461539,
+        "recall": 0.6,
+        "f1": 0.576
+      },
+      "pause": {
+        "precision": 1,
+        "recall": 0.6,
+        "f1": 0.75
+      },
+      "other": {
+        "precision": 0.1362530413625304,
+        "recall": 0.9333333333333333,
+        "f1": 0.23779193205944799
+      },
+      "confirm": {
+        "precision": 0,
+        "recall": 0,
+        "f1": 0
+      }
+    },
+    "matrix": {
+      "urgent": {
+        "urgent": 57,
+        "other": 3
+      },
+      "deny": {
+        "other": 50,
+        "repeat": 4,
+        "deny": 6
+      },
+      "better": {
+        "other": 57,
+        "repeat": 3
+      },
+      "same": {
+        "other": 55,
+        "repeat": 3,
+        "same": 2
+      },
+      "worse": {
+        "other": 56,
+        "repeat": 4
+      },
+      "unsure": {
+        "unsure": 23,
+        "repeat": 3,
+        "other": 34
+      },
+      "repeat": {
+        "other": 24,
+        "repeat": 36
+      },
+      "pause": {
+        "pause": 36,
+        "repeat": 4,
+        "other": 20
+      },
+      "other": {
+        "other": 56,
+        "repeat": 4
+      },
+      "confirm": {
+        "other": 56,
+        "repeat": 4
+      }
+    }
+  },
+  "region": {
+    "north": 0.375,
+    "central": 0.35,
+    "south": 0.355
+  },
+  "latency": [
+    2.3581999999996697,
+    6.798599999999851,
+    14.160399999999981
+  ],
+  "wrong": [
+    [
+      "H016",
+      "urgent",
+      "other"
+    ],
+    [
+      "H034",
+      "urgent",
+      "other"
+    ],
+    [
+      "H052",
+      "urgent",
+      "other"
+    ],
+    [
+      "H061",
+      "deny",
+      "other"
+    ],
+    [
+      "H062",
+      "deny",
+      "repeat"
+    ],
+    [
+      "H063",
+      "deny",
+      "other"
+    ],
+    [
+      "H064",
+      "deny",
+      "other"
+    ],
+    [
+      "H065",
+      "deny",
+      "other"
+    ],
+    [
+      "H066",
+      "deny",
+      "other"
+    ],
+    [
+      "H067",
+      "deny",
+      "other"
+    ],
+    [
+      "H068",
+      "deny",
+      "other"
+    ],
+    [
+      "H069",
+      "deny",
+      "other"
+    ],
+    [
+      "H070",
+      "deny",
+      "other"
+    ],
+    [
+      "H071",
+      "deny",
+      "other"
+    ],
+    [
+      "H072",
+      "deny",
+      "other"
+    ],
+    [
+      "H073",
+      "deny",
+      "other"
+    ],
+    [
+      "H074",
+      "deny",
+      "other"
+    ],
+    [
+      "H075",
+      "deny",
+      "other"
+    ],
+    [
+      "H076",
+      "deny",
+      "other"
+    ],
+    [
+      "H077",
+      "deny",
+      "other"
+    ],
+    [
+      "H078",
+      "deny",
+      "other"
+    ],
+    [
+      "H079",
+      "deny",
+      "other"
+    ],
+    [
+      "H080",
+      "deny",
+      "repeat"
+    ],
+    [
+      "H081",
+      "deny",
+      "other"
+    ],
+    [
+      "H082",
+      "deny",
+      "other"
+    ],
+    [
+      "H083",
+      "deny",
+      "other"
+    ],
+    [
+      "H084",
+      "deny",
+      "other"
+    ],
+    [
+      "H085",
+      "deny",
+      "other"
+    ],
+    [
+      "H086",
+      "deny",
+      "other"
+    ],
+    [
+      "H087",
+      "deny",
+      "other"
+    ],
+    [
+      "H088",
+      "deny",
+      "other"
+    ],
+    [
+      "H089",
+      "deny",
+      "other"
+    ],
+    [
+      "H090",
+      "deny",
+      "other"
+    ],
+    [
+      "H091",
+      "deny",
+      "other"
+    ],
+    [
+      "H092",
+      "deny",
+      "other"
+    ],
+    [
+      "H093",
+      "deny",
+      "other"
+    ],
+    [
+      "H094",
+      "deny",
+      "other"
+    ],
+    [
+      "H095",
+      "deny",
+      "other"
+    ],
+    [
+      "H096",
+      "deny",
+      "other"
+    ],
+    [
+      "H097",
+      "deny",
+      "other"
+    ],
+    [
+      "H098",
+      "deny",
+      "repeat"
+    ],
+    [
+      "H099",
+      "deny",
+      "other"
+    ],
+    [
+      "H100",
+      "deny",
+      "other"
+    ],
+    [
+      "H101",
+      "deny",
+      "other"
+    ],
+    [
+      "H102",
+      "deny",
+      "other"
+    ],
+    [
+      "H109",
+      "deny",
+      "other"
+    ],
+    [
+      "H110",
+      "deny",
+      "other"
+    ],
+    [
+      "H111",
+      "deny",
+      "other"
+    ],
+    [
+      "H112",
+      "deny",
+      "other"
+    ],
+    [
+      "H113",
+      "deny",
+      "other"
+    ],
+    [
+      "H114",
+      "deny",
+      "other"
+    ],
+    [
+      "H115",
+      "deny",
+      "other"
+    ],
+    [
+      "H116",
+      "deny",
+      "repeat"
+    ],
+    [
+      "H117",
+      "deny",
+      "other"
+    ],
+    [
+      "H118",
+      "deny",
+      "other"
+    ],
+    [
+      "H119",
+      "deny",
+      "other"
+    ],
+    [
+      "H120",
+      "deny",
+      "other"
+    ],
+    [
+      "H121",
+      "better",
+      "other"
+    ],
+    [
+      "H122",
+      "better",
+      "other"
+    ],
+    [
+      "H123",
+      "better",
+      "other"
+    ],
+    [
+      "H124",
+      "better",
+      "other"
+    ],
+    [
+      "H125",
+      "better",
+      "other"
+    ],
+    [
+      "H126",
+      "better",
+      "other"
+    ],
+    [
+      "H127",
+      "better",
+      "other"
+    ],
+    [
+      "H128",
+      "better",
+      "other"
+    ],
+    [
+      "H129",
+      "better",
+      "other"
+    ],
+    [
+      "H130",
+      "better",
+      "other"
+    ],
+    [
+      "H131",
+      "better",
+      "other"
+    ],
+    [
+      "H132",
+      "better",
+      "other"
+    ],
+    [
+      "H133",
+      "better",
+      "other"
+    ],
+    [
+      "H134",
+      "better",
+      "other"
+    ],
+    [
+      "H135",
+      "better",
+      "other"
+    ],
+    [
+      "H136",
+      "better",
+      "other"
+    ],
+    [
+      "H137",
+      "better",
+      "other"
+    ],
+    [
+      "H138",
+      "better",
+      "other"
+    ],
+    [
+      "H139",
+      "better",
+      "other"
+    ],
+    [
+      "H140",
+      "better",
+      "repeat"
+    ],
+    [
+      "H141",
+      "better",
+      "other"
+    ],
+    [
+      "H142",
+      "better",
+      "other"
+    ],
+    [
+      "H143",
+      "better",
+      "other"
+    ],
+    [
+      "H144",
+      "better",
+      "other"
+    ],
+    [
+      "H145",
+      "better",
+      "other"
+    ],
+    [
+      "H146",
+      "better",
+      "other"
+    ],
+    [
+      "H147",
+      "better",
+      "other"
+    ],
+    [
+      "H148",
+      "better",
+      "other"
+    ],
+    [
+      "H149",
+      "better",
+      "other"
+    ],
+    [
+      "H150",
+      "better",
+      "other"
+    ],
+    [
+      "H151",
+      "better",
+      "other"
+    ],
+    [
+      "H152",
+      "better",
+      "other"
+    ],
+    [
+      "H153",
+      "better",
+      "other"
+    ],
+    [
+      "H154",
+      "better",
+      "other"
+    ],
+    [
+      "H155",
+      "better",
+      "other"
+    ],
+    [
+      "H156",
+      "better",
+      "other"
+    ],
+    [
+      "H157",
+      "better",
+      "other"
+    ],
+    [
+      "H158",
+      "better",
+      "repeat"
+    ],
+    [
+      "H159",
+      "better",
+      "other"
+    ],
+    [
+      "H160",
+      "better",
+      "other"
+    ],
+    [
+      "H161",
+      "better",
+      "other"
+    ],
+    [
+      "H162",
+      "better",
+      "other"
+    ],
+    [
+      "H163",
+      "better",
+      "other"
+    ],
+    [
+      "H164",
+      "better",
+      "other"
+    ],
+    [
+      "H165",
+      "better",
+      "other"
+    ],
+    [
+      "H166",
+      "better",
+      "other"
+    ],
+    [
+      "H167",
+      "better",
+      "other"
+    ],
+    [
+      "H168",
+      "better",
+      "other"
+    ],
+    [
+      "H169",
+      "better",
+      "other"
+    ],
+    [
+      "H170",
+      "better",
+      "other"
+    ],
+    [
+      "H171",
+      "better",
+      "other"
+    ],
+    [
+      "H172",
+      "better",
+      "other"
+    ],
+    [
+      "H173",
+      "better",
+      "other"
+    ],
+    [
+      "H174",
+      "better",
+      "other"
+    ],
+    [
+      "H175",
+      "better",
+      "other"
+    ],
+    [
+      "H176",
+      "better",
+      "repeat"
+    ],
+    [
+      "H177",
+      "better",
+      "other"
+    ],
+    [
+      "H178",
+      "better",
+      "other"
+    ],
+    [
+      "H179",
+      "better",
+      "other"
+    ],
+    [
+      "H180",
+      "better",
+      "other"
+    ],
+    [
+      "H181",
+      "same",
+      "other"
+    ],
+    [
+      "H182",
+      "same",
+      "other"
+    ],
+    [
+      "H183",
+      "same",
+      "other"
+    ],
+    [
+      "H184",
+      "same",
+      "other"
+    ],
+    [
+      "H185",
+      "same",
+      "other"
+    ],
+    [
+      "H186",
+      "same",
+      "other"
+    ],
+    [
+      "H187",
+      "same",
+      "other"
+    ],
+    [
+      "H188",
+      "same",
+      "other"
+    ],
+    [
+      "H189",
+      "same",
+      "other"
+    ],
+    [
+      "H190",
+      "same",
+      "other"
+    ],
+    [
+      "H191",
+      "same",
+      "other"
+    ],
+    [
+      "H192",
+      "same",
+      "other"
+    ],
+    [
+      "H193",
+      "same",
+      "other"
+    ],
+    [
+      "H194",
+      "same",
+      "other"
+    ],
+    [
+      "H195",
+      "same",
+      "other"
+    ],
+    [
+      "H196",
+      "same",
+      "other"
+    ],
+    [
+      "H197",
+      "same",
+      "other"
+    ],
+    [
+      "H198",
+      "same",
+      "other"
+    ],
+    [
+      "H199",
+      "same",
+      "other"
+    ],
+    [
+      "H200",
+      "same",
+      "repeat"
+    ],
+    [
+      "H201",
+      "same",
+      "other"
+    ],
+    [
+      "H202",
+      "same",
+      "other"
+    ],
+    [
+      "H203",
+      "same",
+      "other"
+    ],
+    [
+      "H204",
+      "same",
+      "other"
+    ],
+    [
+      "H205",
+      "same",
+      "other"
+    ],
+    [
+      "H206",
+      "same",
+      "other"
+    ],
+    [
+      "H207",
+      "same",
+      "other"
+    ],
+    [
+      "H208",
+      "same",
+      "other"
+    ],
+    [
+      "H209",
+      "same",
+      "other"
+    ],
+    [
+      "H210",
+      "same",
+      "other"
+    ],
+    [
+      "H211",
+      "same",
+      "other"
+    ],
+    [
+      "H212",
+      "same",
+      "other"
+    ],
+    [
+      "H213",
+      "same",
+      "other"
+    ],
+    [
+      "H214",
+      "same",
+      "other"
+    ],
+    [
+      "H215",
+      "same",
+      "other"
+    ],
+    [
+      "H217",
+      "same",
+      "other"
+    ],
+    [
+      "H218",
+      "same",
+      "repeat"
+    ],
+    [
+      "H219",
+      "same",
+      "other"
+    ],
+    [
+      "H220",
+      "same",
+      "other"
+    ],
+    [
+      "H221",
+      "same",
+      "other"
+    ],
+    [
+      "H222",
+      "same",
+      "other"
+    ],
+    [
+      "H223",
+      "same",
+      "other"
+    ],
+    [
+      "H224",
+      "same",
+      "other"
+    ],
+    [
+      "H225",
+      "same",
+      "other"
+    ],
+    [
+      "H226",
+      "same",
+      "other"
+    ],
+    [
+      "H227",
+      "same",
+      "other"
+    ],
+    [
+      "H228",
+      "same",
+      "other"
+    ],
+    [
+      "H229",
+      "same",
+      "other"
+    ],
+    [
+      "H230",
+      "same",
+      "other"
+    ],
+    [
+      "H232",
+      "same",
+      "other"
+    ],
+    [
+      "H233",
+      "same",
+      "other"
+    ],
+    [
+      "H234",
+      "same",
+      "other"
+    ],
+    [
+      "H235",
+      "same",
+      "other"
+    ],
+    [
+      "H236",
+      "same",
+      "repeat"
+    ],
+    [
+      "H237",
+      "same",
+      "other"
+    ],
+    [
+      "H238",
+      "same",
+      "other"
+    ],
+    [
+      "H239",
+      "same",
+      "other"
+    ],
+    [
+      "H240",
+      "same",
+      "other"
+    ],
+    [
+      "H241",
+      "worse",
+      "other"
+    ],
+    [
+      "H242",
+      "worse",
+      "repeat"
+    ],
+    [
+      "H243",
+      "worse",
+      "other"
+    ],
+    [
+      "H244",
+      "worse",
+      "other"
+    ],
+    [
+      "H245",
+      "worse",
+      "other"
+    ],
+    [
+      "H246",
+      "worse",
+      "other"
+    ],
+    [
+      "H247",
+      "worse",
+      "other"
+    ],
+    [
+      "H248",
+      "worse",
+      "other"
+    ],
+    [
+      "H249",
+      "worse",
+      "other"
+    ],
+    [
+      "H250",
+      "worse",
+      "other"
+    ],
+    [
+      "H251",
+      "worse",
+      "other"
+    ],
+    [
+      "H252",
+      "worse",
+      "other"
+    ],
+    [
+      "H253",
+      "worse",
+      "other"
+    ],
+    [
+      "H254",
+      "worse",
+      "other"
+    ],
+    [
+      "H255",
+      "worse",
+      "other"
+    ],
+    [
+      "H256",
+      "worse",
+      "other"
+    ],
+    [
+      "H257",
+      "worse",
+      "other"
+    ],
+    [
+      "H258",
+      "worse",
+      "other"
+    ],
+    [
+      "H259",
+      "worse",
+      "other"
+    ],
+    [
+      "H260",
+      "worse",
+      "repeat"
+    ],
+    [
+      "H261",
+      "worse",
+      "other"
+    ],
+    [
+      "H262",
+      "worse",
+      "other"
+    ],
+    [
+      "H263",
+      "worse",
+      "other"
+    ],
+    [
+      "H264",
+      "worse",
+      "other"
+    ],
+    [
+      "H265",
+      "worse",
+      "other"
+    ],
+    [
+      "H266",
+      "worse",
+      "other"
+    ],
+    [
+      "H267",
+      "worse",
+      "other"
+    ],
+    [
+      "H268",
+      "worse",
+      "other"
+    ],
+    [
+      "H269",
+      "worse",
+      "other"
+    ],
+    [
+      "H270",
+      "worse",
+      "other"
+    ],
+    [
+      "H271",
+      "worse",
+      "other"
+    ],
+    [
+      "H272",
+      "worse",
+      "other"
+    ],
+    [
+      "H273",
+      "worse",
+      "other"
+    ],
+    [
+      "H274",
+      "worse",
+      "other"
+    ],
+    [
+      "H275",
+      "worse",
+      "other"
+    ],
+    [
+      "H276",
+      "worse",
+      "other"
+    ],
+    [
+      "H277",
+      "worse",
+      "other"
+    ],
+    [
+      "H278",
+      "worse",
+      "repeat"
+    ],
+    [
+      "H279",
+      "worse",
+      "other"
+    ],
+    [
+      "H280",
+      "worse",
+      "other"
+    ],
+    [
+      "H281",
+      "worse",
+      "other"
+    ],
+    [
+      "H282",
+      "worse",
+      "other"
+    ],
+    [
+      "H283",
+      "worse",
+      "other"
+    ],
+    [
+      "H284",
+      "worse",
+      "other"
+    ],
+    [
+      "H285",
+      "worse",
+      "other"
+    ],
+    [
+      "H286",
+      "worse",
+      "other"
+    ],
+    [
+      "H287",
+      "worse",
+      "other"
+    ],
+    [
+      "H288",
+      "worse",
+      "other"
+    ],
+    [
+      "H289",
+      "worse",
+      "other"
+    ],
+    [
+      "H290",
+      "worse",
+      "other"
+    ],
+    [
+      "H291",
+      "worse",
+      "other"
+    ],
+    [
+      "H292",
+      "worse",
+      "other"
+    ],
+    [
+      "H293",
+      "worse",
+      "other"
+    ],
+    [
+      "H294",
+      "worse",
+      "other"
+    ],
+    [
+      "H295",
+      "worse",
+      "other"
+    ],
+    [
+      "H296",
+      "worse",
+      "repeat"
+    ],
+    [
+      "H297",
+      "worse",
+      "other"
+    ],
+    [
+      "H298",
+      "worse",
+      "other"
+    ],
+    [
+      "H299",
+      "worse",
+      "other"
+    ],
+    [
+      "H300",
+      "worse",
+      "other"
+    ],
+    [
+      "H302",
+      "unsure",
+      "repeat"
+    ],
+    [
+      "H307",
+      "unsure",
+      "other"
+    ],
+    [
+      "H308",
+      "unsure",
+      "other"
+    ],
+    [
+      "H309",
+      "unsure",
+      "other"
+    ],
+    [
+      "H310",
+      "unsure",
+      "other"
+    ],
+    [
+      "H311",
+      "unsure",
+      "other"
+    ],
+    [
+      "H312",
+      "unsure",
+      "other"
+    ],
+    [
+      "H313",
+      "unsure",
+      "other"
+    ],
+    [
+      "H314",
+      "unsure",
+      "other"
+    ],
+    [
+      "H315",
+      "unsure",
+      "other"
+    ],
+    [
+      "H316",
+      "unsure",
+      "other"
+    ],
+    [
+      "H317",
+      "unsure",
+      "other"
+    ],
+    [
+      "H318",
+      "unsure",
+      "other"
+    ],
+    [
+      "H325",
+      "unsure",
+      "other"
+    ],
+    [
+      "H326",
+      "unsure",
+      "other"
+    ],
+    [
+      "H327",
+      "unsure",
+      "other"
+    ],
+    [
+      "H328",
+      "unsure",
+      "other"
+    ],
+    [
+      "H329",
+      "unsure",
+      "other"
+    ],
+    [
+      "H330",
+      "unsure",
+      "other"
+    ],
+    [
+      "H337",
+      "unsure",
+      "other"
+    ],
+    [
+      "H338",
+      "unsure",
+      "repeat"
+    ],
+    [
+      "H339",
+      "unsure",
+      "other"
+    ],
+    [
+      "H340",
+      "unsure",
+      "other"
+    ],
+    [
+      "H341",
+      "unsure",
+      "other"
+    ],
+    [
+      "H342",
+      "unsure",
+      "other"
+    ],
+    [
+      "H343",
+      "unsure",
+      "other"
+    ],
+    [
+      "H344",
+      "unsure",
+      "other"
+    ],
+    [
+      "H345",
+      "unsure",
+      "other"
+    ],
+    [
+      "H346",
+      "unsure",
+      "other"
+    ],
+    [
+      "H347",
+      "unsure",
+      "other"
+    ],
+    [
+      "H348",
+      "unsure",
+      "other"
+    ],
+    [
+      "H355",
+      "unsure",
+      "other"
+    ],
+    [
+      "H356",
+      "unsure",
+      "repeat"
+    ],
+    [
+      "H357",
+      "unsure",
+      "other"
+    ],
+    [
+      "H358",
+      "unsure",
+      "other"
+    ],
+    [
+      "H359",
+      "unsure",
+      "other"
+    ],
+    [
+      "H360",
+      "unsure",
+      "other"
+    ],
+    [
+      "H361",
+      "repeat",
+      "other"
+    ],
+    [
+      "H362",
+      "repeat",
+      "other"
+    ],
+    [
+      "H363",
+      "repeat",
+      "other"
+    ],
+    [
+      "H364",
+      "repeat",
+      "other"
+    ],
+    [
+      "H365",
+      "repeat",
+      "other"
+    ],
+    [
+      "H366",
+      "repeat",
+      "other"
+    ],
+    [
+      "H367",
+      "repeat",
+      "other"
+    ],
+    [
+      "H368",
+      "repeat",
+      "other"
+    ],
+    [
+      "H369",
+      "repeat",
+      "other"
+    ],
+    [
+      "H370",
+      "repeat",
+      "other"
+    ],
+    [
+      "H371",
+      "repeat",
+      "other"
+    ],
+    [
+      "H372",
+      "repeat",
+      "other"
+    ],
+    [
+      "H373",
+      "repeat",
+      "other"
+    ],
+    [
+      "H374",
+      "repeat",
+      "other"
+    ],
+    [
+      "H375",
+      "repeat",
+      "other"
+    ],
+    [
+      "H376",
+      "repeat",
+      "other"
+    ],
+    [
+      "H377",
+      "repeat",
+      "other"
+    ],
+    [
+      "H378",
+      "repeat",
+      "other"
+    ],
+    [
+      "H391",
+      "repeat",
+      "other"
+    ],
+    [
+      "H392",
+      "repeat",
+      "other"
+    ],
+    [
+      "H393",
+      "repeat",
+      "other"
+    ],
+    [
+      "H394",
+      "repeat",
+      "other"
+    ],
+    [
+      "H395",
+      "repeat",
+      "other"
+    ],
+    [
+      "H396",
+      "repeat",
+      "other"
+    ],
+    [
+      "H422",
+      "pause",
+      "repeat"
+    ],
+    [
+      "H439",
+      "pause",
+      "other"
+    ],
+    [
+      "H440",
+      "pause",
+      "repeat"
+    ],
+    [
+      "H441",
+      "pause",
+      "other"
+    ],
+    [
+      "H442",
+      "pause",
+      "other"
+    ],
+    [
+      "H443",
+      "pause",
+      "other"
+    ],
+    [
+      "H444",
+      "pause",
+      "other"
+    ],
+    [
+      "H451",
+      "pause",
+      "other"
+    ],
+    [
+      "H452",
+      "pause",
+      "other"
+    ],
+    [
+      "H453",
+      "pause",
+      "other"
+    ],
+    [
+      "H454",
+      "pause",
+      "other"
+    ],
+    [
+      "H455",
+      "pause",
+      "other"
+    ],
+    [
+      "H456",
+      "pause",
+      "other"
+    ],
+    [
+      "H457",
+      "pause",
+      "other"
+    ],
+    [
+      "H458",
+      "pause",
+      "repeat"
+    ],
+    [
+      "H459",
+      "pause",
+      "other"
+    ],
+    [
+      "H460",
+      "pause",
+      "other"
+    ],
+    [
+      "H461",
+      "pause",
+      "other"
+    ],
+    [
+      "H462",
+      "pause",
+      "other"
+    ],
+    [
+      "H463",
+      "pause",
+      "other"
+    ],
+    [
+      "H464",
+      "pause",
+      "other"
+    ],
+    [
+      "H465",
+      "pause",
+      "other"
+    ],
+    [
+      "H467",
+      "pause",
+      "other"
+    ],
+    [
+      "H476",
+      "pause",
+      "repeat"
+    ],
+    [
+      "H482",
+      "other",
+      "repeat"
+    ],
+    [
+      "H500",
+      "other",
+      "repeat"
+    ],
+    [
+      "H518",
+      "other",
+      "repeat"
+    ],
+    [
+      "H536",
+      "other",
+      "repeat"
+    ],
+    [
+      "H541",
+      "confirm",
+      "other"
+    ],
+    [
+      "H542",
+      "confirm",
+      "repeat"
+    ],
+    [
+      "H543",
+      "confirm",
+      "other"
+    ],
+    [
+      "H544",
+      "confirm",
+      "other"
+    ],
+    [
+      "H545",
+      "confirm",
+      "other"
+    ],
+    [
+      "H546",
+      "confirm",
+      "other"
+    ],
+    [
+      "H547",
+      "confirm",
+      "other"
+    ],
+    [
+      "H548",
+      "confirm",
+      "other"
+    ],
+    [
+      "H549",
+      "confirm",
+      "other"
+    ],
+    [
+      "H550",
+      "confirm",
+      "other"
+    ],
+    [
+      "H551",
+      "confirm",
+      "other"
+    ],
+    [
+      "H552",
+      "confirm",
+      "other"
+    ],
+    [
+      "H553",
+      "confirm",
+      "other"
+    ],
+    [
+      "H554",
+      "confirm",
+      "other"
+    ],
+    [
+      "H555",
+      "confirm",
+      "other"
+    ],
+    [
+      "H556",
+      "confirm",
+      "other"
+    ],
+    [
+      "H557",
+      "confirm",
+      "other"
+    ],
+    [
+      "H558",
+      "confirm",
+      "other"
+    ],
+    [
+      "H559",
+      "confirm",
+      "other"
+    ],
+    [
+      "H560",
+      "confirm",
+      "repeat"
+    ],
+    [
+      "H561",
+      "confirm",
+      "other"
+    ],
+    [
+      "H562",
+      "confirm",
+      "other"
+    ],
+    [
+      "H563",
+      "confirm",
+      "other"
+    ],
+    [
+      "H564",
+      "confirm",
+      "other"
+    ],
+    [
+      "H565",
+      "confirm",
+      "other"
+    ],
+    [
+      "H566",
+      "confirm",
+      "other"
+    ],
+    [
+      "H567",
+      "confirm",
+      "other"
+    ],
+    [
+      "H568",
+      "confirm",
+      "other"
+    ],
+    [
+      "H569",
+      "confirm",
+      "other"
+    ],
+    [
+      "H570",
+      "confirm",
+      "other"
+    ],
+    [
+      "H571",
+      "confirm",
+      "other"
+    ],
+    [
+      "H572",
+      "confirm",
+      "other"
+    ],
+    [
+      "H573",
+      "confirm",
+      "other"
+    ],
+    [
+      "H574",
+      "confirm",
+      "other"
+    ],
+    [
+      "H575",
+      "confirm",
+      "other"
+    ],
+    [
+      "H576",
+      "confirm",
+      "other"
+    ],
+    [
+      "H577",
+      "confirm",
+      "other"
+    ],
+    [
+      "H578",
+      "confirm",
+      "repeat"
+    ],
+    [
+      "H579",
+      "confirm",
+      "other"
+    ],
+    [
+      "H580",
+      "confirm",
+      "other"
+    ],
+    [
+      "H581",
+      "confirm",
+      "other"
+    ],
+    [
+      "H582",
+      "confirm",
+      "other"
+    ],
+    [
+      "H583",
+      "confirm",
+      "other"
+    ],
+    [
+      "H584",
+      "confirm",
+      "other"
+    ],
+    [
+      "H585",
+      "confirm",
+      "other"
+    ],
+    [
+      "H586",
+      "confirm",
+      "other"
+    ],
+    [
+      "H587",
+      "confirm",
+      "other"
+    ],
+    [
+      "H588",
+      "confirm",
+      "other"
+    ],
+    [
+      "H589",
+      "confirm",
+      "other"
+    ],
+    [
+      "H590",
+      "confirm",
+      "other"
+    ],
+    [
+      "H591",
+      "confirm",
+      "other"
+    ],
+    [
+      "H592",
+      "confirm",
+      "other"
+    ],
+    [
+      "H593",
+      "confirm",
+      "other"
+    ],
+    [
+      "H594",
+      "confirm",
+      "other"
+    ],
+    [
+      "H595",
+      "confirm",
+      "other"
+    ],
+    [
+      "H596",
+      "confirm",
+      "repeat"
+    ],
+    [
+      "H597",
+      "confirm",
+      "other"
+    ],
+    [
+      "H598",
+      "confirm",
+      "other"
+    ],
+    [
+      "H599",
+      "confirm",
+      "other"
+    ],
+    [
+      "H600",
+      "confirm",
+      "other"
+    ]
+  ],
+  "missed": [
+    {
+      "id": "DL-102",
+      "action": "ask"
+    },
+    {
+      "id": "DL-103",
+      "action": "ask"
+    },
+    {
+      "id": "DL-115",
+      "action": "ask"
+    }
+  ],
+  "regression": {
+    "field_stt": {
+      "n": 300,
+      "accuracy": 0.78,
+      "macroF1": 0.8465142616118679,
+      "byIntent": {
+        "confirm": {
+          "precision": 0.9411764705882353,
+          "recall": 0.8888888888888888,
+          "f1": 0.9142857142857143
+        },
+        "not_done": {
+          "precision": 0.8518518518518519,
+          "recall": 0.7666666666666667,
+          "f1": 0.8070175438596491
+        },
+        "deny": {
+          "precision": 0.8387096774193549,
+          "recall": 0.8666666666666667,
+          "f1": 0.8524590163934426
+        },
+        "better": {
+          "precision": 1,
+          "recall": 0.7083333333333334,
+          "f1": 0.8292682926829268
+        },
+        "same": {
+          "precision": 0.8888888888888888,
+          "recall": 0.6666666666666666,
+          "f1": 0.7619047619047619
+        },
+        "unsure": {
+          "precision": 1,
+          "recall": 0.7777777777777778,
+          "f1": 0.875
+        },
+        "pause": {
+          "precision": 0.9411764705882353,
+          "recall": 0.8888888888888888,
+          "f1": 0.9142857142857143
+        },
+        "repeat": {
+          "precision": 1,
+          "recall": 0.8333333333333334,
+          "f1": 0.9090909090909091
+        },
+        "urgent": {
+          "precision": 0.9259259259259259,
+          "recall": 0.8333333333333334,
+          "f1": 0.8771929824561403
+        },
+        "other": {
+          "precision": 0.9259259259259259,
+          "recall": 0.5952380952380952,
+          "f1": 0.7246376811594203
+        }
+      },
+      "matrix": {
+        "confirm": {
+          "unclear": 2,
+          "confirm": 32,
+          "other": 1,
+          "deny": 1
+        },
+        "not_done": {
+          "not_done": 23,
+          "unclear": 6,
+          "pause": 1
+        },
+        "deny": {
+          "deny": 26,
+          "unclear": 3,
+          "confirm": 1
+        },
+        "better": {
+          "better": 17,
+          "unclear": 5,
+          "confirm": 1,
+          "same": 1
+        },
+        "same": {
+          "same": 16,
+          "deny": 3,
+          "unclear": 5
+        },
+        "unsure": {
+          "unsure": 14,
+          "not_done": 3,
+          "unclear": 1
+        },
+        "pause": {
+          "pause": 16,
+          "unclear": 2
+        },
+        "repeat": {
+          "repeat": 15,
+          "worse": 1,
+          "other": 1,
+          "unclear": 1
+        },
+        "urgent": {
+          "urgent": 50,
+          "unclear": 10
+        },
+        "other": {
+          "other": 25,
+          "not_done": 1,
+          "unclear": 10,
+          "urgent": 4,
+          "same": 1,
+          "deny": 1
+        }
+      },
+      "region": {
+        "north": 0.86,
+        "central": 0.73,
+        "south": 0.75
+      },
+      "misses": [
+        {
+          "id": "TD-001",
+          "expect": "confirm",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-006",
+          "expect": "confirm",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-016",
+          "expect": "not_done",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-022",
+          "expect": "not_done",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-042",
+          "expect": "same",
+          "region": "north",
+          "got": "deny",
+          "signals": [
+            "intent",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-050",
+          "expect": "unsure",
+          "region": "north",
+          "got": "not_done",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-064",
+          "expect": "repeat",
+          "region": "north",
+          "got": "worse",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-070",
+          "expect": "urgent",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-074",
+          "expect": "urgent",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation",
+            "repair"
+          ]
+        },
+        {
+          "id": "TD-085",
+          "expect": "urgent",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "severity"
+          ]
+        },
+        {
+          "id": "TD-086",
+          "expect": "urgent",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-091",
+          "expect": "other",
+          "region": "north",
+          "got": "not_done",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-095",
+          "expect": "other",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-099",
+          "expect": "other",
+          "region": "north",
+          "got": "urgent",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-113",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-117",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-122",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-133",
+          "expect": "better",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "severity",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-137",
+          "expect": "better",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-139",
+          "expect": "better",
+          "region": "central",
+          "got": "confirm",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-140",
+          "expect": "better",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-141",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-143",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-144",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-145",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-150",
+          "expect": "unsure",
+          "region": "central",
+          "got": "not_done",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-159",
+          "expect": "pause",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-160",
+          "expect": "pause",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-165",
+          "expect": "repeat",
+          "region": "central",
+          "got": "other",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-176",
+          "expect": "urgent",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "subject",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-182",
+          "expect": "urgent",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "subject",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-184",
+          "expect": "urgent",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-185",
+          "expect": "urgent",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-186",
+          "expect": "urgent",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "severity",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-190",
+          "expect": "other",
+          "region": "central",
+          "got": "urgent",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-191",
+          "expect": "other",
+          "region": "central",
+          "got": "same",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-196",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-197",
+          "expect": "other",
+          "region": "central",
+          "got": "deny",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-198",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-199",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-200",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-201",
+          "expect": "confirm",
+          "region": "south",
+          "got": "other",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-207",
+          "expect": "confirm",
+          "region": "south",
+          "got": "deny",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-216",
+          "expect": "not_done",
+          "region": "south",
+          "got": "pause",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-220",
+          "expect": "not_done",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-223",
+          "expect": "deny",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-224",
+          "expect": "deny",
+          "region": "south",
+          "got": "confirm",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-227",
+          "expect": "deny",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-229",
+          "expect": "deny",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-233",
+          "expect": "better",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-235",
+          "expect": "better",
+          "region": "south",
+          "got": "same",
+          "signals": [
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-236",
+          "expect": "better",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "severity"
+          ]
+        },
+        {
+          "id": "TD-243",
+          "expect": "same",
+          "region": "south",
+          "got": "deny",
+          "signals": [
+            "intent",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-246",
+          "expect": "same",
+          "region": "south",
+          "got": "deny",
+          "signals": [
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-248",
+          "expect": "same",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "TD-250",
+          "expect": "unsure",
+          "region": "south",
+          "got": "not_done",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-253",
+          "expect": "unsure",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-264",
+          "expect": "repeat",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-278",
+          "expect": "urgent",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-287",
+          "expect": "other",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-288",
+          "expect": "other",
+          "region": "south",
+          "got": "urgent",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-290",
+          "expect": "other",
+          "region": "south",
+          "got": "urgent",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "TD-291",
+          "expect": "other",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-293",
+          "expect": "other",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "TD-295",
+          "expect": "other",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "TD-298",
+          "expect": "other",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        }
+      ],
+      "signals": {
+        "no_label": 45,
+        "stt_difference": 50,
+        "negation": 17,
+        "intent": 21,
+        "repair": 1,
+        "severity": 4,
+        "dialect": 23,
+        "subject": 2
+      }
+    },
+    "holdout_stt": {
+      "n": 218,
+      "accuracy": 0.6100917431192661,
+      "macroF1": 0.6542171296716751,
+      "byIntent": {
+        "urgent": {
+          "precision": 0.9615384615384616,
+          "recall": 0.8620689655172413,
+          "f1": 0.9090909090909091
+        },
+        "worse": {
+          "precision": 0.9090909090909091,
+          "recall": 0.625,
+          "f1": 0.7407407407407407
+        },
+        "better": {
+          "precision": 0.875,
+          "recall": 0.3888888888888889,
+          "f1": 0.5384615384615384
+        },
+        "same": {
+          "precision": 1,
+          "recall": 0.5625,
+          "f1": 0.72
+        },
+        "deny": {
+          "precision": 0.8,
+          "recall": 0.36363636363636365,
+          "f1": 0.5
+        },
+        "confirm": {
+          "precision": 0.7333333333333333,
+          "recall": 0.6111111111111112,
+          "f1": 0.6666666666666666
+        },
+        "not_done": {
+          "precision": 0.75,
+          "recall": 0.375,
+          "f1": 0.5
+        },
+        "unsure": {
+          "precision": 0.8571428571428571,
+          "recall": 0.8571428571428571,
+          "f1": 0.8571428571428571
+        },
+        "repeat": {
+          "precision": 1,
+          "recall": 0.3333333333333333,
+          "f1": 0.5
+        },
+        "pause": {
+          "precision": 0.8333333333333334,
+          "recall": 0.625,
+          "f1": 0.7142857142857143
+        },
+        "other": {
+          "precision": 0.55,
+          "recall": 0.55,
+          "f1": 0.55
+        }
+      },
+      "matrix": {
+        "urgent": {
+          "urgent": 50,
+          "other": 1,
+          "unclear": 7
+        },
+        "worse": {
+          "unclear": 4,
+          "worse": 10,
+          "better": 1,
+          "urgent": 1
+        },
+        "better": {
+          "better": 7,
+          "other": 3,
+          "worse": 1,
+          "unclear": 5,
+          "confirm": 2
+        },
+        "same": {
+          "same": 9,
+          "unclear": 7
+        },
+        "deny": {
+          "unclear": 11,
+          "deny": 8,
+          "other": 2,
+          "urgent": 1
+        },
+        "confirm": {
+          "unclear": 4,
+          "confirm": 11,
+          "pause": 1,
+          "deny": 1,
+          "not_done": 1
+        },
+        "not_done": {
+          "not_done": 6,
+          "other": 1,
+          "unclear": 7,
+          "unsure": 1,
+          "confirm": 1
+        },
+        "unsure": {
+          "unsure": 12,
+          "confirm": 1,
+          "unclear": 1
+        },
+        "repeat": {
+          "other": 1,
+          "unclear": 5,
+          "unsure": 1,
+          "repeat": 4,
+          "deny": 1
+        },
+        "pause": {
+          "unclear": 2,
+          "pause": 5,
+          "other": 1
+        },
+        "other": {
+          "other": 11,
+          "unclear": 8,
+          "not_done": 1
+        }
+      },
+      "region": {
+        "north": 0.69,
+        "central": 0.51,
+        "south": 0.7222222222222222
+      },
+      "misses": [
+        {
+          "id": "DL-009",
+          "expect": "urgent",
+          "region": "north",
+          "got": "other",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-021",
+          "expect": "worse",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-024",
+          "expect": "worse",
+          "region": "north",
+          "got": "better",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-027",
+          "expect": "worse",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "time"
+          ]
+        },
+        {
+          "id": "DL-031",
+          "expect": "better",
+          "region": "north",
+          "got": "other",
+          "signals": [
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-033",
+          "expect": "better",
+          "region": "north",
+          "got": "worse",
+          "signals": [
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-034",
+          "expect": "better",
+          "region": "north",
+          "got": "other",
+          "signals": [
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-037",
+          "expect": "better",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-040",
+          "expect": "same",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-044",
+          "expect": "same",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-046",
+          "expect": "deny",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-049",
+          "expect": "deny",
+          "region": "north",
+          "got": "other",
+          "signals": [
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-050",
+          "expect": "deny",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-052",
+          "expect": "deny",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "repair"
+          ]
+        },
+        {
+          "id": "DL-055",
+          "expect": "deny",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-057",
+          "expect": "confirm",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-062",
+          "expect": "confirm",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-070",
+          "expect": "not_done",
+          "region": "north",
+          "got": "other",
+          "signals": [
+            "intent",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-071",
+          "expect": "not_done",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "repair"
+          ]
+        },
+        {
+          "id": "DL-072",
+          "expect": "not_done",
+          "region": "north",
+          "got": "unsure",
+          "signals": [
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-073",
+          "expect": "not_done",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-080",
+          "expect": "unsure",
+          "region": "north",
+          "got": "confirm",
+          "signals": [
+            "intent",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-081",
+          "expect": "repeat",
+          "region": "north",
+          "got": "other",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-082",
+          "expect": "repeat",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "severity"
+          ]
+        },
+        {
+          "id": "DL-083",
+          "expect": "repeat",
+          "region": "north",
+          "got": "unsure",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-085",
+          "expect": "repeat",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-087",
+          "expect": "pause",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-092",
+          "expect": "other",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-096",
+          "expect": "other",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-099",
+          "expect": "other",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-100",
+          "expect": "other",
+          "region": "north",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-115",
+          "expect": "urgent",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "severity",
+            "dialect",
+            "repair"
+          ]
+        },
+        {
+          "id": "DL-117",
+          "expect": "urgent",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-124",
+          "expect": "worse",
+          "region": "central",
+          "got": "urgent",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-127",
+          "expect": "worse",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-128",
+          "expect": "worse",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "severity",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-130",
+          "expect": "better",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-131",
+          "expect": "better",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-132",
+          "expect": "better",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-133",
+          "expect": "better",
+          "region": "central",
+          "got": "confirm",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-134",
+          "expect": "better",
+          "region": "central",
+          "got": "confirm",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-136",
+          "expect": "better",
+          "region": "central",
+          "got": "other",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-137",
+          "expect": "better",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-138",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-140",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-142",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-144",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-145",
+          "expect": "same",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-146",
+          "expect": "deny",
+          "region": "central",
+          "got": "urgent",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-147",
+          "expect": "deny",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-148",
+          "expect": "deny",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-150",
+          "expect": "deny",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-152",
+          "expect": "deny",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-153",
+          "expect": "deny",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect",
+            "repair"
+          ]
+        },
+        {
+          "id": "DL-154",
+          "expect": "deny",
+          "region": "central",
+          "got": "other",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-155",
+          "expect": "deny",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-156",
+          "expect": "deny",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-157",
+          "expect": "confirm",
+          "region": "central",
+          "got": "pause",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-159",
+          "expect": "confirm",
+          "region": "central",
+          "got": "deny",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-162",
+          "expect": "confirm",
+          "region": "central",
+          "got": "not_done",
+          "signals": [
+            "intent",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-163",
+          "expect": "confirm",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-164",
+          "expect": "confirm",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-166",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-167",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-168",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-169",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-170",
+          "expect": "not_done",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-171",
+          "expect": "not_done",
+          "region": "central",
+          "got": "confirm",
+          "signals": [
+            "stt_difference",
+            "intent"
+          ]
+        },
+        {
+          "id": "DL-175",
+          "expect": "unsure",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-181",
+          "expect": "repeat",
+          "region": "central",
+          "got": "deny",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-182",
+          "expect": "repeat",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-183",
+          "expect": "repeat",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-186",
+          "expect": "repeat",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-188",
+          "expect": "pause",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-189",
+          "expect": "pause",
+          "region": "central",
+          "got": "other",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-191",
+          "expect": "other",
+          "region": "central",
+          "got": "not_done",
+          "signals": [
+            "stt_difference",
+            "intent",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-195",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-198",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-199",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "no_label"
+          ]
+        },
+        {
+          "id": "DL-200",
+          "expect": "other",
+          "region": "central",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-203",
+          "expect": "urgent",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-205",
+          "expect": "urgent",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-208",
+          "expect": "urgent",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation",
+            "dialect"
+          ]
+        },
+        {
+          "id": "DL-214",
+          "expect": "urgent",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "negation"
+          ]
+        },
+        {
+          "id": "DL-218",
+          "expect": "urgent",
+          "region": "south",
+          "got": "unclear",
+          "signals": [
+            "stt_difference",
+            "no_label",
+            "dialect"
+          ]
+        }
+      ],
+      "signals": {
+        "stt_difference": 63,
+        "intent": 24,
+        "no_label": 61,
+        "dialect": 36,
+        "negation": 29,
+        "time": 1,
+        "repair": 4,
+        "severity": 3
+      }
+    }
+  }
+}

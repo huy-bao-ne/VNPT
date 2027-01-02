@@ -257,7 +257,10 @@ try {
           }
           source.connect(out)
           await new Promise((resolve, reject) => {
-            const alarm = setTimeout(() => reject(Error('Micro giả chưa phát xong')), source.buffer.duration * 1000 + 5000)
+            const alarm = setTimeout(
+              () => reject(Error('Micro giả chưa phát xong')),
+              source.buffer.duration * 1000 + 5000,
+            )
             source.onended = () => {
               clearTimeout(alarm)
               source.disconnect()

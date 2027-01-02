@@ -412,9 +412,11 @@ const NEGATIVE = /(?<!\p{L})(?:không|chưa|chẳng|quên|đâu|0)(?!\p{L})/u
 const asksPlain = (call) =>
   call.phase === 'ask' || (call.phase === 'follow' && questionKind(call) === 'trend')
 export const botMayAnswer = asksPlain
+// Hai nguồn đoán nhãn: VNPT SmartBot và bộ phân loại trên máy chủ. Cả hai phải qua cùng các điều kiện.
+export const GUESSED = new Set(['vnpt_smartbot', 'local_model'])
 export function botAnswer(call, decision, text) {
   const guess = decision?.intent
-  if (decision?.source !== 'vnpt_smartbot' || !asksPlain(call)) return null
+  if (!GUESSED.has(decision?.source) || !asksPlain(call)) return null
   const last = call.turns.at(-1)
   const asked = last.choice || last.check
   // Nhãn khẩn mà lời nói không có dấu hiệu nào: hỏi thẳng một câu, không báo khẩn nhầm.
