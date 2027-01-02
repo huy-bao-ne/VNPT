@@ -1,0 +1,106 @@
+{
+  "at": "2027-01-02T18:08:21.689Z",
+  "live": true,
+  "stages": [
+    {
+      "key": "pause",
+      "name": "Chờ chắc chắn người bệnh đã nói xong",
+      "target": null,
+      "median": null,
+      "count": 22,
+      "p50": 376.6,
+      "p95": 689.5,
+      "ok": null
+    },
+    {
+      "key": "stt",
+      "name": "Nhận diện giọng nói",
+      "target": 800,
+      "median": null,
+      "count": 22,
+      "p50": 246.8,
+      "p95": 428,
+      "ok": true
+    },
+    {
+      "key": "bot",
+      "name": "Chờ VNPT SmartBot",
+      "target": 350,
+      "median": null,
+      "count": 2,
+      "p50": 216.3,
+      "p95": 347.6,
+      "ok": true
+    },
+    {
+      "key": "ai",
+      "name": "Máy chủ hiểu ý và quyết định",
+      "target": 1000,
+      "median": null,
+      "count": 22,
+      "p50": 3.3,
+      "p95": 87.6,
+      "ok": true
+    },
+    {
+      "key": "rag",
+      "name": "Tra cứu RAG",
+      "target": 150,
+      "median": null,
+      "count": 9,
+      "p50": 0.1,
+      "p95": 1.2,
+      "ok": true
+    },
+    {
+      "key": "db",
+      "name": "Lưu và phân loại nguy cơ",
+      "target": null,
+      "median": null,
+      "count": 22,
+      "p50": 9.8,
+      "p95": 75.1,
+      "ok": null
+    },
+    {
+      "key": "tts",
+      "name": "Tạo giọng đọc câu đầu",
+      "target": 800,
+      "median": null,
+      "count": 22,
+      "p50": 0,
+      "p95": 830.2,
+      "ok": false
+    },
+    {
+      "key": "play",
+      "name": "Truyền và bắt đầu phát",
+      "target": null,
+      "median": null,
+      "count": 22,
+      "p50": 60,
+      "p95": 108,
+      "ok": null
+    },
+    {
+      "key": "total",
+      "name": "Từ lúc nói xong tới lúc nghe trả lời",
+      "target": 3000,
+      "median": 1500,
+      "count": 22,
+      "p50": 699.9,
+      "p95": 2051.1,
+      "ok": true
+    },
+    {
+      "key": "cut",
+      "name": "Trợ lý im khi người bệnh nói chen",
+      "target": 300,
+      "median": null,
+      "count": 0,
+      "p50": 0,
+      "p95": 0,
+      "ok": null
+    }
+  ]
+}

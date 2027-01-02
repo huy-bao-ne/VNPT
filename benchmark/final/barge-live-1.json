@@ -1,0 +1,82 @@
+{
+  "at": "2027-01-02T18:16:57.442Z",
+  "live": true,
+  "echo": [
+    {
+      "name": "Loa không dây trễ 250 ms",
+      "echo": 0.4,
+      "delay": 250,
+      "pauses": 0,
+      "listens": 0
+    },
+    {
+      "name": "Loa ngoài vọng nhẹ",
+      "echo": 0.1,
+      "delay": 60,
+      "pauses": 0,
+      "listens": 0
+    },
+    {
+      "name": "Loa ngoài vọng to",
+      "echo": 0.8,
+      "delay": 120,
+      "pauses": 1,
+      "listens": 0
+    },
+    {
+      "name": "Loa ngoài vọng vừa",
+      "echo": 0.35,
+      "delay": 120,
+      "pauses": 0,
+      "listens": 0
+    },
+    {
+      "name": "Loa ngoài và tiếng quạt",
+      "echo": 0.3,
+      "delay": 80,
+      "noise": 0.012,
+      "pauses": 1,
+      "listens": 0
+    },
+    {
+      "name": "Tai nghe lọt âm",
+      "echo": 0.05,
+      "delay": 20,
+      "speaker": false,
+      "pauses": 1,
+      "listens": 0
+    }
+  ],
+  "cuts": [
+    {
+      "key": "pain",
+      "room": "Loa ngoài vọng vừa",
+      "cut": 166,
+      "took": 1933
+    },
+    {
+      "key": "pain",
+      "room": "Loa không dây trễ 250 ms",
+      "cut": 160,
+      "took": 1921
+    },
+    {
+      "key": "pain",
+      "room": "Tai nghe lọt âm",
+      "cut": 144,
+      "took": 1864
+    },
+    {
+      "key": "breath",
+      "room": "Loa ngoài và tiếng quạt",
+      "cut": 109,
+      "took": 1898
+    },
+    {
+      "key": "wait",
+      "room": "Loa ngoài vọng nhẹ",
+      "cut": 113,
+      "took": 1836
+    }
+  ]
+}

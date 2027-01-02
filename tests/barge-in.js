@@ -5,7 +5,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readFileSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -251,9 +251,10 @@ try {
         throw Error(`Không nhận lời nói chen “${SAY[key]}” (${room.name}), nghe: “${p.heard}”`)
       })
     const answeredAt = await p.page.evaluate(() => performance.now())
-    const { pause, play } = await p.page.evaluate(() => window.sounds)
+    const { pause, play, end } = await p.page.evaluate(() => window.sounds)
     // Trợ lý có thể đang tạm im sẵn đúng lúc người bệnh cất tiếng, khi đó không phải chờ gì.
-    const quiet = pause.some((t) => t <= at && !play.some((p) => p > t && p <= at))
+    // Hoặc đang nghỉ giữa hai đoạn âm thanh. Lượt như vậy không tính vào thời gian ngắt lời.
+    const quiet = [...pause, ...end].some((t) => t <= at && !play.some((p) => p > t && p <= at))
     const stopped = quiet ? at : pause.find((t) => t > at)
     const again = play.filter((t) => t > stopped && t < at + 600)
     assert(
@@ -272,7 +273,7 @@ try {
     return {
       key,
       room: room.name,
-      cut: Math.round(stopped - at),
+      cut: quiet ? null : Math.round(stopped - at),
       took: Math.round(answeredAt - at),
       heard: p.heard,
     }
@@ -359,12 +360,14 @@ try {
   console.log('Người bệnh nói chen')
   for (const r of cuts)
     console.log(
-      `  “${SAY[r.key]}” · ${r.room}: im sau ${r.cut} ms, có câu trả lời sau ${r.took} ms, nghe “${r.heard}”`,
+      `  “${SAY[r.key]}” · ${r.room}: ${r.cut == null ? 'trợ lý đang nghỉ sẵn' : `im sau ${r.cut} ms`}, có câu trả lời sau ${r.took} ms, nghe “${r.heard}”`,
     )
   for (const r of results.filter((r) => r?.hangup))
     console.log(
       `Gác máy: lúc gọi có ${r.during.mics} micro, ${r.during.contexts} AudioContext; sau khi gác còn ${r.after.mics} micro, ${r.after.contexts} AudioContext`,
     )
+  const save = process.argv.find((a) => a.startsWith('--save='))?.slice(7)
+  if (save) writeFileSync(save, JSON.stringify({ at: new Date().toISOString(), live: LIVE, echo: quiet, cuts: cuts.map(({ heard: _, ...r }) => r) }, null, 2) + '\n') // prettier-ignore
   const slow = cuts.filter((r) => r.cut > STOP_MS)
   assert.equal(slow.length, 0, `Có ${slow.length} lần im chậm hơn ${STOP_MS} ms`)
   console.log('Barge-in passed' + (LIVE ? ' (VNPT thật)' : ''))

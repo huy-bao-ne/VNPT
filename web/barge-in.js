@@ -128,11 +128,16 @@ const wordsOf = (s) =>
     .match(/[\p{L}\d]+/gu) || []
 // Lớp chặn cuối: lời vừa nghe gần như trùng một đoạn trợ lý vừa đọc thì đó là tiếng loa.
 // Câu có dấu hiệu nguy hiểm không bao giờ bị bỏ, kể cả khi trùng lời trợ lý.
-const DANGER = /(?<!\p{L})(?:đau|khó|ngất|yếu|tức|máu|cứu|ngã|thở|liệt|méo|co giật|115)(?!\p{L})/iu
+const DANGER =
+  /(?<!\p{L})(?:đau|khó|ngất|xỉu|yếu|tức|máu|cứu|ngã|té|thở|ngộp|ngạt|nghẹn|liệt|tê|méo|tím|run|mờ|nôn|ói|lịm|gục|chết|co giật|bất tỉnh|115)(?!\p{L})/iu
+// Chữ làm nên câu trả lời. Trợ lý hỏi “Bác đã uống thuốc chưa”, bác đáp “Bác đã uống thuốc rồi” thì gần
+// trùng lời, nhưng chữ “rồi” không có trong câu hỏi nên đó là lời người bệnh.
+const ANSWER = new Set('rồi không chưa có vẫn đỡ bớt hết nặng quên đúng sai phải ừ dạ vâng hông hổng nỏ chẳng chả nhầm'.split(' ')) // prettier-ignore
 export function isEcho(heard, spoken) {
   const a = wordsOf(heard)
   if (a.length < 4 || DANGER.test(heard)) return false
   const b = wordsOf(spoken)
+  if (a.some((w) => ANSWER.has(w) && !b.includes(w))) return false
   const pairs = new Set(b.slice(1).map((w, i) => b[i] + ' ' + w))
   const same = a.slice(1).filter((w, i) => pairs.has(a[i] + ' ' + w)).length
   return same / (a.length - 1) >= 0.75

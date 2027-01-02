@@ -7,7 +7,7 @@
 import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
@@ -18,6 +18,8 @@ import { smartVoice } from '../src/voice.js'
 
 const LIVE = process.argv.includes('--live')
 const PACE = process.argv.includes('--pace')
+// Ghi số đo độ trễ ra tệp, chỉ có mili giây, không có lời nói.
+const save = process.argv.find((a) => a.startsWith('--save='))?.slice(7)
 const only = process.argv
   .find((a) => a.startsWith('--only='))
   ?.slice(7)
@@ -670,6 +672,7 @@ try {
       r.count,
     ]),
   ])
+  if (save) writeFileSync(save, JSON.stringify({ at: new Date().toISOString(), live: LIVE, stages: [...timing.stages, timing.total, timing.cut] }, null, 2) + '\n') // prettier-ignore
   assert.deepEqual(errors, [])
   console.log('\nE2E passed' + (LIVE ? ' (VNPT thật)' : ''))
 } catch (e) {

@@ -87,6 +87,13 @@ test('Lớp chặn lời vọng giữ lại mọi câu có dấu hiệu nguy hi�
   assert(!isEcho('Bác có đau ngực không', spoken))
   assert(!isEcho('uống thuốc rồi', spoken), 'Câu ngắn không bị bỏ')
   assert(!isEcho('Khoan bác chưa nghe rõ câu đó', spoken))
+  // Đáp gần trùng lời câu hỏi vẫn là câu trả lời, không được bỏ.
+  const asked = 'Bác đã uống thuốc sáng nay chưa ạ?'
+  assert(isEcho('Bác đã uống thuốc sáng nay', asked))
+  for (const text of ['Bác đã uống thuốc sáng nay rồi', 'Bác không uống thuốc sáng nay'])
+    assert(!isEcho(text, asked), text)
+  for (const text of ['Bác tím tái cả môi rồi', 'Bác sắp xỉu trong nhà', 'Bác bị ngộp từ sáng'])
+    assert(!isEcho(text, text), text)
 })
 
 test('Khoảng chờ sau lời nói: khẩn gửi ngay, đủ ý chờ ngắn, bỏ lửng chờ thêm', () => {
