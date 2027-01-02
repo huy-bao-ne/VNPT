@@ -98,6 +98,18 @@ Với 300 câu và 60 câu khẩn, kết quả 0 ca sót vẫn chỉ cho biết 
 - 221 câu cuối của bộ cải thiện nằm ở [improve-yes-no.js](improve-yes-no.js), viết riêng để tìm chỗ nhầm “có” với “không”, như “đã uống đâu” hay “uống rồi chứ sao chưa”. Bốn câu thực địa TD-016, TD-124, TD-277, TD-278 đã lộ câu sai nên được chuyển sang đây và thay bằng câu mới.
 - Các bộ do cùng một nhóm viết. Muốn điểm khách quan hơn, nhờ người ngoài nhóm ở từng miền viết lại bộ kiểm tra.
 
+## 450 bản giọng người thật, giai đoạn 49
+
+**Chưa có bản thu nào (0/450).** [voice-450.json](voice-450.json) mới là kịch bản đọc: 300 câu hội thoại, mỗi miền 100 câu, và 150 câu về thuốc. 30 người, mỗi người 15 câu. Chín người thuộc nhóm phát triển, 21 người thuộc nhóm kiểm thử, không ai ở cả hai nhóm. Nhãn chưa có bác sĩ hay dược sĩ duyệt.
+
+1. Thu theo bốn đợt, cộng dồn 50, 150, 300 rồi 450 câu. Mở cổng quản trị viên, **Dữ liệu & Đo kiểm**, **Kho dữ liệu**, **Thu 450 giọng thật**.
+2. Chỉ thu khi người tham gia đã đồng ý. Dùng mã người đọc, không ghi tên thật. Chỉ đọc lời giả lập.
+3. Bản thu nằm trong thư mục CareLoop-Voices do bạn chọn. Git đã bỏ qua thư mục này. Không đưa giọng người thật lên GitHub.
+4. Chấm bằng `npm run voice:450 -- "D:/ban-thu/CareLoop-Voices"`. Thêm `--split=dev` khi còn sửa luật, chỉ chấm nhóm kiểm thử một lần cuối.
+5. Muốn biết người lớn tuổi nghe trợ lý có rõ không, cho họ nghe rồi gõ lại, lưu vào `listening.csv` gồm bốn cột speakerId, clip, original, typed.
+
+Kết quả gồm tỷ lệ nghe sai chữ và ký tự, ý định, tên thuốc, dấu hiệu khẩn, bốn mức nguy cơ và thời gian nhận dạng. Lỗi làm đổi nghĩa, như mất chữ “không”, sai tên thuốc hoặc sai hàm lượng, được đếm riêng.
+
 ## Dữ liệu tên thuốc
 
 Chưa dược sĩ nào rà soát các tệp này. Chỉ [lasa-pairs.js](lasa-pairs.js) được dùng để báo tên dễ nhầm.

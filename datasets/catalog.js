@@ -1,5 +1,6 @@
 import * as data from './index.js'
 import { PROFILES_60 } from './profiles-60.js'
+import VOICE_450 from './voice-450.json' with { type: 'json' }
 const vital = data.VITALS_60DAYS
 const clean = (s) =>
   String(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd')
@@ -133,6 +134,14 @@ const groups = [
     'voice-medicines-150.json',
     data.VOICE_MEDICINES,
     '30 người của bộ thực địa, mỗi người thêm 5 câu có tên thuốc. 90 câu đúng thuốc, 60 câu thuốc tên gần giống. Chưa có bản ghi nào.',
+    'Kế hoạch',
+  ),
+  dataset(
+    'voice_450',
+    'Kịch bản 450 bản thu giọng thật',
+    'voice-450.json',
+    VOICE_450,
+    '30 người, mỗi người 15 câu: 300 câu hội thoại và 150 câu về thuốc. 9 người thuộc nhóm phát triển, 21 người thuộc nhóm kiểm thử. Chưa có bản ghi nào, chưa có bác sĩ duyệt nhãn.',
     'Kế hoạch',
   ),
   dataset(

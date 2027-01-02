@@ -1348,7 +1348,7 @@ function render() {
       : ['benchmark', 'datasets'].includes(page)
         ? `<div class="call-subtabs" role="tablist" aria-label="Công cụ dữ liệu và đo kiểm">
           ${btn('go', 'Đo kiểm độ chính xác', 'ListChecks', 'subtab' + (page === 'benchmark' ? ' active' : ''), 'benchmark')}
-          ${btn('go', 'Kho dữ liệu (20 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
+          ${btn('go', 'Kho dữ liệu (21 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
           ${btn('monitor', 'Vận hành máy chủ', 'Activity', 'subtab')}
         </div>`
         : session.role === 'admin' && ['quality', 'models'].includes(page)
