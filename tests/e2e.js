@@ -177,7 +177,12 @@ try {
       ? { executablePath: process.env.BROWSER_PATH }
       : { channel: process.env.BROWSER_CHANNEL || 'msedge' }),
     headless: true,
-    args: ['--autoplay-policy=no-user-gesture-required'],
+    args: [
+      '--autoplay-policy=no-user-gesture-required',
+      '--disable-renderer-backgrounding',
+      '--disable-background-timer-throttling',
+      '--disable-backgrounding-occluded-windows',
+    ],
   })
   const errors = []
   const open = async (context, path) => {
@@ -241,7 +246,8 @@ try {
         window.playSound = async (sound) => {
           const source = ctx.createBufferSource()
           if (typeof sound === 'number') {
-            source.buffer = ctx.createBuffer(1, ctx.sampleRate * 0.9, ctx.sampleRate)
+            // Give the simulated microphone enough continuous audio under concurrent rendering.
+            source.buffer = ctx.createBuffer(1, ctx.sampleRate * 1.8, ctx.sampleRate)
             const data = source.buffer.getChannelData(0)
             for (let i = 0; i < data.length; i++)
               data[i] = 0.4 * Math.sin((2 * Math.PI * sound * i) / ctx.sampleRate)
@@ -250,8 +256,15 @@ try {
             source.buffer = await ctx.decodeAudioData(bytes.buffer)
           }
           source.connect(out)
-          source.start()
-          await new Promise((resolve) => (source.onended = resolve))
+          await new Promise((resolve, reject) => {
+            const alarm = setTimeout(() => reject(Error('Micro giả chưa phát xong')), source.buffer.duration * 1000 + 5000)
+            source.onended = () => {
+              clearTimeout(alarm)
+              source.disconnect()
+              resolve()
+            }
+            source.start()
+          })
         }
         return out.stream
       }
@@ -649,7 +662,8 @@ try {
   assert.deepEqual(errors, [])
   console.log('\nE2E passed' + (LIVE ? ' (VNPT thật)' : ''))
 } catch (e) {
-  for (const show of phones) await show().catch(() => {})
+  console.error(e.message)
+  await Promise.allSettled(phones.map((show) => show()))
   throw e
 } finally {
   await browser?.close()
