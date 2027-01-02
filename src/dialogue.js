@@ -1,3 +1,4 @@
+import { urgentSpeech } from './clinical/urgent-speech.js'
 import { equivalentSpeech } from './clinical/continuity.js'
 import { parseBloodPressure } from './cusum.js'
 import { dangers, withoutThings } from './clinical/danger.js'
@@ -165,11 +166,17 @@ export function inspect(text) {
   return evaluateSpeech(text)
 }
 function evaluateSpeech(text) {
+  const initial = inspectOriginal(text)
+  if (initial.risk === 'urgent') return initial
+  const signal = urgentSpeech(text)
+  return signal && (signal.risk === 'urgent' || initial.risk === 'other') ? signal : initial
+}
+function inspectOriginal(text) {
   let found = judge(text)
   if (found.risk !== 'urgent') {
     const variant = equivalentSpeech(text)
     if (variant !== text) {
-      const matched = inspect(variant)
+      const matched = inspectOriginal(variant)
       if (matched.risk === 'urgent' || (matched.risk === 'unclear' && found.risk === 'other'))
         return matched
     }
@@ -447,6 +454,7 @@ export function urgentIssue(text) {
   return forOther(who, classifyUrgentIssue(symptoms, bp))
 }
 function classifyUrgentIssue(symptoms, bp) {
+  if (symptoms.includes('urgent_review')) return 'Tín hiệu khẩn cần nhân viên xác minh ngay'
   if (symptoms.includes('huyet ap nguy kich') && bp)
     return bp.dia === null
       ? `Cảnh báo huyết áp (chỉ nghe được ${bp.sys} mmHg)`
@@ -591,7 +599,7 @@ export function step(
       return {
         phase: 'clarify',
         probe: true,
-        reply: HEARD_BADLY,
+        reply: who ? CHECK_NOW : HEARD_BADLY,
         report: open('Cần xác minh lời kể', 1, 'Lời nghe được giống một dấu hiệu khẩn nhưng chưa chắc.'), // prettier-ignore
       }
     if (doubt)
