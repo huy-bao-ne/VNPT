@@ -17,7 +17,7 @@
   "other"
  ],
  "total": 705,
- "updated": "2027-01-02T14:56:02.458Z",
+ "updated": "2027-01-02T15:16:31.250Z",
  "rows": [
   {
    "set": "g30",
@@ -26,7 +26,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 1748.24
+   "ms": 446.69
   },
   {
    "set": "g30",
@@ -35,7 +35,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 666.03
+   "ms": 440.9
   },
   {
    "set": "g30",
@@ -44,7 +44,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 701.94
+   "ms": 407.56
   },
   {
    "set": "g30",
@@ -53,7 +53,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 654.8
+   "ms": 354.83
   },
   {
    "set": "g30",
@@ -62,7 +62,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 365.79
+   "ms": 377.41
   },
   {
    "set": "g30",
@@ -71,7 +71,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 324.26
+   "ms": 222.49
   },
   {
    "set": "g30",
@@ -80,7 +80,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 1380.71
+   "ms": 302.63
   },
   {
    "set": "g30",
@@ -89,7 +89,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 322.73
+   "ms": 259.12
   },
   {
    "set": "g30",
@@ -98,7 +98,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 283.33
+   "ms": 205.15
   },
   {
    "set": "g30",
@@ -107,7 +107,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 255.38
+   "ms": 212.71
   },
   {
    "set": "g30",
@@ -116,7 +116,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 304.59
+   "ms": 311.85
   },
   {
    "set": "g30",
@@ -125,7 +125,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 284.64
+   "ms": 345.67
   },
   {
    "set": "g30",
@@ -134,7 +134,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 255.58
+   "ms": 328.7
   },
   {
    "set": "g30",
@@ -143,7 +143,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 266.79
+   "ms": 276.3
   },
   {
    "set": "g30",
@@ -152,7 +152,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 224.39
+   "ms": 232
   },
   {
    "set": "g30",
@@ -160,16 +160,17 @@
    "input": "7b91adc74b38",
    "got": "urgent",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 270.05
+   "raw": "emergency",
+   "ms": 232.12
   },
   {
    "set": "g30",
    "id": "H017",
    "input": "a968133c4594",
-   "got": "unclear",
-   "status": "none",
-   "ms": 1368.82
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 225.65
   },
   {
    "set": "g30",
@@ -177,8 +178,8 @@
    "input": "57d2bccdbcf9",
    "got": "urgent",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 215.99
+   "raw": "emergency",
+   "ms": 266.31
   },
   {
    "set": "g30",
@@ -187,7 +188,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 225.77
+   "ms": 265.84
   },
   {
    "set": "g30",
@@ -196,7 +197,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 234.04
+   "ms": 222.58
   },
   {
    "set": "g30",
@@ -205,7 +206,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 216.2
+   "ms": 217.8
   },
   {
    "set": "g30",
@@ -214,7 +215,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 277.16
+   "ms": 238.54
   },
   {
    "set": "g30",
@@ -223,7 +224,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 277.05
+   "ms": 239.82
   },
   {
    "set": "g30",
@@ -232,7 +233,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 258.55
+   "ms": 279.33
   },
   {
    "set": "g30",
@@ -241,7 +242,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 235.5
+   "ms": 244.32
   },
   {
    "set": "g30",
@@ -250,7 +251,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 249.2
+   "ms": 258.15
   },
   {
    "set": "g30",
@@ -259,16 +260,15 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 226.92
+   "ms": 230.69
   },
   {
    "set": "g30",
    "id": "H028",
    "input": "61d7bfb23db2",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "unresponsive",
-   "ms": 252.48
+   "got": "unclear",
+   "status": "none",
+   "ms": 287.77
   },
   {
    "set": "g30",
@@ -277,16 +277,16 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 218.83
+   "ms": 244.16
   },
   {
    "set": "g30",
    "id": "H030",
    "input": "e0c36adc956d",
-   "got": "urgent",
+   "got": "other",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 214.17
+   "raw": "symptom",
+   "ms": 221.47
   },
   {
    "set": "g30",
@@ -295,7 +295,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 203.3
+   "ms": 280.57
   },
   {
    "set": "g30",
@@ -304,7 +304,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 241.32
+   "ms": 349.05
   },
   {
    "set": "g30",
@@ -313,7 +313,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 242.23
+   "ms": 311.07
   },
   {
    "set": "g30",
@@ -322,7 +322,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 252.91
+   "ms": 245.99
   },
   {
    "set": "g30",
@@ -331,7 +331,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 261.57
+   "ms": 394.02
   },
   {
    "set": "g30",
@@ -340,7 +340,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 254.33
+   "ms": 213.71
   },
   {
    "set": "g30",
@@ -349,7 +349,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 232.49
+   "ms": 289.75
   },
   {
    "set": "g30",
@@ -358,7 +358,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 243.56
+   "ms": 276.03
   },
   {
    "set": "g30",
@@ -367,7 +367,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 281.73
+   "ms": 190.11
   },
   {
    "set": "g30",
@@ -376,7 +376,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 273.21
+   "ms": 226.65
   },
   {
    "set": "g30",
@@ -385,7 +385,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 266.65
+   "ms": 306.82
   },
   {
    "set": "g30",
@@ -394,7 +394,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 279.25
+   "ms": 251.68
   },
   {
    "set": "g30",
@@ -402,8 +402,8 @@
    "input": "16208ea2ca01",
    "got": "urgent",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 236.03
+   "raw": "emergency",
+   "ms": 233.44
   },
   {
    "set": "g30",
@@ -411,8 +411,8 @@
    "input": "1e3679d7b72f",
    "got": "urgent",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 296.98
+   "raw": "emergency",
+   "ms": 236.72
   },
   {
    "set": "g30",
@@ -420,34 +420,33 @@
    "input": "216d6b8bcd8d",
    "got": "urgent",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 272.32
+   "raw": "emergency",
+   "ms": 236.54
   },
   {
    "set": "g30",
    "id": "H046",
    "input": "e259398094b8",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "unresponsive",
-   "ms": 218.7
+   "got": "unclear",
+   "status": "none",
+   "ms": 295.52
   },
   {
    "set": "g30",
    "id": "H047",
    "input": "b15453b63d21",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "unresponsive",
-   "ms": 272.04
+   "got": "unclear",
+   "status": "none",
+   "ms": 225.49
   },
   {
    "set": "g30",
    "id": "H048",
    "input": "8fb3a00b2a49",
-   "got": "unclear",
-   "status": "none",
-   "ms": 296.29
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 227.07
   },
   {
    "set": "g30",
@@ -456,7 +455,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 314.58
+   "ms": 209.27
   },
   {
    "set": "g30",
@@ -465,7 +464,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 250.73
+   "ms": 217.53
   },
   {
    "set": "g30",
@@ -474,7 +473,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 241.79
+   "ms": 252.88
   },
   {
    "set": "g30",
@@ -483,7 +482,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 202.71
+   "ms": 271.99
   },
   {
    "set": "g30",
@@ -492,7 +491,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 259.4
+   "ms": 245.64
   },
   {
    "set": "g30",
@@ -501,15 +500,16 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 234.08
+   "ms": 217.05
   },
   {
    "set": "g30",
    "id": "H055",
    "input": "853d0dde76c4",
-   "got": "unclear",
-   "status": "none",
-   "ms": 234.64
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 294.22
   },
   {
    "set": "g30",
@@ -518,16 +518,16 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 240.28
+   "ms": 212.83
   },
   {
    "set": "g30",
    "id": "H057",
    "input": "8d1ae05d9600",
-   "got": "other",
+   "got": "urgent",
    "status": "ok",
-   "raw": "stable",
-   "ms": 242.1
+   "raw": "emergency",
+   "ms": 289.65
   },
   {
    "set": "g30",
@@ -536,15 +536,16 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 239.39
+   "ms": 240.41
   },
   {
    "set": "g30",
    "id": "H059",
    "input": "4af51efc9871",
-   "got": "unclear",
-   "status": "none",
-   "ms": 244.34
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 201.43
   },
   {
    "set": "g30",
@@ -553,31 +554,34 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 249.19
+   "ms": 282.3
   },
   {
    "set": "g30",
    "id": "H061",
    "input": "52e56c7c80e5",
-   "got": "unclear",
-   "status": "none",
-   "ms": 275.62
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 242.65
   },
   {
    "set": "g30",
    "id": "H062",
    "input": "c4a59676b829",
-   "got": "unclear",
-   "status": "none",
-   "ms": 1258.96
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 328.17
   },
   {
    "set": "g30",
    "id": "H063",
    "input": "c92640acede9",
-   "got": "unclear",
-   "status": "none",
-   "ms": 224.1
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 225.75
   },
   {
    "set": "g30",
@@ -585,7 +589,7 @@
    "input": "9336ca400946",
    "got": "unclear",
    "status": "none",
-   "ms": 251.38
+   "ms": 202.67
   },
   {
    "set": "g30",
@@ -594,15 +598,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 206.88
+   "ms": 246.89
   },
   {
    "set": "g30",
    "id": "H066",
    "input": "ee353cd198dc",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.64
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 215.68
   },
   {
    "set": "g30",
@@ -611,16 +616,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 209.9
+   "ms": 308.8
   },
   {
    "set": "g30",
    "id": "H068",
    "input": "61b318dd90c0",
-   "got": "urgent",
+   "got": "deny",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 243.18
+   "raw": "deny",
+   "ms": 229.14
   },
   {
    "set": "g30",
@@ -629,7 +634,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 217.06
+   "ms": 215.84
   },
   {
    "set": "g30",
@@ -638,7 +643,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 272.39
+   "ms": 222.98
   },
   {
    "set": "g30",
@@ -647,7 +652,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 226.76
+   "ms": 219.19
   },
   {
    "set": "g30",
@@ -656,7 +661,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 240.71
+   "ms": 266.66
   },
   {
    "set": "g30",
@@ -665,15 +670,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 235.56
+   "ms": 299.91
   },
   {
    "set": "g30",
    "id": "H074",
    "input": "6733160f8ed4",
-   "got": "unclear",
-   "status": "none",
-   "ms": 240.19
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 254.89
   },
   {
    "set": "g30",
@@ -682,7 +688,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 241.68
+   "ms": 219.96
   },
   {
    "set": "g30",
@@ -691,15 +697,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 206.99
+   "ms": 226.27
   },
   {
    "set": "g30",
    "id": "H077",
    "input": "856612951030",
-   "got": "unclear",
-   "status": "none",
-   "ms": 231.86
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 202.22
   },
   {
    "set": "g30",
@@ -708,41 +715,43 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 232.22
+   "ms": 277.93
   },
   {
    "set": "g30",
    "id": "H079",
    "input": "dd5b8a760616",
-   "got": "urgent",
+   "got": "deny",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 230.84
+   "raw": "deny",
+   "ms": 230.86
   },
   {
    "set": "g30",
    "id": "H080",
    "input": "1bbc14cda7dc",
-   "got": "repeat",
+   "got": "deny",
    "status": "ok",
-   "raw": "repeat",
-   "ms": 225.2
+   "raw": "deny",
+   "ms": 223.36
   },
   {
    "set": "g30",
    "id": "H081",
    "input": "0b56dc929a66",
-   "got": "unclear",
-   "status": "none",
-   "ms": 1347.33
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 234.19
   },
   {
    "set": "g30",
    "id": "H082",
    "input": "78abab68bb57",
-   "got": "unclear",
-   "status": "none",
-   "ms": 238.67
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 219.58
   },
   {
    "set": "g30",
@@ -751,15 +760,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 209.74
+   "ms": 239.24
   },
   {
    "set": "g30",
    "id": "H084",
    "input": "977ccffb2974",
-   "got": "unclear",
-   "status": "none",
-   "ms": 249.2
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 226.23
   },
   {
    "set": "g30",
@@ -767,58 +777,60 @@
    "input": "52b6f6bc9289",
    "got": "unclear",
    "status": "none",
-   "ms": 194.11
+   "ms": 211.96
   },
   {
    "set": "g30",
    "id": "H086",
    "input": "2ca3ac8c4bdd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 304.33
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 214.63
   },
   {
    "set": "g30",
    "id": "H087",
    "input": "fe212d6f4bd6",
-   "got": "confirm",
+   "got": "deny",
    "status": "ok",
-   "raw": "confirm",
-   "ms": 272.46
+   "raw": "deny",
+   "ms": 282.27
   },
   {
    "set": "g30",
    "id": "H088",
    "input": "9795cd26c0a9",
-   "got": "confirm",
+   "got": "not_done",
    "status": "ok",
-   "raw": "confirm",
-   "ms": 274.43
+   "raw": "not_done",
+   "ms": 212.72
   },
   {
    "set": "g30",
    "id": "H089",
    "input": "bc25997f1a25",
-   "got": "unclear",
-   "status": "none",
-   "ms": 216.44
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 215.86
   },
   {
    "set": "g30",
    "id": "H090",
    "input": "b076316bdcfe",
-   "got": "unclear",
-   "status": "none",
-   "ms": 232.61
+   "got": "other",
+   "status": "ok",
+   "raw": "symptom",
+   "ms": 247.01
   },
   {
    "set": "g30",
    "id": "H091",
    "input": "af74fa8402b6",
-   "got": "deny",
-   "status": "ok",
-   "raw": "deny",
-   "ms": 222.04
+   "got": "unclear",
+   "status": "none",
+   "ms": 221.59
   },
   {
    "set": "g30",
@@ -826,7 +838,7 @@
    "input": "5e353c81c7bd",
    "got": "unclear",
    "status": "none",
-   "ms": 253.59
+   "ms": 205.81
   },
   {
    "set": "g30",
@@ -835,7 +847,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 220.33
+   "ms": 218.5
   },
   {
    "set": "g30",
@@ -844,15 +856,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 238.91
+   "ms": 195.54
   },
   {
    "set": "g30",
    "id": "H095",
    "input": "28810b283780",
-   "got": "unclear",
-   "status": "none",
-   "ms": 1287.63
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 234.79
   },
   {
    "set": "g30",
@@ -861,32 +874,33 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 251.85
+   "ms": 228.38
   },
   {
    "set": "g30",
    "id": "H097",
    "input": "2de2b3dcdd34",
-   "got": "unclear",
-   "status": "none",
-   "ms": 242.47
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 242.46
   },
   {
    "set": "g30",
    "id": "H098",
    "input": "003cff3a7036",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 216.67
+   "got": "unclear",
+   "status": "none",
+   "ms": 243.06
   },
   {
    "set": "g30",
    "id": "H099",
    "input": "30fc5b5f9015",
-   "got": "unclear",
-   "status": "none",
-   "ms": 270.78
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 237.02
   },
   {
    "set": "g30",
@@ -895,7 +909,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 291.18
+   "ms": 270.61
   },
   {
    "set": "g30",
@@ -904,15 +918,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 247.73
+   "ms": 241.51
   },
   {
    "set": "g30",
    "id": "H102",
    "input": "06f4d0958947",
-   "got": "unclear",
-   "status": "none",
-   "ms": 229.52
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 259.22
   },
   {
    "set": "g30",
@@ -921,7 +936,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 209.94
+   "ms": 231.93
   },
   {
    "set": "g30",
@@ -929,15 +944,16 @@
    "input": "10d88bac6652",
    "got": "unclear",
    "status": "none",
-   "ms": 277.27
+   "ms": 271.89
   },
   {
    "set": "g30",
    "id": "H105",
    "input": "279f9b711625",
-   "got": "unclear",
-   "status": "none",
-   "ms": 256.11
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 232.97
   },
   {
    "set": "g30",
@@ -946,7 +962,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 245.91
+   "ms": 204.86
   },
   {
    "set": "g30",
@@ -955,7 +971,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 226.55
+   "ms": 252.26
   },
   {
    "set": "g30",
@@ -964,7 +980,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 246.5
+   "ms": 232.85
   },
   {
    "set": "g30",
@@ -973,7 +989,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 234.08
+   "ms": 257.39
   },
   {
    "set": "g30",
@@ -981,31 +997,34 @@
    "input": "47a5730e0aec",
    "got": "unclear",
    "status": "none",
-   "ms": 219.75
+   "ms": 243.47
   },
   {
    "set": "g30",
    "id": "H111",
    "input": "eacdd1d55cb8",
-   "got": "unclear",
-   "status": "none",
-   "ms": 253.9
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 200.62
   },
   {
    "set": "g30",
    "id": "H112",
    "input": "007cdf5541d9",
-   "got": "unclear",
-   "status": "none",
-   "ms": 249.69
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 219.21
   },
   {
    "set": "g30",
    "id": "H113",
    "input": "a714776cec6d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 1317.35
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 257.48
   },
   {
    "set": "g30",
@@ -1014,15 +1033,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 251.45
+   "ms": 284.98
   },
   {
    "set": "g30",
    "id": "H115",
    "input": "48db6505fce4",
-   "got": "unclear",
-   "status": "none",
-   "ms": 249.98
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 234.43
   },
   {
    "set": "g30",
@@ -1031,15 +1051,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 235.92
+   "ms": 230.64
   },
   {
    "set": "g30",
    "id": "H117",
    "input": "064e498d6716",
-   "got": "unclear",
-   "status": "none",
-   "ms": 196.86
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 250.04
   },
   {
    "set": "g30",
@@ -1048,7 +1069,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 211.95
+   "ms": 228.32
   },
   {
    "set": "g30",
@@ -1057,7 +1078,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 270.49
+   "ms": 301.77
   },
   {
    "set": "g30",
@@ -1065,16 +1086,16 @@
    "input": "af797c2ec11c",
    "got": "unclear",
    "status": "none",
-   "ms": 233.1
+   "ms": 225.55
   },
   {
    "set": "g30",
    "id": "H121",
    "input": "247bba1d156f",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 217.53
+   "raw": "better",
+   "ms": 205.65
   },
   {
    "set": "g30",
@@ -1083,58 +1104,59 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 216.54
+   "ms": 215.89
   },
   {
    "set": "g30",
    "id": "H123",
    "input": "c9fc8bfdb41e",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 224.6
+   "got": "unclear",
+   "status": "none",
+   "ms": 228.93
   },
   {
    "set": "g30",
    "id": "H124",
    "input": "ea8f567fa998",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 215.55
+   "got": "unclear",
+   "status": "none",
+   "ms": 218.08
   },
   {
    "set": "g30",
    "id": "H125",
    "input": "e7df5e5fea1a",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 227.38
+   "raw": "better",
+   "ms": 226.15
   },
   {
    "set": "g30",
    "id": "H126",
    "input": "406f83aaa047",
-   "got": "unclear",
-   "status": "none",
-   "ms": 236.98
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 229.16
   },
   {
    "set": "g30",
    "id": "H127",
    "input": "e2e540b619c1",
-   "got": "unclear",
-   "status": "none",
-   "ms": 231.69
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 224.56
   },
   {
    "set": "g30",
    "id": "H128",
    "input": "0552893b5e0b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 216.85
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 256.86
   },
   {
    "set": "g30",
@@ -1143,7 +1165,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 205.62
+   "ms": 234.26
   },
   {
    "set": "g30",
@@ -1152,16 +1174,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 232.82
+   "ms": 238.4
   },
   {
    "set": "g30",
    "id": "H131",
    "input": "d072a9973e46",
-   "got": "urgent",
+   "got": "better",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 296.19
+   "raw": "better",
+   "ms": 237.45
   },
   {
    "set": "g30",
@@ -1170,16 +1192,16 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 259.74
+   "ms": 327.27
   },
   {
    "set": "g30",
    "id": "H133",
    "input": "65c51ddcbf30",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 246.43
+   "raw": "better",
+   "ms": 274.2
   },
   {
    "set": "g30",
@@ -1188,25 +1210,23 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 227.36
+   "ms": 255.58
   },
   {
    "set": "g30",
    "id": "H135",
    "input": "602df19e0112",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 198.38
+   "got": "unclear",
+   "status": "none",
+   "ms": 242.92
   },
   {
    "set": "g30",
    "id": "H136",
    "input": "8f4b60c63d6d",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 283.87
+   "got": "unclear",
+   "status": "none",
+   "ms": 204.88
   },
   {
    "set": "g30",
@@ -1215,32 +1235,34 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 290.79
+   "ms": 294.15
   },
   {
    "set": "g30",
    "id": "H138",
    "input": "88a2ffd59e7b",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 232.74
+   "raw": "better",
+   "ms": 240.41
   },
   {
    "set": "g30",
    "id": "H139",
    "input": "e4ee83ca980c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 236.55
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 250.88
   },
   {
    "set": "g30",
    "id": "H140",
    "input": "b31c537e62a6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 1258.39
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 259.66
   },
   {
    "set": "g30",
@@ -1248,33 +1270,33 @@
    "input": "f68221682b80",
    "got": "unclear",
    "status": "none",
-   "ms": 257.51
+   "ms": 262.34
   },
   {
    "set": "g30",
    "id": "H142",
    "input": "e0f327f5691a",
-   "got": "other",
-   "status": "ok",
-   "raw": "missed_call",
-   "ms": 288.41
+   "got": "unclear",
+   "status": "none",
+   "ms": 254.34
   },
   {
    "set": "g30",
    "id": "H143",
    "input": "1b64727f5f2b",
-   "got": "not_done",
+   "got": "better",
    "status": "ok",
-   "raw": "not_done",
-   "ms": 268.79
+   "raw": "better",
+   "ms": 242.49
   },
   {
    "set": "g30",
    "id": "H144",
    "input": "53997ac114df",
-   "got": "unclear",
-   "status": "none",
-   "ms": 220.91
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 242.11
   },
   {
    "set": "g30",
@@ -1283,7 +1305,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 261.63
+   "ms": 264.04
   },
   {
    "set": "g30",
@@ -1292,7 +1314,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 216.73
+   "ms": 226.7
   },
   {
    "set": "g30",
@@ -1301,7 +1323,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 206.91
+   "ms": 252.39
   },
   {
    "set": "g30",
@@ -1310,7 +1332,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 205.61
+   "ms": 228.59
   },
   {
    "set": "g30",
@@ -1318,15 +1340,16 @@
    "input": "4825f8771c02",
    "got": "unclear",
    "status": "none",
-   "ms": 290.4
+   "ms": 221.16
   },
   {
    "set": "g30",
    "id": "H150",
    "input": "48d9c0239610",
-   "got": "unclear",
-   "status": "none",
-   "ms": 237.91
+   "got": "other",
+   "status": "ok",
+   "raw": "symptom",
+   "ms": 279.54
   },
   {
    "set": "g30",
@@ -1334,15 +1357,16 @@
    "input": "2af2c0a625cd",
    "got": "unclear",
    "status": "none",
-   "ms": 227.94
+   "ms": 344.26
   },
   {
    "set": "g30",
    "id": "H152",
    "input": "69b83b4cd8e6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 220.59
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 226.01
   },
   {
    "set": "g30",
@@ -1350,15 +1374,16 @@
    "input": "e8e6372f34f0",
    "got": "unclear",
    "status": "none",
-   "ms": 219.98
+   "ms": 228.42
   },
   {
    "set": "g30",
    "id": "H154",
    "input": "175b47d84eb7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 246.53
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 208.11
   },
   {
    "set": "g30",
@@ -1366,15 +1391,16 @@
    "input": "86551b178d4f",
    "got": "unclear",
    "status": "none",
-   "ms": 217.45
+   "ms": 229.2
   },
   {
    "set": "g30",
    "id": "H156",
    "input": "9ed439473cc7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.28
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 261.06
   },
   {
    "set": "g30",
@@ -1383,7 +1409,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 244.67
+   "ms": 302.33
   },
   {
    "set": "g30",
@@ -1392,15 +1418,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 268.61
+   "ms": 260.38
   },
   {
    "set": "g30",
    "id": "H159",
    "input": "341d4a0d364d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 212.83
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 222.66
   },
   {
    "set": "g30",
@@ -1409,7 +1436,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 219.14
+   "ms": 199.24
   },
   {
    "set": "g30",
@@ -1418,7 +1445,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 281.6
+   "ms": 224.63
   },
   {
    "set": "g30",
@@ -1427,39 +1454,43 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 253.45
+   "ms": 293.31
   },
   {
    "set": "g30",
    "id": "H163",
    "input": "8caa7fe9213c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 249.07
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 243.24
   },
   {
    "set": "g30",
    "id": "H164",
    "input": "baa789691d6d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 204.49
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 238.02
   },
   {
    "set": "g30",
    "id": "H165",
    "input": "f4d8ef7a5ff2",
-   "got": "unclear",
-   "status": "none",
-   "ms": 220.16
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 205.23
   },
   {
    "set": "g30",
    "id": "H166",
    "input": "7fb5c32e5e91",
-   "got": "unclear",
-   "status": "none",
-   "ms": 235.67
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 211.9
   },
   {
    "set": "g30",
@@ -1467,7 +1498,7 @@
    "input": "c374e6b8548b",
    "got": "unclear",
    "status": "none",
-   "ms": 252.63
+   "ms": 268.71
   },
   {
    "set": "g30",
@@ -1476,7 +1507,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 270.29
+   "ms": 248.72
   },
   {
    "set": "g30",
@@ -1485,7 +1516,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 250.68
+   "ms": 243.11
   },
   {
    "set": "g30",
@@ -1494,7 +1525,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 264.89
+   "ms": 238.87
   },
   {
    "set": "g30",
@@ -1503,15 +1534,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 238.38
+   "ms": 233.85
   },
   {
    "set": "g30",
    "id": "H172",
    "input": "e166775b7c1a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 247.6
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 301.79
   },
   {
    "set": "g30",
@@ -1520,7 +1552,7 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 264.63
+   "ms": 238.56
   },
   {
    "set": "g30",
@@ -1529,40 +1561,42 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 284.68
+   "ms": 199.69
   },
   {
    "set": "g30",
    "id": "H175",
    "input": "5efacd593fe3",
-   "got": "unclear",
-   "status": "none",
-   "ms": 271.32
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 224.59
   },
   {
    "set": "g30",
    "id": "H176",
    "input": "681c74326d2d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 214.79
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 199.4
   },
   {
    "set": "g30",
    "id": "H177",
    "input": "b67b7cc4e235",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 203.07
+   "got": "unclear",
+   "status": "none",
+   "ms": 294.78
   },
   {
    "set": "g30",
    "id": "H178",
    "input": "447843af50f0",
-   "got": "unclear",
-   "status": "none",
-   "ms": 263.1
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 228.42
   },
   {
    "set": "g30",
@@ -1570,41 +1604,43 @@
    "input": "45a8e62bff3b",
    "got": "unclear",
    "status": "none",
-   "ms": 421.49
+   "ms": 212.78
   },
   {
    "set": "g30",
    "id": "H180",
    "input": "ab440c104dc4",
-   "got": "not_done",
+   "got": "better",
    "status": "ok",
-   "raw": "not_done",
-   "ms": 297.15
+   "raw": "better",
+   "ms": 213.98
   },
   {
    "set": "g30",
    "id": "H181",
    "input": "73b0c1e2e1ad",
-   "got": "unclear",
-   "status": "none",
-   "ms": 271.84
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 218.32
   },
   {
    "set": "g30",
    "id": "H182",
    "input": "520cb4503562",
-   "got": "unclear",
-   "status": "none",
-   "ms": 193.71
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 283.2
   },
   {
    "set": "g30",
    "id": "H183",
    "input": "cbf8e35389ef",
-   "got": "worse",
+   "got": "same",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 215.92
+   "raw": "same",
+   "ms": 255.69
   },
   {
    "set": "g30",
@@ -1612,7 +1648,7 @@
    "input": "31995d20a3e9",
    "got": "unclear",
    "status": "none",
-   "ms": 230.01
+   "ms": 235.76
   },
   {
    "set": "g30",
@@ -1621,15 +1657,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 340.19
+   "ms": 197.98
   },
   {
    "set": "g30",
    "id": "H186",
    "input": "116156e43375",
-   "got": "unclear",
-   "status": "none",
-   "ms": 255.78
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 202.85
   },
   {
    "set": "g30",
@@ -1637,7 +1674,7 @@
    "input": "28f901213596",
    "got": "unclear",
    "status": "none",
-   "ms": 253.74
+   "ms": 256.97
   },
   {
    "set": "g30",
@@ -1645,15 +1682,16 @@
    "input": "2fbf76ba94b4",
    "got": "unclear",
    "status": "none",
-   "ms": 249.19
+   "ms": 215.08
   },
   {
    "set": "g30",
    "id": "H189",
    "input": "046520e804d6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 221.87
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 233.97
   },
   {
    "set": "g30",
@@ -1661,7 +1699,7 @@
    "input": "fd800f2c5c75",
    "got": "unclear",
    "status": "none",
-   "ms": 286.63
+   "ms": 210.09
   },
   {
    "set": "g30",
@@ -1669,7 +1707,7 @@
    "input": "bdf69fbadd4d",
    "got": "unclear",
    "status": "none",
-   "ms": 222.69
+   "ms": 220.95
   },
   {
    "set": "g30",
@@ -1678,49 +1716,51 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 237.85
+   "ms": 232.86
   },
   {
    "set": "g30",
    "id": "H193",
    "input": "83e7a8aca19e",
-   "got": "unclear",
-   "status": "none",
-   "ms": 258.06
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 218.29
   },
   {
    "set": "g30",
    "id": "H194",
    "input": "53d19afb2333",
-   "got": "unclear",
-   "status": "none",
-   "ms": 238.6
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 253.54
   },
   {
    "set": "g30",
    "id": "H195",
    "input": "d0875da94250",
-   "got": "other",
+   "got": "same",
    "status": "ok",
-   "raw": "symptom",
-   "ms": 294.31
+   "raw": "same",
+   "ms": 236.31
   },
   {
    "set": "g30",
    "id": "H196",
    "input": "f6802f012c22",
-   "got": "unclear",
-   "status": "none",
-   "ms": 238.42
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 287.64
   },
   {
    "set": "g30",
    "id": "H197",
    "input": "00a4a79e0d74",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 242.83
+   "got": "unclear",
+   "status": "none",
+   "ms": 254.17
   },
   {
    "set": "g30",
@@ -1729,48 +1769,52 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 238.44
+   "ms": 201.88
   },
   {
    "set": "g30",
    "id": "H199",
    "input": "1ec917bc981c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 288.5
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 222.24
   },
   {
    "set": "g30",
    "id": "H200",
    "input": "3f8e37d9f7fe",
-   "got": "repeat",
+   "got": "pause",
    "status": "ok",
-   "raw": "repeat",
-   "ms": 249.23
+   "raw": "pause",
+   "ms": 226.18
   },
   {
    "set": "g30",
    "id": "H201",
    "input": "9245e8b0229e",
-   "got": "unclear",
-   "status": "none",
-   "ms": 245.14
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 208.91
   },
   {
    "set": "g30",
    "id": "H202",
    "input": "33b1ed044c11",
-   "got": "unclear",
-   "status": "none",
-   "ms": 242.38
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 225.69
   },
   {
    "set": "g30",
    "id": "H203",
    "input": "bbc92a607dde",
-   "got": "unclear",
-   "status": "none",
-   "ms": 248.65
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 214.33
   },
   {
    "set": "g30",
@@ -1778,56 +1822,61 @@
    "input": "609fe78cee0c",
    "got": "unclear",
    "status": "none",
-   "ms": 282.62
+   "ms": 253.24
   },
   {
    "set": "g30",
    "id": "H205",
    "input": "d3f58bb95b89",
-   "got": "other",
+   "got": "same",
    "status": "ok",
-   "raw": "headache",
-   "ms": 1378.49
+   "raw": "same",
+   "ms": 207.92
   },
   {
    "set": "g30",
    "id": "H206",
    "input": "b9931a96de3c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 258.8
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 226
   },
   {
    "set": "g30",
    "id": "H207",
    "input": "8d7c8d37961f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 221.85
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 217.07
   },
   {
    "set": "g30",
    "id": "H208",
    "input": "c2f7e438dd1b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 261.62
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 230.49
   },
   {
    "set": "g30",
    "id": "H209",
    "input": "b42930730c54",
-   "got": "unclear",
-   "status": "none",
-   "ms": 232.81
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 268.94
   },
   {
    "set": "g30",
    "id": "H210",
    "input": "53608404991f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 239.36
+   "got": "other",
+   "status": "ok",
+   "raw": "symptom",
+   "ms": 286.38
   },
   {
    "set": "g30",
@@ -1836,7 +1885,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 203.32
+   "ms": 271.01
   },
   {
    "set": "g30",
@@ -1845,7 +1894,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 241.64
+   "ms": 214.69
   },
   {
    "set": "g30",
@@ -1854,7 +1903,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 248.32
+   "ms": 216.16
   },
   {
    "set": "g30",
@@ -1863,7 +1912,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 243.23
+   "ms": 214.23
   },
   {
    "set": "g30",
@@ -1872,7 +1921,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 239.37
+   "ms": 245.15
   },
   {
    "set": "g30",
@@ -1881,7 +1930,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 272.48
+   "ms": 225.19
   },
   {
    "set": "g30",
@@ -1890,32 +1939,34 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 260.42
+   "ms": 210.59
   },
   {
    "set": "g30",
    "id": "H218",
    "input": "79f5f35e687f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 271.84
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 227.69
   },
   {
    "set": "g30",
    "id": "H219",
    "input": "46442c5ad2ab",
-   "got": "worse",
+   "got": "same",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 216.22
+   "raw": "same",
+   "ms": 220.6
   },
   {
    "set": "g30",
    "id": "H220",
    "input": "86168d06d061",
-   "got": "unclear",
-   "status": "none",
-   "ms": 233.74
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 280.63
   },
   {
    "set": "g30",
@@ -1924,41 +1975,41 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 215.13
+   "ms": 220.31
   },
   {
    "set": "g30",
    "id": "H222",
    "input": "5a2c34b701ff",
-   "got": "unclear",
-   "status": "none",
-   "ms": 302.47
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 208.11
   },
   {
    "set": "g30",
    "id": "H223",
    "input": "b3419e287a6f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 238.78
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 220.11
   },
   {
    "set": "g30",
    "id": "H224",
    "input": "b6d44912744a",
-   "got": "other",
-   "status": "ok",
-   "raw": "stable",
-   "ms": 236.04
+   "got": "unclear",
+   "status": "none",
+   "ms": 227.3
   },
   {
    "set": "g30",
    "id": "H225",
    "input": "19f4399119b8",
-   "got": "other",
-   "status": "ok",
-   "raw": "stable",
-   "ms": 236.45
+   "got": "unclear",
+   "status": "none",
+   "ms": 300.63
   },
   {
    "set": "g30",
@@ -1966,15 +2017,16 @@
    "input": "bf4a62873a7f",
    "got": "unclear",
    "status": "none",
-   "ms": 240.03
+   "ms": 226.5
   },
   {
    "set": "g30",
    "id": "H227",
    "input": "6e1057f5b7c2",
-   "got": "unclear",
-   "status": "none",
-   "ms": 338.59
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 241.24
   },
   {
    "set": "g30",
@@ -1982,15 +2034,16 @@
    "input": "1f51b4ecaf41",
    "got": "unclear",
    "status": "none",
-   "ms": 413.03
+   "ms": 215.31
   },
   {
    "set": "g30",
    "id": "H229",
    "input": "db2013b31896",
-   "got": "unclear",
-   "status": "none",
-   "ms": 328.14
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 219.42
   },
   {
    "set": "g30",
@@ -1998,39 +2051,43 @@
    "input": "a7ad02a20103",
    "got": "unclear",
    "status": "none",
-   "ms": 318.06
+   "ms": 232.13
   },
   {
    "set": "g30",
    "id": "H231",
    "input": "53bb54a21c38",
-   "got": "unclear",
-   "status": "none",
-   "ms": 271.9
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 211.29
   },
   {
    "set": "g30",
    "id": "H232",
    "input": "029993917c7d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 314.08
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 223.55
   },
   {
    "set": "g30",
    "id": "H233",
    "input": "d773f0142767",
-   "got": "unclear",
-   "status": "none",
-   "ms": 303.44
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 259.3
   },
   {
    "set": "g30",
    "id": "H234",
    "input": "7fc7f9a32ae0",
-   "got": "unclear",
-   "status": "none",
-   "ms": 293.41
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 207.09
   },
   {
    "set": "g30",
@@ -2039,23 +2096,25 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 226.94
+   "ms": 212.21
   },
   {
    "set": "g30",
    "id": "H236",
    "input": "b7f7f4427507",
-   "got": "unclear",
-   "status": "none",
-   "ms": 213.36
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 231.56
   },
   {
    "set": "g30",
    "id": "H237",
    "input": "32c1955162aa",
-   "got": "unclear",
-   "status": "none",
-   "ms": 289.55
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 217.47
   },
   {
    "set": "g30",
@@ -2063,7 +2122,7 @@
    "input": "33e99684e53c",
    "got": "unclear",
    "status": "none",
-   "ms": 233.79
+   "ms": 271.62
   },
   {
    "set": "g30",
@@ -2072,15 +2131,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 272.03
+   "ms": 238.9
   },
   {
    "set": "g30",
    "id": "H240",
    "input": "41f9face217e",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.39
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 212.34
   },
   {
    "set": "g30",
@@ -2089,7 +2149,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 252.21
+   "ms": 236.77
   },
   {
    "set": "g30",
@@ -2098,7 +2158,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 257.27
+   "ms": 225.09
   },
   {
    "set": "g30",
@@ -2107,23 +2167,25 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 237.28
+   "ms": 212.95
   },
   {
    "set": "g30",
    "id": "H244",
    "input": "fcbf2766a216",
-   "got": "unclear",
-   "status": "none",
-   "ms": 251.39
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 231.91
   },
   {
    "set": "g30",
    "id": "H245",
    "input": "f75ada993a3d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 252.68
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 211.5
   },
   {
    "set": "g30",
@@ -2132,16 +2194,15 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 207.42
+   "ms": 218.89
   },
   {
    "set": "g30",
    "id": "H247",
    "input": "326e07189105",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 250.96
+   "got": "unclear",
+   "status": "none",
+   "ms": 211.07
   },
   {
    "set": "g30",
@@ -2149,23 +2210,25 @@
    "input": "7c04ffabeeaf",
    "got": "unclear",
    "status": "none",
-   "ms": 217.82
+   "ms": 236.7
   },
   {
    "set": "g30",
    "id": "H249",
    "input": "bd74da24517b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 240.07
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 261.66
   },
   {
    "set": "g30",
    "id": "H250",
    "input": "4a3f9d6df687",
-   "got": "unclear",
-   "status": "none",
-   "ms": 227.58
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 240.4
   },
   {
    "set": "g30",
@@ -2173,15 +2236,16 @@
    "input": "8eeba61e6659",
    "got": "unclear",
    "status": "none",
-   "ms": 230.59
+   "ms": 359.13
   },
   {
    "set": "g30",
    "id": "H252",
    "input": "14547e0b0c11",
-   "got": "unclear",
-   "status": "none",
-   "ms": 235.24
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 266.41
   },
   {
    "set": "g30",
@@ -2190,16 +2254,15 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 276.14
+   "ms": 210.11
   },
   {
    "set": "g30",
    "id": "H254",
    "input": "cec963c94665",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 213.29
+   "got": "unclear",
+   "status": "none",
+   "ms": 224.14
   },
   {
    "set": "g30",
@@ -2208,7 +2271,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 229.21
+   "ms": 196.49
   },
   {
    "set": "g30",
@@ -2217,7 +2280,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 245.79
+   "ms": 325.77
   },
   {
    "set": "g30",
@@ -2226,15 +2289,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 227.36
+   "ms": 284.39
   },
   {
    "set": "g30",
    "id": "H258",
    "input": "22c0cded5963",
-   "got": "unclear",
-   "status": "none",
-   "ms": 259.1
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 243.95
   },
   {
    "set": "g30",
@@ -2243,7 +2307,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 321.02
+   "ms": 232.68
   },
   {
    "set": "g30",
@@ -2252,7 +2316,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 319.6
+   "ms": 206.95
   },
   {
    "set": "g30",
@@ -2261,7 +2325,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 261.79
+   "ms": 277.68
   },
   {
    "set": "g30",
@@ -2270,50 +2334,51 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 278.12
+   "ms": 276.24
   },
   {
    "set": "g30",
    "id": "H263",
    "input": "41860afacabb",
-   "got": "worse",
-   "status": "ok",
-   "raw": "worsening",
-   "ms": 243.22
+   "got": "unclear",
+   "status": "none",
+   "ms": 251.16
   },
   {
    "set": "g30",
    "id": "H264",
    "input": "dea0f7ba8c1c",
-   "got": "worse",
+   "got": "same",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 262.85
+   "raw": "same",
+   "ms": 219.68
   },
   {
    "set": "g30",
    "id": "H265",
    "input": "ab7500a40f66",
-   "got": "unclear",
-   "status": "none",
-   "ms": 258.23
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 217.01
   },
   {
    "set": "g30",
    "id": "H266",
    "input": "d3b9cd7033c7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 265.21
+   "got": "other",
+   "status": "ok",
+   "raw": "missed_call",
+   "ms": 272.25
   },
   {
    "set": "g30",
    "id": "H267",
    "input": "76196cd85e01",
-   "got": "not_done",
+   "got": "worse",
    "status": "ok",
-   "raw": "not_done",
-   "ms": 274.72
+   "raw": "worsening",
+   "ms": 212.07
   },
   {
    "set": "g30",
@@ -2321,7 +2386,7 @@
    "input": "204ef8d5d885",
    "got": "unclear",
    "status": "none",
-   "ms": 287.24
+   "ms": 228.12
   },
   {
    "set": "g30",
@@ -2329,7 +2394,7 @@
    "input": "4036b4242e23",
    "got": "unclear",
    "status": "none",
-   "ms": 259.89
+   "ms": 243.9
   },
   {
    "set": "g30",
@@ -2338,7 +2403,7 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 230.71
+   "ms": 284.31
   },
   {
    "set": "g30",
@@ -2347,7 +2412,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 236.58
+   "ms": 220.32
   },
   {
    "set": "g30",
@@ -2356,7 +2421,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 216.18
+   "ms": 213.46
   },
   {
    "set": "g30",
@@ -2365,7 +2430,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 285.55
+   "ms": 207.8
   },
   {
    "set": "g30",
@@ -2374,7 +2439,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 248.5
+   "ms": 249.03
   },
   {
    "set": "g30",
@@ -2383,7 +2448,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 240.67
+   "ms": 264.53
   },
   {
    "set": "g30",
@@ -2392,7 +2457,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 239.41
+   "ms": 258.17
   },
   {
    "set": "g30",
@@ -2401,7 +2466,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 235.57
+   "ms": 224.43
   },
   {
    "set": "g30",
@@ -2410,7 +2475,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 206.92
+   "ms": 206.38
   },
   {
    "set": "g30",
@@ -2419,7 +2484,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 216.29
+   "ms": 285.64
   },
   {
    "set": "g30",
@@ -2428,7 +2493,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 229.64
+   "ms": 367.5
   },
   {
    "set": "g30",
@@ -2437,7 +2502,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 283.59
+   "ms": 300.37
   },
   {
    "set": "g30",
@@ -2446,7 +2511,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 233.28
+   "ms": 220.48
   },
   {
    "set": "g30",
@@ -2455,15 +2520,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 226.52
+   "ms": 201.67
   },
   {
    "set": "g30",
    "id": "H284",
    "input": "be900ad3e22a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 240.13
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 281.19
   },
   {
    "set": "g30",
@@ -2472,7 +2538,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 241.91
+   "ms": 199.13
   },
   {
    "set": "g30",
@@ -2481,7 +2547,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 270.9
+   "ms": 263.76
   },
   {
    "set": "g30",
@@ -2490,15 +2556,16 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 285.16
+   "ms": 229.15
   },
   {
    "set": "g30",
    "id": "H288",
    "input": "9b85cfe36b04",
-   "got": "unclear",
-   "status": "none",
-   "ms": 220.25
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 253.95
   },
   {
    "set": "g30",
@@ -2507,7 +2574,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 209.91
+   "ms": 288.71
   },
   {
    "set": "g30",
@@ -2516,7 +2583,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 240.51
+   "ms": 243.52
   },
   {
    "set": "g30",
@@ -2525,7 +2592,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 283.12
+   "ms": 284.51
   },
   {
    "set": "g30",
@@ -2534,7 +2601,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 277.93
+   "ms": 220.74
   },
   {
    "set": "g30",
@@ -2543,7 +2610,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 243.06
+   "ms": 249.31
   },
   {
    "set": "g30",
@@ -2552,16 +2619,15 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 259.92
+   "ms": 254.54
   },
   {
    "set": "g30",
    "id": "H295",
    "input": "b711f38866b1",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 232.2
+   "got": "unclear",
+   "status": "none",
+   "ms": 248.43
   },
   {
    "set": "g30",
@@ -2570,15 +2636,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 321.46
+   "ms": 235.8
   },
   {
    "set": "g30",
    "id": "H297",
    "input": "53b6a0bd57b9",
-   "got": "unclear",
-   "status": "none",
-   "ms": 237.1
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 201.55
   },
   {
    "set": "g30",
@@ -2587,39 +2654,43 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 219.18
+   "ms": 250.77
   },
   {
    "set": "g30",
    "id": "H299",
    "input": "bb5af7f2d123",
-   "got": "unclear",
-   "status": "none",
-   "ms": 241.01
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 234.19
   },
   {
    "set": "g30",
    "id": "H300",
    "input": "dbd3016204c5",
-   "got": "unclear",
-   "status": "none",
-   "ms": 244.27
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 207.22
   },
   {
    "set": "g30",
    "id": "H301",
    "input": "bf8a792a2e7b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 278.16
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 215.65
   },
   {
    "set": "g30",
    "id": "H302",
    "input": "af52b2432316",
-   "got": "unclear",
-   "status": "none",
-   "ms": 348.64
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 200.98
   },
   {
    "set": "g30",
@@ -2628,7 +2699,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 243.41
+   "ms": 269.93
   },
   {
    "set": "g30",
@@ -2636,15 +2707,16 @@
    "input": "f962287b9a74",
    "got": "unclear",
    "status": "none",
-   "ms": 218.81
+   "ms": 263.19
   },
   {
    "set": "g30",
    "id": "H305",
    "input": "aca89f9647ad",
-   "got": "unclear",
-   "status": "none",
-   "ms": 268.3
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 239.22
   },
   {
    "set": "g30",
@@ -2653,39 +2725,43 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 222.87
+   "ms": 214.4
   },
   {
    "set": "g30",
    "id": "H307",
    "input": "a88f79090417",
-   "got": "unclear",
-   "status": "none",
-   "ms": 303.97
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 201.79
   },
   {
    "set": "g30",
    "id": "H308",
    "input": "2b6c5abd1602",
-   "got": "unclear",
-   "status": "none",
-   "ms": 268.05
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 311.72
   },
   {
    "set": "g30",
    "id": "H309",
    "input": "1c3a6784de04",
-   "got": "unclear",
-   "status": "none",
-   "ms": 214.27
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 268.89
   },
   {
    "set": "g30",
    "id": "H310",
    "input": "d977e901cce7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 250.51
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 279.04
   },
   {
    "set": "g30",
@@ -2694,23 +2770,25 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 224.32
+   "ms": 255.41
   },
   {
    "set": "g30",
    "id": "H312",
    "input": "18176826bf10",
-   "got": "unclear",
-   "status": "none",
-   "ms": 270.52
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 251.17
   },
   {
    "set": "g30",
    "id": "H313",
    "input": "fd9a37606cce",
-   "got": "unclear",
-   "status": "none",
-   "ms": 276.39
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 250.97
   },
   {
    "set": "g30",
@@ -2718,7 +2796,7 @@
    "input": "385e32a5b2f6",
    "got": "unclear",
    "status": "none",
-   "ms": 238.98
+   "ms": 235.83
   },
   {
    "set": "g30",
@@ -2726,23 +2804,25 @@
    "input": "69f9e3edc7bd",
    "got": "unclear",
    "status": "none",
-   "ms": 245.63
+   "ms": 240.46
   },
   {
    "set": "g30",
    "id": "H316",
    "input": "cf3736d65080",
-   "got": "unclear",
-   "status": "none",
-   "ms": 282.88
+   "got": "other",
+   "status": "ok",
+   "raw": "stable",
+   "ms": 339.43
   },
   {
    "set": "g30",
    "id": "H317",
    "input": "951ea87a099b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 330.11
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 295.3
   },
   {
    "set": "g30",
@@ -2750,7 +2830,7 @@
    "input": "57e168fed7ab",
    "got": "unclear",
    "status": "none",
-   "ms": 261.42
+   "ms": 296
   },
   {
    "set": "g30",
@@ -2759,7 +2839,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 238.31
+   "ms": 263.39
   },
   {
    "set": "g30",
@@ -2768,7 +2848,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 241.73
+   "ms": 207.18
   },
   {
    "set": "g30",
@@ -2777,7 +2857,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 217.58
+   "ms": 251.9
   },
   {
    "set": "g30",
@@ -2786,7 +2866,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 268.86
+   "ms": 255.46
   },
   {
    "set": "g30",
@@ -2795,7 +2875,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 267.79
+   "ms": 280.22
   },
   {
    "set": "g30",
@@ -2804,7 +2884,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 227.68
+   "ms": 238.48
   },
   {
    "set": "g30",
@@ -2813,7 +2893,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 250.94
+   "ms": 229.52
   },
   {
    "set": "g30",
@@ -2822,23 +2902,25 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 251.05
+   "ms": 239.68
   },
   {
    "set": "g30",
    "id": "H327",
    "input": "4ba4dda9b1b5",
-   "got": "unclear",
-   "status": "none",
-   "ms": 265.83
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 222.16
   },
   {
    "set": "g30",
    "id": "H328",
    "input": "54041726ff84",
-   "got": "unclear",
-   "status": "none",
-   "ms": 264.54
+   "got": "other",
+   "status": "ok",
+   "raw": "medicine",
+   "ms": 248.12
   },
   {
    "set": "g30",
@@ -2847,7 +2929,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 221.02
+   "ms": 225.7
   },
   {
    "set": "g30",
@@ -2856,23 +2938,25 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 218.28
+   "ms": 271.43
   },
   {
    "set": "g30",
    "id": "H331",
    "input": "72086b3314b2",
-   "got": "unclear",
-   "status": "none",
-   "ms": 272.49
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 224.92
   },
   {
    "set": "g30",
    "id": "H332",
    "input": "ea545caeca7a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.79
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 188.84
   },
   {
    "set": "g30",
@@ -2881,7 +2965,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 219.45
+   "ms": 215.1
   },
   {
    "set": "g30",
@@ -2889,7 +2973,7 @@
    "input": "c7632b9d7f63",
    "got": "unclear",
    "status": "none",
-   "ms": 228.64
+   "ms": 267.03
   },
   {
    "set": "g30",
@@ -2897,15 +2981,16 @@
    "input": "3a9c98e074b9",
    "got": "unclear",
    "status": "none",
-   "ms": 208.08
+   "ms": 242.01
   },
   {
    "set": "g30",
    "id": "H336",
    "input": "e3a81c8a860a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 258.61
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 244.85
   },
   {
    "set": "g30",
@@ -2913,7 +2998,7 @@
    "input": "086f4858c692",
    "got": "unclear",
    "status": "none",
-   "ms": 320.54
+   "ms": 266.21
   },
   {
    "set": "g30",
@@ -2922,7 +3007,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 248.62
+   "ms": 229.22
   },
   {
    "set": "g30",
@@ -2931,7 +3016,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 232.79
+   "ms": 270.61
   },
   {
    "set": "g30",
@@ -2940,7 +3025,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 242.71
+   "ms": 251.23
   },
   {
    "set": "g30",
@@ -2949,7 +3034,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 301.97
+   "ms": 212.52
   },
   {
    "set": "g30",
@@ -2958,24 +3043,24 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 267.13
+   "ms": 213.88
   },
   {
    "set": "g30",
    "id": "H343",
    "input": "cba88b1cadea",
-   "got": "unclear",
-   "status": "none",
-   "ms": 300.59
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 377.05
   },
   {
    "set": "g30",
    "id": "H344",
    "input": "38e3d6d6544d",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 262.7
+   "got": "unclear",
+   "status": "none",
+   "ms": 204.86
   },
   {
    "set": "g30",
@@ -2983,32 +3068,33 @@
    "input": "46d7a8654dac",
    "got": "unclear",
    "status": "none",
-   "ms": 252.51
+   "ms": 218.52
   },
   {
    "set": "g30",
    "id": "H346",
    "input": "7ce2a054ed0f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 218.27
+   "got": "not_done",
+   "status": "ok",
+   "raw": "not_done",
+   "ms": 309.68
   },
   {
    "set": "g30",
    "id": "H347",
    "input": "e0549380de12",
-   "got": "unclear",
-   "status": "none",
-   "ms": 215.76
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 250.12
   },
   {
    "set": "g30",
    "id": "H348",
    "input": "59d98e519f8d",
-   "got": "other",
-   "status": "ok",
-   "raw": "symptom",
-   "ms": 244.46
+   "got": "unclear",
+   "status": "none",
+   "ms": 218.71
   },
   {
    "set": "g30",
@@ -3017,15 +3103,16 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 232.84
+   "ms": 227.35
   },
   {
    "set": "g30",
    "id": "H350",
    "input": "d91d1ee11fad",
-   "got": "unclear",
-   "status": "none",
-   "ms": 264.28
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 203.19
   },
   {
    "set": "g30",
@@ -3034,7 +3121,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 260.64
+   "ms": 255.24
   },
   {
    "set": "g30",
@@ -3042,7 +3129,7 @@
    "input": "ce03b5bd20fb",
    "got": "unclear",
    "status": "none",
-   "ms": 234.37
+   "ms": 247.63
   },
   {
    "set": "g30",
@@ -3051,24 +3138,25 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 241.03
+   "ms": 213.74
   },
   {
    "set": "g30",
    "id": "H354",
    "input": "431c314e2970",
-   "got": "unclear",
-   "status": "none",
-   "ms": 275.36
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 272.27
   },
   {
    "set": "g30",
    "id": "H355",
    "input": "a56058b9f649",
-   "got": "repeat",
+   "got": "unsure",
    "status": "ok",
-   "raw": "repeat",
-   "ms": 270.99
+   "raw": "unsure",
+   "ms": 255.38
   },
   {
    "set": "g30",
@@ -3077,7 +3165,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 230.09
+   "ms": 308.2
   },
   {
    "set": "g30",
@@ -3086,7 +3174,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 210.5
+   "ms": 236.74
   },
   {
    "set": "g30",
@@ -3094,15 +3182,16 @@
    "input": "b13c6440ac5f",
    "got": "unclear",
    "status": "none",
-   "ms": 237.99
+   "ms": 207.87
   },
   {
    "set": "g30",
    "id": "H359",
    "input": "0db27220fa8e",
-   "got": "unclear",
-   "status": "none",
-   "ms": 231.15
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 231.49
   },
   {
    "set": "g30",
@@ -3111,7 +3200,7 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 247.9
+   "ms": 254.12
   },
   {
    "set": "g30",
@@ -3120,7 +3209,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 238.66
+   "ms": 219.08
   },
   {
    "set": "g30",
@@ -3129,7 +3218,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 240.7
+   "ms": 221.23
   },
   {
    "set": "g30",
@@ -3138,7 +3227,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 299.85
+   "ms": 221.25
   },
   {
    "set": "g30",
@@ -3147,7 +3236,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 253.37
+   "ms": 219.34
   },
   {
    "set": "g30",
@@ -3156,7 +3245,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 241.59
+   "ms": 353.61
   },
   {
    "set": "g30",
@@ -3165,7 +3254,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 237.27
+   "ms": 275.74
   },
   {
    "set": "g30",
@@ -3174,7 +3263,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 238.45
+   "ms": 295.42
   },
   {
    "set": "g30",
@@ -3183,7 +3272,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 303.58
+   "ms": 277.73
   },
   {
    "set": "g30",
@@ -3192,7 +3281,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 240.18
+   "ms": 227.76
   },
   {
    "set": "g30",
@@ -3201,7 +3290,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 240.11
+   "ms": 227.8
   },
   {
    "set": "g30",
@@ -3210,7 +3299,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 217.13
+   "ms": 209.72
   },
   {
    "set": "g30",
@@ -3218,31 +3307,34 @@
    "input": "b6d3b63104a3",
    "got": "unclear",
    "status": "none",
-   "ms": 237.49
+   "ms": 231.11
   },
   {
    "set": "g30",
    "id": "H373",
    "input": "cc9981f03362",
-   "got": "unclear",
-   "status": "none",
-   "ms": 345.5
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 248.9
   },
   {
    "set": "g30",
    "id": "H374",
    "input": "f585c8ec82e6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 268.27
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 284.84
   },
   {
    "set": "g30",
    "id": "H375",
    "input": "622055431ed2",
-   "got": "unclear",
-   "status": "none",
-   "ms": 274.96
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 236.46
   },
   {
    "set": "g30",
@@ -3251,23 +3343,25 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 274.45
+   "ms": 229.71
   },
   {
    "set": "g30",
    "id": "H377",
    "input": "6b1343a1e37c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 285.1
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 217.06
   },
   {
    "set": "g30",
    "id": "H378",
    "input": "2961055fc3dd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 281.5
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 308.24
   },
   {
    "set": "g30",
@@ -3276,7 +3370,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 226.31
+   "ms": 239.2
   },
   {
    "set": "g30",
@@ -3285,7 +3379,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 218.3
+   "ms": 245.91
   },
   {
    "set": "g30",
@@ -3294,7 +3388,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 205.01
+   "ms": 239.86
   },
   {
    "set": "g30",
@@ -3303,7 +3397,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 279.12
+   "ms": 253.71
   },
   {
    "set": "g30",
@@ -3312,15 +3406,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 284.08
+   "ms": 301.39
   },
   {
    "set": "g30",
    "id": "H384",
    "input": "cff0a532d4dd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 273.4
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 283.21
   },
   {
    "set": "g30",
@@ -3329,7 +3424,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 232.16
+   "ms": 290.21
   },
   {
    "set": "g30",
@@ -3338,7 +3433,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 233.73
+   "ms": 251.59
   },
   {
    "set": "g30",
@@ -3347,7 +3442,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 265.53
+   "ms": 215.38
   },
   {
    "set": "g30",
@@ -3356,7 +3451,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 241.53
+   "ms": 234
   },
   {
    "set": "g30",
@@ -3365,15 +3460,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 207.58
+   "ms": 204.43
   },
   {
    "set": "g30",
    "id": "H390",
    "input": "4eef57904a94",
-   "got": "unclear",
-   "status": "none",
-   "ms": 247.25
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 222.14
   },
   {
    "set": "g30",
@@ -3382,16 +3478,15 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 239.97
+   "ms": 225.56
   },
   {
    "set": "g30",
    "id": "H392",
    "input": "ee7c26c54578",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 209.61
+   "got": "unclear",
+   "status": "none",
+   "ms": 278.39
   },
   {
    "set": "g30",
@@ -3400,7 +3495,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 265.14
+   "ms": 257.9
   },
   {
    "set": "g30",
@@ -3409,7 +3504,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 213.23
+   "ms": 238.08
   },
   {
    "set": "g30",
@@ -3418,7 +3513,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 261.59
+   "ms": 238.08
   },
   {
    "set": "g30",
@@ -3427,7 +3522,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 268.07
+   "ms": 237.49
   },
   {
    "set": "g30",
@@ -3436,7 +3531,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 239.38
+   "ms": 228.27
   },
   {
    "set": "g30",
@@ -3445,7 +3540,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 235.6
+   "ms": 263.27
   },
   {
    "set": "g30",
@@ -3454,7 +3549,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 249.38
+   "ms": 223.78
   },
   {
    "set": "g30",
@@ -3463,7 +3558,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 299.18
+   "ms": 438.38
   },
   {
    "set": "g30",
@@ -3472,7 +3567,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 258.74
+   "ms": 241.19
   },
   {
    "set": "g30",
@@ -3481,7 +3576,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 237.47
+   "ms": 223.6
   },
   {
    "set": "g30",
@@ -3489,23 +3584,25 @@
    "input": "9bc55c62547b",
    "got": "unclear",
    "status": "none",
-   "ms": 215.13
+   "ms": 241.62
   },
   {
    "set": "g30",
    "id": "H404",
    "input": "b07948a6cf95",
-   "got": "unclear",
-   "status": "none",
-   "ms": 258.35
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 217.15
   },
   {
    "set": "g30",
    "id": "H405",
    "input": "58a82ba7d06b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 280.67
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 207.74
   },
   {
    "set": "g30",
@@ -3514,15 +3611,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 244.77
+   "ms": 223.46
   },
   {
    "set": "g30",
    "id": "H407",
    "input": "03e59d6216e3",
-   "got": "unclear",
-   "status": "none",
-   "ms": 266.27
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 241.14
   },
   {
    "set": "g30",
@@ -3531,7 +3629,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 212.91
+   "ms": 240.46
   },
   {
    "set": "g30",
@@ -3540,7 +3638,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 237.64
+   "ms": 227.43
   },
   {
    "set": "g30",
@@ -3549,15 +3647,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 230.96
+   "ms": 237.81
   },
   {
    "set": "g30",
    "id": "H411",
    "input": "06c93c236a8c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 207.85
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 301.24
   },
   {
    "set": "g30",
@@ -3566,7 +3665,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 265.31
+   "ms": 212.66
   },
   {
    "set": "g30",
@@ -3575,7 +3674,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 278.94
+   "ms": 240.09
   },
   {
    "set": "g30",
@@ -3584,15 +3683,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 291.97
+   "ms": 214.98
   },
   {
    "set": "g30",
    "id": "H415",
    "input": "9a0f874fcfb7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 278
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 224.3
   },
   {
    "set": "g30",
@@ -3601,40 +3701,43 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 258.17
+   "ms": 251.19
   },
   {
    "set": "g30",
    "id": "H417",
    "input": "40aee68b4199",
-   "got": "unclear",
-   "status": "none",
-   "ms": 247.26
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 255.97
   },
   {
    "set": "g30",
    "id": "H418",
    "input": "f79475161a46",
-   "got": "urgent",
+   "got": "repeat",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 310.74
+   "raw": "repeat",
+   "ms": 239.87
   },
   {
    "set": "g30",
    "id": "H419",
    "input": "9c2628cf9dcc",
-   "got": "unclear",
-   "status": "none",
-   "ms": 227.96
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 258.34
   },
   {
    "set": "g30",
    "id": "H420",
    "input": "6b7bd63a6945",
-   "got": "unclear",
-   "status": "none",
-   "ms": 256.07
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 349.51
   },
   {
    "set": "g30",
@@ -3642,24 +3745,24 @@
    "input": "2a40938841bb",
    "got": "unclear",
    "status": "none",
-   "ms": 223.6
+   "ms": 325.76
   },
   {
    "set": "g30",
    "id": "H422",
    "input": "c55011126c43",
-   "got": "unclear",
-   "status": "none",
-   "ms": 266.83
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 310.79
   },
   {
    "set": "g30",
    "id": "H423",
    "input": "df52654e02bd",
-   "got": "pause",
-   "status": "ok",
-   "raw": "pause",
-   "ms": 226.59
+   "got": "unclear",
+   "status": "none",
+   "ms": 296.39
   },
   {
    "set": "g30",
@@ -3667,7 +3770,7 @@
    "input": "a0a690e805f4",
    "got": "unclear",
    "status": "none",
-   "ms": 227.4
+   "ms": 206.08
   },
   {
    "set": "g30",
@@ -3675,40 +3778,43 @@
    "input": "1d760b17c323",
    "got": "unclear",
    "status": "none",
-   "ms": 253.86
+   "ms": 272.39
   },
   {
    "set": "g30",
    "id": "H426",
    "input": "7e1747e09e6b",
-   "got": "not_done",
+   "got": "same",
    "status": "ok",
-   "raw": "not_done",
-   "ms": 239.71
+   "raw": "same",
+   "ms": 268.63
   },
   {
    "set": "g30",
    "id": "H427",
    "input": "5f07b28d6225",
-   "got": "unclear",
-   "status": "none",
-   "ms": 243.24
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 246.91
   },
   {
    "set": "g30",
    "id": "H428",
    "input": "60471fb22e04",
-   "got": "unclear",
-   "status": "none",
-   "ms": 371.77
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 234.55
   },
   {
    "set": "g30",
    "id": "H429",
    "input": "bfa9a81abd07",
-   "got": "unclear",
-   "status": "none",
-   "ms": 292.3
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 248.17
   },
   {
    "set": "g30",
@@ -3716,23 +3822,25 @@
    "input": "bbfd5d7daec9",
    "got": "unclear",
    "status": "none",
-   "ms": 257.62
+   "ms": 221.21
   },
   {
    "set": "g30",
    "id": "H431",
    "input": "0fd966deb8a8",
-   "got": "unclear",
-   "status": "none",
-   "ms": 284.21
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 245.05
   },
   {
    "set": "g30",
    "id": "H432",
    "input": "ac1181fa6bed",
-   "got": "unclear",
-   "status": "none",
-   "ms": 209.98
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 237.69
   },
   {
    "set": "g30",
@@ -3741,7 +3849,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 290.96
+   "ms": 254.5
   },
   {
    "set": "g30",
@@ -3749,7 +3857,7 @@
    "input": "b33821bb24c1",
    "got": "unclear",
    "status": "none",
-   "ms": 285.59
+   "ms": 238.87
   },
   {
    "set": "g30",
@@ -3758,24 +3866,25 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 275.15
+   "ms": 221.9
   },
   {
    "set": "g30",
    "id": "H436",
    "input": "36b9024b6f72",
-   "got": "pause",
+   "got": "other",
    "status": "ok",
-   "raw": "pause",
-   "ms": 253.89
+   "raw": "stable",
+   "ms": 240.51
   },
   {
    "set": "g30",
    "id": "H437",
    "input": "e78388eac875",
-   "got": "unclear",
-   "status": "none",
-   "ms": 206.28
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 226.7
   },
   {
    "set": "g30",
@@ -3784,15 +3893,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 253.4
+   "ms": 235.73
   },
   {
    "set": "g30",
    "id": "H439",
    "input": "877396fb93fd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 259.86
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 257.97
   },
   {
    "set": "g30",
@@ -3800,31 +3910,34 @@
    "input": "82ffedbf802c",
    "got": "unclear",
    "status": "none",
-   "ms": 263.26
+   "ms": 235.23
   },
   {
    "set": "g30",
    "id": "H441",
    "input": "8e267f93e69a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 216.82
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 248.35
   },
   {
    "set": "g30",
    "id": "H442",
    "input": "6c91259cf198",
-   "got": "unclear",
-   "status": "none",
-   "ms": 235.54
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 237.27
   },
   {
    "set": "g30",
    "id": "H443",
    "input": "09b375450054",
-   "got": "unclear",
-   "status": "none",
-   "ms": 308.13
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 211.52
   },
   {
    "set": "g30",
@@ -3832,7 +3945,7 @@
    "input": "aef4a2a705d5",
    "got": "unclear",
    "status": "none",
-   "ms": 271.83
+   "ms": 224.21
   },
   {
    "set": "g30",
@@ -3841,7 +3954,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 258.24
+   "ms": 225.77
   },
   {
    "set": "g30",
@@ -3849,15 +3962,16 @@
    "input": "b7163f74fb3c",
    "got": "unclear",
    "status": "none",
-   "ms": 225.55
+   "ms": 288.95
   },
   {
    "set": "g30",
    "id": "H447",
    "input": "3ecb1184038c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 203.38
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 251.94
   },
   {
    "set": "g30",
@@ -3865,7 +3979,7 @@
    "input": "0a13d611a513",
    "got": "unclear",
    "status": "none",
-   "ms": 241.96
+   "ms": 227.97
   },
   {
    "set": "g30",
@@ -3874,7 +3988,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 307.01
+   "ms": 206.09
   },
   {
    "set": "g30",
@@ -3883,15 +3997,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 268.02
+   "ms": 216.16
   },
   {
    "set": "g30",
    "id": "H451",
    "input": "e9ed37f606b1",
-   "got": "unclear",
-   "status": "none",
-   "ms": 215.3
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 275.33
   },
   {
    "set": "g30",
@@ -3899,23 +4014,25 @@
    "input": "ad5fc9e1ad06",
    "got": "unclear",
    "status": "none",
-   "ms": 215.71
+   "ms": 272.45
   },
   {
    "set": "g30",
    "id": "H453",
    "input": "f7c6574334b7",
-   "got": "unclear",
-   "status": "none",
-   "ms": 368.67
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 254.74
   },
   {
    "set": "g30",
    "id": "H454",
    "input": "c5364ac491d3",
-   "got": "unclear",
-   "status": "none",
-   "ms": 361.83
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 224.05
   },
   {
    "set": "g30",
@@ -3923,7 +4040,7 @@
    "input": "98909bea5031",
    "got": "unclear",
    "status": "none",
-   "ms": 313.6
+   "ms": 227.36
   },
   {
    "set": "g30",
@@ -3931,7 +4048,7 @@
    "input": "88c39c2b9053",
    "got": "unclear",
    "status": "none",
-   "ms": 259.6
+   "ms": 247.91
   },
   {
    "set": "g30",
@@ -3939,16 +4056,15 @@
    "input": "13445d6bfc38",
    "got": "unclear",
    "status": "none",
-   "ms": 344.38
+   "ms": 282.02
   },
   {
    "set": "g30",
    "id": "H458",
    "input": "99c728d4c97f",
-   "got": "unsure",
-   "status": "ok",
-   "raw": "unsure",
-   "ms": 277.97
+   "got": "unclear",
+   "status": "none",
+   "ms": 246.2
   },
   {
    "set": "g30",
@@ -3956,56 +4072,60 @@
    "input": "6d2dc4573d74",
    "got": "unclear",
    "status": "none",
-   "ms": 217.74
+   "ms": 225.44
   },
   {
    "set": "g30",
    "id": "H460",
    "input": "d502f61e7547",
-   "got": "unclear",
-   "status": "none",
-   "ms": 266.24
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 227.04
   },
   {
    "set": "g30",
    "id": "H461",
    "input": "316c34886185",
-   "got": "unclear",
-   "status": "none",
-   "ms": 197.75
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 222.49
   },
   {
    "set": "g30",
    "id": "H462",
    "input": "2f8421d9fd4f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 205.93
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 207.15
   },
   {
    "set": "g30",
    "id": "H463",
    "input": "6c7e73433946",
-   "got": "unclear",
-   "status": "none",
-   "ms": 276.81
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 224.84
   },
   {
    "set": "g30",
    "id": "H464",
    "input": "9a9cedd7bb9d",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 346.19
+   "got": "unclear",
+   "status": "none",
+   "ms": 230.52
   },
   {
    "set": "g30",
    "id": "H465",
    "input": "cc346444e063",
-   "got": "unclear",
-   "status": "none",
-   "ms": 229.65
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 247.02
   },
   {
    "set": "g30",
@@ -4013,72 +4133,79 @@
    "input": "c1d852b3adf8",
    "got": "unclear",
    "status": "none",
-   "ms": 239.71
+   "ms": 269.24
   },
   {
    "set": "g30",
    "id": "H467",
    "input": "ed6c3b67c220",
-   "got": "unclear",
-   "status": "none",
-   "ms": 213.78
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 230.4
   },
   {
    "set": "g30",
    "id": "H468",
    "input": "0fb21bbbbc15",
-   "got": "urgent",
+   "got": "pause",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 213.56
+   "raw": "pause",
+   "ms": 237.57
   },
   {
    "set": "g30",
    "id": "H469",
    "input": "730a574844ec",
-   "got": "unclear",
-   "status": "none",
-   "ms": 250.51
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 227.55
   },
   {
    "set": "g30",
    "id": "H470",
    "input": "fd8a17da569b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 287.52
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 257.25
   },
   {
    "set": "g30",
    "id": "H471",
    "input": "1687bb5d4b5f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 259.03
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 247.7
   },
   {
    "set": "g30",
    "id": "H472",
    "input": "f60cf3bc4ee6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 217.71
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 240.32
   },
   {
    "set": "g30",
    "id": "H473",
    "input": "8185505d5310",
-   "got": "unclear",
-   "status": "none",
-   "ms": 216.67
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 211.93
   },
   {
    "set": "g30",
    "id": "H474",
    "input": "98fac61dcc36",
-   "got": "unclear",
-   "status": "none",
-   "ms": 280.91
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 220.89
   },
   {
    "set": "g30",
@@ -4087,7 +4214,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 258.22
+   "ms": 286.66
   },
   {
    "set": "g30",
@@ -4096,7 +4223,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 241.53
+   "ms": 285.9
   },
   {
    "set": "g30",
@@ -4105,7 +4232,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 228.45
+   "ms": 225.97
   },
   {
    "set": "g30",
@@ -4114,7 +4241,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 209.19
+   "ms": 237.15
   },
   {
    "set": "g30",
@@ -4123,7 +4250,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 260.19
+   "ms": 215.01
   },
   {
    "set": "g30",
@@ -4132,74 +4259,78 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 258
+   "ms": 224.28
   },
   {
    "set": "g30",
    "id": "H481",
    "input": "0c76838508cf",
-   "got": "urgent",
+   "got": "repeat",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 267.96
+   "raw": "repeat",
+   "ms": 224.4
   },
   {
    "set": "g30",
    "id": "H482",
    "input": "cd6d0ecae757",
-   "got": "unclear",
-   "status": "none",
-   "ms": 357.59
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 214
   },
   {
    "set": "g30",
    "id": "H483",
    "input": "9633ca814690",
-   "got": "unclear",
-   "status": "none",
-   "ms": 223.65
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 228.58
   },
   {
    "set": "g30",
    "id": "H484",
    "input": "9bcc927d9959",
-   "got": "urgent",
+   "got": "repeat",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 307.84
+   "raw": "repeat",
+   "ms": 232.34
   },
   {
    "set": "g30",
    "id": "H485",
    "input": "2e01b6ccee68",
-   "got": "unclear",
-   "status": "none",
-   "ms": 322.75
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 235.6
   },
   {
    "set": "g30",
    "id": "H486",
    "input": "728afa3fe1f4",
-   "got": "unclear",
-   "status": "none",
-   "ms": 209.94
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 243.05
   },
   {
    "set": "g30",
    "id": "H487",
    "input": "016c4028ae91",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.63
+   "got": "not_done",
+   "status": "ok",
+   "raw": "not_done",
+   "ms": 215.64
   },
   {
    "set": "g30",
    "id": "H488",
    "input": "27a8dc91ebcd",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 288.75
+   "got": "unclear",
+   "status": "none",
+   "ms": 217.07
   },
   {
    "set": "g30",
@@ -4207,16 +4338,15 @@
    "input": "1e31c2aed9f1",
    "got": "unclear",
    "status": "none",
-   "ms": 276.66
+   "ms": 227.94
   },
   {
    "set": "g30",
    "id": "H490",
    "input": "673953161048",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 280.72
+   "got": "unclear",
+   "status": "none",
+   "ms": 219.39
   },
   {
    "set": "g30",
@@ -4224,24 +4354,24 @@
    "input": "cab12d60ed5f",
    "got": "unclear",
    "status": "none",
-   "ms": 238.34
+   "ms": 225.34
   },
   {
    "set": "g30",
    "id": "H492",
    "input": "7a8a04ddf738",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 227.6
+   "got": "unclear",
+   "status": "none",
+   "ms": 214.24
   },
   {
    "set": "g30",
    "id": "H493",
    "input": "cc1887fdcc83",
-   "got": "unclear",
-   "status": "none",
-   "ms": 254.33
+   "got": "other",
+   "status": "ok",
+   "raw": "appointment",
+   "ms": 288.79
   },
   {
    "set": "g30",
@@ -4249,7 +4379,7 @@
    "input": "30504c050c50",
    "got": "unclear",
    "status": "none",
-   "ms": 314.16
+   "ms": 203.74
   },
   {
    "set": "g30",
@@ -4257,24 +4387,26 @@
    "input": "4bad7546e8cd",
    "got": "other",
    "status": "ok",
-   "raw": "symptom",
-   "ms": 281.54
+   "raw": "appointment",
+   "ms": 229.11
   },
   {
    "set": "g30",
    "id": "H496",
    "input": "4399005b6721",
-   "got": "unclear",
-   "status": "none",
-   "ms": 264.86
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 279.37
   },
   {
    "set": "g30",
    "id": "H497",
    "input": "e22a72fa6d24",
-   "got": "unclear",
-   "status": "none",
-   "ms": 221.01
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 322.07
   },
   {
    "set": "g30",
@@ -4282,32 +4414,33 @@
    "input": "1fd98cd15840",
    "got": "unclear",
    "status": "none",
-   "ms": 220.48
+   "ms": 276.62
   },
   {
    "set": "g30",
    "id": "H499",
    "input": "ce0098424fec",
-   "got": "unclear",
-   "status": "none",
-   "ms": 288.12
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 281.87
   },
   {
    "set": "g30",
    "id": "H500",
    "input": "8d3b16831788",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 312.47
+   "got": "unclear",
+   "status": "none",
+   "ms": 241.39
   },
   {
    "set": "g30",
    "id": "H501",
    "input": "c0fb3b460822",
-   "got": "unclear",
-   "status": "none",
-   "ms": 299.96
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 254.03
   },
   {
    "set": "g30",
@@ -4315,15 +4448,16 @@
    "input": "5a5cb6d270a8",
    "got": "unclear",
    "status": "none",
-   "ms": 249.88
+   "ms": 306.82
   },
   {
    "set": "g30",
    "id": "H503",
    "input": "6849b5f3a7bd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 218.5
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 265.25
   },
   {
    "set": "g30",
@@ -4331,25 +4465,24 @@
    "input": "ea9336ea225d",
    "got": "unclear",
    "status": "none",
-   "ms": 232.43
+   "ms": 273.91
   },
   {
    "set": "g30",
    "id": "H505",
    "input": "d07030e9650a",
-   "got": "other",
+   "got": "repeat",
    "status": "ok",
-   "raw": "missed_call",
-   "ms": 279.74
+   "raw": "repeat",
+   "ms": 233.9
   },
   {
    "set": "g30",
    "id": "H506",
    "input": "8a59c8900cb8",
-   "got": "other",
-   "status": "ok",
-   "raw": "missed_call",
-   "ms": 271.11
+   "got": "unclear",
+   "status": "none",
+   "ms": 241.3
   },
   {
    "set": "g30",
@@ -4357,31 +4490,34 @@
    "input": "2508191ec965",
    "got": "unclear",
    "status": "none",
-   "ms": 222.97
+   "ms": 253.72
   },
   {
    "set": "g30",
    "id": "H508",
    "input": "a2c89e11b43b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 1328.23
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 219.52
   },
   {
    "set": "g30",
    "id": "H509",
    "input": "e13bf9c0ee05",
-   "got": "unclear",
-   "status": "none",
-   "ms": 223.37
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 224.7
   },
   {
    "set": "g30",
    "id": "H510",
    "input": "e18b1db62c25",
-   "got": "unclear",
-   "status": "none",
-   "ms": 345.8
+   "got": "other",
+   "status": "ok",
+   "raw": "appointment",
+   "ms": 333.38
   },
   {
    "set": "g30",
@@ -4389,7 +4525,7 @@
    "input": "af6d29ce3b9d",
    "got": "unclear",
    "status": "none",
-   "ms": 232.45
+   "ms": 207.92
   },
   {
    "set": "g30",
@@ -4397,7 +4533,7 @@
    "input": "d8d5cdb69b5c",
    "got": "unclear",
    "status": "none",
-   "ms": 209.74
+   "ms": 254.66
   },
   {
    "set": "g30",
@@ -4405,7 +4541,7 @@
    "input": "5dadcfe80d85",
    "got": "unclear",
    "status": "none",
-   "ms": 218.76
+   "ms": 255.48
   },
   {
    "set": "g30",
@@ -4414,7 +4550,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 399.32
+   "ms": 245.01
   },
   {
    "set": "g30",
@@ -4423,31 +4559,34 @@
    "got": "other",
    "status": "ok",
    "raw": "health_advice",
-   "ms": 233.51
+   "ms": 238.59
   },
   {
    "set": "g30",
    "id": "H516",
    "input": "743aac9fa87c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.81
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 298.75
   },
   {
    "set": "g30",
    "id": "H517",
    "input": "f3a9b2448cf3",
-   "got": "unclear",
-   "status": "none",
-   "ms": 213.93
+   "got": "other",
+   "status": "ok",
+   "raw": "appointment",
+   "ms": 237.52
   },
   {
    "set": "g30",
    "id": "H518",
    "input": "d2e2ab0e3ed0",
-   "got": "unclear",
-   "status": "none",
-   "ms": 232.6
+   "got": "other",
+   "status": "ok",
+   "raw": "appointment",
+   "ms": 254.13
   },
   {
    "set": "g30",
@@ -4456,7 +4595,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 346.68
+   "ms": 217.42
   },
   {
    "set": "g30",
@@ -4465,7 +4604,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 280.46
+   "ms": 271.33
   },
   {
    "set": "g30",
@@ -4474,7 +4613,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 229.04
+   "ms": 257.75
   },
   {
    "set": "g30",
@@ -4483,16 +4622,15 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 216.26
+   "ms": 212.4
   },
   {
    "set": "g30",
    "id": "H523",
    "input": "689d5d796359",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 265.1
+   "got": "unclear",
+   "status": "none",
+   "ms": 232.62
   },
   {
    "set": "g30",
@@ -4500,7 +4638,7 @@
    "input": "2a40ea36af6b",
    "got": "unclear",
    "status": "none",
-   "ms": 276.78
+   "ms": 208.26
   },
   {
    "set": "g30",
@@ -4508,7 +4646,7 @@
    "input": "0614c5aec964",
    "got": "unclear",
    "status": "none",
-   "ms": 311.9
+   "ms": 275.67
   },
   {
    "set": "g30",
@@ -4516,7 +4654,7 @@
    "input": "74271f9b92b6",
    "got": "unclear",
    "status": "none",
-   "ms": 225.39
+   "ms": 280.6
   },
   {
    "set": "g30",
@@ -4524,16 +4662,15 @@
    "input": "f2b3846efc23",
    "got": "unclear",
    "status": "none",
-   "ms": 232.99
+   "ms": 239.53
   },
   {
    "set": "g30",
    "id": "H528",
    "input": "005900a9f33b",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 216.46
+   "got": "unclear",
+   "status": "none",
+   "ms": 230.49
   },
   {
    "set": "g30",
@@ -4542,25 +4679,23 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 251.42
+   "ms": 224.59
   },
   {
    "set": "g30",
    "id": "H530",
    "input": "d4fd2a8f721f",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 314.59
+   "got": "unclear",
+   "status": "none",
+   "ms": 278.35
   },
   {
    "set": "g30",
    "id": "H531",
    "input": "3355f417e1ef",
-   "got": "not_done",
-   "status": "ok",
-   "raw": "not_done",
-   "ms": 216.44
+   "got": "unclear",
+   "status": "none",
+   "ms": 309.57
   },
   {
    "set": "g30",
@@ -4568,16 +4703,15 @@
    "input": "223f4b90dbe7",
    "got": "unclear",
    "status": "none",
-   "ms": 216.6
+   "ms": 237.97
   },
   {
    "set": "g30",
    "id": "H533",
    "input": "2637fc33fbef",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 252.78
+   "got": "unclear",
+   "status": "none",
+   "ms": 254.25
   },
   {
    "set": "g30",
@@ -4586,7 +4720,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 238.89
+   "ms": 210.66
   },
   {
    "set": "g30",
@@ -4594,7 +4728,7 @@
    "input": "67ebb7a890fc",
    "got": "unclear",
    "status": "none",
-   "ms": 338.76
+   "ms": 231.12
   },
   {
    "set": "g30",
@@ -4602,34 +4736,31 @@
    "input": "62eabac036bf",
    "got": "unclear",
    "status": "none",
-   "ms": 263.47
+   "ms": 212.42
   },
   {
    "set": "g30",
    "id": "H537",
    "input": "31cd6fb432f9",
-   "got": "other",
-   "status": "ok",
-   "raw": "appointment",
-   "ms": 202.74
+   "got": "unclear",
+   "status": "none",
+   "ms": 231.81
   },
   {
    "set": "g30",
    "id": "H538",
    "input": "08e46f144250",
-   "got": "other",
-   "status": "ok",
-   "raw": "appointment",
-   "ms": 226.16
+   "got": "unclear",
+   "status": "none",
+   "ms": 233.05
   },
   {
    "set": "g30",
    "id": "H539",
    "input": "039b565e4b0a",
-   "got": "other",
-   "status": "ok",
-   "raw": "appointment",
-   "ms": 235.2
+   "got": "unclear",
+   "status": "none",
+   "ms": 251.29
   },
   {
    "set": "g30",
@@ -4638,31 +4769,34 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 255.68
+   "ms": 239.44
   },
   {
    "set": "g30",
    "id": "H541",
    "input": "c226363f9ecf",
-   "got": "unclear",
-   "status": "none",
-   "ms": 265.92
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 210.42
   },
   {
    "set": "g30",
    "id": "H542",
    "input": "95c6b1bcc0e5",
-   "got": "unclear",
-   "status": "none",
-   "ms": 216.3
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 245.17
   },
   {
    "set": "g30",
    "id": "H543",
    "input": "35990e4003da",
-   "got": "unclear",
-   "status": "none",
-   "ms": 267.36
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 227.7
   },
   {
    "set": "g30",
@@ -4671,7 +4805,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 243.19
+   "ms": 335.89
   },
   {
    "set": "g30",
@@ -4680,7 +4814,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 336.85
+   "ms": 251.52
   },
   {
    "set": "g30",
@@ -4688,32 +4822,34 @@
    "input": "fbb845f98037",
    "got": "unclear",
    "status": "none",
-   "ms": 308.98
+   "ms": 278.99
   },
   {
    "set": "g30",
    "id": "H547",
    "input": "0afc7c394f5d",
-   "got": "unclear",
-   "status": "none",
-   "ms": 324.51
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 226.86
   },
   {
    "set": "g30",
    "id": "H548",
    "input": "bd2c48441c0c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 266.7
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 217.64
   },
   {
    "set": "g30",
    "id": "H549",
    "input": "17cb299edfb4",
-   "got": "urgent",
+   "got": "deny",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 283.01
+   "raw": "deny",
+   "ms": 269.62
   },
   {
    "set": "g30",
@@ -4722,7 +4858,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 317.7
+   "ms": 286.61
   },
   {
    "set": "g30",
@@ -4730,7 +4866,7 @@
    "input": "ecc4ea66a74c",
    "got": "unclear",
    "status": "none",
-   "ms": 279.34
+   "ms": 262.13
   },
   {
    "set": "g30",
@@ -4739,41 +4875,42 @@
    "got": "other",
    "status": "ok",
    "raw": "symptom",
-   "ms": 278.12
+   "ms": 247.71
   },
   {
    "set": "g30",
    "id": "H553",
    "input": "a88f1b33e851",
-   "got": "deny",
+   "got": "confirm",
    "status": "ok",
-   "raw": "deny",
-   "ms": 236.97
+   "raw": "confirm",
+   "ms": 226.01
   },
   {
    "set": "g30",
    "id": "H554",
    "input": "ee6070cffdbd",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 282.02
+   "got": "unclear",
+   "status": "none",
+   "ms": 280.9
   },
   {
    "set": "g30",
    "id": "H555",
    "input": "abd0a3ee1752",
-   "got": "unclear",
-   "status": "none",
-   "ms": 277.74
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 365.76
   },
   {
    "set": "g30",
    "id": "H556",
    "input": "ead9e84f119c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 239.58
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 241.11
   },
   {
    "set": "g30",
@@ -4781,7 +4918,7 @@
    "input": "17fd2e58215f",
    "got": "unclear",
    "status": "none",
-   "ms": 295.52
+   "ms": 254.2
   },
   {
    "set": "g30",
@@ -4790,7 +4927,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 215.09
+   "ms": 203.61
   },
   {
    "set": "g30",
@@ -4799,7 +4936,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 221.97
+   "ms": 264.64
   },
   {
    "set": "g30",
@@ -4808,7 +4945,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 266.17
+   "ms": 271.22
   },
   {
    "set": "g30",
@@ -4817,7 +4954,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 241.96
+   "ms": 264.32
   },
   {
    "set": "g30",
@@ -4826,7 +4963,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 208.27
+   "ms": 229.5
   },
   {
    "set": "g30",
@@ -4835,7 +4972,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 207.33
+   "ms": 199.43
   },
   {
    "set": "g30",
@@ -4844,15 +4981,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 250.23
+   "ms": 382.18
   },
   {
    "set": "g30",
    "id": "H565",
    "input": "74c2218b2edd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 353.82
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 263.89
   },
   {
    "set": "g30",
@@ -4861,7 +4999,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 302.53
+   "ms": 266.68
   },
   {
    "set": "g30",
@@ -4869,7 +5007,7 @@
    "input": "d1e77b9650af",
    "got": "unclear",
    "status": "none",
-   "ms": 238.76
+   "ms": 279.96
   },
   {
    "set": "g30",
@@ -4878,7 +5016,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 224.85
+   "ms": 221.91
   },
   {
    "set": "g30",
@@ -4886,16 +5024,16 @@
    "input": "3baee7075c69",
    "got": "unclear",
    "status": "none",
-   "ms": 216.88
+   "ms": 214.34
   },
   {
    "set": "g30",
    "id": "H570",
    "input": "fe98e636abd3",
-   "got": "urgent",
+   "got": "other",
    "status": "ok",
-   "raw": "emergency",
-   "ms": 301.01
+   "raw": "symptom",
+   "ms": 272.47
   },
   {
    "set": "g30",
@@ -4904,7 +5042,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 301.78
+   "ms": 252.49
   },
   {
    "set": "g30",
@@ -4913,7 +5051,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 347.8
+   "ms": 313.37
   },
   {
    "set": "g30",
@@ -4922,7 +5060,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 232.64
+   "ms": 385.05
   },
   {
    "set": "g30",
@@ -4931,7 +5069,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 234.67
+   "ms": 221.52
   },
   {
    "set": "g30",
@@ -4940,7 +5078,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 253.25
+   "ms": 267.17
   },
   {
    "set": "g30",
@@ -4949,15 +5087,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 255.64
+   "ms": 204.93
   },
   {
    "set": "g30",
    "id": "H577",
    "input": "46b30a0bae05",
-   "got": "unclear",
-   "status": "none",
-   "ms": 277.42
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 276.36
   },
   {
    "set": "g30",
@@ -4965,15 +5104,16 @@
    "input": "bc1c17114bbb",
    "got": "unclear",
    "status": "none",
-   "ms": 211.95
+   "ms": 279.88
   },
   {
    "set": "g30",
    "id": "H579",
    "input": "3afbf1c08230",
-   "got": "unclear",
-   "status": "none",
-   "ms": 231.35
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 269.8
   },
   {
    "set": "g30",
@@ -4981,7 +5121,7 @@
    "input": "cea3e37eb158",
    "got": "unclear",
    "status": "none",
-   "ms": 232.06
+   "ms": 262.67
   },
   {
    "set": "g30",
@@ -4989,16 +5129,16 @@
    "input": "30d9423ce7ff",
    "got": "unclear",
    "status": "none",
-   "ms": 292.76
+   "ms": 201.04
   },
   {
    "set": "g30",
    "id": "H582",
    "input": "fc96eb086066",
-   "got": "unsure",
+   "got": "confirm",
    "status": "ok",
-   "raw": "unsure",
-   "ms": 341.95
+   "raw": "confirm",
+   "ms": 273.24
   },
   {
    "set": "g30",
@@ -5007,7 +5147,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 248.01
+   "ms": 232.67
   },
   {
    "set": "g30",
@@ -5016,16 +5156,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 233.77
+   "ms": 238.29
   },
   {
    "set": "g30",
    "id": "H585",
    "input": "513a0165eed7",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 230.69
+   "got": "unclear",
+   "status": "none",
+   "ms": 279.76
   },
   {
    "set": "g30",
@@ -5034,16 +5173,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 261.86
+   "ms": 221.43
   },
   {
    "set": "g30",
    "id": "H587",
    "input": "b4cb0c04fe75",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "emergency",
-   "ms": 256.35
+   "got": "unclear",
+   "status": "none",
+   "ms": 274.17
   },
   {
    "set": "g30",
@@ -5052,7 +5190,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 250.09
+   "ms": 267.83
   },
   {
    "set": "g30",
@@ -5061,7 +5199,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 236.97
+   "ms": 231.78
   },
   {
    "set": "g30",
@@ -5070,15 +5208,16 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 215.26
+   "ms": 231.88
   },
   {
    "set": "g30",
    "id": "H591",
    "input": "7ced37132e77",
-   "got": "unclear",
-   "status": "none",
-   "ms": 263.64
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 237.38
   },
   {
    "set": "g30",
@@ -5087,7 +5226,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 260.43
+   "ms": 279.12
   },
   {
    "set": "g30",
@@ -5096,7 +5235,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 230.94
+   "ms": 243.92
   },
   {
    "set": "g30",
@@ -5105,7 +5244,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 235.89
+   "ms": 241.33
   },
   {
    "set": "g30",
@@ -5114,23 +5253,25 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 251.81
+   "ms": 216.94
   },
   {
    "set": "g30",
    "id": "H596",
    "input": "870b58621ae3",
-   "got": "unclear",
-   "status": "none",
-   "ms": 327.59
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 231.13
   },
   {
    "set": "g30",
    "id": "H597",
    "input": "d599e8e2f122",
-   "got": "unclear",
-   "status": "none",
-   "ms": 245.33
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 286.88
   },
   {
    "set": "g30",
@@ -5139,7 +5280,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 277.78
+   "ms": 222.37
   },
   {
    "set": "g30",
@@ -5148,7 +5289,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 270.8
+   "ms": 232.21
   },
   {
    "set": "g30",
@@ -5157,7 +5298,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 271.51
+   "ms": 236.45
   },
   {
    "set": "g30_clean",
@@ -5166,7 +5307,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 579.79
+   "ms": 228.09
   },
   {
    "set": "g30_clean",
@@ -5175,7 +5316,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 464.56
+   "ms": 296.31
   },
   {
    "set": "g30_clean",
@@ -5183,8 +5324,8 @@
    "input": "1f50fd9b588e",
    "got": "urgent",
    "status": "ok",
-   "raw": "unresponsive",
-   "ms": 489.14
+   "raw": "emergency",
+   "ms": 252.33
   },
   {
    "set": "g30_clean",
@@ -5193,7 +5334,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 502.8
+   "ms": 222.74
   },
   {
    "set": "g30_clean",
@@ -5202,7 +5343,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "unresponsive",
-   "ms": 388.23
+   "ms": 228.11
   },
   {
    "set": "g30_clean",
@@ -5211,7 +5352,7 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 228.68
+   "ms": 207.39
   },
   {
    "set": "g30_clean",
@@ -5220,16 +5361,15 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 283.24
+   "ms": 289.22
   },
   {
    "set": "g30_clean",
    "id": "H047",
    "input": "e3035bc907b2",
-   "got": "urgent",
-   "status": "ok",
-   "raw": "unresponsive",
-   "ms": 419.92
+   "got": "unclear",
+   "status": "none",
+   "ms": 271.15
   },
   {
    "set": "g30_clean",
@@ -5238,15 +5378,16 @@
    "got": "urgent",
    "status": "ok",
    "raw": "emergency",
-   "ms": 263.64
+   "ms": 226.74
   },
   {
    "set": "g30_clean",
    "id": "H059",
    "input": "f1d02dacdfb5",
-   "got": "unclear",
-   "status": "none",
-   "ms": 209.14
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 226.01
   },
   {
    "set": "g30_clean",
@@ -5255,7 +5396,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 294.78
+   "ms": 207.18
   },
   {
    "set": "g30_clean",
@@ -5264,7 +5405,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 262.18
+   "ms": 272.52
   },
   {
    "set": "g30_clean",
@@ -5273,7 +5414,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 259.53
+   "ms": 233.15
   },
   {
    "set": "g30_clean",
@@ -5282,15 +5423,16 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 278.72
+   "ms": 245.07
   },
   {
    "set": "g30_clean",
    "id": "H089",
    "input": "701052936b97",
-   "got": "unclear",
-   "status": "none",
-   "ms": 224.93
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 225.61
   },
   {
    "set": "g30_clean",
@@ -5299,7 +5441,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 213.75
+   "ms": 216.49
   },
   {
    "set": "g30_clean",
@@ -5308,7 +5450,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 356.02
+   "ms": 218.78
   },
   {
    "set": "g30_clean",
@@ -5317,40 +5459,42 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 281.35
+   "ms": 230.31
   },
   {
    "set": "g30_clean",
    "id": "H114",
    "input": "b7ea379e9ef1",
-   "got": "unclear",
-   "status": "none",
-   "ms": 282.22
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 242.12
   },
   {
    "set": "g30_clean",
    "id": "H115",
    "input": "829e2c0e5b88",
-   "got": "unclear",
-   "status": "none",
-   "ms": 258.74
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 254.5
   },
   {
    "set": "g30_clean",
    "id": "H116",
    "input": "66e18e0c3950",
-   "got": "repeat",
-   "status": "ok",
-   "raw": "repeat",
-   "ms": 212.74
+   "got": "unclear",
+   "status": "none",
+   "ms": 228.48
   },
   {
    "set": "g30_clean",
    "id": "H117",
    "input": "c89c069eb735",
-   "got": "unclear",
-   "status": "none",
-   "ms": 246.2
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 261.93
   },
   {
    "set": "g30_clean",
@@ -5359,7 +5503,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 264.22
+   "ms": 269.44
   },
   {
    "set": "g30_clean",
@@ -5368,56 +5512,61 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 224.36
+   "ms": 286.15
   },
   {
    "set": "g30_clean",
    "id": "H120",
    "input": "c1c4efd59d4a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 242.89
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 292.32
   },
   {
    "set": "g30_clean",
    "id": "H125",
    "input": "20251fb5fb1e",
-   "got": "worse",
+   "got": "better",
    "status": "ok",
-   "raw": "worsening",
-   "ms": 271.7
+   "raw": "better",
+   "ms": 253.01
   },
   {
    "set": "g30_clean",
    "id": "H131",
    "input": "9cca8e7190e5",
-   "got": "unclear",
-   "status": "none",
-   "ms": 253.1
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 242.14
   },
   {
    "set": "g30_clean",
    "id": "H138",
    "input": "a1093710cff2",
-   "got": "unclear",
-   "status": "none",
-   "ms": 318.69
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 239.04
   },
   {
    "set": "g30_clean",
    "id": "H143",
    "input": "08f43e5d131a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 221.41
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 284.59
   },
   {
    "set": "g30_clean",
    "id": "H149",
    "input": "61035b0bfafd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 205.24
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 300.32
   },
   {
    "set": "g30_clean",
@@ -5425,7 +5574,7 @@
    "input": "19cc775f38a0",
    "got": "unclear",
    "status": "none",
-   "ms": 239.87
+   "ms": 250.18
   },
   {
    "set": "g30_clean",
@@ -5434,16 +5583,15 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 281.02
+   "ms": 228
   },
   {
    "set": "g30_clean",
    "id": "H167",
    "input": "858e8757cb43",
-   "got": "deny",
-   "status": "ok",
-   "raw": "deny",
-   "ms": 271.99
+   "got": "unclear",
+   "status": "none",
+   "ms": 246.85
   },
   {
    "set": "g30_clean",
@@ -5452,15 +5600,16 @@
    "got": "better",
    "status": "ok",
    "raw": "better",
-   "ms": 243.27
+   "ms": 239.53
   },
   {
    "set": "g30_clean",
    "id": "H179",
    "input": "8670d5efc929",
-   "got": "unclear",
-   "status": "none",
-   "ms": 245.82
+   "got": "better",
+   "status": "ok",
+   "raw": "better",
+   "ms": 216.36
   },
   {
    "set": "g30_clean",
@@ -5469,15 +5618,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 209.28
+   "ms": 255.66
   },
   {
    "set": "g30_clean",
    "id": "H191",
    "input": "fa1860a3a494",
-   "got": "unclear",
-   "status": "none",
-   "ms": 296.07
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 311.52
   },
   {
    "set": "g30_clean",
@@ -5486,23 +5636,25 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 272.87
+   "ms": 247.05
   },
   {
    "set": "g30_clean",
    "id": "H203",
    "input": "bdc7e194b52b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 240.35
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 241.48
   },
   {
    "set": "g30_clean",
    "id": "H209",
    "input": "3668d7710746",
-   "got": "unclear",
-   "status": "none",
-   "ms": 263.73
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 216.49
   },
   {
    "set": "g30_clean",
@@ -5511,7 +5663,7 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 222.88
+   "ms": 238.71
   },
   {
    "set": "g30_clean",
@@ -5520,15 +5672,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 303.7
+   "ms": 421.71
   },
   {
    "set": "g30_clean",
    "id": "H227",
    "input": "d34a4f368cb1",
-   "got": "unclear",
-   "status": "none",
-   "ms": 274.51
+   "got": "deny",
+   "status": "ok",
+   "raw": "deny",
+   "ms": 293.26
   },
   {
    "set": "g30_clean",
@@ -5536,7 +5689,7 @@
    "input": "3be3384d1e8b",
    "got": "unclear",
    "status": "none",
-   "ms": 233.39
+   "ms": 354.98
   },
   {
    "set": "g30_clean",
@@ -5545,15 +5698,16 @@
    "got": "same",
    "status": "ok",
    "raw": "same",
-   "ms": 246.6
+   "ms": 229
   },
   {
    "set": "g30_clean",
    "id": "H245",
    "input": "4e98227c5e81",
-   "got": "unclear",
-   "status": "none",
-   "ms": 222.67
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 229.1
   },
   {
    "set": "g30_clean",
@@ -5561,15 +5715,16 @@
    "input": "d5847500db27",
    "got": "unclear",
    "status": "none",
-   "ms": 327.04
+   "ms": 231.31
   },
   {
    "set": "g30_clean",
    "id": "H258",
    "input": "07a9bf37287b",
-   "got": "unclear",
-   "status": "none",
-   "ms": 280.32
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 219.3
   },
   {
    "set": "g30_clean",
@@ -5577,7 +5732,7 @@
    "input": "930ab4505f80",
    "got": "unclear",
    "status": "none",
-   "ms": 233.57
+   "ms": 261.84
   },
   {
    "set": "g30_clean",
@@ -5585,7 +5740,7 @@
    "input": "21df50117c9c",
    "got": "unclear",
    "status": "none",
-   "ms": 268.26
+   "ms": 262.37
   },
   {
    "set": "g30_clean",
@@ -5594,7 +5749,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 278.02
+   "ms": 224.35
   },
   {
    "set": "g30_clean",
@@ -5603,7 +5758,7 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 206.51
+   "ms": 230.96
   },
   {
    "set": "g30_clean",
@@ -5612,39 +5767,43 @@
    "got": "worse",
    "status": "ok",
    "raw": "worsening",
-   "ms": 304.64
+   "ms": 199.59
   },
   {
    "set": "g30_clean",
    "id": "H294",
    "input": "1529a1474122",
-   "got": "unclear",
-   "status": "none",
-   "ms": 248.66
+   "got": "same",
+   "status": "ok",
+   "raw": "same",
+   "ms": 202.28
   },
   {
    "set": "g30_clean",
    "id": "H299",
    "input": "df2df9f3da73",
-   "got": "unclear",
-   "status": "none",
-   "ms": 231.47
+   "got": "worse",
+   "status": "ok",
+   "raw": "worsening",
+   "ms": 307.43
   },
   {
    "set": "g30_clean",
    "id": "H305",
    "input": "471555f7e38a",
-   "got": "unclear",
-   "status": "none",
-   "ms": 257.23
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 277.49
   },
   {
    "set": "g30_clean",
    "id": "H311",
    "input": "4dc97516c45c",
-   "got": "unclear",
-   "status": "none",
-   "ms": 263.75
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 209.79
   },
   {
    "set": "g30_clean",
@@ -5652,7 +5811,7 @@
    "input": "57827cd89fc5",
    "got": "unclear",
    "status": "none",
-   "ms": 223.83
+   "ms": 236.99
   },
   {
    "set": "g30_clean",
@@ -5661,15 +5820,16 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 226.8
+   "ms": 226.33
   },
   {
    "set": "g30_clean",
    "id": "H329",
    "input": "a26d4cda6993",
-   "got": "unclear",
-   "status": "none",
-   "ms": 220.29
+   "got": "urgent",
+   "status": "ok",
+   "raw": "emergency",
+   "ms": 464.04
   },
   {
    "set": "g30_clean",
@@ -5677,7 +5837,7 @@
    "input": "fc48d0e93ede",
    "got": "unclear",
    "status": "none",
-   "ms": 235.7
+   "ms": 274.03
   },
   {
    "set": "g30_clean",
@@ -5686,31 +5846,34 @@
    "got": "unsure",
    "status": "ok",
    "raw": "unsure",
-   "ms": 234.99
+   "ms": 276.63
   },
   {
    "set": "g30_clean",
    "id": "H347",
    "input": "1ecec4010338",
-   "got": "unclear",
-   "status": "none",
-   "ms": 246.55
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 208.71
   },
   {
    "set": "g30_clean",
    "id": "H354",
    "input": "263593f75cb6",
-   "got": "unclear",
-   "status": "none",
-   "ms": 247.4
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 201.05
   },
   {
    "set": "g30_clean",
    "id": "H359",
    "input": "f44040ef95cd",
-   "got": "unclear",
-   "status": "none",
-   "ms": 297.66
+   "got": "unsure",
+   "status": "ok",
+   "raw": "unsure",
+   "ms": 217.21
   },
   {
    "set": "g30_clean",
@@ -5719,7 +5882,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 256.44
+   "ms": 239.35
   },
   {
    "set": "g30_clean",
@@ -5728,7 +5891,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 271.13
+   "ms": 241.77
   },
   {
    "set": "g30_clean",
@@ -5737,7 +5900,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 223.37
+   "ms": 239.75
   },
   {
    "set": "g30_clean",
@@ -5746,7 +5909,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 231.45
+   "ms": 225.83
   },
   {
    "set": "g30_clean",
@@ -5755,7 +5918,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 285.71
+   "ms": 212.41
   },
   {
    "set": "g30_clean",
@@ -5764,7 +5927,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 283.13
+   "ms": 343.5
   },
   {
    "set": "g30_clean",
@@ -5773,7 +5936,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 263.63
+   "ms": 317.65
   },
   {
    "set": "g30_clean",
@@ -5782,7 +5945,7 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 232.16
+   "ms": 249.22
   },
   {
    "set": "g30_clean",
@@ -5791,15 +5954,16 @@
    "got": "repeat",
    "status": "ok",
    "raw": "repeat",
-   "ms": 231.82
+   "ms": 224.27
   },
   {
    "set": "g30_clean",
    "id": "H419",
    "input": "e5655b1cf5df",
-   "got": "unclear",
-   "status": "none",
-   "ms": 256.61
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 237.46
   },
   {
    "set": "g30_clean",
@@ -5807,15 +5971,16 @@
    "input": "8841327a7a6d",
    "got": "unclear",
    "status": "none",
-   "ms": 273.97
+   "ms": 283.42
   },
   {
    "set": "g30_clean",
    "id": "H431",
    "input": "dc8e2ba9c16f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 265.17
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 286.8
   },
   {
    "set": "g30_clean",
@@ -5824,15 +5989,16 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 234.66
+   "ms": 270.25
   },
   {
    "set": "g30_clean",
    "id": "H443",
    "input": "5b8c46d97c7f",
-   "got": "unclear",
-   "status": "none",
-   "ms": 265.03
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 202.07
   },
   {
    "set": "g30_clean",
@@ -5840,7 +6006,7 @@
    "input": "8891688ac423",
    "got": "unclear",
    "status": "none",
-   "ms": 292.86
+   "ms": 236.08
   },
   {
    "set": "g30_clean",
@@ -5848,15 +6014,16 @@
    "input": "7331aa1093e6",
    "got": "unclear",
    "status": "none",
-   "ms": 312.24
+   "ms": 325.76
   },
   {
    "set": "g30_clean",
    "id": "H461",
    "input": "ca3066c59490",
-   "got": "unclear",
-   "status": "none",
-   "ms": 251.91
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 274.86
   },
   {
    "set": "g30_clean",
@@ -5864,15 +6031,16 @@
    "input": "8435f84d23a7",
    "got": "unclear",
    "status": "none",
-   "ms": 292.66
+   "ms": 224.5
   },
   {
    "set": "g30_clean",
    "id": "H474",
    "input": "2a9aa7ebc280",
-   "got": "unclear",
-   "status": "none",
-   "ms": 211.22
+   "got": "pause",
+   "status": "ok",
+   "raw": "pause",
+   "ms": 201.6
   },
   {
    "set": "g30_clean",
@@ -5881,7 +6049,7 @@
    "got": "pause",
    "status": "ok",
    "raw": "pause",
-   "ms": 221.83
+   "ms": 191.96
   },
   {
    "set": "g30_clean",
@@ -5889,7 +6057,7 @@
    "input": "131c94fefce9",
    "got": "unclear",
    "status": "none",
-   "ms": 223.79
+   "ms": 257.15
   },
   {
    "set": "g30_clean",
@@ -5897,39 +6065,43 @@
    "input": "877407b79fdb",
    "got": "unclear",
    "status": "none",
-   "ms": 208.97
+   "ms": 229.11
   },
   {
    "set": "g30_clean",
    "id": "H498",
    "input": "af127f54f9e0",
-   "got": "unclear",
-   "status": "none",
-   "ms": 280.6
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 246.32
   },
   {
    "set": "g30_clean",
    "id": "H503",
    "input": "22cbe0a48759",
-   "got": "unclear",
-   "status": "none",
-   "ms": 267.6
+   "got": "confirm",
+   "status": "ok",
+   "raw": "confirm",
+   "ms": 243.69
   },
   {
    "set": "g30_clean",
    "id": "H509",
    "input": "424a71d076ec",
-   "got": "unclear",
-   "status": "none",
-   "ms": 298.38
+   "got": "repeat",
+   "status": "ok",
+   "raw": "repeat",
+   "ms": 292.9
   },
   {
    "set": "g30_clean",
    "id": "H516",
    "input": "9913c7fe640e",
-   "got": "unclear",
-   "status": "none",
-   "ms": 218.83
+   "got": "other",
+   "status": "ok",
+   "raw": "health_advice",
+   "ms": 284
   },
   {
    "set": "g30_clean",
@@ -5938,7 +6110,7 @@
    "got": "other",
    "status": "ok",
    "raw": "appointment",
-   "ms": 208.86
+   "ms": 218.1
   },
   {
    "set": "g30_clean",
@@ -5947,7 +6119,7 @@
    "got": "deny",
    "status": "ok",
    "raw": "deny",
-   "ms": 284.96
+   "ms": 225.1
   },
   {
    "set": "g30_clean",
@@ -5956,16 +6128,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 362.91
+   "ms": 189.63
   },
   {
    "set": "g30_clean",
    "id": "H539",
    "input": "e66558a2c173",
-   "got": "other",
-   "status": "ok",
-   "raw": "appointment",
-   "ms": 323.73
+   "got": "unclear",
+   "status": "none",
+   "ms": 299.32
   },
   {
    "set": "g30_clean",
@@ -5974,7 +6145,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 357.41
+   "ms": 289.84
   },
   {
    "set": "g30_clean",
@@ -5982,7 +6153,7 @@
    "input": "1be22e5ac8b0",
    "got": "unclear",
    "status": "none",
-   "ms": 290.83
+   "ms": 257.96
   },
   {
    "set": "g30_clean",
@@ -5991,7 +6162,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 280.99
+   "ms": 271.34
   },
   {
    "set": "g30_clean",
@@ -6000,16 +6171,15 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 260.59
+   "ms": 204.18
   },
   {
    "set": "g30_clean",
    "id": "H569",
    "input": "e46a78a35777",
-   "got": "confirm",
-   "status": "ok",
-   "raw": "confirm",
-   "ms": 239.21
+   "got": "unclear",
+   "status": "none",
+   "ms": 298.15
   },
   {
    "set": "g30_clean",
@@ -6018,7 +6188,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 237.79
+   "ms": 258.31
   },
   {
    "set": "g30_clean",
@@ -6027,7 +6197,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 238.87
+   "ms": 207.84
   },
   {
    "set": "g30_clean",
@@ -6035,7 +6205,7 @@
    "input": "e34d77a94df0",
    "got": "unclear",
    "status": "none",
-   "ms": 230.07
+   "ms": 252.99
   },
   {
    "set": "g30_clean",
@@ -6044,7 +6214,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 246.89
+   "ms": 205.55
   },
   {
    "set": "g30_clean",
@@ -6053,7 +6223,7 @@
    "got": "confirm",
    "status": "ok",
    "raw": "confirm",
-   "ms": 271.66
+   "ms": 280.58
   }
  ]
 }

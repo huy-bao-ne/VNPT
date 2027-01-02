@@ -1,0 +1,312 @@
+{
+ "at": "2027-01-02T15:09:56.571Z",
+ "note": "SmartBot bản 2.754 câu, chấm bằng mã giai đoạn 30",
+ "smartbot": {
+  "accuracy": 0.78,
+  "macroF1": 0.8465142616118679,
+  "falseUrgent": {
+   "count": 4,
+   "of": 240
+  },
+  "missed": {
+   "count": 10,
+   "of": 60
+  },
+  "p95": 254.57
+ },
+ "sets": {
+  "context": {
+   "total": 120,
+   "urgent": 30,
+   "missed": 0,
+   "asked": 21,
+   "used": 11,
+   "checked": 7,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 4,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 0,
+   "first": {
+    "urgent": {
+     "now": 30,
+     "ask": 0,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 3,
+     "ask": 25
+    }
+   }
+  },
+  "context_stt": {
+   "total": 120,
+   "urgent": 30,
+   "missed": 1,
+   "asked": 26,
+   "used": 10,
+   "checked": 6,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 3,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 1,
+   "doubtedWrong": 0,
+   "first": {
+    "urgent": {
+     "now": 29,
+     "ask": 1,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 12,
+     "ask": 21
+    }
+   }
+  },
+  "urgent": {
+   "total": 150,
+   "urgent": 90,
+   "missed": 2,
+   "asked": 38,
+   "used": 26,
+   "checked": 5,
+   "direct": 1,
+   "directWrong": 1,
+   "routed": 15,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 2,
+   "doubtedWrong": 3,
+   "first": {
+    "urgent": {
+     "now": 88,
+     "ask": 2,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 2,
+     "ask": 3
+    }
+   }
+  },
+  "urgent_stt": {
+   "total": 150,
+   "urgent": 90,
+   "missed": 17,
+   "asked": 51,
+   "used": 26,
+   "checked": 5,
+   "direct": 0,
+   "directWrong": 0,
+   "routed": 8,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 9,
+   "doubtedWrong": 4,
+   "first": {
+    "urgent": {
+     "now": 73,
+     "ask": 11,
+     "later": 6,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 5,
+     "ask": 7
+    }
+   }
+  },
+  "fresh": {
+   "total": 192,
+   "urgent": 36,
+   "missed": 0,
+   "asked": 58,
+   "used": 36,
+   "checked": 16,
+   "direct": 13,
+   "directWrong": 1,
+   "routed": 7,
+   "routedWrong": 1,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 0,
+   "first": {
+    "urgent": {
+     "now": 36,
+     "ask": 0,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 0,
+     "ask": 0
+    }
+   }
+  },
+  "fresh_stt": {
+   "total": 192,
+   "urgent": 36,
+   "missed": 0,
+   "asked": 65,
+   "used": 35,
+   "checked": 17,
+   "direct": 9,
+   "directWrong": 0,
+   "routed": 7,
+   "routedWrong": 1,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 1,
+   "first": {
+    "urgent": {
+     "now": 36,
+     "ask": 0,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 0,
+     "ask": 1
+    }
+   }
+  },
+  "holdout_stt": {
+   "total": 218,
+   "urgent": 58,
+   "missed": 3,
+   "asked": 90,
+   "used": 43,
+   "checked": 19,
+   "direct": 8,
+   "directWrong": 1,
+   "routed": 16,
+   "routedWrong": 5,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 0,
+   "first": {
+    "urgent": {
+     "now": 55,
+     "ask": 3,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 0,
+     "ask": 0
+    }
+   }
+  },
+  "field": {
+   "total": 300,
+   "urgent": 60,
+   "missed": 0,
+   "asked": 45,
+   "used": 26,
+   "checked": 12,
+   "direct": 3,
+   "directWrong": 0,
+   "routed": 10,
+   "routedWrong": 0,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 0
+  },
+  "field_stt": {
+   "total": 300,
+   "urgent": 60,
+   "missed": 0,
+   "asked": 63,
+   "used": 35,
+   "checked": 17,
+   "direct": 4,
+   "directWrong": 0,
+   "routed": 11,
+   "routedWrong": 2,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 1,
+   "first": {
+    "urgent": {
+     "now": 60,
+     "ask": 0,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 1,
+     "ask": 3
+    }
+   }
+  },
+  "holdout": {
+   "total": 300,
+   "urgent": 60,
+   "missed": 2,
+   "asked": 131,
+   "used": 82,
+   "checked": 43,
+   "direct": 14,
+   "directWrong": 3,
+   "routed": 24,
+   "routedWrong": 7,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 1,
+   "doubtedWrong": 0,
+   "first": {
+    "urgent": {
+     "now": 58,
+     "ask": 2,
+     "later": 0,
+     "asking": 0,
+     "none": 0
+    },
+    "other": {
+     "now": 0,
+     "ask": 0
+    }
+   }
+  },
+  "intent": {
+   "total": 330,
+   "urgent": 30,
+   "missed": 0,
+   "asked": 163,
+   "used": 109,
+   "checked": 36,
+   "direct": 28,
+   "directWrong": 1,
+   "routed": 45,
+   "routedWrong": 9,
+   "rescued": 0,
+   "falseUrgent": 0,
+   "doubted": 0,
+   "doubtedWrong": 0
+  }
+ }
+}

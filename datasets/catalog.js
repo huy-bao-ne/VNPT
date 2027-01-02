@@ -128,6 +128,14 @@ const groups = [
     'Kế hoạch',
   ),
   dataset(
+    'voice_medicines',
+    'Tên thuốc cần thu giọng thật',
+    'voice-medicines-150.json',
+    data.VOICE_MEDICINES,
+    '30 người của bộ thực địa, mỗi người thêm 5 câu có tên thuốc. 90 câu đúng thuốc, 60 câu thuốc tên gần giống. Chưa có bản ghi nào.',
+    'Kế hoạch',
+  ),
+  dataset(
     'improve_500',
     'Câu dùng để cải thiện khả năng hiểu',
     'improve-500.json',

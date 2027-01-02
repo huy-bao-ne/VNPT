@@ -52,7 +52,9 @@ export function medicineStore(db) {
       continues &&
       one('SELECT * FROM medication_checks WHERE callId=? ORDER BY id DESC LIMIT 1', callId)
     const quotes = old ? JSON.parse(old.quotes) : []
-    quotes.push({ turn, text, state: check.state, at: now })
+    // Đọc nhiều thuốc trong một câu thì giữ đủ các tên nghe được, không chỉ tên đáng lo nhất.
+    const extra = { ...(check.names ? { names: check.names } : {}), ...(check.strength ? { strength: check.strength } : {}) } // prettier-ignore
+    quotes.push({ turn, text, state: check.state, at: now, ...extra })
     // Đã từng nghe ra tên khác đơn thì giữ trạng thái nặng hơn, không để lần đọc sau che mất.
     const conflict = old && RANK[old.state] >= 3 && RANK[check.state] < RANK[old.state]
     const top = conflict ? null : check

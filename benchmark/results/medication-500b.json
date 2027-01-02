@@ -1,0 +1,148 @@
+{
+ "before": {
+  "at": "2027-01-02",
+  "n": 500,
+  "ok": 350,
+  "falseMatch": 39,
+  "p50": 11.281399999999849,
+  "p95": 38.68369999999959,
+  "by": {
+   "multi_ok": {
+    "n": 30,
+    "ok": 0
+   },
+   "multi_extra": {
+    "n": 60,
+    "ok": 52
+   },
+   "strength_same": {
+    "n": 20,
+    "ok": 16
+   },
+   "strength_differs": {
+    "n": 60,
+    "ok": 14
+   },
+   "fixed_to_own": {
+    "n": 35,
+    "ok": 35
+   },
+   "fixed_to_other": {
+    "n": 35,
+    "ok": 29
+   },
+   "other_person": {
+    "n": 45,
+    "ok": 3
+   },
+   "took_other": {
+    "n": 25,
+    "ok": 25
+   },
+   "split": {
+    "n": 70,
+    "ok": 70
+   },
+   "noise": {
+    "n": 40,
+    "ok": 26
+   },
+   "none": {
+    "n": 50,
+    "ok": 50
+   },
+   "urgent": {
+    "n": 30,
+    "ok": 30
+   }
+  },
+  "heard": {
+   "names": 106,
+   "rightPrescription": {
+    "SILENT": 29,
+    "AMBIGUOUS": 46,
+    "UNVERIFIED": 24,
+    "MATCHED": 7
+   },
+   "otherPrescription": {
+    "SILENT": 281,
+    "AMBIGUOUS": 447,
+    "UNVERIFIED": 234,
+    "MISMATCH": 68
+   }
+  }
+ },
+ "after": {
+  "at": "2027-01-02",
+  "n": 500,
+  "ok": 478,
+  "falseMatch": 1,
+  "p50": 11.557699999999386,
+  "p95": 47.83019999999988,
+  "by": {
+   "multi_ok": {
+    "n": 30,
+    "ok": 24
+   },
+   "multi_extra": {
+    "n": 60,
+    "ok": 52
+   },
+   "strength_same": {
+    "n": 20,
+    "ok": 20
+   },
+   "strength_differs": {
+    "n": 60,
+    "ok": 60
+   },
+   "fixed_to_own": {
+    "n": 35,
+    "ok": 35
+   },
+   "fixed_to_other": {
+    "n": 35,
+    "ok": 35
+   },
+   "other_person": {
+    "n": 45,
+    "ok": 42
+   },
+   "took_other": {
+    "n": 25,
+    "ok": 25
+   },
+   "split": {
+    "n": 70,
+    "ok": 70
+   },
+   "noise": {
+    "n": 40,
+    "ok": 36
+   },
+   "none": {
+    "n": 50,
+    "ok": 49
+   },
+   "urgent": {
+    "n": 30,
+    "ok": 30
+   }
+  },
+  "heard": {
+   "names": 106,
+   "rightPrescription": {
+    "AMBIGUOUS": 63,
+    "UNVERIFIED": 23,
+    "SILENT": 12,
+    "MATCHED": 8
+   },
+   "otherPrescription": {
+    "SILENT": 116,
+    "AMBIGUOUS": 612,
+    "UNVERIFIED": 224,
+    "MISMATCH": 78
+   }
+  }
+ }
+}

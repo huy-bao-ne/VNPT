@@ -16,7 +16,8 @@ const VERSIONS = [
   ['smartbot-before', '344 câu'],
   ['smartbot-163', '554 câu'],
   ['smartbot-164', '1.754 câu'],
-  ['smartbot', '2.754 câu'],
+  ['smartbot-165', '2.754 câu'],
+  ['smartbot', '5.754 câu'],
 ]
 const recallOf = (x) => (x.of ? (x.of - x.count) / x.of : null)
 

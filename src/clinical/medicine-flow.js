@@ -30,6 +30,10 @@ export const REASONS = {
   not_in_catalogue: 'Tên không có trong danh mục',
   no_name: 'Câu trả lời không có tên thuốc',
   suspects_error: 'Người bệnh nghi đã uống nhầm hoặc uống trùng',
+  strength_differs: 'Đúng tên thuốc nhưng hàm lượng đọc được khác đơn',
+  self_corrected: 'Người bệnh vừa đổi lời về tên thuốc',
+  other_person: 'Người bệnh nhắc thuốc của người khác',
+  check_failed: 'Bước đối chiếu bị lỗi, cần người nghe lại lời này',
 }
 // SmartBot bảo đang nói về tên thuốc mà A12 không nghe ra tên nào: hỏi lại, không đoán.
 const HINTED = { state: 'AMBIGUOUS', reason: 'unclear_name', heard: null, suggested: null, candidates: [] } // prettier-ignore
@@ -70,6 +74,8 @@ export function medicineTurn({ text, med, pending = null, next, hint = false }) 
   // Cả câu nghe rời rạc thì để nhánh “nghe chưa rõ” hỏi lại, chưa chắc là chuyện tên thuốc.
   if (!pending && check.reason === 'unclear_name' && !check.suggested && speechIssues(text).length)
     return null
+  // Kể thuốc của người khác: ghi lại để người xem, không hỏi chen vào và không so với đơn của người bệnh.
+  if (check.reason === 'other_person' && !pending) return { check, next: null }
   const asked = pending?.asked || 0
   const worst = pending?.conflict || CONFLICT.includes(check.state)
   const named = aboutName(next, check, text)
@@ -99,7 +105,8 @@ export function medicineTurn({ text, med, pending = null, next, hint = false }) 
   if (check.state === 'HIGH_RISK_CONFLICT') return handOver(1, PASS.conflict)
   const gaveUp =
     check.reason === 'not_registered' ||
-    (asked > 0 && ['forgot_name', 'no_name'].includes(check.reason)) ||
+    (asked > 0 &&
+      ['forgot_name', 'no_name', 'strength_differs', 'other_person'].includes(check.reason)) ||
     (pending?.conflict && check.state === 'MISMATCH')
   if (!canAsk && !CONFLICT.includes(check.state) && !pending) return { check, next: null }
   if (!canAsk || gaveUp || asked >= MAX_ASK)
@@ -107,7 +114,7 @@ export function medicineTurn({ text, med, pending = null, next, hint = false }) 
   const line =
     asked > 0
       ? ASK.slowly
-      : check.state === 'MISMATCH' || check.reason === 'patient_doubts'
+      : check.state === 'MISMATCH' || ['patient_doubts', 'strength_differs', 'self_corrected'].includes(check.reason) // prettier-ignore
         ? ASK.differs
         : ASK.unclear
   return {
@@ -119,4 +126,16 @@ export function medicineTurn({ text, med, pending = null, next, hint = false }) 
       drug: { asked: asked + 1, ...(worst ? { conflict: true } : {}), then: back }, // prettier-ignore
     },
   }
+}
+
+// Bước đối chiếu bị lỗi. Không gọi lại phần vừa hỏng, không đoán tên: giữ nguyên lời và để người kiểm tra.
+const NAMED_LINE = /(?<!\p{L})(?:thuốc|viên|vỉ|hộp|tên|uống|xài|dùng|liều|toa)(?!\p{L})/u
+export function medicineFailed({ text, pending = null, next }) {
+  if (!pending && !NAMED_LINE.test(String(text).toLowerCase().normalize('NFC'))) return null
+  const check = { ...HINTED, state: 'UNVERIFIED', reason: 'check_failed', handed: true }
+  // Đang hỏi dở tên thuốc thì phải nói tiếp, không để người bệnh chờ và không hỏi lại câu cũ.
+  if (!pending || !free(next)) return { check, next: null }
+  const back = pending.then
+  const say = back?.reply && back.phase !== 'case' ? { ...back, reply: `${PASS.unknown} ${back.reply}` } : { phase: 'ask', reply: `${PASS.unknown} ${NEXT}` } // prettier-ignore
+  return { check, next: { ...say, report: { issue: ISSUE, priority: 2, detail: REASONS.check_failed }, drugReport: true } } // prettier-ignore
 }

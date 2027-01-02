@@ -153,6 +153,16 @@ try {
   await page.locator('#agent-session').selectOption({ index: 3 })
   await page.locator('.agent-history', { hasText: 'Lượt 2' }).waitFor()
 
+  // Giai đoạn 40: thẻ theo dõi chất lượng ở phần thứ hai. Vài lượt thử thì phải nói là chưa đủ số liệu.
+  await page.getByRole('tab', { name: /Trạng thái từng Agent/ }).click()
+  const health = page.locator('#ai-health')
+  await health.locator('tr[data-health=late]', { hasText: 'Chưa đủ số liệu' }).waitFor()
+  assert.equal(await health.locator('tr[data-health]').count(), 6)
+  assert.match(await health.innerText(), /SmartBot với 39 câu canh/)
+  assert.doesNotMatch(await health.innerText(), /đau ngực|con trai|undefined|NaN/)
+  await shot('health')
+  await page.getByRole('tab', { name: /Luồng Agent/ }).click()
+
   // Cơ sở dữ liệu từ chối ghi lịch sử Agent: trang báo rõ, vẫn thấy lượt mới, rồi lưu đủ khi có lại.
   const db = new DatabaseSync(join(folder, 'thu.sqlite'))
   db.exec(

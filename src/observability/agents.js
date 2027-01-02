@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { createTrace, describeStep, runAgent, stamp } from '../agents/agent.js'
 import { describeAgents } from '../agents/registry.js'
 import { active } from '../clinical/phases.js'
+import { healthOf } from '../quality/health.js'
 import { normalizeSpeech } from '../clinical/speech-normalizer.js'
 import { redact } from '../safety.js'
 import { percentiles } from './metrics.js'
@@ -167,6 +168,7 @@ export function createAgentMonitor({ read, write, now = Date.now, retry }) {
       session,
       runs,
       sync: outbox.state(),
+      health: healthOf(rows, now()),
     }
   }
   return {

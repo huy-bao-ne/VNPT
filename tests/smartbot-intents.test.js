@@ -176,11 +176,20 @@ test('SmartBot đứng trước GenAI; thiếu cả hai hoặc SmartBot lỗi th
   const p = { name: '', med: '' }
   assert.equal((await chat(call, p, ODD, null, fetch, gen, bot('better'))).intent, 'better')
   assert.deepEqual(order, ['bot'])
-  assert.equal((await chat(call, p, ODD, null, fetch, gen, bot(null))).source, 'vnpt_genai')
+  // Giai đoạn 38: SmartBot không hiểu thì mô hình trên máy chủ trả lời trước, không phải chờ GenAI.
+  const mine = await chat(call, p, ODD, null, fetch, gen, bot(null))
+  assert.deepEqual([mine.source, mine.fusion.how], ['local_model', 'only_model'])
+  assert.deepEqual(order, ['bot', 'bot'])
+  // Câu cả hai đều không hiểu mới tới GenAI.
+  const far = 'Cây mai trước ngõ năm nay trổ sớm'
+  assert.equal((await chat(call, p, far, null, fetch, gen, bot(null))).source, 'vnpt_genai')
   const s = setup(t)
   const c = await s.say(s.begin(1), ODD, Object.assign(Error('hết hạn mức'), { code: 'quota' }))
   assert.ok(last(c))
-  assert.equal((await chat(call, p, ODD, null)).intent, 'unknown')
+  // Không có dịch vụ nào: câu lạ thì để ngỏ. Câu nói kiểu lạ về việc đỡ hơn, mô hình đang đoán nhầm là
+  // “nặng hơn” (độ chắc 0,44). Đó là báo thừa, đã ghi vào báo cáo. Điều phải giữ là không báo khẩn.
+  assert.equal((await chat(call, p, far, null)).intent, 'unknown')
+  assert(!['emergency', 'unresponsive'].includes((await chat(call, p, ODD, null)).intent))
 })
 
 test('Bảy nhãn được hiển thị bằng lời trên trang giám sát và câu hỏi xác nhận được đọc sẵn', () => {

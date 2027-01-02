@@ -533,6 +533,14 @@ try {
       'vnpt_smartbot',
     )
     assert.equal((await api('people/' + ids.bot)).cases.length, 0)
+    // Giai đoạn 39: bác sĩ mở hội thoại thì thấy vì sao trợ lý hỏi lại.
+    const reader = await open(await staff(), '/doctor')
+    await reader.locator('[data-do=go][data-id=history]:visible').first().click()
+    await reader.locator(`[data-do=call][data-id="${call.id}"]:visible`).first().click()
+    const why = reader.locator('.turn-why', { hasText: 'nghe là nặng hơn' }).first()
+    await why.locator('summary').click()
+    assert.match(await why.innerText(), /SmartBot: đỡ hơn[\s\S]*hỏi thẳng người bệnh/)
+    await shot(reader, 'e2e-doctor-why')
     await p.close()
     return 'Bộ luật chưa hiểu: SmartBot đọc là “đỡ hơn”, trợ lý hỏi xác nhận rồi hỏi tiếp'
   }

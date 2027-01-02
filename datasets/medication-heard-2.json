@@ -1,0 +1,536 @@
+{
+ "source": "Giọng máy VNPT, tiếng ồn giả lập, VNPT Speech to Text",
+ "at": "2027-01-02",
+ "rows": [
+  {
+   "name": "Norvasc",
+   "region": "central",
+   "heard": "Sáng nay tôi uống no bát rồi đó"
+  },
+  {
+   "name": "Kavasdin",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc ca hát em men"
+  },
+  {
+   "name": "Amlorus",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên a mù ô rét cháu nhé"
+  },
+  {
+   "name": "Glucophage",
+   "region": "central",
+   "heard": "Sáng nay tôi uống rượu có phít rồi đó"
+  },
+  {
+   "name": "Glumeform",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc lu mi phom nghe"
+  },
+  {
+   "name": "Valsartan",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên von sa tan cháu nhé"
+  },
+  {
+   "name": "Ivandis",
+   "region": "central",
+   "heard": "Sáng nay tôi uống ven đít rồi đó"
+  },
+  {
+   "name": "ValtimAPC",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc vo tim a xi nhàn"
+  },
+  {
+   "name": "Coversyl",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên cháu nhé"
+  },
+  {
+   "name": "Pervesil",
+   "region": "central",
+   "heard": "Sáng nay tôi uống pu rồi đó"
+  },
+  {
+   "name": "Losartan",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc lá sai tên nghe"
+  },
+  {
+   "name": "Relizar",
+   "region": "central",
+   "heard": "Sáng nay tôi uống re LISA rồi đó ô"
+  },
+  {
+   "name": "Glumeron",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc lưu mê ran nhen"
+  },
+  {
+   "name": "Losanil",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên lát an niêu cháu nhé"
+  },
+  {
+   "name": "Gliclada",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên click la đa cháu nhé"
+  },
+  {
+   "name": "Furosemid",
+   "region": "central",
+   "heard": "Sáng ni tu uống pho rô mít rồi đó"
+  },
+  {
+   "name": "Furosol",
+   "region": "south",
+   "heard": "Vì đang dùng thuốc phồn ngàn"
+  },
+  {
+   "name": "Forumid",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên pho e đi cháu nhé"
+  },
+  {
+   "name": "Concor COR",
+   "region": "central",
+   "heard": "Sáng nay tôi uống cơn co xi bô đồ đỡ ô"
+  },
+  {
+   "name": "Budex",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc bớt ép nghe"
+  },
+  {
+   "name": "Spironolacton",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên SPA ừn o át tơn cháu nhé"
+  },
+  {
+   "name": "Domever",
+   "region": "central",
+   "heard": "Sáng nay tôi ủ ê rõ đó"
+  },
+  {
+   "name": "Diulactone",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc lá tôi nghe"
+  },
+  {
+   "name": "Jardiance",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên cho di ăn cháu nhé"
+  },
+  {
+   "name": "Ezupol",
+   "region": "central",
+   "heard": "Sáng nay tôi uống e su côn rồi đó"
+  },
+  {
+   "name": "Atorvastatin",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc a phờ rát sa tim gan"
+  },
+  {
+   "name": "Statinagi",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên sờ tai na ghi cháu nhé"
+  },
+  {
+   "name": "Atoreg",
+   "region": "central",
+   "heard": "Sáng ni tu uống app o rét rồi đó"
+  },
+  {
+   "name": "Spiriva Respimat",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc SPA ri va rếch vi mát gan"
+  },
+  {
+   "name": "Budesonid",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên miu sa i đi cháu nhé"
+  },
+  {
+   "name": "Budecort",
+   "region": "central",
+   "heard": "Sáng nay tôi uống bu cót rồi đó"
+  },
+  {
+   "name": "Benasal",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc"
+  },
+  {
+   "name": "clonazepam",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên phờ ro át phan cháu nhé"
+  },
+  {
+   "name": "amlodipine",
+   "region": "central",
+   "heard": "Sáng nay tôi uống a lơ ri tai rồi đó"
+  },
+  {
+   "name": "prednisolone",
+   "region": "south",
+   "heard": "Vì đang dùng thuốc rít mít sờ lôn gan"
+  },
+  {
+   "name": "Acular",
+   "region": "central",
+   "heard": "Sáng nay tôi uống au a cô đó ô"
+  },
+  {
+   "name": "sulfasalazine",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên su phi sa la rin cháu nhé"
+  },
+  {
+   "name": "Agiclovir",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc app ai lô men"
+  },
+  {
+   "name": "Agidopa",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên a ghi đô 3 cháu nhé"
+  },
+  {
+   "name": "Alsiful",
+   "region": "central",
+   "heard": "Sáng nay tôi uống ăn phun rồi đó"
+  },
+  {
+   "name": "Amikacin",
+   "region": "south",
+   "heard": "Vì đang dùng thuốc AMI ca xin nghe"
+  },
+  {
+   "name": "Combiwave B",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên bê cháu nhá"
+  },
+  {
+   "name": "Clanzacr",
+   "region": "central",
+   "heard": "Sáng nay tôi uống rồi đó ô"
+  },
+  {
+   "name": "Depakine",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc lá ở thai nhi"
+  },
+  {
+   "name": "Domuvar",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên đa mu va cháu nhé"
+  },
+  {
+   "name": "Duotrol",
+   "region": "central",
+   "heard": "Sáng nay tôi uống đi bo đỏ ô"
+  },
+  {
+   "name": "Fexostad",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc phát sốt sát men"
+  },
+  {
+   "name": "Forlen",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên pho len cháu nhá"
+  },
+  {
+   "name": "Gonzalez",
+   "region": "central",
+   "heard": "Sáng nay tôi uống gần sờ lát rồi đó"
+  },
+  {
+   "name": "Kuztec",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc hát sát ngàn"
+  },
+  {
+   "name": "Levonor",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên li vo no cháu nhé"
+  },
+  {
+   "name": "Ocefero",
+   "region": "central",
+   "heard": "Sáng ni tôi uống ốt xi rô rõ ở đâu"
+  },
+  {
+   "name": "Mannitol",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc me ri thôi nghe"
+  },
+  {
+   "name": "Miprotone",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên mi pờ rô cho cháu nhé"
+  },
+  {
+   "name": "NovoRapid",
+   "region": "central",
+   "heard": "Sáng nay tôi uống nô vô phít rồi đó"
+  },
+  {
+   "name": "Silymarin",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc xi ly ma ri nghe"
+  },
+  {
+   "name": "Tobidex",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên tốp bi đách cháu nhé"
+  },
+  {
+   "name": "Voluven",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc do lu vạch nghe"
+  },
+  {
+   "name": "Vigamox",
+   "region": "central",
+   "heard": "Sáng nay tôi uống vi ga móc rồi đó"
+  },
+  {
+   "name": "Vinzix",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên vin sích cháu nhá"
+  },
+  {
+   "name": "Ambroxol",
+   "region": "central",
+   "heard": "Sáng nay tôi uống em bờ rốt ôn rồi đó"
+  },
+  {
+   "name": "Auclanityl",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc át la đi thai nghe"
+  },
+  {
+   "name": "Kacetam",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên các y ta cháu nhé"
+  },
+  {
+   "name": "Metronidazol",
+   "region": "central",
+   "heard": "Sáng nay tôi uống Mail lít a giôn rồi đó"
+  },
+  {
+   "name": "Dorocron",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc đô rô ran nghe"
+  },
+  {
+   "name": "Ciprofibrate",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên xe bờ cháu nhé"
+  },
+  {
+   "name": "Kagasdine",
+   "region": "central",
+   "heard": "Sáng nay tôi uống rồi ồ"
+  },
+  {
+   "name": "Cephalexin",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc xếp alex xi nhan"
+  },
+  {
+   "name": "Meloxicam",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên meo ô xi cam cháu nhé"
+  },
+  {
+   "name": "PMS-Pregabalin",
+   "region": "central",
+   "heard": "Sáng ni tui uống với mờ ét rì ga pa lin rồi đó"
+  },
+  {
+   "name": "Triplixam",
+   "region": "south",
+   "heard": "Vì đang dùng thuốc trước ly xâm nghe"
+  },
+  {
+   "name": "Domepa",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên do ép ta cháu nhá"
+  },
+  {
+   "name": "Gludipha",
+   "region": "central",
+   "heard": "Sáng nay tôi uống rượu đíp 2 rồi đó"
+  },
+  {
+   "name": "Alvesin",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc a xin nghe"
+  },
+  {
+   "name": "Ceftriaxone",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên xét truy ác sôn cháu nhé"
+  },
+  {
+   "name": "Vinsolon",
+   "region": "central",
+   "heard": "Sáng nay tôi uống viên sô la rồi đó ô"
+  },
+  {
+   "name": "Verapamil",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc mê ra phai mi ngày"
+  },
+  {
+   "name": "Candesartan",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên khen xa tên cháu nhớ"
+  },
+  {
+   "name": "Ramipril",
+   "region": "central",
+   "heard": "Sáng nay tôi uống ra mi rô rồi đó"
+  },
+  {
+   "name": "Metoprolol",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc lô nghe"
+  },
+  {
+   "name": "Methyldopa",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên me tha đâu 3 cháu nhé"
+  },
+  {
+   "name": "Nicorandil",
+   "region": "central",
+   "heard": "Sáng nay tôi uống ni cô ra yêu rồi đó ô"
+  },
+  {
+   "name": "Warfarin",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc phê rin nghe"
+  },
+  {
+   "name": "Dabigatran",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên gia bích ao cháu nhá"
+  },
+  {
+   "name": "Fluvastatin",
+   "region": "central",
+   "heard": "Sáng nay tôi uống phơ lô vát ta tin rồi đó"
+  },
+  {
+   "name": "Glibenclamid",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc lai ben mít nghe"
+  },
+  {
+   "name": "Dapagliflozin",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên đa bác li phơ rô din cháu nhé"
+  },
+  {
+   "name": "Formoterol",
+   "region": "central",
+   "heard": "Sáng nay tôi uống pho ốt rôn rồi đó"
+  },
+  {
+   "name": "Bromhexin",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc ron hay sinh ga"
+  },
+  {
+   "name": "Prednisolon",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên thuyết mi sờ o cháu nhé"
+  },
+  {
+   "name": "Rabeprazol",
+   "region": "central",
+   "heard": "Sáng nay tôi uống ra pờ rát ôn rồi đó"
+  },
+  {
+   "name": "Paracetamol",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc ra xơ ta môn nghe"
+  },
+  {
+   "name": "Etoricoxib",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên ét ô ri cô dít cháu nhé"
+  },
+  {
+   "name": "Amoxicilin",
+   "region": "central",
+   "heard": "Sáng nay tôi uống a ô xít y linh rồi đó"
+  },
+  {
+   "name": "Clarithromycin",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc la ri pho mai xin nghe"
+  },
+  {
+   "name": "Diphenhydramin",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên di phen 2 cho min cháu nhé"
+  },
+  {
+   "name": "Valproat",
+   "region": "central",
+   "heard": "Sáng nay tôi uống cà rốt rồi đó"
+  },
+  {
+   "name": "Escitalopram",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc ây xi ta lô ram men"
+  },
+  {
+   "name": "Bupropion",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên búc rô tiền cháu nhé"
+  },
+  {
+   "name": "Haloperidol",
+   "region": "central",
+   "heard": "Sáng nay tôi uống 2 lô ruy đôn rồi đó ô"
+  },
+  {
+   "name": "Levodopa",
+   "region": "south",
+   "heard": "Dì đang dùng thuốc là vô đồ 3 nghe"
+  },
+  {
+   "name": "Citicolin",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên city cô lin cháu nhá"
+  },
+  {
+   "name": "Tamsulosin",
+   "region": "central",
+   "heard": "Sáng nay tôi uống thêm su sinh rồi đó ô"
+  },
+  {
+   "name": "Azathioprin",
+   "region": "south",
+   "heard": "Chị đang dùng thuốc a da thi nhen"
+  },
+  {
+   "name": "Eperison",
+   "region": "north",
+   "heard": "Hộp thuốc của bác ghi tên ép với sừn cháu nhé"
+  },
+  {
+   "name": "Fluconazol",
+   "region": "central",
+   "heard": "Sáng ni tui uống lu gan a giôn rồi đó ô"
+  }
+ ]
+}

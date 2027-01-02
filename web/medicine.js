@@ -87,7 +87,7 @@ export function medicineDetail(c, { esc, icon, btn, when, canReview }) {
   return `<div class="med-detail">
     <div class="between"><b>${c.code} · ${esc(c.name)}</b>${tag(ai.state)}</div>
     <h3>Người bệnh nói nguyên văn</h3>
-    ${c.quotes.map((q) => `<blockquote>${esc(q.text)}<small>${when(q.at)}</small>${canReview && clip.has(q.turn) ? `<button type="button" class="d3-pill" data-do="playclip" data-id="${esc(clip.get(q.turn))}">${icon('Volume2', 14)} Nghe lại</button>` : ''}</blockquote>`).join('')}
+    ${c.quotes.map((q) => `<blockquote>${esc(q.text)}<small>${when(q.at)}${q.names ? ' · Nghe được: ' + esc(q.names.map((n) => n.name || n.heard).join(', ')) : ''}${q.strength ? ' · Hàm lượng nghe được: ' + esc(String(q.strength).replace('.', ',')) + ' mg' : ''}</small>${canReview && clip.has(q.turn) ? `<button type="button" class="d3-pill" data-do="playclip" data-id="${esc(clip.get(q.turn))}">${icon('Volume2', 14)} Nghe lại</button>` : ''}</blockquote>`).join('')}
     <div class="med-two">
       <section><h3>Thuốc trong đơn</h3><p><b>${esc(c.prescribed)}</b></p></section>
       <section><h3>Máy gợi ý</h3><p><b>${esc(guess(ai))}</b></p><small>${esc(ai.reason)} · đã hỏi lại ${c.asked} lần</small>

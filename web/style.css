@@ -7252,6 +7252,25 @@ details.briefing .brief-reasons {
   margin: 0;
   padding-left: 18px;
 }
+.turn-why {
+  margin-top: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.turn-why summary {
+  cursor: pointer;
+  min-height: 24px;
+}
+.turn-why ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+}
+.agent-alert {
+  border: 1px solid #d92626;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0 0 12px;
+}
 .agent-runs {
   display: flex;
   flex-wrap: wrap;

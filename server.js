@@ -610,6 +610,7 @@ for (const name of [
   'medicine.js',
   'field.js',
   'frame.js',
+  'explain.js',
   'style.css',
   'logo.svg',
 ]) {

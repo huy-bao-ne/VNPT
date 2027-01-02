@@ -1,4 +1,4 @@
-import { medicineTurn } from '../clinical/medicine-flow.js'
+import { medicineFailed, medicineTurn } from '../clinical/medicine-flow.js'
 import { defineAgent } from './agent.js'
 
 const DID = {
@@ -14,14 +14,14 @@ export const verification = defineAgent({
   key: 'verification',
   code: 'A12',
   name: 'Medication Verification',
-  version: '1.0.0',
+  version: '1.1.0',
   task: 'Đối chiếu tên thuốc nghe được với đơn và danh mục dễ nhầm, hỏi lại tối đa hai lần.',
   input: ['Lời nhận dạng nguyên văn', 'Thuốc trong đơn'],
   output: ['Một trong năm trạng thái đối chiếu', 'Câu hỏi lại hoặc yêu cầu kiểm tra'],
   tools: ['Từ điển phát âm', 'Danh mục LASA'],
   when: 'Người bệnh nhắc tên thuốc và không có dấu hiệu khẩn',
   timeoutMs: 150,
-  fallback: 'Bỏ qua đối chiếu, lời gốc vẫn được lưu',
+  fallback: 'Không đoán tên thuốc, giữ nguyên lời và chuyển người kiểm tra',
   access: {
     read: ['Đơn thuốc của người đang gọi', 'Danh mục thuốc'],
     write: ['Kết quả đối chiếu thuốc'],
@@ -29,12 +29,13 @@ export const verification = defineAgent({
   },
   idle: { status: 'skipped', text: 'Lượt này không nhắc tên thuốc' },
   run: (input) => medicineTurn(input),
-  recover: () => null,
+  recover: (input) => medicineFailed(input),
   // Vết không ghi tên thuốc, chỉ ghi trạng thái.
   report: (out) =>
     out && {
       tool: 'Từ điển phát âm và danh mục LASA',
       ...(out.check.handed ? { status: 'pending' } : {}),
+      state: out.check.state,
       decision: DID[out.check.state],
       basis: out.check.lasa ? ['Cặp tên nằm trong danh mục LASA có nguồn'] : ['So với đơn đang dùng'], // prettier-ignore
     },

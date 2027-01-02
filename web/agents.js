@@ -1,5 +1,6 @@
 // Trang Giám sát Multi-Agent của quản trị viên: sơ đồ sáng theo từng bước, bảng trạng thái,
 // dòng thời gian từng lượt, lịch sử quyết định và phát lại. Máy chủ không gửi lời nói hay tên người bệnh.
+import { HOW_LINES, fusionLine } from './explain.js'
 import { tabBar, tabPane } from './frame.js'
 import { formatMs } from './services.js'
 
@@ -147,6 +148,7 @@ export function renderAgentsPage(data, helpers) {
       `<section class="card box" aria-label="Trạng thái Agent">
       <div class="box-head"><h2>Trạng thái từng Agent</h2><small id="agent-scope"></small></div>
       <div class="detail-body"><table class="time-table agent-table"><thead><tr><th>Agent</th><th>Trạng thái</th><th>Công nghệ</th><th>Nguồn</th><th>Độ trễ</th></tr></thead><tbody id="agent-rows"></tbody></table></div></section>
+    ${healthCard(data, helpers)}
     ${registryCard(data, helpers)}`,
     )}
   </div>`
@@ -278,10 +280,12 @@ function whyHtml(agents, run, esc) {
     `<div${tone && ` class="${tone}"`}><dt>${name}</dt><dd>${value}</dd></div>`
   const named = (mode) => [...new Set(run.steps.filter((s) => s.mode === mode).map((s) => (mode === 'api' ? s.tool : titleOf(agents, s.key))))] // prettier-ignore
   const spare = named('fallback')
+  const picked = run.steps.find((s) => s.key === 'conversation')?.picked
   return `<dl class="agent-why">
     ${fact('Mã vết và mã phiên', `<code>${esc(run.id.slice(0, 8))}</code> thuộc phiên <code>${esc(run.session.slice(0, 8))}</code>`)}
     ${fact('Bắt đầu và kết thúc', `${clock(run.at)} đến ${clock(run.at + run.ms)}, ${formatMs(run.ms)}`)}
     ${fact('Dịch vụ VNPT để hiểu ý', esc(named('api').join(', ')) || 'Không gọi, bộ luật đủ để trả lời')}
+    ${picked ? fact('Hai nguồn hiểu ý', `${esc(fusionLine(picked))} ${esc(HOW_LINES[picked.how] || '')}`, picked.how === 'alarm' ? 'bad' : '') : ''}
     ${fact('Lỗi và dự phòng', spare.length ? esc(spare.join(', ')) + ' dùng phương án dự phòng' : 'Không có', spare.length ? 'warn' : '')}
     ${fact('Đầu vào đã che', esc((run.input || ['Chưa ghi']).join(', ')))}
     ${fact('Agent phát hiện cảnh báo', run.alarm ? esc(titleOf(agents, run.alarm)) : 'Không có', run.alarm ? 'bad' : '')}
@@ -334,6 +338,34 @@ function historyCard({ agents, runs }, { esc, time, icon }) {
     <p class="hint">${icon('ShieldCheck', 15)} Không lưu tên, lời nói, tên thuốc hay số đo. Mã phiên là mã ngẫu nhiên, không dò ngược được người bệnh. Bác sĩ xem lời thoại gốc trong hồ sơ.</p></div></section>`
 }
 
+// Chất lượng AI theo thời gian: 24 giờ qua so với các lượt trước đó. Ít số liệu thì nói rõ là chưa kết luận.
+const HEALTH = {
+  ok: ['good', 'Ổn định'],
+  worse: ['bad', 'Đang giảm'],
+  few: ['idle', 'Chưa đủ số liệu'],
+}
+const CANARY = {
+  ok: 'Ổn định',
+  set: 'Vừa đặt mốc',
+  changed: 'Nhãn đổi nhiều, cần đo lại đủ bộ',
+  worse: 'Đang giảm, cần đo lại đủ bộ',
+  broken: 'Tệp kết quả bị hỏng',
+}
+function healthCard({ health }, { esc, time }) {
+  if (!health) return ''
+  const rate = ({ n, bad }) => (n ? `${((bad / n) * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}% <small>${bad}/${n}</small>` : '—') // prettier-ignore
+  const c = health.canary
+  return `<section class="card box" id="ai-health" aria-label="Theo dõi chất lượng AI"><div class="box-head"><h2>Theo dõi chất lượng AI</h2>${stateTag(HEALTH[health.status])}</div><div class="detail-body">
+    ${health.broken.map((b) => `<p class="agent-alert"><b>${esc(b.name)}</b> bị lỗi ở ${b.n} lượt trong 24 giờ qua. Cuộc gọi đã dùng phương án dự phòng.</p>`).join('')}
+    <table class="time-table"><thead><tr><th>Chỉ số, càng thấp càng tốt</th><th>24 giờ qua</th><th>Trước đó</th><th>Kết luận</th></tr></thead><tbody>${health.measures
+      .map(
+        (m) =>
+          `<tr data-health="${m.key}"><th scope="row">${esc(m.name)}</th><td data-label="24 giờ qua">${rate(m.now)}</td><td data-label="Trước đó">${rate(m.before)}</td><td data-label="Kết luận">${stateTag(HEALTH[m.status])}</td></tr>`,
+      )
+      .join('')}</tbody></table>
+    <p class="hint">${c ? `VNPT SmartBot với ${c.total ?? 39} câu canh: <b>${CANARY[c.status] || 'Chưa rõ'}</b>${c.total ? `, đúng ${c.right} câu${c.before == null ? '' : ` (mốc ${c.before})`}, kiểm tra ${time(c.at)}` : ''}.` : 'Chưa kiểm tra VNPT SmartBot bằng bộ câu canh. Chạy npm run monitor:smartbot.'}</p>
+    <p class="hint">Chỉ báo giảm khi mỗi bên có từ 30 lượt và chênh từ 5 điểm phần trăm. Đây là dấu hiệu kỹ thuật, không thay cho đánh giá y tế.</p></div></section>`
+}
 function registryCard({ agents }, { esc }) {
   const list = (items) => items.map(esc).join(', ') || 'Không'
   const fact = (name, value) => `<div><dt>${name}</dt><dd>${value}</dd></div>`

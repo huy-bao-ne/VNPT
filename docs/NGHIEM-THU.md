@@ -6,7 +6,7 @@ Số đo ngày 02/01/2027. Mỗi dòng ghi rõ đo bằng VNPT thật hay mô ph
 
 | Chỉ số                                                 |     Mục tiêu |                Đạt được |   Kết quả    | Đo bằng                   |
 | ------------------------------------------------------ | -----------: | ----------------------: | :----------: | ------------------------- |
-| SmartBot, Accuracy trên 300 câu thực địa qua giọng nói |         ≥80% |                   78,0% | **Chưa đạt** | VNPT thật                 |
+| SmartBot, Accuracy trên 300 câu thực địa qua giọng nói |         ≥80% |                   77,3% | **Chưa đạt** | VNPT thật                 |
 | SmartBot, Macro F1                                     |         ≥85% |                   84,7% | **Chưa đạt** | VNPT thật                 |
 | SmartBot, nhận ra câu khẩn                             |         ≥95% |           83,3% (50/60) | **Chưa đạt** | VNPT thật                 |
 | SmartBot, báo khẩn nhầm                                |       ≤7/240 |                   4/240 |     Đạt      | VNPT thật                 |
@@ -65,6 +65,10 @@ Sao lưu kho SQLite khi máy chủ đang chạy bằng `npm run db:backup`, lệ
 Giám sát: `/health` cho biết máy chủ còn chạy, `/ready` cho biết đọc ghi được kho. Mỗi phản hồi có `X-Request-Id`, dòng nhật ký lỗi có tám ký tự đầu của mã đó.
 
 Trong đợt này kiểm thử còn tìm ra một lỗi riêng tư: tên người vừa bị xóa hồ sơ vẫn có thể hiện trên bảng nguy cơ tối đa 5 phút. Đã sửa và có kiểm thử trong [security.test.js](../tests/security.test.js).
+
+## Giai đoạn 35 đến 40
+
+[Số đo, phần chưa đạt và việc cần người thật](AI-35-40.md).
 
 ## An toàn dùng thuốc, giai đoạn 27 đến 29
 

@@ -23,10 +23,14 @@ test('VNPT không có nhãn hoặc không kết nối được thì bộ phân l
     bot(null),
     bot('fallback'),
     { ...bot(), converse: async () => assert.fail() },
-  ])
-    assert.deepEqual(await ask(ODD, b), { intent: 'better', source: 'local_model' })
-  // SmartBot có nhãn thì vẫn dùng nhãn của SmartBot.
-  assert.equal((await ask(ODD, bot('same'))).source, 'vnpt_smartbot')
+  ]) {
+    const { fusion, ...out } = await ask(ODD, b)
+    assert.deepEqual(out, { intent: 'better', source: 'local_model' })
+    if (fusion) assert.deepEqual([fusion.how, fusion.model], ['only_model', 'better'])
+  }
+  // Giai đoạn 38: trái ý thì mô hình đủ chắc mới được theo, còn “nặng hơn” luôn giữ của SmartBot.
+  assert.equal((await ask(ODD, bot('same'))).fusion.how, 'model')
+  assert.equal((await ask(ODD, bot('worsening'))).intent, 'worsening')
 })
 test('Nhãn đoán phải được người bệnh xác nhận trước khi ghi là đỡ', async () => {
   const decision = conversation.accept(await ask(ODD))

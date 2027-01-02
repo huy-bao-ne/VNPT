@@ -17,13 +17,13 @@ export { understand } from '../src/quality/grade.js'
 export const scoreRows = (rows) => rows.map((r) => ({ ...r, ...grade(r, r.heard) }))
 
 // Đọc bản thu kèm thông tin đồng ý. Thiếu đồng ý gửi VNPT thì bỏ qua và đếm lại.
-export async function collect(folder) {
+export async function collect(folder, find = caseById) {
   const jobs = []
   let withheld = 0
   for (const speaker of await readdir(folder, { withFileTypes: true })) {
     if (!speaker.isDirectory()) continue
     for (const name of await readdir(join(folder, speaker.name))) {
-      const row = name.endsWith('.json') && caseById(name.slice(0, -5))
+      const row = name.endsWith('.json') && find(name.slice(0, -5))
       if (!row) continue
       const meta = JSON.parse(await readFile(join(folder, speaker.name, name), 'utf8'))
       if (!['signed', 'recorded'].includes(meta.consent) || meta.processing !== 'vnpt_stt') {

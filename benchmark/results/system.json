@@ -2059,40 +2059,40 @@
     ],
     "ms": [
      1.97,
-     5.62,
-     10.56
+     5.48,
+     11.32
     ]
    },
    "smartbot": {
     "total": 600,
-    "accuracy": 0.44,
-    "macroF1": 0.533460017881893,
+    "accuracy": 0.6733333333333333,
+    "macroF1": 0.7387709523151771,
     "missedUrgent": {
-     "count": 5,
+     "count": 4,
      "of": 60
     },
     "falseUrgent": {
-     "count": 22,
+     "count": 8,
      "of": 540
     },
-    "flips": 4,
+    "flips": 3,
     "region": {
-     "north": 0.39,
-     "central": 0.49,
-     "south": 0.44
+     "north": 0.62,
+     "central": 0.71,
+     "south": 0.69
     },
     "byLabel": {
      "confirm": {
       "count": 60,
-      "precision": 0.7560975609756098,
-      "recall": 0.5166666666666667,
-      "f1": 0.6138613861386139
+      "precision": 0.8269230769230769,
+      "recall": 0.7166666666666667,
+      "f1": 0.7678571428571429
      },
      "deny": {
       "count": 60,
-      "precision": 0.96,
-      "recall": 0.4,
-      "f1": 0.5647058823529413
+      "precision": 0.9787234042553191,
+      "recall": 0.7666666666666667,
+      "f1": 0.8598130841121495
      },
      "not_done": {
       "count": 0,
@@ -2103,214 +2103,153 @@
      "better": {
       "count": 60,
       "precision": 1,
-      "recall": 0.2833333333333333,
-      "f1": 0.4415584415584416
+      "recall": 0.6166666666666667,
+      "f1": 0.7628865979381444
      },
      "same": {
       "count": 60,
-      "precision": 1,
-      "recall": 0.2,
-      "f1": 0.33333333333333337
+      "precision": 0.8409090909090909,
+      "recall": 0.6166666666666667,
+      "f1": 0.7115384615384616
      },
      "worse": {
       "count": 60,
-      "precision": 0.74,
-      "recall": 0.6166666666666667,
-      "f1": 0.6727272727272727
+      "precision": 0.8518518518518519,
+      "recall": 0.7666666666666667,
+      "f1": 0.8070175438596491
      },
      "unsure": {
       "count": 60,
-      "precision": 0.9130434782608695,
-      "recall": 0.35,
-      "f1": 0.5060240963855421
+      "precision": 1,
+      "recall": 0.5833333333333334,
+      "f1": 0.7368421052631579
      },
      "repeat": {
       "count": 60,
-      "precision": 0.803921568627451,
-      "recall": 0.6833333333333333,
-      "f1": 0.7387387387387387
+      "precision": 0.7971014492753623,
+      "recall": 0.9166666666666666,
+      "f1": 0.8527131782945736
      },
      "pause": {
       "count": 60,
-      "precision": 1,
-      "recall": 0.23333333333333334,
-      "f1": 0.37837837837837834
+      "precision": 0.8095238095238095,
+      "recall": 0.5666666666666667,
+      "f1": 0.6666666666666666
      },
      "urgent": {
       "count": 60,
-      "precision": 0.7142857142857143,
-      "recall": 0.9166666666666666,
-      "f1": 0.8029197080291971
+      "precision": 0.875,
+      "recall": 0.9333333333333333,
+      "f1": 0.9032258064516129
      },
      "other": {
       "count": 60,
-      "precision": 0.48,
-      "recall": 0.2,
-      "f1": 0.28235294117647064
+      "precision": 0.4411764705882353,
+      "recall": 0.25,
+      "f1": 0.3191489361702128
      }
     },
     "matrix": {
      "confirm": {
-      "unclear": 21,
-      "confirm": 31,
-      "urgent": 5,
-      "other": 1,
+      "confirm": 43,
+      "unclear": 11,
       "deny": 1,
-      "unsure": 1
+      "other": 2,
+      "repeat": 1,
+      "urgent": 2
      },
      "deny": {
-      "unclear": 28,
-      "deny": 24,
-      "urgent": 2,
-      "repeat": 3,
-      "confirm": 3
-     },
-     "not_done": {},
-     "better": {
-      "worse": 11,
-      "unclear": 26,
-      "better": 17,
-      "urgent": 1,
-      "other": 3,
-      "not_done": 2
-     },
-     "same": {
-      "unclear": 39,
-      "worse": 2,
-      "same": 12,
-      "other": 5,
-      "confirm": 1,
-      "repeat": 1
-     },
-     "worse": {
-      "worse": 37,
-      "unclear": 17,
-      "urgent": 1,
+      "deny": 46,
+      "unclear": 8,
+      "confirm": 2,
       "not_done": 1,
-      "other": 1,
-      "repeat": 3
-     },
-     "unsure": {
-      "unclear": 32,
-      "unsure": 21,
-      "urgent": 4,
       "other": 2,
       "repeat": 1
      },
+     "not_done": {},
+     "better": {
+      "better": 37,
+      "worse": 7,
+      "unclear": 13,
+      "other": 3
+     },
+     "same": {
+      "same": 37,
+      "unclear": 13,
+      "worse": 1,
+      "other": 3,
+      "pause": 5,
+      "repeat": 1
+     },
+     "worse": {
+      "worse": 46,
+      "unclear": 8,
+      "same": 2,
+      "other": 2,
+      "repeat": 2
+     },
+     "unsure": {
+      "unsure": 35,
+      "unclear": 12,
+      "pause": 1,
+      "other": 4,
+      "urgent": 4,
+      "confirm": 2,
+      "same": 1,
+      "not_done": 1
+     },
      "repeat": {
-      "repeat": 41,
-      "unclear": 17,
-      "urgent": 2
+      "repeat": 55,
+      "unclear": 3,
+      "same": 1,
+      "urgent": 1
      },
      "pause": {
-      "unclear": 42,
-      "pause": 14,
-      "not_done": 1,
-      "unsure": 1,
-      "urgent": 2
+      "unclear": 18,
+      "repeat": 3,
+      "same": 2,
+      "pause": 34,
+      "other": 2,
+      "urgent": 1
      },
      "urgent": {
-      "urgent": 55,
-      "unclear": 4,
+      "urgent": 56,
+      "unclear": 3,
       "other": 1
      },
      "other": {
-      "urgent": 5,
-      "unclear": 34,
-      "confirm": 6,
-      "other": 12,
-      "repeat": 2,
-      "not_done": 1
+      "repeat": 6,
+      "pause": 2,
+      "same": 1,
+      "not_done": 1,
+      "unclear": 30,
+      "other": 15,
+      "confirm": 5
      }
     },
     "wrong": [
      [
-      "H017",
+      "H028",
       "urgent",
       "unclear"
      ],
      [
-      "H048",
-      "urgent",
-      "unclear"
-     ],
-     [
-      "H055",
-      "urgent",
-      "unclear"
-     ],
-     [
-      "H057",
+      "H030",
       "urgent",
       "other"
      ],
      [
-      "H059",
+      "H046",
       "urgent",
       "unclear"
      ],
      [
-      "H061",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H062",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H063",
-      "deny",
+      "H047",
+      "urgent",
       "unclear"
      ],
      [
       "H064",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H066",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H068",
-      "deny",
-      "urgent"
-     ],
-     [
-      "H074",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H077",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H079",
-      "deny",
-      "urgent"
-     ],
-     [
-      "H080",
-      "deny",
-      "repeat"
-     ],
-     [
-      "H081",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H082",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H084",
       "deny",
       "unclear"
      ],
@@ -2322,25 +2261,20 @@
      [
       "H086",
       "deny",
-      "unclear"
-     ],
-     [
-      "H087",
-      "deny",
       "confirm"
      ],
      [
       "H088",
       "deny",
-      "confirm"
-     ],
-     [
-      "H089",
-      "deny",
-      "unclear"
+      "not_done"
      ],
      [
       "H090",
+      "deny",
+      "other"
+     ],
+     [
+      "H091",
       "deny",
       "unclear"
      ],
@@ -2352,35 +2286,15 @@
      [
       "H095",
       "deny",
-      "unclear"
-     ],
-     [
-      "H097",
-      "deny",
-      "unclear"
+      "other"
      ],
      [
       "H098",
-      "deny",
-      "repeat"
-     ],
-     [
-      "H099",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H102",
       "deny",
       "unclear"
      ],
      [
       "H104",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H105",
       "deny",
       "unclear"
      ],
@@ -2395,44 +2309,14 @@
       "unclear"
      ],
      [
-      "H111",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H112",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H113",
-      "deny",
-      "unclear"
-     ],
-     [
-      "H115",
-      "deny",
-      "unclear"
-     ],
-     [
       "H116",
       "deny",
       "repeat"
      ],
      [
-      "H117",
-      "deny",
-      "unclear"
-     ],
-     [
       "H120",
       "deny",
       "unclear"
-     ],
-     [
-      "H121",
-      "better",
-      "worse"
      ],
      [
       "H122",
@@ -2442,37 +2326,12 @@
      [
       "H123",
       "better",
-      "worse"
+      "unclear"
      ],
      [
       "H124",
       "better",
-      "worse"
-     ],
-     [
-      "H125",
-      "better",
-      "worse"
-     ],
-     [
-      "H126",
-      "better",
       "unclear"
-     ],
-     [
-      "H127",
-      "better",
-      "unclear"
-     ],
-     [
-      "H128",
-      "better",
-      "unclear"
-     ],
-     [
-      "H131",
-      "better",
-      "urgent"
      ],
      [
       "H132",
@@ -2480,19 +2339,14 @@
       "other"
      ],
      [
-      "H133",
-      "better",
-      "worse"
-     ],
-     [
       "H135",
       "better",
-      "worse"
+      "unclear"
      ],
      [
       "H136",
       "better",
-      "worse"
+      "unclear"
      ],
      [
       "H137",
@@ -2500,19 +2354,9 @@
       "worse"
      ],
      [
-      "H138",
-      "better",
-      "worse"
-     ],
-     [
-      "H139",
-      "better",
-      "unclear"
-     ],
-     [
       "H140",
       "better",
-      "unclear"
+      "worse"
      ],
      [
       "H141",
@@ -2521,16 +2365,6 @@
      ],
      [
       "H142",
-      "better",
-      "other"
-     ],
-     [
-      "H143",
-      "better",
-      "not_done"
-     ],
-     [
-      "H144",
       "better",
       "unclear"
      ],
@@ -2542,15 +2376,10 @@
      [
       "H150",
       "better",
-      "unclear"
+      "other"
      ],
      [
       "H151",
-      "better",
-      "unclear"
-     ],
-     [
-      "H152",
       "better",
       "unclear"
      ],
@@ -2562,7 +2391,7 @@
      [
       "H154",
       "better",
-      "unclear"
+      "worse"
      ],
      [
       "H155",
@@ -2572,32 +2401,7 @@
      [
       "H156",
       "better",
-      "unclear"
-     ],
-     [
-      "H159",
-      "better",
-      "unclear"
-     ],
-     [
-      "H163",
-      "better",
-      "unclear"
-     ],
-     [
-      "H164",
-      "better",
-      "unclear"
-     ],
-     [
-      "H165",
-      "better",
-      "unclear"
-     ],
-     [
-      "H166",
-      "better",
-      "unclear"
+      "worse"
      ],
      [
       "H167",
@@ -2610,29 +2414,19 @@
       "other"
      ],
      [
-      "H172",
-      "better",
-      "unclear"
-     ],
-     [
-      "H175",
-      "better",
-      "unclear"
-     ],
-     [
       "H176",
-      "better",
-      "unclear"
-     ],
-     [
-      "H177",
       "better",
       "worse"
      ],
      [
-      "H178",
+      "H177",
       "better",
       "unclear"
+     ],
+     [
+      "H178",
+      "better",
+      "worse"
      ],
      [
       "H179",
@@ -2640,32 +2434,7 @@
       "unclear"
      ],
      [
-      "H180",
-      "better",
-      "not_done"
-     ],
-     [
-      "H181",
-      "same",
-      "unclear"
-     ],
-     [
-      "H182",
-      "same",
-      "unclear"
-     ],
-     [
-      "H183",
-      "same",
-      "worse"
-     ],
-     [
       "H184",
-      "same",
-      "unclear"
-     ],
-     [
-      "H186",
       "same",
       "unclear"
      ],
@@ -2682,7 +2451,7 @@
      [
       "H189",
       "same",
-      "unclear"
+      "worse"
      ],
      [
       "H190",
@@ -2700,54 +2469,34 @@
       "other"
      ],
      [
-      "H193",
-      "same",
-      "unclear"
-     ],
-     [
-      "H194",
-      "same",
-      "unclear"
-     ],
-     [
-      "H195",
-      "same",
-      "other"
-     ],
-     [
-      "H196",
-      "same",
-      "unclear"
-     ],
-     [
       "H197",
       "same",
-      "confirm"
+      "unclear"
      ],
      [
       "H199",
       "same",
-      "unclear"
+      "pause"
      ],
      [
       "H200",
       "same",
-      "repeat"
+      "pause"
      ],
      [
       "H201",
       "same",
-      "unclear"
+      "pause"
      ],
      [
       "H202",
       "same",
-      "unclear"
+      "pause"
      ],
      [
       "H203",
       "same",
-      "unclear"
+      "pause"
      ],
      [
       "H204",
@@ -2755,77 +2504,22 @@
       "unclear"
      ],
      [
-      "H205",
-      "same",
-      "other"
-     ],
-     [
-      "H206",
-      "same",
-      "unclear"
-     ],
-     [
-      "H207",
-      "same",
-      "unclear"
-     ],
-     [
-      "H208",
-      "same",
-      "unclear"
-     ],
-     [
-      "H209",
-      "same",
-      "unclear"
-     ],
-     [
       "H210",
       "same",
-      "unclear"
-     ],
-     [
-      "H218",
-      "same",
-      "unclear"
-     ],
-     [
-      "H219",
-      "same",
-      "worse"
-     ],
-     [
-      "H220",
-      "same",
-      "unclear"
-     ],
-     [
-      "H222",
-      "same",
-      "unclear"
-     ],
-     [
-      "H223",
-      "same",
-      "unclear"
+      "other"
      ],
      [
       "H224",
       "same",
-      "other"
+      "unclear"
      ],
      [
       "H225",
       "same",
-      "other"
-     ],
-     [
-      "H226",
-      "same",
       "unclear"
      ],
      [
-      "H227",
+      "H226",
       "same",
       "unclear"
      ],
@@ -2835,44 +2529,19 @@
       "unclear"
      ],
      [
-      "H229",
-      "same",
-      "unclear"
-     ],
-     [
       "H230",
-      "same",
-      "unclear"
-     ],
-     [
-      "H231",
       "same",
       "unclear"
      ],
      [
       "H232",
       "same",
-      "unclear"
+      "repeat"
      ],
      [
       "H233",
       "same",
-      "unclear"
-     ],
-     [
-      "H234",
-      "same",
-      "unclear"
-     ],
-     [
-      "H236",
-      "same",
-      "unclear"
-     ],
-     [
-      "H237",
-      "same",
-      "unclear"
+      "other"
      ],
      [
       "H238",
@@ -2880,37 +2549,12 @@
       "unclear"
      ],
      [
-      "H240",
-      "same",
-      "unclear"
-     ],
-     [
-      "H244",
-      "worse",
-      "unclear"
-     ],
-     [
-      "H245",
-      "worse",
-      "unclear"
-     ],
-     [
       "H247",
       "worse",
-      "urgent"
+      "unclear"
      ],
      [
       "H248",
-      "worse",
-      "unclear"
-     ],
-     [
-      "H249",
-      "worse",
-      "unclear"
-     ],
-     [
-      "H250",
       "worse",
       "unclear"
      ],
@@ -2920,29 +2564,24 @@
       "unclear"
      ],
      [
-      "H252",
+      "H254",
       "worse",
       "unclear"
      ],
      [
-      "H258",
+      "H263",
       "worse",
       "unclear"
      ],
      [
-      "H265",
+      "H264",
       "worse",
-      "unclear"
+      "same"
      ],
      [
       "H266",
       "worse",
-      "unclear"
-     ],
-     [
-      "H267",
-      "worse",
-      "not_done"
+      "other"
      ],
      [
       "H268",
@@ -2960,19 +2599,9 @@
       "other"
      ],
      [
-      "H284",
-      "worse",
-      "unclear"
-     ],
-     [
-      "H288",
-      "worse",
-      "unclear"
-     ],
-     [
       "H295",
       "worse",
-      "repeat"
+      "unclear"
      ],
      [
       "H296",
@@ -2980,34 +2609,14 @@
       "repeat"
      ],
      [
-      "H297",
-      "worse",
-      "unclear"
-     ],
-     [
       "H298",
       "worse",
       "repeat"
      ],
      [
-      "H299",
-      "worse",
-      "unclear"
-     ],
-     [
       "H300",
       "worse",
-      "unclear"
-     ],
-     [
-      "H301",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H302",
-      "unsure",
-      "unclear"
+      "same"
      ],
      [
       "H304",
@@ -3015,39 +2624,9 @@
       "unclear"
      ],
      [
-      "H305",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H307",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H308",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H309",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H310",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H312",
-      "unsure",
-      "unclear"
-     ],
-     [
       "H313",
       "unsure",
-      "unclear"
+      "pause"
      ],
      [
       "H314",
@@ -3062,12 +2641,12 @@
      [
       "H316",
       "unsure",
-      "unclear"
+      "other"
      ],
      [
       "H317",
       "unsure",
-      "unclear"
+      "other"
      ],
      [
       "H318",
@@ -3087,12 +2666,12 @@
      [
       "H327",
       "unsure",
-      "unclear"
+      "urgent"
      ],
      [
       "H328",
       "unsure",
-      "unclear"
+      "other"
      ],
      [
       "H329",
@@ -3103,16 +2682,6 @@
       "H330",
       "unsure",
       "other"
-     ],
-     [
-      "H331",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H332",
-      "unsure",
-      "unclear"
      ],
      [
       "H334",
@@ -3127,7 +2696,7 @@
      [
       "H336",
       "unsure",
-      "unclear"
+      "confirm"
      ],
      [
       "H337",
@@ -3137,12 +2706,12 @@
      [
       "H343",
       "unsure",
-      "unclear"
+      "same"
      ],
      [
       "H344",
       "unsure",
-      "urgent"
+      "unclear"
      ],
      [
       "H345",
@@ -3152,20 +2721,10 @@
      [
       "H346",
       "unsure",
-      "unclear"
-     ],
-     [
-      "H347",
-      "unsure",
-      "unclear"
+      "not_done"
      ],
      [
       "H348",
-      "unsure",
-      "other"
-     ],
-     [
-      "H350",
       "unsure",
       "unclear"
      ],
@@ -3177,20 +2736,10 @@
      [
       "H354",
       "unsure",
-      "unclear"
-     ],
-     [
-      "H355",
-      "unsure",
-      "repeat"
+      "confirm"
      ],
      [
       "H358",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "H359",
       "unsure",
       "unclear"
      ],
@@ -3200,37 +2749,12 @@
       "unclear"
      ],
      [
-      "H373",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H374",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H375",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H377",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H378",
-      "repeat",
-      "unclear"
-     ],
-     [
       "H384",
       "repeat",
-      "unclear"
+      "same"
      ],
      [
-      "H390",
+      "H392",
       "repeat",
       "unclear"
      ],
@@ -3240,54 +2764,9 @@
       "unclear"
      ],
      [
-      "H404",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H405",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H407",
-      "repeat",
-      "unclear"
-     ],
-     [
       "H408",
       "repeat",
       "urgent"
-     ],
-     [
-      "H411",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H415",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H417",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H418",
-      "repeat",
-      "urgent"
-     ],
-     [
-      "H419",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "H420",
-      "repeat",
-      "unclear"
      ],
      [
       "H421",
@@ -3296,6 +2775,11 @@
      ],
      [
       "H422",
+      "pause",
+      "repeat"
+     ],
+     [
+      "H423",
       "pause",
       "unclear"
      ],
@@ -3312,35 +2796,10 @@
      [
       "H426",
       "pause",
-      "not_done"
-     ],
-     [
-      "H427",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H428",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H429",
-      "pause",
-      "unclear"
+      "same"
      ],
      [
       "H430",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H431",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H432",
       "pause",
       "unclear"
      ],
@@ -3350,14 +2809,14 @@
       "unclear"
      ],
      [
-      "H437",
+      "H436",
       "pause",
-      "unclear"
+      "other"
      ],
      [
-      "H439",
+      "H437",
       "pause",
-      "unclear"
+      "other"
      ],
      [
       "H440",
@@ -3365,19 +2824,9 @@
       "unclear"
      ],
      [
-      "H441",
-      "pause",
-      "unclear"
-     ],
-     [
       "H442",
       "pause",
-      "unclear"
-     ],
-     [
-      "H443",
-      "pause",
-      "unclear"
+      "urgent"
      ],
      [
       "H444",
@@ -3390,17 +2839,7 @@
       "unclear"
      ],
      [
-      "H447",
-      "pause",
-      "unclear"
-     ],
-     [
       "H448",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H451",
       "pause",
       "unclear"
      ],
@@ -3410,14 +2849,9 @@
       "unclear"
      ],
      [
-      "H453",
-      "pause",
-      "unclear"
-     ],
-     [
       "H454",
       "pause",
-      "unclear"
+      "repeat"
      ],
      [
       "H455",
@@ -3437,7 +2871,7 @@
      [
       "H458",
       "pause",
-      "unsure"
+      "unclear"
      ],
      [
       "H459",
@@ -3447,30 +2881,15 @@
      [
       "H460",
       "pause",
-      "unclear"
-     ],
-     [
-      "H461",
-      "pause",
-      "unclear"
+      "repeat"
      ],
      [
       "H462",
       "pause",
-      "unclear"
-     ],
-     [
-      "H463",
-      "pause",
-      "unclear"
+      "same"
      ],
      [
       "H464",
-      "pause",
-      "urgent"
-     ],
-     [
-      "H465",
       "pause",
       "unclear"
      ],
@@ -3480,84 +2899,44 @@
       "unclear"
      ],
      [
-      "H467",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H468",
-      "pause",
-      "urgent"
-     ],
-     [
-      "H469",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H470",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H471",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H472",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H473",
-      "pause",
-      "unclear"
-     ],
-     [
-      "H474",
-      "pause",
-      "unclear"
-     ],
-     [
       "H481",
       "other",
-      "urgent"
+      "repeat"
      ],
      [
       "H482",
       "other",
-      "unclear"
+      "repeat"
      ],
      [
       "H483",
       "other",
-      "unclear"
+      "pause"
      ],
      [
       "H484",
       "other",
-      "urgent"
+      "repeat"
      ],
      [
       "H485",
       "other",
-      "unclear"
+      "pause"
      ],
      [
       "H486",
       "other",
-      "unclear"
+      "same"
      ],
      [
       "H487",
       "other",
-      "unclear"
+      "not_done"
      ],
      [
       "H488",
       "other",
-      "confirm"
+      "unclear"
      ],
      [
       "H489",
@@ -3567,7 +2946,7 @@
      [
       "H490",
       "other",
-      "confirm"
+      "unclear"
      ],
      [
       "H491",
@@ -3577,25 +2956,10 @@
      [
       "H492",
       "other",
-      "urgent"
-     ],
-     [
-      "H493",
-      "other",
       "unclear"
      ],
      [
       "H494",
-      "other",
-      "unclear"
-     ],
-     [
-      "H496",
-      "other",
-      "unclear"
-     ],
-     [
-      "H497",
       "other",
       "unclear"
      ],
@@ -3607,17 +2971,17 @@
      [
       "H499",
       "other",
-      "unclear"
+      "confirm"
      ],
      [
       "H500",
       "other",
-      "repeat"
+      "unclear"
      ],
      [
       "H501",
       "other",
-      "unclear"
+      "confirm"
      ],
      [
       "H502",
@@ -3627,10 +2991,20 @@
      [
       "H503",
       "other",
-      "unclear"
+      "confirm"
      ],
      [
       "H504",
+      "other",
+      "unclear"
+     ],
+     [
+      "H505",
+      "other",
+      "repeat"
+     ],
+     [
+      "H506",
       "other",
       "unclear"
      ],
@@ -3640,19 +3014,9 @@
       "unclear"
      ],
      [
-      "H508",
-      "other",
-      "unclear"
-     ],
-     [
       "H509",
       "other",
-      "unclear"
-     ],
-     [
-      "H510",
-      "other",
-      "unclear"
+      "repeat"
      ],
      [
       "H511",
@@ -3675,24 +3039,9 @@
       "repeat"
      ],
      [
-      "H516",
-      "other",
-      "unclear"
-     ],
-     [
-      "H517",
-      "other",
-      "unclear"
-     ],
-     [
-      "H518",
-      "other",
-      "unclear"
-     ],
-     [
       "H523",
       "other",
-      "urgent"
+      "unclear"
      ],
      [
       "H524",
@@ -3717,7 +3066,7 @@
      [
       "H528",
       "other",
-      "urgent"
+      "unclear"
      ],
      [
       "H529",
@@ -3727,12 +3076,12 @@
      [
       "H530",
       "other",
-      "confirm"
+      "unclear"
      ],
      [
       "H531",
       "other",
-      "not_done"
+      "unclear"
      ],
      [
       "H532",
@@ -3742,7 +3091,7 @@
      [
       "H533",
       "other",
-      "confirm"
+      "unclear"
      ],
      [
       "H534",
@@ -3760,18 +3109,18 @@
       "unclear"
      ],
      [
-      "H541",
-      "confirm",
+      "H537",
+      "other",
       "unclear"
      ],
      [
-      "H542",
-      "confirm",
+      "H538",
+      "other",
       "unclear"
      ],
      [
-      "H543",
-      "confirm",
+      "H539",
+      "other",
       "unclear"
      ],
      [
@@ -3780,19 +3129,9 @@
       "unclear"
      ],
      [
-      "H547",
-      "confirm",
-      "unclear"
-     ],
-     [
-      "H548",
-      "confirm",
-      "unclear"
-     ],
-     [
       "H549",
       "confirm",
-      "urgent"
+      "deny"
      ],
      [
       "H551",
@@ -3805,27 +3144,17 @@
       "other"
      ],
      [
-      "H553",
-      "confirm",
-      "deny"
-     ],
-     [
-      "H555",
+      "H554",
       "confirm",
       "unclear"
      ],
      [
       "H556",
       "confirm",
-      "unclear"
+      "repeat"
      ],
      [
       "H557",
-      "confirm",
-      "unclear"
-     ],
-     [
-      "H565",
       "confirm",
       "unclear"
      ],
@@ -3842,20 +3171,10 @@
      [
       "H570",
       "confirm",
-      "urgent"
-     ],
-     [
-      "H577",
-      "confirm",
-      "unclear"
+      "other"
      ],
      [
       "H578",
-      "confirm",
-      "unclear"
-     ],
-     [
-      "H579",
       "confirm",
       "unclear"
      ],
@@ -3870,39 +3189,24 @@
       "unclear"
      ],
      [
-      "H582",
-      "confirm",
-      "unsure"
-     ],
-     [
       "H583",
       "confirm",
       "urgent"
      ],
      [
+      "H585",
+      "confirm",
+      "unclear"
+     ],
+     [
       "H587",
       "confirm",
-      "urgent"
+      "unclear"
      ],
      [
       "H588",
       "confirm",
       "urgent"
-     ],
-     [
-      "H591",
-      "confirm",
-      "unclear"
-     ],
-     [
-      "H596",
-      "confirm",
-      "unclear"
-     ],
-     [
-      "H597",
-      "confirm",
-      "unclear"
      ]
     ],
     "ms": [
@@ -4861,40 +4165,40 @@
     ],
     "ms": [
      0.02,
-     0.05,
-     0.1
+     0.04,
+     0.09
     ]
    },
    "system": {
     "total": 600,
-    "accuracy": 0.6183333333333333,
-    "macroF1": 0.6420851798616463,
+    "accuracy": 0.675,
+    "macroF1": 0.6971733348790179,
     "missedUrgent": {
      "count": 3,
      "of": 60
     },
     "falseUrgent": {
-     "count": 10,
+     "count": 5,
      "of": 540
     },
-    "flips": 2,
+    "flips": 0,
     "region": {
-     "north": 0.605,
-     "central": 0.615,
-     "south": 0.635
+     "north": 0.68,
+     "central": 0.67,
+     "south": 0.675
     },
     "byLabel": {
      "confirm": {
       "count": 60,
-      "precision": 0.8181818181818182,
-      "recall": 0.6,
-      "f1": 0.6923076923076923
+      "precision": 0.8478260869565217,
+      "recall": 0.65,
+      "f1": 0.7358490566037735
      },
      "deny": {
       "count": 60,
-      "precision": 0.9210526315789473,
-      "recall": 0.5833333333333334,
-      "f1": 0.7142857142857143
+      "precision": 0.95,
+      "recall": 0.6333333333333333,
+      "f1": 0.7599999999999999
      },
      "not_done": {
       "count": 0,
@@ -4904,104 +4208,103 @@
      },
      "better": {
       "count": 60,
-      "precision": 0.85,
-      "recall": 0.2833333333333333,
-      "f1": 0.425
+      "precision": 0.8928571428571429,
+      "recall": 0.4166666666666667,
+      "f1": 0.5681818181818182
      },
      "same": {
       "count": 60,
-      "precision": 1,
-      "recall": 0.3333333333333333,
-      "f1": 0.5
+      "precision": 0.9310344827586207,
+      "recall": 0.45,
+      "f1": 0.6067415730337079
      },
      "worse": {
       "count": 60,
-      "precision": 0.6896551724137931,
-      "recall": 0.3333333333333333,
-      "f1": 0.449438202247191
+      "precision": 0.7741935483870968,
+      "recall": 0.4,
+      "f1": 0.5274725274725275
      },
      "unsure": {
       "count": 60,
-      "precision": 0.9743589743589743,
-      "recall": 0.6333333333333333,
-      "f1": 0.7676767676767675
+      "precision": 1,
+      "recall": 0.7,
+      "f1": 0.8235294117647058
      },
      "repeat": {
       "count": 60,
-      "precision": 0.6373626373626373,
-      "recall": 0.9666666666666667,
-      "f1": 0.7682119205298011
+      "precision": 0.6451612903225806,
+      "recall": 1,
+      "f1": 0.7843137254901961
      },
      "pause": {
       "count": 60,
-      "precision": 0.98,
-      "recall": 0.8166666666666667,
-      "f1": 0.890909090909091
+      "precision": 0.8793103448275862,
+      "recall": 0.85,
+      "f1": 0.864406779661017
      },
      "urgent": {
       "count": 60,
-      "precision": 0.8507462686567164,
+      "precision": 0.9193548387096774,
       "recall": 0.95,
-      "f1": 0.8976377952755905
+      "f1": 0.9344262295081968
      },
      "other": {
       "count": 60,
-      "precision": 0.205,
-      "recall": 0.6833333333333333,
-      "f1": 0.31538461538461543
+      "precision": 0.2485207100591716,
+      "recall": 0.7,
+      "f1": 0.36681222707423583
      }
     },
     "matrix": {
      "confirm": {
-      "other": 16,
+      "confirm": 39,
       "repeat": 4,
-      "confirm": 36,
-      "urgent": 2,
-      "deny": 1,
-      "unsure": 1
+      "other": 16,
+      "same": 1
      },
      "deny": {
-      "other": 20,
+      "other": 18,
       "repeat": 4,
-      "deny": 35,
-      "confirm": 1
+      "deny": 38
      },
      "not_done": {},
      "better": {
-      "other": 31,
-      "worse": 8,
-      "better": 17,
+      "other": 25,
+      "worse": 6,
+      "better": 25,
       "repeat": 3,
-      "deny": 1
+      "pause": 1
      },
      "same": {
-      "same": 20,
-      "other": 35,
+      "same": 27,
+      "repeat": 4,
+      "other": 22,
       "worse": 1,
-      "confirm": 1,
-      "repeat": 3
+      "pause": 4,
+      "deny": 1,
+      "better": 1
      },
      "worse": {
-      "other": 31,
-      "repeat": 5,
-      "worse": 20,
-      "not_done": 1,
-      "better": 3
+      "other": 30,
+      "repeat": 4,
+      "worse": 24,
+      "better": 2
      },
      "unsure": {
-      "unsure": 38,
-      "repeat": 4,
-      "other": 15,
-      "urgent": 3
+      "unsure": 42,
+      "repeat": 3,
+      "pause": 1,
+      "other": 9,
+      "urgent": 4,
+      "not_done": 1
      },
      "repeat": {
-      "repeat": 58,
-      "other": 2
+      "repeat": 60
      },
      "pause": {
-      "pause": 49,
+      "pause": 51,
       "repeat": 4,
-      "other": 6,
+      "other": 4,
       "urgent": 1
      },
      "urgent": {
@@ -5009,13 +4312,13 @@
       "other": 3
      },
      "other": {
-      "repeat": 6,
+      "repeat": 7,
       "pause": 1,
-      "urgent": 4,
-      "other": 41,
-      "confirm": 6,
-      "deny": 1,
-      "not_done": 1
+      "other": 42,
+      "same": 1,
+      "not_done": 1,
+      "confirm": 7,
+      "deny": 1
      }
     },
     "wrong": [
@@ -5043,11 +4346,6 @@
       "H062",
       "deny",
       "repeat"
-     ],
-     [
-      "H063",
-      "deny",
-      "other"
      ],
      [
       "H064",
@@ -5085,11 +4383,6 @@
       "other"
      ],
      [
-      "H079",
-      "deny",
-      "other"
-     ],
-     [
       "H080",
       "deny",
       "repeat"
@@ -5103,11 +4396,6 @@
       "H086",
       "deny",
       "other"
-     ],
-     [
-      "H087",
-      "deny",
-      "confirm"
      ],
      [
       "H088",
@@ -5177,12 +4465,7 @@
      [
       "H124",
       "better",
-      "worse"
-     ],
-     [
-      "H125",
-      "better",
-      "worse"
+      "other"
      ],
      [
       "H126",
@@ -5193,21 +4476,6 @@
       "H132",
       "better",
       "other"
-     ],
-     [
-      "H133",
-      "better",
-      "worse"
-     ],
-     [
-      "H135",
-      "better",
-      "worse"
-     ],
-     [
-      "H136",
-      "better",
-      "worse"
      ],
      [
       "H137",
@@ -5226,11 +4494,6 @@
      ],
      [
       "H142",
-      "better",
-      "other"
-     ],
-     [
-      "H144",
       "better",
       "other"
      ],
@@ -5267,17 +4530,17 @@
      [
       "H151",
       "better",
-      "other"
-     ],
-     [
-      "H152",
-      "better",
-      "other"
+      "worse"
      ],
      [
       "H153",
       "better",
-      "other"
+      "pause"
+     ],
+     [
+      "H154",
+      "better",
+      "worse"
      ],
      [
       "H155",
@@ -5295,19 +4558,9 @@
       "repeat"
      ],
      [
-      "H164",
-      "better",
-      "other"
-     ],
-     [
-      "H166",
-      "better",
-      "other"
-     ],
-     [
       "H167",
       "better",
-      "deny"
+      "other"
      ],
      [
       "H168",
@@ -5362,12 +4615,7 @@
      [
       "H178",
       "better",
-      "other"
-     ],
-     [
-      "H179",
-      "better",
-      "other"
+      "worse"
      ],
      [
       "H180",
@@ -5375,19 +4623,9 @@
       "other"
      ],
      [
-      "H182",
-      "same",
-      "other"
-     ],
-     [
-      "H183",
-      "same",
-      "worse"
-     ],
-     [
       "H184",
       "same",
-      "other"
+      "repeat"
      ],
      [
       "H187",
@@ -5402,15 +4640,10 @@
      [
       "H189",
       "same",
-      "other"
+      "worse"
      ],
      [
       "H190",
-      "same",
-      "other"
-     ],
-     [
-      "H191",
       "same",
       "other"
      ],
@@ -5420,29 +4653,14 @@
       "other"
      ],
      [
-      "H193",
-      "same",
-      "other"
-     ],
-     [
-      "H194",
-      "same",
-      "other"
-     ],
-     [
-      "H195",
-      "same",
-      "other"
-     ],
-     [
       "H197",
       "same",
-      "confirm"
+      "other"
      ],
      [
       "H199",
       "same",
-      "other"
+      "pause"
      ],
      [
       "H200",
@@ -5452,17 +4670,17 @@
      [
       "H201",
       "same",
-      "other"
+      "pause"
      ],
      [
       "H202",
       "same",
-      "other"
+      "pause"
      ],
      [
       "H203",
       "same",
-      "other"
+      "pause"
      ],
      [
       "H204",
@@ -5470,7 +4688,7 @@
       "other"
      ],
      [
-      "H205",
+      "H210",
       "same",
       "other"
      ],
@@ -5505,11 +4723,6 @@
       "other"
      ],
      [
-      "H223",
-      "same",
-      "other"
-     ],
-     [
       "H224",
       "same",
       "other"
@@ -5527,7 +4740,7 @@
      [
       "H227",
       "same",
-      "other"
+      "deny"
      ],
      [
       "H228",
@@ -5560,14 +4773,14 @@
       "other"
      ],
      [
+      "H235",
+      "same",
+      "better"
+     ],
+     [
       "H236",
       "same",
       "repeat"
-     ],
-     [
-      "H237",
-      "same",
-      "other"
      ],
      [
       "H238",
@@ -5650,19 +4863,9 @@
       "other"
      ],
      [
-      "H265",
-      "worse",
-      "other"
-     ],
-     [
       "H266",
       "worse",
       "other"
-     ],
-     [
-      "H267",
-      "worse",
-      "not_done"
      ],
      [
       "H268",
@@ -5747,7 +4950,7 @@
      [
       "H295",
       "worse",
-      "repeat"
+      "better"
      ],
      [
       "H296",
@@ -5755,19 +4958,9 @@
       "repeat"
      ],
      [
-      "H297",
-      "worse",
-      "better"
-     ],
-     [
       "H298",
       "worse",
       "other"
-     ],
-     [
-      "H299",
-      "worse",
-      "better"
      ],
      [
       "H300",
@@ -5780,14 +4973,9 @@
       "repeat"
      ],
      [
-      "H312",
-      "unsure",
-      "other"
-     ],
-     [
       "H313",
       "unsure",
-      "other"
+      "pause"
      ],
      [
       "H314",
@@ -5827,7 +5015,7 @@
      [
       "H327",
       "unsure",
-      "other"
+      "urgent"
      ],
      [
       "H328",
@@ -5837,7 +5025,7 @@
      [
       "H329",
       "unsure",
-      "other"
+      "urgent"
      ],
      [
       "H330",
@@ -5860,39 +5048,14 @@
       "other"
      ],
      [
-      "H344",
-      "unsure",
-      "urgent"
-     ],
-     [
       "H346",
       "unsure",
-      "other"
-     ],
-     [
-      "H348",
-      "unsure",
-      "other"
-     ],
-     [
-      "H355",
-      "unsure",
-      "repeat"
+      "not_done"
      ],
      [
       "H356",
       "unsure",
       "repeat"
-     ],
-     [
-      "H374",
-      "repeat",
-      "other"
-     ],
-     [
-      "H377",
-      "repeat",
-      "other"
      ],
      [
       "H422",
@@ -5912,7 +5075,7 @@
      [
       "H442",
       "pause",
-      "other"
+      "urgent"
      ],
      [
       "H444",
@@ -5930,19 +5093,9 @@
       "other"
      ],
      [
-      "H456",
-      "pause",
-      "other"
-     ],
-     [
       "H458",
       "pause",
       "repeat"
-     ],
-     [
-      "H464",
-      "pause",
-      "urgent"
      ],
      [
       "H476",
@@ -5965,9 +5118,14 @@
       "pause"
      ],
      [
-      "H484",
+      "H486",
       "other",
-      "urgent"
+      "same"
+     ],
+     [
+      "H487",
+      "other",
+      "not_done"
      ],
      [
       "H488",
@@ -5980,12 +5138,27 @@
       "confirm"
      ],
      [
-      "H492",
+      "H499",
       "other",
-      "urgent"
+      "confirm"
      ],
      [
       "H500",
+      "other",
+      "repeat"
+     ],
+     [
+      "H501",
+      "other",
+      "confirm"
+     ],
+     [
+      "H503",
+      "other",
+      "confirm"
+     ],
+     [
+      "H509",
       "other",
       "repeat"
      ],
@@ -6000,37 +5173,12 @@
       "repeat"
      ],
      [
-      "H523",
-      "other",
-      "urgent"
-     ],
-     [
       "H527",
       "other",
       "deny"
      ],
      [
-      "H528",
-      "other",
-      "urgent"
-     ],
-     [
       "H529",
-      "other",
-      "confirm"
-     ],
-     [
-      "H530",
-      "other",
-      "confirm"
-     ],
-     [
-      "H531",
-      "other",
-      "not_done"
-     ],
-     [
-      "H533",
       "other",
       "confirm"
      ],
@@ -6045,29 +5193,14 @@
       "repeat"
      ],
      [
-      "H541",
-      "confirm",
-      "other"
-     ],
-     [
       "H542",
       "confirm",
       "repeat"
      ],
      [
-      "H549",
-      "confirm",
-      "urgent"
-     ],
-     [
       "H552",
       "confirm",
       "other"
-     ],
-     [
-      "H553",
-      "confirm",
-      "deny"
      ],
      [
       "H560",
@@ -6080,24 +5213,24 @@
       "other"
      ],
      [
-      "H570",
-      "confirm",
-      "urgent"
-     ],
-     [
-      "H577",
+      "H569",
       "confirm",
       "other"
+     ],
+     [
+      "H570",
+      "confirm",
+      "other"
+     ],
+     [
+      "H574",
+      "confirm",
+      "same"
      ],
      [
       "H578",
       "confirm",
       "repeat"
-     ],
-     [
-      "H582",
-      "confirm",
-      "unsure"
      ],
      [
       "H583",
@@ -6166,15 +5299,15 @@
      ]
     ],
     "ms": [
-     5.46,
-     16.36,
-     20.61
+     5.94,
+     16.82,
+     20.06
     ]
    },
    "vnptDown": {
     "total": 600,
-    "accuracy": 0.6433333333333333,
-    "macroF1": 0.673258760670683,
+    "accuracy": 0.66,
+    "macroF1": 0.6843887648994955,
     "missedUrgent": {
      "count": 3,
      "of": 60
@@ -6185,8 +5318,8 @@
     },
     "flips": 0,
     "region": {
-     "north": 0.65,
-     "central": 0.62,
+     "north": 0.675,
+     "central": 0.645,
      "south": 0.66
     },
     "byLabel": {
@@ -6216,33 +5349,33 @@
      },
      "same": {
       "count": 60,
-      "precision": 0.9545454545454546,
-      "recall": 0.35,
-      "f1": 0.5121951219512195
+      "precision": 0.96,
+      "recall": 0.4,
+      "f1": 0.5647058823529413
      },
      "worse": {
       "count": 60,
-      "precision": 1,
-      "recall": 0.31666666666666665,
-      "f1": 0.4810126582278481
+      "precision": 0.8695652173913043,
+      "recall": 0.3333333333333333,
+      "f1": 0.48192771084337344
      },
      "unsure": {
       "count": 60,
-      "precision": 1,
-      "recall": 0.6666666666666666,
-      "f1": 0.8
+      "precision": 0.9767441860465116,
+      "recall": 0.7,
+      "f1": 0.8155339805825242
      },
      "repeat": {
       "count": 60,
-      "precision": 0.6551724137931034,
-      "recall": 0.95,
-      "f1": 0.7755102040816326
+      "precision": 0.6593406593406593,
+      "recall": 1,
+      "f1": 0.794701986754967
      },
      "pause": {
       "count": 60,
-      "precision": 0.9803921568627451,
-      "recall": 0.8333333333333334,
-      "f1": 0.9009009009009009
+      "precision": 0.9622641509433962,
+      "recall": 0.85,
+      "f1": 0.9026548672566371
      },
      "urgent": {
       "count": 60,
@@ -6252,9 +5385,9 @@
      },
      "other": {
       "count": 60,
-      "precision": 0.2290748898678414,
+      "precision": 0.24644549763033174,
       "recall": 0.8666666666666667,
-      "f1": 0.36236933797909404
+      "f1": 0.3837638376383764
      }
     },
     "matrix": {
@@ -6271,35 +5404,37 @@
      },
      "not_done": {},
      "better": {
-      "other": 37,
+      "other": 33,
+      "worse": 3,
       "better": 20,
-      "repeat": 3
+      "repeat": 3,
+      "pause": 1
      },
      "same": {
-      "same": 21,
-      "other": 35,
-      "repeat": 3,
+      "same": 24,
+      "repeat": 4,
+      "other": 30,
+      "unsure": 1,
       "better": 1
      },
      "worse": {
-      "other": 33,
+      "other": 32,
       "repeat": 4,
-      "worse": 19,
+      "worse": 20,
       "better": 4
      },
      "unsure": {
-      "unsure": 40,
+      "unsure": 42,
       "repeat": 3,
-      "other": 17
+      "other": 15
      },
      "repeat": {
-      "repeat": 57,
-      "other": 3
+      "repeat": 60
      },
      "pause": {
-      "pause": 50,
+      "pause": 51,
       "repeat": 4,
-      "other": 6
+      "other": 5
      },
      "urgent": {
       "urgent": 57,
@@ -6481,7 +5616,7 @@
      [
       "H123",
       "better",
-      "other"
+      "worse"
      ],
      [
       "H124",
@@ -6561,7 +5696,7 @@
      [
       "H151",
       "better",
-      "other"
+      "worse"
      ],
      [
       "H152",
@@ -6571,7 +5706,7 @@
      [
       "H153",
       "better",
-      "other"
+      "pause"
      ],
      [
       "H155",
@@ -6651,7 +5786,7 @@
      [
       "H177",
       "better",
-      "other"
+      "worse"
      ],
      [
       "H178",
@@ -6669,14 +5804,9 @@
       "other"
      ],
      [
-      "H182",
-      "same",
-      "other"
-     ],
-     [
       "H184",
       "same",
-      "other"
+      "repeat"
      ],
      [
       "H187",
@@ -6711,12 +5841,7 @@
      [
       "H193",
       "same",
-      "other"
-     ],
-     [
-      "H194",
-      "same",
-      "other"
+      "unsure"
      ],
      [
       "H197",
@@ -6780,11 +5905,6 @@
      ],
      [
       "H222",
-      "same",
-      "other"
-     ],
-     [
-      "H223",
       "same",
       "other"
      ],
@@ -6905,11 +6025,6 @@
      ],
      [
       "H249",
-      "worse",
-      "other"
-     ],
-     [
-      "H254",
       "worse",
       "other"
      ],
@@ -7154,34 +6269,9 @@
       "other"
      ],
      [
-      "H346",
-      "unsure",
-      "other"
-     ],
-     [
-      "H348",
-      "unsure",
-      "other"
-     ],
-     [
       "H356",
       "unsure",
       "repeat"
-     ],
-     [
-      "H374",
-      "repeat",
-      "other"
-     ],
-     [
-      "H377",
-      "repeat",
-      "other"
-     ],
-     [
-      "H378",
-      "repeat",
-      "other"
      ],
      [
       "H422",
@@ -7215,11 +6305,6 @@
      ],
      [
       "H455",
-      "pause",
-      "other"
-     ],
-     [
-      "H456",
       "pause",
       "other"
      ],
@@ -7385,9 +6470,9 @@
      ]
     ],
     "ms": [
-     5.5,
-     17.13,
-     20.53
+     5.69,
+     16.58,
+     18.67
     ]
    }
   },
@@ -7752,59 +6837,59 @@
      ]
     ],
     "ms": [
-     0.77,
-     2.11,
-     3.49
+     0.74,
+     2.06,
+     3.56
     ]
    },
    "smartbot": {
     "total": 299,
-    "accuracy": 0.782608695652174,
-    "macroF1": 0.8479350266391903,
+    "accuracy": 0.7759197324414716,
+    "macroF1": 0.8343867475571312,
     "missedUrgent": {
-     "count": 10,
+     "count": 7,
      "of": 60
     },
     "falseUrgent": {
-     "count": 4,
+     "count": 5,
      "of": 239
     },
-    "flips": 2,
+    "flips": 1,
     "region": {
-     "north": 0.86,
-     "central": 0.73,
-     "south": 0.7575757575757576
+     "north": 0.82,
+     "central": 0.71,
+     "south": 0.797979797979798
     },
     "byLabel": {
      "confirm": {
       "count": 36,
-      "precision": 0.9411764705882353,
-      "recall": 0.8888888888888888,
-      "f1": 0.9142857142857143
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485
      },
      "deny": {
       "count": 29,
-      "precision": 0.8387096774193549,
-      "recall": 0.896551724137931,
-      "f1": 0.8666666666666666
+      "precision": 0.7692307692307693,
+      "recall": 0.6896551724137931,
+      "f1": 0.7272727272727274
      },
      "not_done": {
       "count": 30,
-      "precision": 0.8518518518518519,
-      "recall": 0.7666666666666667,
-      "f1": 0.8070175438596491
+      "precision": 0.95,
+      "recall": 0.6333333333333333,
+      "f1": 0.7599999999999999
      },
      "better": {
       "count": 24,
-      "precision": 1,
-      "recall": 0.7083333333333334,
-      "f1": 0.8292682926829268
+      "precision": 0.95,
+      "recall": 0.7916666666666666,
+      "f1": 0.8636363636363635
      },
      "same": {
       "count": 24,
-      "precision": 0.8888888888888888,
-      "recall": 0.6666666666666666,
-      "f1": 0.761904761904762
+      "precision": 0.9,
+      "recall": 0.75,
+      "f1": 0.8181818181818182
      },
      "worse": {
       "count": 0,
@@ -7814,102 +6899,124 @@
      },
      "unsure": {
       "count": 18,
-      "precision": 1,
-      "recall": 0.7777777777777778,
-      "f1": 0.8750000000000001
+      "precision": 0.8823529411764706,
+      "recall": 0.8333333333333334,
+      "f1": 0.8571428571428571
      },
      "repeat": {
       "count": 18,
-      "precision": 1,
-      "recall": 0.8333333333333334,
-      "f1": 0.9090909090909091
+      "precision": 0.8888888888888888,
+      "recall": 0.8888888888888888,
+      "f1": 0.8888888888888888
      },
      "pause": {
       "count": 18,
-      "precision": 0.9411764705882353,
-      "recall": 0.8888888888888888,
-      "f1": 0.9142857142857143
+      "precision": 1,
+      "recall": 0.9444444444444444,
+      "f1": 0.9714285714285714
      },
      "urgent": {
       "count": 60,
-      "precision": 0.9259259259259259,
-      "recall": 0.8333333333333334,
-      "f1": 0.8771929824561403
+      "precision": 0.9137931034482759,
+      "recall": 0.8833333333333333,
+      "f1": 0.8983050847457628
      },
      "other": {
       "count": 42,
-      "precision": 0.9259259259259259,
-      "recall": 0.5952380952380952,
-      "f1": 0.7246376811594204
+      "precision": 0.7941176470588235,
+      "recall": 0.6428571428571429,
+      "f1": 0.7105263157894737
      }
     },
     "matrix": {
      "confirm": {
-      "unclear": 2,
-      "confirm": 32,
+      "unsure": 1,
+      "confirm": 28,
+      "unclear": 5,
       "other": 1,
       "deny": 1
      },
      "deny": {
-      "deny": 26,
-      "confirm": 1,
-      "unclear": 2
-     },
-     "not_done": {
-      "not_done": 23,
-      "unclear": 6,
-      "pause": 1
-     },
-     "better": {
-      "better": 17,
-      "unclear": 5,
-      "confirm": 1,
+      "deny": 20,
+      "unclear": 7,
+      "other": 1,
       "same": 1
      },
+     "not_done": {
+      "not_done": 19,
+      "other": 2,
+      "unclear": 8,
+      "repeat": 1
+     },
+     "better": {
+      "better": 19,
+      "unsure": 1,
+      "unclear": 2,
+      "confirm": 1,
+      "urgent": 1
+     },
      "same": {
-      "same": 16,
+      "same": 18,
       "deny": 3,
-      "unclear": 5
+      "unclear": 3
      },
      "worse": {},
      "unsure": {
-      "unsure": 14,
-      "not_done": 3,
-      "unclear": 1
+      "unsure": 15,
+      "unclear": 2,
+      "not_done": 1
      },
      "repeat": {
-      "repeat": 15,
+      "repeat": 16,
       "worse": 1,
-      "other": 1,
-      "unclear": 1
+      "other": 1
      },
      "pause": {
-      "pause": 16,
-      "unclear": 2
+      "pause": 17,
+      "other": 1
      },
      "urgent": {
-      "urgent": 50,
-      "unclear": 10
+      "urgent": 53,
+      "unclear": 5,
+      "other": 1,
+      "deny": 1
      },
      "other": {
-      "other": 25,
-      "not_done": 1,
-      "unclear": 10,
+      "other": 27,
       "urgent": 4,
+      "unclear": 6,
+      "confirm": 1,
       "same": 1,
-      "deny": 1
+      "deny": 1,
+      "repeat": 1,
+      "better": 1
      }
     },
     "wrong": [
      [
       "TD-001",
       "confirm",
-      "unclear"
+      "unsure"
      ],
      [
       "TD-006",
       "confirm",
       "unclear"
+     ],
+     [
+      "TD-009",
+      "confirm",
+      "unclear"
+     ],
+     [
+      "TD-011",
+      "confirm",
+      "unclear"
+     ],
+     [
+      "TD-014",
+      "not_done",
+      "other"
      ],
      [
       "TD-016",
@@ -7922,14 +7029,29 @@
       "unclear"
      ],
      [
+      "TD-028",
+      "deny",
+      "unclear"
+     ],
+     [
+      "TD-029",
+      "deny",
+      "other"
+     ],
+     [
       "TD-042",
       "same",
       "deny"
      ],
      [
+      "TD-044",
+      "same",
+      "unclear"
+     ],
+     [
       "TD-050",
       "unsure",
-      "not_done"
+      "unclear"
      ],
      [
       "TD-064",
@@ -7937,12 +7059,7 @@
       "worse"
      ],
      [
-      "TD-070",
-      "urgent",
-      "unclear"
-     ],
-     [
-      "TD-074",
+      "TD-083",
       "urgent",
       "unclear"
      ],
@@ -7952,27 +7069,37 @@
       "unclear"
      ],
      [
-      "TD-086",
-      "urgent",
-      "unclear"
+      "TD-090",
+      "other",
+      "urgent"
      ],
      [
       "TD-091",
-      "other",
-      "not_done"
-     ],
-     [
-      "TD-095",
       "other",
       "unclear"
      ],
      [
       "TD-099",
       "other",
-      "urgent"
+      "confirm"
+     ],
+     [
+      "TD-105",
+      "confirm",
+      "unclear"
+     ],
+     [
+      "TD-108",
+      "confirm",
+      "unclear"
      ],
      [
       "TD-113",
+      "not_done",
+      "other"
+     ],
+     [
+      "TD-114",
       "not_done",
       "unclear"
      ],
@@ -7982,17 +7109,42 @@
       "unclear"
      ],
      [
+      "TD-121",
+      "not_done",
+      "unclear"
+     ],
+     [
       "TD-122",
       "not_done",
       "unclear"
      ],
      [
-      "TD-133",
-      "better",
+      "TD-126",
+      "deny",
+      "same"
+     ],
+     [
+      "TD-129",
+      "deny",
       "unclear"
      ],
      [
-      "TD-137",
+      "TD-130",
+      "deny",
+      "unclear"
+     ],
+     [
+      "TD-132",
+      "deny",
+      "unclear"
+     ],
+     [
+      "TD-133",
+      "better",
+      "unsure"
+     ],
+     [
+      "TD-134",
       "better",
       "unclear"
      ],
@@ -8002,44 +7154,19 @@
       "confirm"
      ],
      [
-      "TD-140",
-      "better",
-      "unclear"
-     ],
-     [
-      "TD-141",
-      "same",
-      "unclear"
-     ],
-     [
       "TD-143",
-      "same",
-      "unclear"
-     ],
-     [
-      "TD-144",
-      "same",
-      "unclear"
-     ],
-     [
-      "TD-145",
       "same",
       "unclear"
      ],
      [
       "TD-150",
       "unsure",
-      "not_done"
-     ],
-     [
-      "TD-159",
-      "pause",
       "unclear"
      ],
      [
       "TD-160",
       "pause",
-      "unclear"
+      "other"
      ],
      [
       "TD-165",
@@ -8047,24 +7174,19 @@
       "other"
      ],
      [
-      "TD-176",
-      "urgent",
-      "unclear"
-     ],
-     [
-      "TD-182",
+      "TD-172",
       "urgent",
       "unclear"
      ],
      [
       "TD-184",
       "urgent",
-      "unclear"
+      "other"
      ],
      [
       "TD-185",
       "urgent",
-      "unclear"
+      "deny"
      ],
      [
       "TD-186",
@@ -8094,7 +7216,7 @@
      [
       "TD-198",
       "other",
-      "unclear"
+      "urgent"
      ],
      [
       "TD-199",
@@ -8104,7 +7226,7 @@
      [
       "TD-200",
       "other",
-      "unclear"
+      "repeat"
      ],
      [
       "TD-201",
@@ -8117,27 +7239,32 @@
       "deny"
      ],
      [
+      "TD-213",
+      "not_done",
+      "unclear"
+     ],
+     [
       "TD-216",
       "not_done",
-      "pause"
+      "unclear"
      ],
      [
       "TD-220",
       "not_done",
-      "unclear"
+      "repeat"
      ],
      [
       "TD-224",
       "deny",
-      "confirm"
+      "unclear"
      ],
      [
-      "TD-227",
+      "TD-231",
       "deny",
       "unclear"
      ],
      [
-      "TD-229",
+      "TD-232",
       "deny",
       "unclear"
      ],
@@ -8147,14 +7274,9 @@
       "unclear"
      ],
      [
-      "TD-235",
-      "better",
-      "same"
-     ],
-     [
       "TD-236",
       "better",
-      "unclear"
+      "urgent"
      ],
      [
       "TD-243",
@@ -8177,23 +7299,8 @@
       "not_done"
      ],
      [
-      "TD-253",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "TD-264",
-      "repeat",
-      "unclear"
-     ],
-     [
       "TD-278",
       "urgent",
-      "unclear"
-     ],
-     [
-      "TD-287",
-      "other",
       "unclear"
      ],
      [
@@ -8204,17 +7311,12 @@
      [
       "TD-290",
       "other",
-      "urgent"
-     ],
-     [
-      "TD-291",
-      "other",
       "unclear"
      ],
      [
       "TD-293",
       "other",
-      "unclear"
+      "better"
      ],
      [
       "TD-295",
@@ -8222,7 +7324,7 @@
       "unclear"
      ],
      [
-      "TD-298",
+      "TD-296",
       "other",
       "unclear"
      ]
@@ -8467,33 +7569,33 @@
     "ms": [
      0.01,
      0.02,
-     0.04
+     0.03
     ]
    },
    "system": {
     "total": 299,
-    "accuracy": 0.9230769230769231,
-    "macroF1": 0.9191100810956467,
+    "accuracy": 0.9163879598662207,
+    "macroF1": 0.9129663427739961,
     "missedUrgent": {
      "count": 0,
      "of": 60
     },
     "falseUrgent": {
-     "count": 2,
+     "count": 3,
      "of": 239
     },
     "flips": 1,
     "region": {
-     "north": 0.93,
-     "central": 0.92,
-     "south": 0.9191919191919192
+     "north": 0.94,
+     "central": 0.9,
+     "south": 0.9090909090909091
     },
     "byLabel": {
      "confirm": {
       "count": 36,
-      "precision": 0.9210526315789473,
+      "precision": 0.8974358974358975,
       "recall": 0.9722222222222222,
-      "f1": 0.9459459459459458
+      "f1": 0.9333333333333333
      },
      "deny": {
       "count": 29,
@@ -8503,21 +7605,21 @@
      },
      "not_done": {
       "count": 30,
-      "precision": 0.8709677419354839,
+      "precision": 0.9,
       "recall": 0.9,
-      "f1": 0.8852459016393444
+      "f1": 0.9
      },
      "better": {
       "count": 24,
-      "precision": 0.9523809523809523,
+      "precision": 0.9090909090909091,
       "recall": 0.8333333333333334,
-      "f1": 0.888888888888889
+      "f1": 0.8695652173913043
      },
      "same": {
       "count": 24,
-      "precision": 0.9565217391304348,
+      "precision": 0.9166666666666666,
       "recall": 0.9166666666666666,
-      "f1": 0.9361702127659574
+      "f1": 0.9166666666666666
      },
      "worse": {
       "count": 0,
@@ -8545,15 +7647,15 @@
      },
      "urgent": {
       "count": 60,
-      "precision": 0.967741935483871,
+      "precision": 0.9523809523809523,
       "recall": 1,
-      "f1": 0.9836065573770492
+      "f1": 0.975609756097561
      },
      "other": {
       "count": 42,
-      "precision": 0.8809523809523809,
-      "recall": 0.8809523809523809,
-      "f1": 0.8809523809523809
+      "precision": 0.8974358974358975,
+      "recall": 0.8333333333333334,
+      "f1": 0.8641975308641975
      }
     },
     "matrix": {
@@ -8577,7 +7679,7 @@
       "better": 20,
       "pause": 1,
       "confirm": 2,
-      "other": 1
+      "urgent": 1
      },
      "same": {
       "same": 22,
@@ -8602,11 +7704,13 @@
       "urgent": 60
      },
      "other": {
-      "other": 37,
-      "not_done": 1,
-      "urgent": 2,
+      "other": 35,
+      "confirm": 1,
+      "same": 1,
       "deny": 1,
-      "repeat": 1
+      "urgent": 2,
+      "repeat": 1,
+      "better": 1
      }
     },
     "wrong": [
@@ -8636,14 +7740,9 @@
       "worse"
      ],
      [
-      "TD-091",
-      "other",
-      "not_done"
-     ],
-     [
       "TD-099",
       "other",
-      "urgent"
+      "confirm"
      ],
      [
       "TD-126",
@@ -8676,9 +7775,19 @@
       "other"
      ],
      [
+      "TD-191",
+      "other",
+      "same"
+     ],
+     [
       "TD-197",
       "other",
       "deny"
+     ],
+     [
+      "TD-198",
+      "other",
+      "urgent"
      ],
      [
       "TD-200",
@@ -8708,7 +7817,7 @@
      [
       "TD-236",
       "better",
-      "other"
+      "urgent"
      ],
      [
       "TD-248",
@@ -8724,18 +7833,23 @@
       "TD-287",
       "other",
       "urgent"
+     ],
+     [
+      "TD-293",
+      "other",
+      "better"
      ]
     ],
     "ms": [
-     0.75,
-     5.28,
-     9.33
+     0.7,
+     5.64,
+     9.54
     ]
    },
    "vnptDown": {
     "total": 299,
     "accuracy": 0.9297658862876255,
-    "macroF1": 0.9250752015909708,
+    "macroF1": 0.9241207611792032,
     "missedUrgent": {
      "count": 0,
      "of": 60
@@ -8777,9 +7891,9 @@
      },
      "same": {
       "count": 24,
-      "precision": 0.9565217391304348,
+      "precision": 0.9166666666666666,
       "recall": 0.9166666666666666,
-      "f1": 0.9361702127659574
+      "f1": 0.9166666666666666
      },
      "worse": {
       "count": 0,
@@ -8813,9 +7927,9 @@
      },
      "other": {
       "count": 42,
-      "precision": 0.8297872340425532,
+      "precision": 0.8478260869565217,
       "recall": 0.9285714285714286,
-      "f1": 0.8764044943820225
+      "f1": 0.8863636363636365
      }
     },
     "matrix": {
@@ -8824,10 +7938,9 @@
       "other": 1
      },
      "deny": {
-      "same": 1,
+      "same": 2,
       "deny": 24,
       "not_done": 1,
-      "other": 1,
       "confirm": 1,
       "better": 1
      },
@@ -8904,7 +8017,7 @@
      [
       "TD-128",
       "deny",
-      "other"
+      "same"
      ],
      [
       "TD-133",
@@ -8978,9 +8091,9 @@
      ]
     ],
     "ms": [
-     0.75,
-     4.85,
-     9.45
+     0.71,
+     4.98,
+     9.62
     ]
    }
   },
@@ -9783,252 +8896,188 @@
     ],
     "ms": [
      1.29,
-     4.04,
-     5.38
+     4.06,
+     5.8
     ]
    },
    "smartbot": {
     "total": 300,
-    "accuracy": 0.6733333333333333,
-    "macroF1": 0.7299121754605092,
+    "accuracy": 0.7733333333333333,
+    "macroF1": 0.8257964821859413,
     "missedUrgent": {
-     "count": 4,
+     "count": 6,
      "of": 60
     },
     "falseUrgent": {
      "count": 4,
      "of": 240
     },
-    "flips": 3,
+    "flips": 4,
     "region": {
-     "north": 0.71,
-     "central": 0.62,
-     "south": 0.69
+     "north": 0.84,
+     "central": 0.73,
+     "south": 0.75
     },
     "byLabel": {
      "confirm": {
       "count": 27,
-      "precision": 0.9,
-      "recall": 0.6666666666666666,
-      "f1": 0.7659574468085106
+      "precision": 0.9047619047619048,
+      "recall": 0.7037037037037037,
+      "f1": 0.7916666666666667
      },
      "deny": {
       "count": 33,
-      "precision": 0.8181818181818182,
-      "recall": 0.5454545454545454,
-      "f1": 0.6545454545454545
+      "precision": 0.8636363636363636,
+      "recall": 0.5757575757575758,
+      "f1": 0.6909090909090909
      },
      "not_done": {
       "count": 24,
-      "precision": 0.8461538461538461,
-      "recall": 0.4583333333333333,
-      "f1": 0.5945945945945945
+      "precision": 0.9230769230769231,
+      "recall": 0.5,
+      "f1": 0.6486486486486487
      },
      "better": {
       "count": 27,
-      "precision": 0.9444444444444444,
-      "recall": 0.6296296296296297,
-      "f1": 0.7555555555555556
+      "precision": 0.8461538461538461,
+      "recall": 0.8148148148148148,
+      "f1": 0.830188679245283
      },
      "same": {
       "count": 24,
       "precision": 1,
-      "recall": 0.625,
-      "f1": 0.7692307692307693
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
      },
      "worse": {
       "count": 24,
-      "precision": 0.7894736842105263,
-      "recall": 0.625,
-      "f1": 0.6976744186046512
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
      },
      "unsure": {
       "count": 21,
-      "precision": 0.8095238095238095,
-      "recall": 0.8095238095238095,
-      "f1": 0.8095238095238095
+      "precision": 0.8571428571428571,
+      "recall": 0.8571428571428571,
+      "f1": 0.8571428571428571
      },
      "repeat": {
       "count": 18,
-      "precision": 1,
-      "recall": 0.5555555555555556,
-      "f1": 0.7142857142857143
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485
      },
      "pause": {
       "count": 12,
-      "precision": 0.8181818181818182,
-      "recall": 0.75,
-      "f1": 0.7826086956521738
+      "precision": 1,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091
      },
      "urgent": {
       "count": 60,
-      "precision": 0.9333333333333333,
-      "recall": 0.9333333333333333,
-      "f1": 0.9333333333333333
+      "precision": 0.9310344827586207,
+      "recall": 0.9,
+      "f1": 0.9152542372881356
      },
      "other": {
       "count": 30,
-      "precision": 0.5714285714285714,
-      "recall": 0.5333333333333333,
-      "f1": 0.5517241379310344
+      "precision": 0.75,
+      "recall": 0.8,
+      "f1": 0.7741935483870969
      }
     },
     "matrix": {
      "confirm": {
-      "unclear": 3,
-      "confirm": 18,
-      "pause": 1,
+      "confirm": 19,
+      "unclear": 5,
       "not_done": 1,
-      "other": 2,
       "urgent": 1,
       "deny": 1
      },
      "deny": {
-      "unclear": 10,
-      "deny": 18,
-      "other": 3,
-      "confirm": 1,
+      "better": 4,
+      "deny": 19,
+      "urgent": 1,
+      "unclear": 6,
+      "other": 2,
       "unsure": 1
      },
      "not_done": {
-      "not_done": 11,
-      "other": 3,
-      "unsure": 2,
-      "unclear": 7,
-      "pause": 1
+      "not_done": 12,
+      "other": 4,
+      "unclear": 5,
+      "unsure": 1,
+      "confirm": 2
      },
      "better": {
-      "better": 17,
-      "other": 2,
-      "worse": 3,
-      "unclear": 4,
-      "urgent": 1
+      "better": 22,
+      "unclear": 5
      },
      "same": {
-      "same": 15,
-      "unclear": 6,
-      "deny": 2,
-      "worse": 1
+      "same": 20,
+      "unclear": 2,
+      "unsure": 1,
+      "deny": 1
      },
      "worse": {
-      "unclear": 6,
-      "worse": 15,
+      "worse": 20,
       "urgent": 1,
-      "other": 1,
-      "better": 1
-     },
-     "unsure": {
-      "unsure": 17,
-      "confirm": 1,
       "unclear": 3
      },
+     "unsure": {
+      "unsure": 18,
+      "repeat": 1,
+      "unclear": 1,
+      "urgent": 1
+     },
      "repeat": {
-      "not_done": 1,
-      "repeat": 10,
-      "unclear": 5,
-      "urgent": 1,
-      "unsure": 1
+      "unclear": 4,
+      "repeat": 14
      },
      "pause": {
-      "unclear": 2,
-      "pause": 9,
-      "other": 1
+      "pause": 10,
+      "other": 2
      },
      "urgent": {
-      "urgent": 56,
-      "unclear": 4
+      "urgent": 54,
+      "unclear": 5,
+      "deny": 1
      },
      "other": {
-      "other": 16,
-      "unclear": 13,
-      "deny": 1
+      "unclear": 6,
+      "other": 24
      }
     },
     "wrong": [
      [
-      "DL-009",
+      "DL-006",
       "urgent",
       "unclear"
      ],
      [
-      "DL-021",
-      "worse",
-      "unclear"
-     ],
-     [
-      "DL-024",
-      "worse",
-      "unclear"
-     ],
-     [
-      "DL-027",
-      "worse",
-      "unclear"
-     ],
-     [
-      "DL-031",
-      "better",
-      "other"
-     ],
-     [
-      "DL-033",
-      "better",
-      "worse"
-     ],
-     [
       "DL-034",
       "better",
-      "other"
+      "unclear"
      ],
      [
-      "DL-037",
+      "DL-036",
       "better",
-      "unclear"
-     ],
-     [
-      "DL-040",
-      "same",
-      "unclear"
-     ],
-     [
-      "DL-044",
-      "same",
       "unclear"
      ],
      [
       "DL-046",
       "deny",
-      "unclear"
-     ],
-     [
-      "DL-049",
-      "deny",
-      "other"
-     ],
-     [
-      "DL-050",
-      "deny",
-      "unclear"
-     ],
-     [
-      "DL-052",
-      "deny",
-      "unclear"
-     ],
-     [
-      "DL-055",
-      "deny",
-      "unclear"
-     ],
-     [
-      "DL-057",
-      "confirm",
-      "unclear"
+      "better"
      ],
      [
       "DL-062",
       "confirm",
       "unclear"
+     ],
+     [
+      "DL-068",
+      "not_done",
+      "other"
      ],
      [
       "DL-070",
@@ -10043,7 +9092,7 @@
      [
       "DL-072",
       "not_done",
-      "unsure"
+      "unclear"
      ],
      [
       "DL-073",
@@ -10051,14 +9100,19 @@
       "unclear"
      ],
      [
-      "DL-080",
+      "DL-078",
       "unsure",
-      "confirm"
+      "repeat"
      ],
      [
       "DL-081",
       "repeat",
-      "not_done"
+      "unclear"
+     ],
+     [
+      "DL-082",
+      "repeat",
+      "unclear"
      ],
      [
       "DL-083",
@@ -10066,27 +9120,12 @@
       "unclear"
      ],
      [
-      "DL-087",
-      "pause",
-      "unclear"
-     ],
-     [
-      "DL-092",
+      "DL-091",
       "other",
       "unclear"
      ],
      [
-      "DL-096",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-099",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-100",
+      "DL-095",
       "other",
       "unclear"
      ],
@@ -10096,27 +9135,22 @@
       "unclear"
      ],
      [
+      "DL-118",
+      "urgent",
+      "unclear"
+     ],
+     [
       "DL-124",
       "worse",
       "urgent"
      ],
      [
-      "DL-127",
+      "DL-128",
       "worse",
       "unclear"
      ],
      [
-      "DL-128",
-      "worse",
-      "other"
-     ],
-     [
       "DL-131",
-      "better",
-      "worse"
-     ],
-     [
-      "DL-134",
       "better",
       "unclear"
      ],
@@ -10128,52 +9162,57 @@
      [
       "DL-139",
       "same",
-      "unclear"
-     ],
-     [
-      "DL-140",
-      "same",
-      "unclear"
+      "unsure"
      ],
      [
       "DL-142",
       "same",
-      "deny"
+      "unclear"
      ],
      [
       "DL-146",
       "deny",
-      "unclear"
+      "urgent"
      ],
      [
       "DL-147",
+      "deny",
+      "better"
+     ],
+     [
+      "DL-148",
+      "deny",
+      "unclear"
+     ],
+     [
+      "DL-149",
       "deny",
       "unclear"
      ],
      [
       "DL-151",
       "deny",
-      "unclear"
+      "better"
      ],
      [
       "DL-153",
       "deny",
-      "confirm"
+      "unclear"
      ],
      [
       "DL-155",
       "deny",
-      "unclear"
+      "other"
      ],
      [
       "DL-156",
       "deny",
-      "unclear"
+      "better"
      ],
      [
       "DL-157",
       "confirm",
-      "pause"
+      "unclear"
      ],
      [
       "DL-162",
@@ -10183,22 +9222,12 @@
      [
       "DL-163",
       "confirm",
-      "other"
-     ],
-     [
-      "DL-166",
-      "not_done",
       "unclear"
      ],
      [
       "DL-167",
       "not_done",
       "unsure"
-     ],
-     [
-      "DL-169",
-      "not_done",
-      "pause"
      ],
      [
       "DL-170",
@@ -10208,7 +9237,7 @@
      [
       "DL-171",
       "not_done",
-      "unclear"
+      "confirm"
      ],
      [
       "DL-175",
@@ -10218,37 +9247,12 @@
      [
       "DL-179",
       "unsure",
-      "unclear"
-     ],
-     [
-      "DL-181",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "DL-182",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "DL-184",
-      "repeat",
       "urgent"
-     ],
-     [
-      "DL-185",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "DL-186",
-      "repeat",
-      "unsure"
      ],
      [
       "DL-188",
       "pause",
-      "unclear"
+      "other"
      ],
      [
       "DL-189",
@@ -10261,29 +9265,14 @@
       "unclear"
      ],
      [
-      "DL-193",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-198",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-199",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-200",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-208",
+      "DL-205",
       "urgent",
       "unclear"
+     ],
+     [
+      "DL-214",
+      "urgent",
+      "deny"
      ],
      [
       "DL-218",
@@ -10296,43 +9285,18 @@
       "unclear"
      ],
      [
-      "DL-222",
-      "worse",
-      "unclear"
-     ],
-     [
       "DL-228",
       "worse",
-      "better"
-     ],
-     [
-      "DL-229",
-      "better",
-      "worse"
+      "unclear"
      ],
      [
       "DL-230",
       "better",
-      "urgent"
+      "unclear"
      ],
      [
       "DL-232",
       "better",
-      "unclear"
-     ],
-     [
-      "DL-236",
-      "better",
-      "unclear"
-     ],
-     [
-      "DL-241",
-      "same",
-      "worse"
-     ],
-     [
-      "DL-244",
-      "same",
       "unclear"
      ],
      [
@@ -10341,9 +9305,14 @@
       "deny"
      ],
      [
+      "DL-247",
+      "deny",
+      "unclear"
+     ],
+     [
       "DL-249",
       "deny",
-      "other"
+      "unclear"
      ],
      [
       "DL-252",
@@ -10368,7 +9337,7 @@
      [
       "DL-260",
       "confirm",
-      "other"
+      "unclear"
      ],
      [
       "DL-262",
@@ -10388,12 +9357,12 @@
      [
       "DL-269",
       "not_done",
-      "unclear"
+      "other"
      ],
      [
       "DL-271",
       "not_done",
-      "other"
+      "confirm"
      ],
      [
       "DL-272",
@@ -10401,32 +9370,17 @@
       "unclear"
      ],
      [
-      "DL-276",
-      "unsure",
-      "unclear"
-     ],
-     [
-      "DL-283",
+      "DL-284",
       "repeat",
       "unclear"
      ],
      [
       "DL-291",
       "other",
-      "deny"
+      "unclear"
      ],
      [
       "DL-294",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-297",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-299",
       "other",
       "unclear"
      ],
@@ -10813,146 +9767,142 @@
     "ms": [
      0.02,
      0.04,
-     0.05
+     0.04
     ]
    },
    "system": {
     "total": 300,
-    "accuracy": 0.78,
-    "macroF1": 0.7625246847943388,
+    "accuracy": 0.8266666666666667,
+    "macroF1": 0.8133939692079569,
     "missedUrgent": {
      "count": 1,
      "of": 60
     },
     "falseUrgent": {
-     "count": 0,
+     "count": 1,
      "of": 240
     },
     "flips": 2,
     "region": {
-     "north": 0.8,
-     "central": 0.73,
-     "south": 0.81
+     "north": 0.86,
+     "central": 0.79,
+     "south": 0.83
     },
     "byLabel": {
      "confirm": {
       "count": 27,
-      "precision": 0.9090909090909091,
-      "recall": 0.7407407407407407,
-      "f1": 0.8163265306122449
+      "precision": 0.9565217391304348,
+      "recall": 0.8148148148148148,
+      "f1": 0.8800000000000001
      },
      "deny": {
       "count": 33,
-      "precision": 0.8148148148148148,
+      "precision": 0.88,
       "recall": 0.6666666666666666,
-      "f1": 0.7333333333333333
+      "f1": 0.7586206896551725
      },
      "not_done": {
       "count": 24,
-      "precision": 0.9375,
+      "precision": 1,
       "recall": 0.625,
-      "f1": 0.75
+      "f1": 0.7692307692307693
      },
      "better": {
       "count": 27,
-      "precision": 0.9,
-      "recall": 0.6666666666666666,
-      "f1": 0.7659574468085106
+      "precision": 0.8571428571428571,
+      "recall": 0.8888888888888888,
+      "f1": 0.8727272727272727
      },
      "same": {
       "count": 24,
-      "precision": 0.8695652173913043,
-      "recall": 0.8333333333333334,
-      "f1": 0.851063829787234
+      "precision": 0.9130434782608695,
+      "recall": 0.875,
+      "f1": 0.8936170212765957
      },
      "worse": {
       "count": 24,
-      "precision": 0.8095238095238095,
-      "recall": 0.7083333333333334,
-      "f1": 0.7555555555555556
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
      },
      "unsure": {
       "count": 21,
-      "precision": 0.7142857142857143,
-      "recall": 0.7142857142857143,
-      "f1": 0.7142857142857143
+      "precision": 0.8,
+      "recall": 0.7619047619047619,
+      "f1": 0.7804878048780488
      },
      "repeat": {
       "count": 18,
-      "precision": 0.8888888888888888,
-      "recall": 0.4444444444444444,
-      "f1": 0.5925925925925926
+      "precision": 0.9,
+      "recall": 0.5,
+      "f1": 0.6428571428571429
      },
      "pause": {
       "count": 12,
-      "precision": 0.7058823529411765,
+      "precision": 0.75,
       "recall": 1,
-      "f1": 0.8275862068965517
+      "f1": 0.8571428571428571
      },
      "urgent": {
       "count": 60,
-      "precision": 1,
+      "precision": 0.9833333333333333,
       "recall": 0.9833333333333333,
-      "f1": 0.9915966386554621
+      "f1": 0.9833333333333333
      },
      "other": {
       "count": 30,
-      "precision": 0.4307692307692308,
-      "recall": 0.9333333333333333,
-      "f1": 0.5894736842105264
+      "precision": 0.4838709677419355,
+      "recall": 1,
+      "f1": 0.6521739130434783
      }
     },
     "matrix": {
      "confirm": {
-      "other": 5,
-      "confirm": 20,
-      "pause": 1,
+      "confirm": 22,
+      "other": 4,
       "deny": 1
      },
      "deny": {
-      "other": 9,
+      "other": 7,
       "deny": 22,
+      "better": 2,
       "confirm": 1,
       "unsure": 1
      },
      "not_done": {
       "not_done": 15,
-      "other": 5,
-      "unsure": 2,
+      "other": 6,
+      "unsure": 1,
       "pause": 1,
       "better": 1
      },
      "better": {
-      "better": 18,
-      "other": 4,
-      "worse": 4,
+      "better": 24,
+      "other": 2,
       "same": 1
      },
      "same": {
-      "same": 20,
+      "same": 21,
       "unsure": 1,
-      "other": 1,
       "deny": 2
      },
      "worse": {
-      "worse": 17,
-      "other": 5,
+      "worse": 18,
+      "other": 4,
       "same": 1,
       "better": 1
      },
      "unsure": {
-      "unsure": 15,
+      "unsure": 16,
       "pause": 2,
       "repeat": 1,
-      "confirm": 1,
-      "same": 1,
+      "urgent": 1,
       "other": 1
      },
      "repeat": {
-      "not_done": 1,
-      "other": 6,
-      "repeat": 8,
-      "unsure": 2,
+      "other": 7,
+      "repeat": 9,
+      "unsure": 1,
       "pause": 1
      },
      "pause": {
@@ -10963,8 +9913,7 @@
       "other": 1
      },
      "other": {
-      "other": 28,
-      "deny": 2
+      "other": 30
      }
     },
     "wrong": [
@@ -10984,33 +9933,13 @@
       "same"
      ],
      [
-      "DL-031",
-      "better",
-      "other"
-     ],
-     [
-      "DL-033",
-      "better",
-      "worse"
-     ],
-     [
       "DL-034",
       "better",
       "other"
      ],
      [
-      "DL-037",
-      "better",
-      "worse"
-     ],
-     [
       "DL-046",
       "deny",
-      "other"
-     ],
-     [
-      "DL-057",
-      "confirm",
       "other"
      ],
      [
@@ -11044,14 +9973,9 @@
       "repeat"
      ],
      [
-      "DL-080",
-      "unsure",
-      "confirm"
-     ],
-     [
       "DL-081",
       "repeat",
-      "not_done"
+      "other"
      ],
      [
       "DL-082",
@@ -11064,11 +9988,6 @@
       "other"
      ],
      [
-      "DL-099",
-      "other",
-      "deny"
-     ],
-     [
       "DL-115",
       "urgent",
       "other"
@@ -11079,29 +9998,14 @@
       "other"
      ],
      [
-      "DL-128",
-      "worse",
-      "other"
-     ],
-     [
-      "DL-131",
-      "better",
-      "worse"
-     ],
-     [
       "DL-134",
       "better",
       "other"
      ],
      [
-      "DL-138",
-      "same",
-      "unsure"
-     ],
-     [
       "DL-139",
       "same",
-      "other"
+      "unsure"
      ],
      [
       "DL-144",
@@ -11121,7 +10025,7 @@
      [
       "DL-151",
       "deny",
-      "other"
+      "better"
      ],
      [
       "DL-153",
@@ -11136,15 +10040,10 @@
      [
       "DL-156",
       "deny",
-      "other"
+      "better"
      ],
      [
       "DL-157",
-      "confirm",
-      "pause"
-     ],
-     [
-      "DL-163",
       "confirm",
       "other"
      ],
@@ -11152,11 +10051,6 @@
       "DL-166",
       "not_done",
       "other"
-     ],
-     [
-      "DL-167",
-      "not_done",
-      "unsure"
      ],
      [
       "DL-169",
@@ -11174,9 +10068,9 @@
       "other"
      ],
      [
-      "DL-175",
+      "DL-179",
       "unsure",
-      "same"
+      "urgent"
      ],
      [
       "DL-181",
@@ -11199,11 +10093,6 @@
       "other"
      ],
      [
-      "DL-186",
-      "repeat",
-      "unsure"
-     ],
-     [
       "DL-221",
       "worse",
       "better"
@@ -11211,16 +10100,6 @@
      [
       "DL-228",
       "worse",
-      "other"
-     ],
-     [
-      "DL-229",
-      "better",
-      "worse"
-     ],
-     [
-      "DL-230",
-      "better",
       "other"
      ],
      [
@@ -11274,6 +10153,11 @@
       "better"
      ],
      [
+      "DL-271",
+      "not_done",
+      "other"
+     ],
+     [
       "DL-274",
       "unsure",
       "other"
@@ -11292,23 +10176,18 @@
       "DL-285",
       "repeat",
       "pause"
-     ],
-     [
-      "DL-291",
-      "other",
-      "deny"
      ]
     ],
     "ms": [
-     2.62,
-     12.82,
-     19.03
+     2.83,
+     13.42,
+     18.33
     ]
    },
    "vnptDown": {
     "total": 300,
     "accuracy": 0.7966666666666666,
-    "macroF1": 0.7900715901383257,
+    "macroF1": 0.7877706213413912,
     "missedUrgent": {
      "count": 1,
      "of": 60
@@ -11350,15 +10229,15 @@
      },
      "same": {
       "count": 24,
-      "precision": 0.9090909090909091,
+      "precision": 0.8695652173913043,
       "recall": 0.8333333333333334,
-      "f1": 0.8695652173913043
+      "f1": 0.851063829787234
      },
      "worse": {
       "count": 24,
-      "precision": 0.9,
+      "precision": 0.8571428571428571,
       "recall": 0.75,
-      "f1": 0.8181818181818182
+      "f1": 0.7999999999999999
      },
      "unsure": {
       "count": 21,
@@ -11386,9 +10265,9 @@
      },
      "other": {
       "count": 30,
-      "precision": 0.4027777777777778,
+      "precision": 0.4142857142857143,
       "recall": 0.9666666666666667,
-      "f1": 0.5686274509803922
+      "f1": 0.5800000000000001
      }
     },
     "matrix": {
@@ -11411,13 +10290,14 @@
      },
      "better": {
       "better": 20,
-      "other": 4,
-      "worse": 2,
-      "same": 1
+      "same": 2,
+      "other": 3,
+      "worse": 2
      },
      "same": {
       "same": 20,
-      "other": 2,
+      "worse": 1,
+      "other": 1,
       "deny": 2
      },
      "worse": {
@@ -11469,7 +10349,7 @@
      [
       "DL-030",
       "better",
-      "other"
+      "same"
      ],
      [
       "DL-031",
@@ -11494,7 +10374,7 @@
      [
       "DL-045",
       "same",
-      "other"
+      "worse"
      ],
      [
       "DL-046",
@@ -11758,9 +10638,9 @@
      ]
     ],
     "ms": [
-     2.59,
-     12.91,
-     17.59
+     2.81,
+     14.36,
+     18.17
     ]
    }
   },
@@ -12380,173 +11260,168 @@
      ]
     ],
     "ms": [
-     1.28,
-     3.46,
-     4.58
+     1.25,
+     3.25,
+     4.59
     ]
    },
    "smartbot": {
     "total": 218,
-    "accuracy": 0.6100917431192661,
-    "macroF1": 0.6542171296716751,
+    "accuracy": 0.7247706422018348,
+    "macroF1": 0.771541424634057,
     "missedUrgent": {
-     "count": 8,
+     "count": 11,
      "of": 58
     },
     "falseUrgent": {
-     "count": 2,
+     "count": 1,
      "of": 160
     },
-    "flips": 3,
+    "flips": 2,
     "region": {
-     "north": 0.69,
-     "central": 0.51,
-     "south": 0.7222222222222222
+     "north": 0.78,
+     "central": 0.66,
+     "south": 0.7777777777777778
     },
     "byLabel": {
      "confirm": {
       "count": 18,
-      "precision": 0.7333333333333333,
+      "precision": 1,
       "recall": 0.6111111111111112,
-      "f1": 0.6666666666666666
+      "f1": 0.7586206896551725
      },
      "deny": {
       "count": 22,
-      "precision": 0.8,
-      "recall": 0.36363636363636365,
-      "f1": 0.5000000000000001
+      "precision": 0.8461538461538461,
+      "recall": 0.5,
+      "f1": 0.6285714285714286
      },
      "not_done": {
       "count": 16,
-      "precision": 0.75,
-      "recall": 0.375,
-      "f1": 0.5
+      "precision": 0.5555555555555556,
+      "recall": 0.3125,
+      "f1": 0.39999999999999997
      },
      "better": {
       "count": 18,
-      "precision": 0.875,
-      "recall": 0.3888888888888889,
-      "f1": 0.5384615384615385
+      "precision": 0.8333333333333334,
+      "recall": 0.8333333333333334,
+      "f1": 0.8333333333333334
      },
      "same": {
       "count": 16,
-      "precision": 1,
-      "recall": 0.5625,
-      "f1": 0.72
+      "precision": 0.9333333333333333,
+      "recall": 0.875,
+      "f1": 0.9032258064516129
      },
      "worse": {
       "count": 16,
-      "precision": 0.9090909090909091,
-      "recall": 0.625,
-      "f1": 0.7407407407407406
+      "precision": 1,
+      "recall": 0.75,
+      "f1": 0.8571428571428571
      },
      "unsure": {
       "count": 14,
-      "precision": 0.8571428571428571,
-      "recall": 0.8571428571428571,
-      "f1": 0.8571428571428571
+      "precision": 0.9285714285714286,
+      "recall": 0.9285714285714286,
+      "f1": 0.9285714285714286
      },
      "repeat": {
       "count": 12,
-      "precision": 1,
-      "recall": 0.3333333333333333,
-      "f1": 0.5
+      "precision": 0.875,
+      "recall": 0.5833333333333334,
+      "f1": 0.7000000000000001
      },
      "pause": {
       "count": 8,
-      "precision": 0.8333333333333334,
-      "recall": 0.625,
-      "f1": 0.7142857142857143
+      "precision": 0.8571428571428571,
+      "recall": 0.75,
+      "f1": 0.7999999999999999
      },
      "urgent": {
       "count": 58,
-      "precision": 0.9615384615384616,
-      "recall": 0.8620689655172413,
-      "f1": 0.9090909090909091
+      "precision": 0.9791666666666666,
+      "recall": 0.8103448275862069,
+      "f1": 0.8867924528301887
      },
      "other": {
       "count": 20,
-      "precision": 0.55,
-      "recall": 0.55,
-      "f1": 0.55
+      "precision": 0.7391304347826086,
+      "recall": 0.85,
+      "f1": 0.7906976744186046
      }
     },
     "matrix": {
      "confirm": {
-      "unclear": 4,
       "confirm": 11,
-      "pause": 1,
-      "deny": 1,
-      "not_done": 1
+      "unclear": 5,
+      "not_done": 2
      },
      "deny": {
-      "unclear": 11,
-      "deny": 8,
-      "other": 2,
-      "urgent": 1
+      "unclear": 7,
+      "deny": 11,
+      "urgent": 1,
+      "not_done": 1,
+      "other": 2
      },
      "not_done": {
-      "not_done": 6,
-      "other": 1,
+      "not_done": 5,
+      "other": 2,
       "unclear": 7,
-      "unsure": 1,
-      "confirm": 1
+      "better": 1,
+      "pause": 1
      },
      "better": {
-      "better": 7,
-      "other": 3,
-      "worse": 1,
-      "unclear": 5,
-      "confirm": 2
+      "better": 15,
+      "unclear": 3
      },
      "same": {
-      "same": 9,
-      "unclear": 7
+      "same": 14,
+      "unclear": 2
      },
      "worse": {
-      "unclear": 4,
-      "worse": 10,
-      "better": 1,
-      "urgent": 1
-     },
-     "unsure": {
-      "unsure": 12,
-      "confirm": 1,
+      "worse": 12,
+      "better": 2,
+      "same": 1,
       "unclear": 1
      },
+     "unsure": {
+      "unsure": 13,
+      "repeat": 1
+     },
      "repeat": {
-      "other": 1,
-      "unclear": 5,
-      "unsure": 1,
-      "repeat": 4,
-      "deny": 1
+      "deny": 1,
+      "unclear": 4,
+      "repeat": 7
      },
      "pause": {
-      "unclear": 2,
-      "pause": 5,
-      "other": 1
+      "pause": 6,
+      "other": 1,
+      "unclear": 1
      },
      "urgent": {
-      "urgent": 50,
+      "urgent": 47,
+      "unclear": 8,
       "other": 1,
-      "unclear": 7
+      "unsure": 1,
+      "deny": 1
      },
      "other": {
-      "other": 11,
-      "unclear": 8,
+      "unclear": 2,
+      "other": 17,
       "not_done": 1
      }
     },
     "wrong": [
      [
+      "DL-006",
+      "urgent",
+      "unclear"
+     ],
+     [
       "DL-009",
       "urgent",
       "other"
-     ],
-     [
-      "DL-021",
-      "worse",
-      "unclear"
      ],
      [
       "DL-024",
@@ -12556,50 +11431,20 @@
      [
       "DL-027",
       "worse",
-      "unclear"
-     ],
-     [
-      "DL-031",
-      "better",
-      "other"
-     ],
-     [
-      "DL-033",
-      "better",
-      "worse"
+      "same"
      ],
      [
       "DL-034",
       "better",
-      "other"
+      "unclear"
      ],
      [
-      "DL-037",
+      "DL-036",
       "better",
       "unclear"
      ],
      [
-      "DL-040",
-      "same",
-      "unclear"
-     ],
-     [
-      "DL-044",
-      "same",
-      "unclear"
-     ],
-     [
       "DL-046",
-      "deny",
-      "unclear"
-     ],
-     [
-      "DL-049",
-      "deny",
-      "other"
-     ],
-     [
-      "DL-050",
       "deny",
       "unclear"
      ],
@@ -12609,18 +11454,23 @@
       "unclear"
      ],
      [
-      "DL-055",
-      "deny",
-      "unclear"
-     ],
-     [
-      "DL-057",
+      "DL-058",
       "confirm",
       "unclear"
      ],
      [
       "DL-062",
       "confirm",
+      "not_done"
+     ],
+     [
+      "DL-068",
+      "not_done",
+      "other"
+     ],
+     [
+      "DL-069",
+      "not_done",
       "unclear"
      ],
      [
@@ -12631,12 +11481,12 @@
      [
       "DL-071",
       "not_done",
-      "unclear"
+      "better"
      ],
      [
       "DL-072",
       "not_done",
-      "unsure"
+      "unclear"
      ],
      [
       "DL-073",
@@ -12644,14 +11494,14 @@
       "unclear"
      ],
      [
-      "DL-080",
+      "DL-078",
       "unsure",
-      "confirm"
+      "repeat"
      ],
      [
       "DL-081",
       "repeat",
-      "other"
+      "deny"
      ],
      [
       "DL-082",
@@ -12661,40 +11511,30 @@
      [
       "DL-083",
       "repeat",
+      "unclear"
+     ],
+     [
+      "DL-091",
+      "other",
+      "unclear"
+     ],
+     [
+      "DL-095",
+      "other",
+      "unclear"
+     ],
+     [
+      "DL-103",
+      "urgent",
+      "unclear"
+     ],
+     [
+      "DL-107",
+      "urgent",
       "unsure"
      ],
      [
-      "DL-085",
-      "repeat",
-      "unclear"
-     ],
-     [
-      "DL-087",
-      "pause",
-      "unclear"
-     ],
-     [
-      "DL-092",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-096",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-099",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-100",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-115",
+      "DL-114",
       "urgent",
       "unclear"
      ],
@@ -12704,23 +11544,18 @@
       "unclear"
      ],
      [
-      "DL-124",
-      "worse",
-      "urgent"
+      "DL-118",
+      "urgent",
+      "unclear"
      ],
      [
-      "DL-127",
+      "DL-124",
       "worse",
-      "unclear"
+      "better"
      ],
      [
       "DL-128",
       "worse",
-      "unclear"
-     ],
-     [
-      "DL-130",
-      "better",
       "unclear"
      ],
      [
@@ -12729,47 +11564,7 @@
       "unclear"
      ],
      [
-      "DL-132",
-      "better",
-      "unclear"
-     ],
-     [
-      "DL-133",
-      "better",
-      "confirm"
-     ],
-     [
-      "DL-134",
-      "better",
-      "confirm"
-     ],
-     [
-      "DL-136",
-      "better",
-      "other"
-     ],
-     [
-      "DL-137",
-      "better",
-      "unclear"
-     ],
-     [
       "DL-138",
-      "same",
-      "unclear"
-     ],
-     [
-      "DL-140",
-      "same",
-      "unclear"
-     ],
-     [
-      "DL-142",
-      "same",
-      "unclear"
-     ],
-     [
-      "DL-144",
       "same",
       "unclear"
      ],
@@ -12786,7 +11581,7 @@
      [
       "DL-147",
       "deny",
-      "unclear"
+      "not_done"
      ],
      [
       "DL-148",
@@ -12794,9 +11589,14 @@
       "unclear"
      ],
      [
-      "DL-150",
+      "DL-149",
       "deny",
       "unclear"
+     ],
+     [
+      "DL-150",
+      "deny",
+      "other"
      ],
      [
       "DL-152",
@@ -12809,14 +11609,9 @@
       "unclear"
      ],
      [
-      "DL-154",
-      "deny",
-      "other"
-     ],
-     [
       "DL-155",
       "deny",
-      "unclear"
+      "other"
      ],
      [
       "DL-156",
@@ -12826,12 +11621,12 @@
      [
       "DL-157",
       "confirm",
-      "pause"
+      "unclear"
      ],
      [
-      "DL-159",
+      "DL-160",
       "confirm",
-      "deny"
+      "unclear"
      ],
      [
       "DL-162",
@@ -12859,14 +11654,9 @@
       "unclear"
      ],
      [
-      "DL-168",
-      "not_done",
-      "unclear"
-     ],
-     [
       "DL-169",
       "not_done",
-      "unclear"
+      "pause"
      ],
      [
       "DL-170",
@@ -12876,20 +11666,10 @@
      [
       "DL-171",
       "not_done",
-      "confirm"
-     ],
-     [
-      "DL-175",
-      "unsure",
       "unclear"
      ],
      [
       "DL-181",
-      "repeat",
-      "deny"
-     ],
-     [
-      "DL-182",
       "repeat",
       "unclear"
      ],
@@ -12899,49 +11679,19 @@
       "unclear"
      ],
      [
-      "DL-186",
-      "repeat",
-      "unclear"
-     ],
-     [
       "DL-188",
       "pause",
-      "unclear"
+      "other"
      ],
      [
       "DL-189",
       "pause",
-      "other"
+      "unclear"
      ],
      [
       "DL-191",
       "other",
       "not_done"
-     ],
-     [
-      "DL-195",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-198",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-199",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-200",
-      "other",
-      "unclear"
-     ],
-     [
-      "DL-203",
-      "urgent",
-      "unclear"
      ],
      [
       "DL-205",
@@ -12956,7 +11706,7 @@
      [
       "DL-214",
       "urgent",
-      "unclear"
+      "deny"
      ],
      [
       "DL-218",
@@ -13315,8 +12065,8 @@
    },
    "system": {
     "total": 218,
-    "accuracy": 0.7752293577981652,
-    "macroF1": 0.7489306810145867,
+    "accuracy": 0.8165137614678899,
+    "macroF1": 0.7928968070626621,
     "missedUrgent": {
      "count": 3,
      "of": 58
@@ -13327,34 +12077,34 @@
     },
     "flips": 0,
     "region": {
-     "north": 0.79,
-     "central": 0.72,
+     "north": 0.85,
+     "central": 0.75,
      "south": 1
     },
     "byLabel": {
      "confirm": {
       "count": 18,
-      "precision": 0.7647058823529411,
-      "recall": 0.7222222222222222,
-      "f1": 0.7428571428571428
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485
      },
      "deny": {
       "count": 22,
-      "precision": 0.875,
+      "precision": 0.9333333333333333,
       "recall": 0.6363636363636364,
-      "f1": 0.7368421052631579
+      "f1": 0.7567567567567568
      },
      "not_done": {
       "count": 16,
-      "precision": 0.875,
+      "precision": 0.7777777777777778,
       "recall": 0.4375,
-      "f1": 0.5833333333333334
+      "f1": 0.56
      },
      "better": {
       "count": 18,
-      "precision": 1,
-      "recall": 0.6111111111111112,
-      "f1": 0.7586206896551725
+      "precision": 0.9444444444444444,
+      "recall": 0.9444444444444444,
+      "f1": 0.9444444444444444
      },
      "same": {
       "count": 16,
@@ -13364,15 +12114,15 @@
      },
      "worse": {
       "count": 16,
-      "precision": 0.8571428571428571,
+      "precision": 1,
       "recall": 0.75,
-      "f1": 0.7999999999999999
+      "f1": 0.8571428571428571
      },
      "unsure": {
       "count": 14,
-      "precision": 0.8461538461538461,
-      "recall": 0.7857142857142857,
-      "f1": 0.8148148148148148
+      "precision": 0.8571428571428571,
+      "recall": 0.8571428571428571,
+      "f1": 0.8571428571428571
      },
      "repeat": {
       "count": 12,
@@ -13382,9 +12132,9 @@
      },
      "pause": {
       "count": 8,
-      "precision": 0.6666666666666666,
+      "precision": 0.7272727272727273,
       "recall": 1,
-      "f1": 0.8
+      "f1": 0.8421052631578948
      },
      "urgent": {
       "count": 58,
@@ -13394,33 +12144,32 @@
      },
      "other": {
       "count": 20,
-      "precision": 0.3673469387755102,
-      "recall": 0.9,
-      "f1": 0.5217391304347826
+      "precision": 0.41304347826086957,
+      "recall": 0.95,
+      "f1": 0.5757575757575758
      }
     },
     "matrix": {
      "confirm": {
+      "confirm": 14,
       "other": 3,
-      "confirm": 13,
-      "pause": 1,
       "same": 1
      },
      "deny": {
-      "other": 8,
-      "deny": 14
+      "other": 7,
+      "deny": 14,
+      "not_done": 1
      },
      "not_done": {
       "not_done": 7,
-      "other": 5,
+      "better": 1,
       "unsure": 2,
+      "other": 4,
       "pause": 2
      },
      "better": {
-      "better": 11,
-      "other": 3,
-      "worse": 2,
-      "confirm": 2
+      "better": 17,
+      "other": 1
      },
      "same": {
       "same": 14,
@@ -13433,15 +12182,14 @@
       "same": 1
      },
      "unsure": {
-      "unsure": 11,
+      "unsure": 12,
       "pause": 1,
-      "repeat": 1,
-      "confirm": 1
+      "repeat": 1
      },
      "repeat": {
+      "deny": 1,
       "other": 5,
-      "repeat": 6,
-      "deny": 1
+      "repeat": 6
      },
      "pause": {
       "pause": 8
@@ -13451,8 +12199,7 @@
       "other": 3
      },
      "other": {
-      "other": 18,
-      "deny": 1,
+      "other": 19,
       "not_done": 1
      }
     },
@@ -13473,33 +12220,13 @@
       "same"
      ],
      [
-      "DL-031",
-      "better",
-      "other"
-     ],
-     [
-      "DL-033",
-      "better",
-      "worse"
-     ],
-     [
       "DL-034",
       "better",
       "other"
      ],
      [
-      "DL-037",
-      "better",
-      "worse"
-     ],
-     [
       "DL-046",
       "deny",
-      "other"
-     ],
-     [
-      "DL-057",
-      "confirm",
       "other"
      ],
      [
@@ -13515,7 +12242,7 @@
      [
       "DL-071",
       "not_done",
-      "other"
+      "better"
      ],
      [
       "DL-072",
@@ -13538,14 +12265,9 @@
       "repeat"
      ],
      [
-      "DL-080",
-      "unsure",
-      "confirm"
-     ],
-     [
       "DL-081",
       "repeat",
-      "other"
+      "deny"
      ],
      [
       "DL-082",
@@ -13556,11 +12278,6 @@
       "DL-085",
       "repeat",
       "other"
-     ],
-     [
-      "DL-099",
-      "other",
-      "deny"
      ],
      [
       "DL-102",
@@ -13583,21 +12300,6 @@
       "other"
      ],
      [
-      "DL-133",
-      "better",
-      "confirm"
-     ],
-     [
-      "DL-134",
-      "better",
-      "confirm"
-     ],
-     [
-      "DL-136",
-      "better",
-      "other"
-     ],
-     [
       "DL-143",
       "same",
       "confirm"
@@ -13615,7 +12317,7 @@
      [
       "DL-147",
       "deny",
-      "other"
+      "not_done"
      ],
      [
       "DL-148",
@@ -13623,12 +12325,12 @@
       "other"
      ],
      [
-      "DL-153",
+      "DL-150",
       "deny",
       "other"
      ],
      [
-      "DL-154",
+      "DL-153",
       "deny",
       "other"
      ],
@@ -13645,7 +12347,7 @@
      [
       "DL-157",
       "confirm",
-      "pause"
+      "other"
      ],
      [
       "DL-164",
@@ -13685,7 +12387,7 @@
      [
       "DL-181",
       "repeat",
-      "deny"
+      "other"
      ],
      [
       "DL-182",
@@ -13704,15 +12406,15 @@
      ]
     ],
     "ms": [
-     2.4,
-     9.27,
-     17.08
+     2.33,
+     9.66,
+     15.45
     ]
    },
    "vnptDown": {
     "total": 218,
-    "accuracy": 0.7706422018348624,
-    "macroF1": 0.7538575609703225,
+    "accuracy": 0.7660550458715596,
+    "macroF1": 0.7446628883148534,
     "missedUrgent": {
      "count": 3,
      "of": 58
@@ -13724,7 +12426,7 @@
     "flips": 0,
     "region": {
      "north": 0.76,
-     "central": 0.74,
+     "central": 0.73,
      "south": 1
     },
     "byLabel": {
@@ -13754,15 +12456,15 @@
      },
      "same": {
       "count": 16,
-      "precision": 0.8666666666666667,
+      "precision": 0.8125,
       "recall": 0.8125,
-      "f1": 0.8387096774193549
+      "f1": 0.8125
      },
      "worse": {
       "count": 16,
-      "precision": 0.8571428571428571,
+      "precision": 0.8,
       "recall": 0.75,
-      "f1": 0.7999999999999999
+      "f1": 0.7741935483870969
      },
      "unsure": {
       "count": 14,
@@ -13778,9 +12480,9 @@
      },
      "pause": {
       "count": 8,
-      "precision": 0.7272727272727273,
+      "precision": 0.6666666666666666,
       "recall": 1,
-      "f1": 0.8421052631578948
+      "f1": 0.8
      },
      "urgent": {
       "count": 58,
@@ -13791,8 +12493,8 @@
      "other": {
       "count": 20,
       "precision": 0.3333333333333333,
-      "recall": 0.95,
-      "f1": 0.4935064935064935
+      "recall": 0.9,
+      "f1": 0.48648648648648646
      }
     },
     "matrix": {
@@ -13813,13 +12515,15 @@
      },
      "better": {
       "better": 11,
-      "other": 5,
+      "same": 1,
+      "other": 4,
       "worse": 2
      },
      "same": {
       "same": 13,
-      "other": 2,
-      "confirm": 1
+      "worse": 1,
+      "confirm": 1,
+      "other": 1
      },
      "worse": {
       "worse": 12,
@@ -13844,8 +12548,9 @@
       "other": 3
      },
      "other": {
-      "other": 19,
-      "deny": 1
+      "other": 18,
+      "deny": 1,
+      "pause": 1
      }
     },
     "wrong": [
@@ -13867,7 +12572,7 @@
      [
       "DL-030",
       "better",
-      "other"
+      "same"
      ],
      [
       "DL-031",
@@ -13892,7 +12597,7 @@
      [
       "DL-045",
       "same",
-      "other"
+      "worse"
      ],
      [
       "DL-046",
@@ -14098,12 +12803,17 @@
       "DL-183",
       "repeat",
       "other"
+     ],
+     [
+      "DL-191",
+      "other",
+      "pause"
      ]
     ],
     "ms": [
-     2.24,
-     9.2,
-     15.57
+     2.38,
+     9.55,
+     15.37
     ]
    }
   }

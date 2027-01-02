@@ -90,7 +90,9 @@ test('SmartBot trả nhãn mở rộng, lời tự sinh không được phát l�
       converse: async () => ({ intent: 'missed_call', reply: 'ignored' }),
     },
   )
-  assert.deepEqual(r, { intent: 'missed_call', source: 'vnpt_smartbot' })
+  const { fusion, ...out } = r
+  assert.deepEqual(out, { intent: 'missed_call', source: 'vnpt_smartbot' })
+  assert.equal(fusion.how, 'only_bot')
 })
 
 test('Gác máy trả lại lời thoại và hủy kiểm tra mất phản hồi', (t) => {

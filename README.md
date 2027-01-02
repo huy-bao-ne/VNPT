@@ -127,7 +127,7 @@ Khi câu nghe ra giống một dấu hiệu khẩn nhưng chưa chắc, ví dụ
 
 Khi chỉ SmartBot cho là khẩn còn luật không thấy gì, máy cũng làm như vậy: mở ca ưu tiên ngay, hỏi lại một câu. Người bệnh xác nhận hoặc im lặng thì ca lên mức khẩn. Trên 150 câu khóa qua Speech to Text, 72/90 câu khẩn mở ca khẩn ngay, 18 câu còn lại mở ca ưu tiên. Không câu nào bị mất.
 
-Khi SmartBot không có nhãn hoặc mất kết nối, bộ phân loại trên máy chủ đoán thay, không gọi dịch vụ nào. Nhãn của nó cũng phải được người bệnh xác nhận như nhãn SmartBot. [Kết quả đo giai đoạn 30–34](docs/AI-30-34.md).
+Khi luật chưa hiểu, SmartBot và bộ phân loại trên máy chủ [cùng bỏ phiếu](src/clinical/fusion.js). Một bên nghi nguy hiểm thì lấy mức an toàn cao hơn. Mất kết nối thì bộ phân loại trên máy chủ làm một mình. Bác sĩ bấm **Vì sao trả lời như vậy** để xem căn cứ. [Kết quả giai đoạn 35–40](docs/AI-35-40.md) · [giai đoạn 30–34](docs/AI-30-34.md).
 
 Mỗi lượt nói đi qua [các Agent A0 đến A12](src/agents/README.md), mỗi Agent có một việc, giới hạn thời gian và phương án khi lỗi. Một Agent lỗi thì cuộc gọi vẫn tiếp tục.
 
@@ -240,13 +240,13 @@ flowchart LR
   G -.-> H["🩺 Bác sĩ xác nhận<br/>nhãn đúng"]
 ```
 
-[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 78,0%, trước khi huấn luyện thêm là 61,7%. SmartBot báo khẩn nhầm 4/240 câu nhưng còn sót 10/60 câu khẩn nên không thay được bộ luật. Trên [150 câu khóa](benchmark/README.md#mục-tiêu-giai-đoạn-164) mới, cả hệ thống báo khẩn ngay 72/90 câu khẩn qua Speech to Text, 18 câu còn lại mở ca ưu tiên. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
+[VNPT AI Benchmark](benchmark/README.md) so thêm VNPT SmartBot trên cùng các câu. Với 300 câu thực địa qua VNPT, SmartBot đúng 77,3%. SmartBot báo khẩn nhầm 5/240 câu và còn sót 7/60 câu khẩn nên không thay được bộ luật. Trên [150 câu khóa](benchmark/README.md#mục-tiêu-giai-đoạn-164) mới, cả hệ thống báo khẩn ngay 72/90 câu khẩn qua Speech to Text, 18 câu còn lại mở ca ưu tiên. VNPT GenAI chưa đo vì tài khoản chưa được cấp dịch vụ này.
 
 Mỗi câu mất P95 89 ms với PhoBERT và 94 ms với XLM-R trên CPU laptop. Tắt dịch vụ thì cuộc gọi vẫn chạy. [Cách cài và chạy](ai-service/README.md).
 
 ### Đối chiếu tên thuốc dễ nhầm
 
-Trên 500 câu chữ viết trước khi có thuật toán, máy không lần nào xác nhận nhầm thuốc và cả 40 câu khẩn vẫn đi đường khẩn. Máy **báo ngay 116/130 câu có tên dễ nhầm (89,2%), chưa đạt mục tiêu 98%**; tính cả hỏi lại là 129/130. VNPT Speech to Text nghe tên thuốc rất kém nên khi gọi thật máy sẽ phải hỏi lại nhiều. Chưa có dược sĩ rà soát dữ liệu. [Số đo và giới hạn](docs/NGHIEM-THU.md#an-toàn-dùng-thuốc-giai-đoạn-27-đến-29).
+Trên 500 câu chữ viết trước khi có thuật toán, máy không lần nào xác nhận nhầm thuốc và cả 40 câu khẩn vẫn đi đường khẩn. Máy **báo ngay 116/130 câu có tên dễ nhầm (89,2%), chưa đạt mục tiêu 98%**; tính cả hỏi lại là 130/130. Trên 500 tình huống mới về nhiều thuốc, hàm lượng và tự sửa lời, máy xử lý đúng 478 câu, còn 1 câu tự xác nhận sai. VNPT Speech to Text nghe tên thuốc rất kém nên khi gọi thật máy sẽ phải hỏi lại nhiều. Chưa có dược sĩ rà soát dữ liệu. [Số đo và giới hạn](docs/NGHIEM-THU.md#an-toàn-dùng-thuốc-giai-đoạn-27-đến-29).
 
 ## Mã nguồn
 

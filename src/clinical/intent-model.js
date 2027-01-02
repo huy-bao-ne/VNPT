@@ -7,6 +7,11 @@ import { readFileSync } from 'node:fs'
 export const SURE = 0.5
 // Chỉ mô hình cho là khẩn, luật không thấy gì: phải chắc hơn mới mở ca ưu tiên và hỏi lại.
 const ALARM = 0.8
+// Ý thiên về thận trọng (vẫn vậy, chưa chắc, xin chờ, nhắc lại, nặng hơn): hiểu nhầm thì chỉ
+// hỏi thêm hoặc báo thừa, không làm bác sĩ yên tâm nhầm. Nên chỉ cần ít chắc hơn. Chọn trên fresh-192.
+// “Chưa uống” không nằm ở đây, vì nhầm với “đã uống” là lật hẳn nghĩa.
+const HINT = 0.3
+const CAUTIOUS = new Set(['same', 'unsure', 'pause', 'repeat', 'worse'])
 // Mô hình dễ nhầm câu đã hồi phục như “thở được rồi”, nên những câu này luôn phải hỏi lại.
 const RECOVERED =
   /(?<!\p{L})(?:(?:được|nổi) (?:rồi|lại)|(?:hết|khỏi|qua) (?:\p{L}+ ){0,3}rồi|đỡ|bớt|bình thường|như thường)(?!\p{L})/u
@@ -86,7 +91,6 @@ export function localIntent(text) {
   // Lời đáp một hai chữ như “Còn đủ” phụ thuộc câu vừa hỏi, mà mô hình không biết câu hỏi.
   if (clean(text).split(' ').length < 3) return null
   const { label, score } = guess(text)
-  return score < (label === 'urgent' ? ALARM : SURE) || label === 'other'
-    ? null
-    : ROUTE[label] || label
+  const need = label === 'urgent' ? ALARM : CAUTIOUS.has(label) ? HINT : SURE
+  return score < need || label === 'other' ? null : ROUTE[label] || label
 }

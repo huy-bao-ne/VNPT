@@ -361,7 +361,7 @@ try {
   await check('Ma trận 27 thành phần chức năng (4 khối chạy MVP)')
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   // Thu giọng thật: phải có thư mục, đồng ý, nhóm tuổi và thiết bị thì mới ghi âm được.
-  await click('Kho dữ liệu (19 bộ)')
+  await click('Kho dữ liệu (20 bộ)')
   await page.evaluate(() => {
     window.showDirectoryPicker = () => navigator.storage.getDirectory()
   })

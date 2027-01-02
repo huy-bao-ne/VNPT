@@ -5,7 +5,10 @@ const MODES = {
   roleplay: { folder: 'CareLoop-Roleplay', title: 'Thu giọng đóng vai' },
   sentences: { folder: 'CareLoop-Sentences', title: 'Thu câu nói theo vùng' },
   answers: { folder: 'CareLoop-Answers', title: 'Thu 300 câu thực địa' },
+  medicines: { folder: 'CareLoop-Medicines', title: 'Thu 150 câu tên thuốc' },
 }
+// Hai bộ thu theo điều kiện thực địa: cùng người đọc, cùng cách chuẩn bị, cùng ô cho phép gửi VNPT.
+const inField = (m) => m === 'answers' || m === 'medicines'
 const NOISES = { quiet: 'phòng yên tĩnh', fan: 'bật quạt', tv: 'bật tivi' }
 const choice = (id, label, options, picked) =>
   `<select id="${id}" aria-label="${label}"><option value="">${label}</option>${Object.entries(
@@ -19,7 +22,7 @@ function chooseMode(next) {
   if (next === mode) return
   mode = next
   plan = corpora[mode]
-  slots = mode === 'answers' ? corpora.readers : corpora.slots
+  slots = inField(mode) ? corpora.readers : corpora.slots
   if (!slots.some((s) => s.id === speaker)) speaker = slots[0].id
   present = new Set()
   directory = null
@@ -38,7 +41,7 @@ export function renderDataRoom(ctx, { esc, icon, btn }) {
  <section class="card box dark data-banner">
   <div class="box-head"><div><small>ĐỀ ÁN · MỤC 4.3 VÀ 6.1</small><h2>Hồ sơ và dữ liệu hội thoại</h2>
   <p>${list.length} bộ dữ liệu · ${ctx.totalRecords - ctx.planned} mục mẫu và mô phỏng · ${ctx.planned} mục kế hoạch</p></div>
-  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 300 câu thực địa', 'Mic', 'btn', 'answers')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div></div>
+  <div class="actions">${btn('capture', 'Thu 200 lượt thoại', 'Mic', 'btn primary', 'roleplay')}${btn('capture', 'Thu 300 câu thực địa', 'Mic', 'btn', 'answers')}${btn('capture', 'Thu 150 câu tên thuốc', 'Mic', 'btn', 'medicines')}${btn('capture', 'Thu 450 câu', 'AudioLines', 'btn', 'sentences')}</div></div>
   <div class="data-share" aria-hidden="true">${groups
     .map((g, i) =>
       list
@@ -165,8 +168,8 @@ async function write(folder, name, value) {
 }
 export async function capture({ api, modal, esc }, nextMode) {
   if (!corpora) {
-    const [a, b, c, d] = await Promise.all(
-      ['voice_plan', 'speaker_plan', 'sentences_450', 'field_300'].map((name) =>
+    const [a, b, c, d, e] = await Promise.all(
+      ['voice_plan', 'speaker_plan', 'sentences_450', 'field_300', 'voice_medicines'].map((name) =>
         api('datasets?name=' + name),
       ),
     )
@@ -189,17 +192,19 @@ export async function capture({ api, modal, esc }, nextMode) {
     // Gom câu cùng môi trường và khoảng cách để người đọc không phải đổi chỗ liên tục.
     const order = (r) =>
       Object.keys(NOISES).indexOf(r.noise) * 3 + Object.keys(DISTANCES).indexOf(r.distance)
-    const answers = withManners(d.data)
-      .map((r) => ({ ...r, dialogueId: r.id, turn: r.id.slice(3), pace: r.manner }))
-      .sort((x, y) => order(x) - order(y))
+    const prepare = (rows) =>
+      withManners(rows)
+        .map((r) => ({ ...r, dialogueId: r.id, turn: r.id.slice(3), pace: r.manner }))
+        .sort((x, y) => order(x) - order(y))
+    const [answers, medicines] = [prepare(d.data), prepare(e.data)]
     const readers = [...new Map(answers.map((r) => [r.speakerId, r.region]))]
       .map(([id, region]) => ({ id, region }))
       .sort((x, y) => x.id.localeCompare(y.id))
-    corpora = { roleplay: a.data, sentences, answers, slots: people, readers }
+    corpora = { roleplay: a.data, sentences, answers, medicines, slots: people, readers }
   }
   chooseMode(nextMode)
   const roleplay = mode === 'roleplay'
-  const answers = mode === 'answers'
+  const answers = inField(mode)
   validated = null
   toVnpt = false
   modal(MODES[mode].title, '<div id="roleplay"></div>', 'data-dialog')
@@ -227,7 +232,7 @@ export async function capture({ api, modal, esc }, nextMode) {
     const totalDialogs = [...completed].filter((id) =>
       plan.filter((r) => r.dialogueId === id).every((r) => present.has(r.id)),
     ).length
-    root.innerHTML = `<div class="data-notice"><div><b>${directory ? present.size + '/' + plan.length + ' lượt' + (roleplay ? ' · ' + totalDialogs + '/40 hội thoại đủ 5 lượt' : answers ? ' · Bộ thực địa' : ' · Bộ câu S2') : 'Chưa chọn thư mục lưu'}</b>
+    root.innerHTML = `<div class="data-notice"><div><b>${directory ? present.size + '/' + plan.length + ' lượt' + (roleplay ? ' · ' + totalDialogs + '/40 hội thoại đủ 5 lượt' : answers ? (mode === 'answers' ? ' · Bộ thực địa' : ' · Bộ tên thuốc') : ' · Bộ câu S2') : 'Chưa chọn thư mục lưu'}</b>
  <p>Chỉ đọc lời giả lập. WAV và thông tin đồng ý được lưu cục bộ dưới dạng tệp chưa mã hóa. Chọn thư mục riêng, không đồng bộ lên mạng. Không lưu tên thật.</p></div>
  <button class="btn" id="choose-folder">${directory ? 'Đổi thư mục' : 'Chọn thư mục'}</button></div>
  <div class="data-search">
@@ -364,7 +369,9 @@ export async function capture({ api, modal, esc }, nextMode) {
           consent: consentMode,
           ...(answers
             ? {
-                expect: turn.expect,
+                ...(turn.want
+                  ? { want: turn.want, prescribed: turn.prescribed, said: turn.said }
+                  : { expect: turn.expect }),
                 noise: turn.noise,
                 distance: turn.distance,
                 manner: turn.pace,

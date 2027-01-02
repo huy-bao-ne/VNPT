@@ -7,7 +7,7 @@ import { redact } from './safety.js'
 import { interpret, outsideText } from './clinical/memory.js'
 import { BOT_ANSWERS, GUESSED, botMayAnswer, readAnswer } from './clinical/answers.js'
 import { fitLabel } from './clinical/bot-labels.js'
-import { localIntent } from './clinical/intent-model.js'
+import { fuse, modelVote } from './clinical/fusion.js'
 import { normalizeSpeech } from './clinical/speech-normalizer.js'
 import { speechIssues } from './clinical/speech-trust.js'
 import { estimateMedication } from './cusum.js'
@@ -221,15 +221,12 @@ export async function chat(
     return trend ? null : { ...local, source: 'speech_check' }
   // Only a known intent can select a reviewed branch. Never speak free-form bot output.
   // Không có nhãn từ dịch vụ thì bộ phân loại trên máy chủ đoán thay, qua cùng các điều kiện.
+  const mine = () => modelVote(clean, text, nothingNow(contextOf(text)))
   const own = (source = 'local') => {
-    const label = local.intent === 'unknown' ? localIntent(clean) : null
-    const fitted = label && (BOT_ANSWERS.includes(label) ? label : fitLabel(label, text))
-    const intent = urgentIntent(fitted) && nothingNow(contextOf(text)) ? 'check_emergency' : fitted
+    const intent = local.intent === 'unknown' ? mine().intent : null
     if (trend)
       return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'local_model' } : null
-    return intent && intent !== 'unknown' && intent !== 'unclear'
-      ? { ...local, intent, source: 'local_model' }
-      : { ...local, source }
+    return intent ? { ...local, intent, source: 'local_model' } : { ...local, source }
   }
   if (trend && (!smartBot?.configured || !smartBot.hasBotId)) return own()
   // SmartBot đứng trước GenAI. Không có GenAI thì cuộc gọi vẫn chạy đủ.
@@ -255,17 +252,16 @@ export async function chat(
       // SmartBot nghe thấy từ nguy hiểm trong chuyện cũ hay lời phủ định: hỏi thẳng, chưa mở ca.
       const intent =
         urgentIntent(fitted) && nothingNow(contextOf(text)) ? 'check_emergency' : fitted
-      if (trend)
-        return BOT_ANSWERS.includes(intent) ? { ...local, intent, source: 'vnpt_smartbot' } : own()
-      // SmartBot trả “fallback” nghĩa là không hiểu, nên để bộ phân loại trên máy chủ thử.
-      const mine = intent === 'fallback' ? own() : null
-      if (mine?.source === 'local_model') return mine
-      if (
-        intent === 'check_emergency' ||
-        Object.hasOwn(smartBotRoutes, intent) ||
-        ((labels.includes(intent) || extraBotLabels.has(intent)) && intent !== 'unknown')
-      )
-        return { ...local, intent, source: 'vnpt_smartbot' }
+      // Nhãn lạ ngoài danh sách đã duyệt thì coi như SmartBot không hiểu.
+      const known = KNOWN_INTENTS.has(intent) ? intent : null
+      const picked = fuse(known, mine())
+      const source = picked.from === 'model' ? 'local_model' : 'vnpt_smartbot'
+      const choice = { ...local, intent: picked.intent, source, fusion: picked.fusion }
+      if (trend) {
+        if (BOT_ANSWERS.includes(picked.intent)) return choice
+        return BOT_ANSWERS.includes(known) ? { ...choice, intent: known, source: 'vnpt_smartbot' } : null // prettier-ignore
+      }
+      if (picked.intent) return choice
     } catch {
       if (trend) return own()
       if (!model && !vnptGenAi) return offline ?? own('fallback')

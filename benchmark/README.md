@@ -4,6 +4,17 @@ So năm cách hiểu lời đáp của người bệnh trên cùng các câu: b�
 
 **VNPT GenAI chưa được đo** vì tài khoản VNPT hiện chưa được cấp dịch vụ này. Lệnh đo đã sẵn, có khóa là chạy được. Bốn phương pháp còn lại đã đo đủ 930 câu.
 
+## Mới nhất: SmartBot giai đoạn 36
+
+SmartBot đã được huấn luyện lại ngày 02/01/2027. Trên 220 câu mới, Accuracy tăng từ 71,8% lên 86,4%. Trên 300 câu thực địa qua Speech to Text, Accuracy là 77,3%, giảm nhẹ từ 78,0%. [Số đo đầy đủ](../docs/AI-35-40.md). Các mục bên dưới giữ số của từng giai đoạn.
+
+| Lệnh                                             | Việc                                    |
+| ------------------------------------------------ | --------------------------------------- |
+| `node benchmark/system.js`                       | Chấm cả hệ thống và khi mất VNPT        |
+| `node --env-file=.env benchmark/smartbot-new.js` | Chấm SmartBot trên 220 câu mới          |
+| `node benchmark/medication-500b.js`              | Chấm 500 tình huống tên thuốc           |
+| `npm run monitor:smartbot`                       | Kiểm tra nhanh SmartBot có bị đổi không |
+
 ## Kết quả chính
 
 Đo trên 300 câu thực địa đã qua VNPT Speech to Text, là bộ gần với cuộc gọi thật nhất:

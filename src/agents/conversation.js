@@ -1,4 +1,5 @@
 import { chat, KNOWN_INTENTS, urgentIntent } from '../assistant.js'
+import { HOW } from '../clinical/fusion.js'
 import { defineAgent } from './agent.js'
 
 const MEANING = {
@@ -45,12 +46,18 @@ export const WHY = {
   refused: 'Dịch vụ trả kết quả ngoài danh sách, đã bỏ',
 }
 
+// Chỉ giữ nhãn trong danh sách và con số. Vết không bao giờ có lời nói.
+const known = (x) => (KNOWN_INTENTS.has(x) ? x : null)
+export const cleanFusion = (f) =>
+  f && Object.hasOwn(HOW, f.how)
+    ? { how: f.how, bot: known(f.bot), model: known(f.model), score: Math.min(1, Math.max(0, Number(f.score) || 0)) } // prettier-ignore
+    : null
 // A2: chỉ chọn ý định trong danh sách đã duyệt. Câu trả lời do luật soạn, mô hình không tự viết.
 export const conversation = defineAgent({
   key: 'conversation',
   code: 'A2',
   name: 'Conversation',
-  version: '1.0.0',
+  version: '1.1.0',
   task: 'Hiểu ý người bệnh và chọn nhánh hội thoại đã duyệt.',
   input: ['Lời đáp đã che thông tin cá nhân', 'Tối đa 5 lượt gần nhất'],
   output: ['Một ý định trong danh sách đã duyệt'],
@@ -73,12 +80,14 @@ export const conversation = defineAgent({
   accept(decision) {
     if (!decision) return null
     const { intent, source, note, queued, medicineTalk } = decision
+    const fusion = cleanFusion(decision.fusion)
     return {
       intent: KNOWN_INTENTS.has(intent) ? intent : 'unknown',
       source: Object.hasOwn(SOURCE, source) ? source : 'fallback',
       ...(note ? { note } : {}),
       ...(queued ? { queued } : {}),
       ...(['name', 'error'].includes(medicineTalk) ? { medicineTalk } : {}),
+      ...(fusion ? { fusion } : {}),
     }
   },
   report(decision, { trace = [] } = {}) {
@@ -100,9 +109,12 @@ export const conversation = defineAgent({
       basis: [
         ...(failed ? [WHY[failed] || WHY.error] : []),
         ...(decision.queued ? ['Xử lý qua hàng đợi'] : []),
+        ...(decision.fusion ? [HOW[decision.fusion.how]] : []),
         'Ý định nằm trong danh sách đã duyệt',
       ],
       ...(failed ? { reason: failed } : {}),
+      // Nhãn và con số của từng nguồn, để giải thích và theo dõi chất lượng.
+      ...(decision.fusion ? { picked: decision.fusion } : {}),
     }
   },
 })

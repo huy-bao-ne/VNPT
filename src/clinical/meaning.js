@@ -71,6 +71,12 @@ const WORSE = [
   re('(?:nặng|mệt|đau|tệ|yếu|dữ|xấu|nhức)(?: \\S+)? (?:hơn|thêm)'),
   re('càng(?: \\S+){0,3} (?:nặng|mệt|đau|tệ|yếu|dữ|nhức)'),
 ]
+// “Uống mấy hôm mà chưa ăn thua gì”: đã uống nhưng chưa đỡ, không phải chưa uống.
+const TOOK_IN_VAIN = re(
+  'uống(?: \\S+){0,4} mà(?: \\S+){0,2} (?:không|chưa)(?: (?:thấy|có))* (?:ăn thua|nhúc nhích|thay đổi|chuyển|đỡ|bớt|khá)',
+)
+// “Hình như uống rồi, mà cũng có khi chưa”: chưa chắc, không phải chưa uống.
+const MAYBE_TAKEN = /(?<!\p{L})(?:hình như|có khi|không chừng|chắc là)(?!\p{L})/u
 const NOT_GOOD = re(`${NEG}(?: \\S+){0,3} ${GOOD}`)
 const STAY = [
   // “Chẳng có gì biến chuyển” là chưa đỡ, không phải “không có gì”.
@@ -136,6 +142,8 @@ function whole(line) {
   }
   // “Chưa, để lát đã con”, “Chưa, đợi ăn cơm xong” là chưa uống, không phải xin chờ.
   const lead = /^(?:(?:dạ|bác|ừ) )*chưa(?: |$)/.test(line)
+  if (TOOK_IN_VAIN.test(line)) return 'same'
+  if (MAYBE_TAKEN.test(line) && /rồi/.test(line) && /chưa/.test(line)) return 'unsure'
   if (!lead && any(DUNNO, line) && know(MIND, MEDICINE)) return 'unsure'
   if (!lead && any(WAIT, line)) return 'pause'
   if (

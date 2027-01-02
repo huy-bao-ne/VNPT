@@ -338,9 +338,8 @@ export function goals164(bot, live, last) {
   ]
 }
 
-// Mục tiêu giai đoạn 16.5: huấn luyện thêm 1.000 câu ngữ cảnh. Cột trước là bản 1.754 câu, commit
-// b900891, chấm lại bằng cùng cách đếm.
-export function goals165(bot, live, last) {
+// SmartBot giai đoạn 30: huấn luyện thêm 3.000 câu đã trộn lại. Cột trước là bản 2.754 câu, chấm bằng cùng mã.
+export function goals30(bot, live, last) {
   const s = bot.sets.field_stt
   const was = last.smartbot
   const row = (name, before, now, want, ok) => [
@@ -362,10 +361,10 @@ export function goals165(bot, live, last) {
     ['Câu thường: mở ca ưu tiên và hỏi lại', (x) => x.first.other.ask],
   ]
   return [
-    '## Mục tiêu giai đoạn 16.5',
-    'SmartBot huấn luyện thêm 1.000 câu đối chứng ngữ cảnh. Sáu dòng này đo trên các bộ kiểm thử không dùng để huấn luyện. Cột trước là bản 1.754 câu.',
+    '## SmartBot giai đoạn 30',
+    'SmartBot huấn luyện thêm 3.000 câu đã trộn lại câu đệm. Sáu dòng này đo trên các bộ kiểm thử không dùng để huấn luyện. Mục tiêu giữ từ giai đoạn 16.5.',
     table(
-      ['Chỉ số', 'Bản 1.754 câu', 'Bản 2.754 câu', 'Mục tiêu', 'Kết quả'],
+      ['Chỉ số', 'Bản 2.754 câu', 'Bản 5.754 câu', 'Mục tiêu', 'Kết quả'],
       [
         row('Accuracy SmartBot, 300 câu qua Speech to Text', pct(was.accuracy), pct(s.accuracy), '≥ 80%', s.accuracy >= 0.8), // prettier-ignore
         row('Macro F1 SmartBot, cùng bộ', pct(was.macroF1), pct(s.macroF1), '≥ 85%', s.macroF1 >= 0.85), // prettier-ignore
@@ -382,10 +381,10 @@ export function goals165(bot, live, last) {
     ),
     ...(live.holdout
       ? [
-          '[300 câu độc lập](../datasets/holdout-300.js) viết và khóa sau khi huấn luyện xong, chưa ai mở câu sai. Các bản cũ không đo được trên bộ này vì SmartBot đã được huấn luyện lại. Chi tiết trong [ANALYSIS.md](ANALYSIS.md).',
+          '[300 câu độc lập](../datasets/holdout-300.js) viết và khóa trước lần huấn luyện này. Chi tiết trong [ANALYSIS.md](ANALYSIS.md).',
           table(
-            ['300 câu độc lập', 'Câu chữ', 'Qua Speech to Text'],
-            first.map(([name, get]) => [name, get(live.holdout), get(live.holdout_stt)]),
+            ['300 câu độc lập', 'Câu chữ, trước', 'Câu chữ, sau', 'Qua Speech to Text, trước', 'Qua Speech to Text, sau'], // prettier-ignore
+            first.map(([name, get]) => [name, get(last.sets.holdout), get(live.holdout), get(last.sets.holdout_stt), get(live.holdout_stt)]), // prettier-ignore
           ),
         ]
       : []),
@@ -399,7 +398,7 @@ export function markdown(
   before = null,
   old = null,
   last = null,
-  last164 = null,
+  last165 = null,
 ) {
   const ready = (m, set) => m.result && !m.sets[set].missing
   const day = (d) => new Date(d).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })
@@ -412,12 +411,12 @@ export function markdown(
     out.push(
       `**Chưa đủ số liệu:** ${todo.map((m) => METHODS[m.method]).join(', ')}. Các ô để trống là chưa đo, không phải bằng 0.`,
     )
-  if (live?.context_stt && last164)
+  if (live?.context_stt && last165)
     out.push(
-      ...goals165(
+      ...goals30(
         all.find((m) => m.method === 'smartbot'),
         live,
-        last164,
+        last165,
       ),
     )
   if (live?.urgent_stt && last)
@@ -431,7 +430,7 @@ export function markdown(
   if (live?.fresh_stt) out.push(...goals(live, old))
   if (before?.length) {
     const now = all.find((m) => m.method === 'smartbot')
-    const versions = [...before, { title: 'Giai đoạn 16.5', intents: 23, samples: 2754, ...now }]
+    const versions = [...before, { title: 'Giai đoạn 30', intents: 23, samples: 5754, ...now }]
     const none = ({ result }) => {
       const rows = result.rows.filter((x) => SHORT.includes(x.set))
       return rows.filter((x) => x.status === 'none').length + '/' + rows.length
@@ -600,6 +599,7 @@ if (import.meta.main) {
     ['smartbot-before', { title: 'Trước 16.2', intents: 16, samples: 344 }],
     ['smartbot-163', { title: 'Giai đoạn 16.3', intents: 23, samples: 554 }],
     ['smartbot-164', { title: 'Giai đoạn 16.4', intents: 23, samples: 1754 }],
+    ['smartbot-165', { title: 'Giai đoạn 16.5', intents: 23, samples: 2754 }],
   ].flatMap(([file, about]) => {
     const old = readResult(file)
     if (!old) return []
@@ -636,7 +636,7 @@ if (import.meta.main) {
       before,
       readResult('live-before')?.sets,
       readResult('live-163'),
-      readResult('live-164'),
+      readResult('live-165'),
     ),
   )
   for (const set of SHORT) {
@@ -661,7 +661,7 @@ if (import.meta.main) {
       ),
     )
   }
-  if (live) console.log(goals165(bot, live, readResult('live-164')).join('\n\n'))
+  if (live) console.log(goals30(bot, live, readResult('live-165')).join('\n\n'))
   if (live) {
     console.log('\nMục tiêu 16.3, bộ thực địa qua Speech to Text')
     console.table(

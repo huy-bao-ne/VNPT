@@ -13,6 +13,7 @@ import { createDashboard } from './hospital.js'
 import { diary, dailySummary } from './wellness.js'
 import { medicineDetail, renderMedicinePage } from './medicine.js'
 import { frameLine, tabAt, tabBar, tabPane } from './frame.js'
+import { whyBlock } from './explain.js'
 import { mountPrescription, copyPrescription } from './prescription.js'
 import { browse, capture, renderDataRoom } from './data-room.js'
 let lastReport = null
@@ -1347,7 +1348,7 @@ function render() {
       : ['benchmark', 'datasets'].includes(page)
         ? `<div class="call-subtabs" role="tablist" aria-label="Công cụ dữ liệu và đo kiểm">
           ${btn('go', 'Đo kiểm độ chính xác', 'ListChecks', 'subtab' + (page === 'benchmark' ? ' active' : ''), 'benchmark')}
-          ${btn('go', 'Kho dữ liệu (19 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
+          ${btn('go', 'Kho dữ liệu (20 bộ)', 'FileText', 'subtab' + (page === 'datasets' ? ' active' : ''), 'datasets')}
           ${btn('monitor', 'Vận hành máy chủ', 'Activity', 'subtab')}
         </div>`
         : session.role === 'admin' && ['quality', 'models'].includes(page)
@@ -2577,7 +2578,7 @@ function conversation(c, speak = false, highlightTurn = 0) {
     <div class="chat" aria-live="polite">${c.turns
       .map(
         (t, idx) =>
-          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot · ' + esc(t.decision.intent) : t.decision?.source === 'local_model' ? ' · Máy chủ đoán · ' + esc(t.decision.intent) : t.decision?.source === 'smartbot_snapshot' ? ' · Mẫu cục bộ · ' + esc(t.decision.intent) : t.decision?.source === 'speech_check' ? ' · Nghe chưa rõ, hỏi lại' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span>${t.clean ? `<small>Chuẩn hóa: ${esc(t.clean)}</small>` : ''}${frameLine(t.frame) ? `<small>Máy hiểu: ${esc(frameLine(t.frame))}</small>` : ''}</div>`,
+          `<div class="${t.by} ${highlightTurn === idx + 1 ? 'turn-focus' : ''}" data-turn="${idx + 1}"><small>#${idx + 1} · ${t.by === 'bot' ? 'Trợ lý CareLoop' + (t.protocol ? ' · A1 ' + esc(t.protocol.code) + ' v' + esc(t.protocol.version) : '') : esc(p.name)}${t.decision?.source === 'vnpt_smartbot' ? ' · SmartBot · ' + esc(t.decision.intent) : t.decision?.source === 'local_model' ? ' · Máy chủ đoán · ' + esc(t.decision.intent) : t.decision?.source === 'smartbot_snapshot' ? ' · Mẫu cục bộ · ' + esc(t.decision.intent) : t.decision?.source === 'speech_check' ? ' · Nghe chưa rõ, hỏi lại' : t.decision?.source === 'vnpt_genai' ? ' · VNPT GenAI' : t.decision?.source === 'fallback' ? ' · Xử lý cục bộ' : ''}${t.signal ? ' · A3 · ' + esc(t.signal) : ''}</small><span>${esc(t.text)}</span>${t.clean ? `<small>Chuẩn hóa: ${esc(t.clean)}</small>` : ''}${frameLine(t.frame) ? `<small>Máy hiểu: ${esc(frameLine(t.frame))}</small>` : ''}${whyBlock(c.turns[idx - 1], t, esc)}</div>`,
       )
       .join('')}</div>
     ${

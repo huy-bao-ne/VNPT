@@ -2,7 +2,7 @@
 
 **Trạng thái hiện tại** — Đã chuẩn bị dữ liệu mô phỏng, kịch bản và biểu mẫu. Còn thiếu giọng người tham gia có đồng ý, hội thoại đóng vai đã thu, tín hiệu qua đường điện thoại và kết quả quan sát thực tế. Không có phép đo mới nào trong đợt cập nhật này.
 
-## 19 nhóm trong Kho dữ liệu
+## 20 nhóm trong Kho dữ liệu
 
 | Tệp                                                      | Số mục | Điều cần phân biệt                                                                                                                                                                                                          |
 | -------------------------------------------------------- | -----: | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -22,6 +22,7 @@
 | [voice-plan-200.json](voice-plan-200.json)               |    200 | Kịch bản đọc gồm 4 tình huống cơ sở biến đổi thành 40 cuộc đóng vai, 5 lượt mỗi cuộc. Đây là kế hoạch thu riêng, không thay 40 hội thoại đối chứng cũ.                                                                      |
 | [voice-test-300.json](voice-test-300.json)               |    300 | Bộ kiểm tra độc lập thứ nhất, 100 câu mỗi miền. Mới chấm bằng giọng máy.                                                                                                                                                    |
 | [field-300.json](field-300.json)                         |    300 | Bộ thực địa, 30 người, mỗi người 10 câu. Đây là bộ cần thu bằng giọng người thật. Chưa có bản ghi nào.                                                                                                                      |
+| [voice-medicines-150.json](voice-medicines-150.json)     |    150 | Câu có tên thuốc cho 30 người của bộ thực địa, mỗi người 5 câu. Cần thu bằng giọng người thật. Chưa có bản ghi nào.                                                                                                         |
 | [fresh-192.json](fresh-192.json)                         |    192 | Bộ câu mới giai đoạn 16.3, khóa trước khi sửa mã. Đã mở ra để sửa luật ở giai đoạn 16.4 nên không còn độc lập. Không dùng để huấn luyện. [Lời VNPT nghe được](fresh-192-heard.json) từ giọng máy và tiếng ồn giả lập.       |
 | [urgent-150.json](urgent-150.json)                       |    150 | Bộ khóa giai đoạn 16.4, 90 câu khẩn và 60 câu dễ báo nhầm. Chỉ xem tổng số, không mở câu sai. Kèm [lời VNPT nghe được](urgent-150-heard.json).                                                                              |
 | [urgent-dev.json](urgent-dev.json)                       |    265 | Câu dùng để tìm và sửa lỗi luật khẩn. Không phải bộ đánh giá.                                                                                                                                                               |
@@ -48,9 +49,9 @@ Console cộng thêm câu mới vào ý định sẵn có, không ghi đè. [B�
 
 ## Thu giọng
 
-Trong **Kho dữ liệu**, chọn **Thu 200 lượt thoại** hoặc **Thu 450 câu**. Dùng Chrome hoặc Edge trên máy tính, chọn thư mục riêng không chia sẻ và mã người tham gia phù hợp. Chỉ xác nhận đồng ý khi đã có phiếu ký hay bản ghi đồng ý. Bằng chứng này do nhóm lưu riêng. Ứng dụng chỉ ghi nhận hình thức đồng ý được chọn.
+Trong **Kho dữ liệu**, chọn **Thu 200 lượt thoại**, **Thu 300 câu thực địa**, **Thu 150 câu tên thuốc** hoặc **Thu 450 câu**. Dùng Chrome hoặc Edge trên máy tính, chọn thư mục riêng không chia sẻ và mã người tham gia phù hợp. Chỉ xác nhận đồng ý khi đã có phiếu ký hay bản ghi đồng ý. Bằng chứng này do nhóm lưu riêng. Ứng dụng chỉ ghi nhận hình thức đồng ý được chọn.
 
-Bấm ghi âm, đọc lời giả lập, dừng, nghe lại rồi lưu. Mỗi lượt tối đa 30 giây. Trình duyệt lưu cặp WAV và JSON theo mã dưới `CareLoop-Roleplay` hoặc `CareLoop-Sentences`. Riêng bộ 300 câu nằm trong `CareLoop-Answers`. Các thư mục này **không mã hóa**. Không chọn thư mục dự án làm nơi lưu. Không đưa giọng người tham gia vào Git, ZIP, kho D3 của bệnh nhân hoặc dịch vụ AI. Ngoại lệ duy nhất là bộ 300 câu, khi người tham gia đã đồng ý gửi tới VNPT để nhận dạng. Chọn lại thư mục gốc để đọc tiến độ đã lưu. Chức năng rút đồng ý xử lý riêng từng bộ. Xóa ở cả hai bộ và xử lý các bản sao nếu người đó tham gia cả hai.
+Bấm ghi âm, đọc lời giả lập, dừng, nghe lại rồi lưu. Mỗi lượt tối đa 30 giây. Trình duyệt lưu cặp WAV và JSON theo mã dưới `CareLoop-Roleplay` hoặc `CareLoop-Sentences`. Bộ 300 câu nằm trong `CareLoop-Answers`, bộ tên thuốc nằm trong `CareLoop-Medicines`. Các thư mục này **không mã hóa**. Không chọn thư mục dự án làm nơi lưu. Không đưa giọng người tham gia vào Git, ZIP, kho D3 của bệnh nhân hoặc dịch vụ AI. Ngoại lệ duy nhất là bộ 300 câu và bộ tên thuốc, khi người tham gia đã đồng ý gửi tới VNPT để nhận dạng. Chọn lại thư mục gốc để đọc tiến độ đã lưu. Chức năng rút đồng ý xử lý riêng từng bộ. Xóa ở cả hai bộ và xử lý các bản sao nếu người đó tham gia cả hai.
 
 Thu giọng qua micro không tái tạo đường truyền điện thoại, không đo được thời điểm kết thúc lời hay độ trễ đầu cuối. Không dùng số lượt WAV để kết luận về khả năng nghe hiểu, khả năng sử dụng hoặc tỷ lệ phát hiện ca khẩn.
 
@@ -111,6 +112,19 @@ Chưa dược sĩ nào rà soát các tệp này. Chỉ [lasa-pairs.js](lasa-pai
 | [medication-dev.json](medication-dev.json)           |  2.000 | Câu sinh theo mẫu để chỉnh ngưỡng. Không dùng làm điểm đánh giá.                                          |
 | [medication-500.json](medication-500.json)           |    500 | Bộ khóa, viết trước thuật toán. Chỉ xem tổng số, không mở câu sai.                                        |
 | [smartbot-medication.json](smartbot-medication.json) |    148 | Mười ý định SmartBot về thuốc, đã kiểm tra trùng. Tệp import ở [smartbot-import-29](smartbot-import-29/). |
+
+Thêm ở giai đoạn 35, chưa dược sĩ nào duyệt:
+
+- [medication-500b.json](medication-500b.json) · 500 tình huống mới, khóa trước khi sửa thuật toán. Chỉ xem tổng số.
+- [medicine-heard-variants.json](medicine-heard-variants.json) · 27 tên và cách VNPT Speech to Text nghe nhầm.
+- [medication-heard-2.json](medication-heard-2.json) · Lần nghe thứ hai, 106 tên, giọng khác. Chỉ xem tổng số.
+- [medication-intents-review.csv](medication-intents-review.csv) · Bảng rà soát 148 câu của mười ý định về thuốc.
+
+Chấm bản thu tên thuốc bằng `npm run voice:medicines -- "D:/ban-thu/CareLoop-Medicines"`.
+
+## Huấn luyện SmartBot giai đoạn 36
+
+[g30/remix.js](g30/remix.js) trộn lại 3.000 câu, `python datasets/export-smartbot-train.py --g30` xuất tệp vào [smartbot-import-30](smartbot-import-30/). Bản trước khi nhập là [truoc-30.xlsx](smartbot-backup/truoc-30.xlsx). Đo bằng [new-220.json](new-220.json), 220 câu không trùng câu huấn luyện nào.
 
 ## Phiếu thu thập còn trống
 

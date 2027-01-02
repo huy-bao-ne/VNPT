@@ -7,7 +7,7 @@
   },
   "lasaCaught": {
     "n": 130,
-    "ok": 129
+    "ok": 130
   },
   "mismatchAlert": {
     "n": 70,
@@ -24,7 +24,7 @@
   },
   "askedAgain": {
     "n": 60,
-    "ok": 56
+    "ok": 57
   },
   "unknown": {
     "n": 30,
@@ -32,29 +32,29 @@
   },
   "quiet": {
     "n": 30,
-    "ok": 27
+    "ok": 28
   },
   "urgentFirst": {
     "n": 40,
     "ok": 40
   },
   "wrongDrug": 200,
-  "p50": 4.452200000000175,
-  "p95": 11.146799999999985,
+  "p50": 4.197000000000116,
+  "p95": 11.206099999999992,
   "heard": {
     "names": 211,
     "rightPrescription": {
-      "AMBIGUOUS": 127,
-      "MATCHED": 14,
-      "SILENT": 66,
+      "AMBIGUOUS": 143,
+      "MATCHED": 41,
+      "SILENT": 24,
       "MISMATCH": 1,
-      "UNVERIFIED": 3
+      "UNVERIFIED": 2
     },
     "otherPrescription": {
-      "MISMATCH": 155,
-      "AMBIGUOUS": 1228,
-      "SILENT": 642,
-      "UNVERIFIED": 30
+      "MISMATCH": 422,
+      "AMBIGUOUS": 1378,
+      "SILENT": 235,
+      "UNVERIFIED": 20
     }
   }
 }

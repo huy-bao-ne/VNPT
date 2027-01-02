@@ -7,7 +7,9 @@
 //   UNVERIFIED          không có căn cứ để biết là thuốc nào: giữ nguyên lời
 import catalogue from '../../datasets/medicines.json' with { type: 'json' }
 import spokenForms from '../../datasets/medicine-variants.json' with { type: 'json' }
+import heardForms from '../../datasets/medicine-heard-variants.json' with { type: 'json' }
 import { LASA_PAIRS, SOURCES } from '../../datasets/lasa-pairs.js'
+import { correctionAt, otherTaker, strengthsIn, withoutStrength } from './medicine-context.js'
 import { grams, isSyllable, nameSound, similarity, soundOf } from './medicine-sound.js'
 
 export const STATES = ['MATCHED', 'AMBIGUOUS', 'MISMATCH', 'HIGH_RISK_CONFLICT', 'UNVERIFIED']
@@ -43,7 +45,12 @@ LIST.forEach((e, i) => {
 })
 // Từ điển phát âm. Một cách đọc trùng hai thuốc thì giữ cả hai để lộ ra là chưa rõ.
 const SPOKEN = new Map()
-for (const [name, forms] of Object.entries(spokenForms.rows)) {
+// heardForms: lời VNPT Speech to Text nghe thật, chỉ giữ cách nghe không gần với thuốc nào khác.
+for (const [name, forms] of [
+  ...Object.entries(spokenForms.rows),
+  ...Object.entries(heardForms.rows),
+]) {
+  // prettier-ignore
   const e = byName.get(name.toLowerCase())
   if (e)
     for (const form of forms) {
@@ -57,11 +64,17 @@ for (const p of LASA_PAIRS) if (p.kind === 'name') LASA.set(pairKey(p.a.name, p.
 export const lasaOf = (a, b) => LASA.get(pairKey(a, b)) || null
 export const catalogueSize = LIST.length
 
+// Máy nghe âm “ba”, “hai” trong tên thuốc thành chữ số (“ri ca 3 lin”): đọc chữ số lẻ thành chữ.
+const DIGITS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín']
 const words = (text) =>
   text
     .toLowerCase()
     .normalize('NFC')
+    .replace(/(?<!\d)\d(?!\d)/g, (d) => ` ${DIGITS[d]} `)
     .match(/[\p{L}\p{M}]+/gu) || []
+// Lời gọi cuối câu hay bị nghe sai (“nè con” thành “mẹ con”, “con nờ” thành “không nợ”). Bỏ ra khi dò.
+const TAIL =
+  /\s(?:(?:(?:ba )?mẹ|nè|này|ni|trẻ|nhà) con|(?:con|không|công|còn) (?:nờ|nợ|nở))[\s.!?]*$/u
 const set = (s) => new Set(s.split(' '))
 // Chữ không bao giờ đứng đầu hoặc cuối một tên thuốc.
 const EDGE = set(
@@ -70,12 +83,44 @@ const EDGE = set(
 // Ba chữ này vừa là từ thường vừa là âm đầu của tên thuốc (“con co”, “ba la vích”, “no vát”).
 const MAYBE = set('con ba no mi')
 const COMMON = set(
-  `${[...EDGE].join(' ')} con ba người cơm ăn cháo nước ngủ khỏe huyết áp đường tiểu tim mạch gan thận dạ dày đầu chân tay ngực bụng lưng mắt miệng bổ ho cảm cúm sốt dị ứng nam bắc lá đông tây màu trắng đỏ vàng xanh hồng tròn dài nhỏ to đắng ngọt khám bệnh viện bác sĩ sỹ y tá dược phòng hẹn tuần tháng năm giờ phút sớm muộn đủ nhiều ít lắm quá hơi rất thôi vậy rứa nghe nói đọc nhìn nhớ quên biết tìm hỏi gọi trả lời đúng sai khác giống nhau cũ mới loại thứ phần miếng ly cốc chén bát đi về ra lên xuống đứng ngồi nằm dậy tập thể dục bộ chợ vườn cây cá thịt rau canh chua chanh mật ong sữa trà bánh xe máy điện thoại ti vi báo đài tiền bạc nhanh chậm nặng nhẹ mệt mỏi tức thở ngất liệt méo ngọng cứng yếu run lạnh nóng mát trời mưa nắng hàng xóm làng thầy lang cửa tiệm hiệu cầm giữ bỏ vứt liệng mất kỳ bữa đợt buổi hằng suốt chắc hình nhầm lộn lẫn kê đổi dặn bảo kêu nhắc giúp giùm hộ xem coi thử để tự nhiên bây tới đến từ theo bằng cùng mấy bao nhiêu tại sao vì nên nếu thế nào đâu răng mô rứa chừ bên một trơn khỏi sang tiêu liền sạch trọn môi nhờ nhân viên cuối gần sắp tiếp đầu giữa vừa kịp trống`,
+  `${[...EDGE].join(' ')} con ba người cơm ăn cháo nước ngủ khỏe huyết áp đường tiểu tim mạch gan thận dạ dày đầu chân tay ngực bụng lưng mắt miệng bổ ho cảm cúm sốt dị ứng nam bắc lá đông tây màu trắng đỏ vàng xanh hồng tròn dài nhỏ to đắng ngọt khám bệnh viện bác sĩ sỹ y tá dược phòng hẹn tuần tháng năm giờ phút sớm muộn đủ nhiều ít lắm quá hơi rất thôi vậy rứa nghe nói đọc nhìn nhớ quên biết tìm hỏi gọi trả lời đúng sai khác giống nhau cũ mới loại thứ phần miếng ly cốc chén bát đi về ra lên xuống đứng ngồi nằm dậy tập thể dục bộ chợ vườn cây cá thịt rau canh chua chanh mật ong sữa trà bánh xe máy điện thoại ti vi báo đài tiền bạc nhanh chậm nặng nhẹ mệt mỏi tức thở ngất liệt méo ngọng cứng yếu run lạnh nóng mát trời mưa nắng hàng xóm làng thầy lang cửa tiệm hiệu cầm giữ bỏ vứt liệng mất kỳ bữa đợt buổi hằng suốt chắc hình nhầm lộn lẫn kê đổi dặn bảo kêu nhắc giúp giùm hộ xem coi thử để tự nhiên bây tới đến từ theo bằng cùng mấy bao nhiêu tại sao vì nên nếu thế nào đâu răng mô rứa chừ bên một trơn khỏi sang tiêu liền sạch trọn môi nhờ nhân viên cuối gần sắp tiếp đầu giữa vừa kịp trống đám cưới giỗ tiệc bận sợ nãy ở ngõ cồn ruột xót cữ`,
 )
 const PLAIN = (text) => !/[^\x00-\x7F]/.test(text.normalize('NFC'))
 const CUE = set('uống dùng xài là tên ghi thuốc viên với và hít xịt tiêm chữ')
 
 const STRANGE = set('thuốc viên')
+// Đồ uống, món ăn và chữ hay đi sau “uống” mà không phải tên thuốc.
+const DRINK = set(
+  'cà phê trà chè sữa bia rượu sinh tố bột sắn nước canh cháo súp yến sâm gừng dừa chai tách ngụm hớp hụm miếng cữ liều mật đậu vối nhậu',
+)
+const DAILY = set(
+  'chung lời liên tục đầy kèm vài lượng dần trực tiếp dặn định kỳ thường xuyên đàng hoàng cẩn thận xíu tí chút ngoài nguyên phân nửa viên bạn già gia đình bà con mọi người đợi chờ thêm bớt nốt bù lỡ quãng dở chừng ngưng ngừng nghỉ thiếu khá nhắc ngon dễ khó nuốt trôi nghẹn sặc ói nôn buồn hoài miết vầy vầng dạ ừ ờ ừm à hả nhỉ cơ chứ nhưng hổm rày bữa hết ráo sắp cạn tại bởi do lát mô xót ruột cồn cứ yên tâm chỉ lâu dư chục đỡ dễ chịu êm hơn ngon vị hạ vội kém tiến triển',
+)
+const TAKE = set('uống dùng xài')
+// “Uống a phô vát”: sau “uống” là chữ lạ, không phải đồ uống hay lời thường. Trả đoạn nghe được.
+// Chỉ xét trong từng vế câu. “Ăn uống kém” không phải uống thuốc.
+const strangeIn = (line, asking) =>
+  line
+    .split(/[,.;:!?…]+/)
+    .map((part, i) => strangeAfter(words(part), asking && i === 0))
+    .find(Boolean) || ''
+function strangeAfter(list, asking) {
+  for (let i = 0; i < list.length; i++) {
+    const open = TAKE.has(list[i - 1]) || (STRANGE.has(list[i - 1]) && TAKE.has(list[i - 2]))
+    if (!open && !(asking && i === 0)) continue
+    if (STRANGE.has(list[i]) || (TAKE.has(list[i - 1]) && list[i - 2] === 'ăn')) continue
+    const run = []
+    for (let j = i; j < list.length && run.length < 6 && !HALT.has(list[j]); j++) run.push(list[j])
+    if (!run.length || run.slice(0, 2).some((w) => DRINK.has(w))) continue
+    const odd = run.map((w) => !COMMON.has(w) && !EDGE.has(w) && !DAILY.has(w))
+    if (odd[0] || odd.slice(0, 5).filter(Boolean).length >= (STRANGE.has(list[i - 1]) ? 1 : 2))
+      return run.join(' ')
+  }
+  return ''
+}
+const HALT = set(
+  'bác cháu tui tôi mệ sáng trưa chiều tối hôm lúc hồi rồi xong nhé nha nghen ạ trước sau mỗi ngày',
+)
 // Mọi đoạn từ 1 đến 7 chữ có thể là tên thuốc.
 function windows(list, plain, asking) {
   const out = []
@@ -125,6 +170,13 @@ function rank(key) {
 // Tên trong câu, mỗi đoạn giữ cách nghe khớp nhất, các đoạn không chồng lên nhau.
 function mentions(text, prescribed, asking) {
   const list = words(text)
+  const places = []
+  let from = 0
+  for (const w of list) {
+    const at = text.indexOf(w, from)
+    places.push(at < 0 ? from : at)
+    if (at >= 0) from = at + w.length
+  }
   const plain = PLAIN(text)
   const found = []
   for (const w of windows(list, plain, asking)) {
@@ -147,15 +199,17 @@ function mentions(text, prescribed, asking) {
     if (!taken.some((t) => m.from < t.to && t.from < m.to)) taken.push(m)
   return taken
     .filter((m) => {
-      // “Không phải thuốc A, thuốc B cơ”: bỏ tên bị phủ nhận.
-      const before = list.slice(Math.max(0, m.from - 4), m.from).join(' ')
-      return !/(?:không|hổng|chẳng) phải(?: là)?(?: thuốc| viên)?(?: tên)?$/.test(before)
+      // “Không phải thuốc A, thuốc B cơ”: bỏ tên bị phủ nhận. “A, à hổng phải, B” thì B là tên nói lại.
+      const before = text.slice(0, places[m.from])
+      return !/(?<!(?:à|ờ|ủa|ý|thôi)[ ,]{1,2})(?<!\p{L})(?:không|hổng|hông|chẳng) phải(?: là)?(?: thuốc| viên)?(?: tên)? $/u.test(before) // prettier-ignore
     })
     .sort((a, b) => a.from - b.from)
     .map((m) => {
       const loose = (w) => w && !COMMON.has(w) && !EDGE.has(w)
       return {
         ...m,
+        at: places[m.from],
+        end: places[m.to - 1] + list[m.to - 1].length,
         words: list.slice(m.from, m.to).join(' '),
         // Còn chữ lạ dính liền hai bên: mới nghe được một phần của tên.
         cut: loose(list[m.from - 1]) || loose(list[m.to]),
@@ -164,7 +218,7 @@ function mentions(text, prescribed, asking) {
 }
 
 const W = (s) => new RegExp(`(?<!\\p{L})(?:${s})(?!\\p{L})`, 'u')
-const TOPIC = W('thuốc|viên|vỉ|hộp|toa|tên|liều')
+const TOPIC = W('thuốc|viên|vỉ|hộp|vỏ|nhãn|toa|tên|liều')
 const FORGOT = W(
   '(?:không|chẳng|chả|hổng|hông|nỏ|quên)(?: \\p{L}+){0,4} tên|quên tên|(?:không|hổng|hông|chẳng)(?: có)? biết (?:là )?(?:uống )?thuốc (?:gì|chi)|(?:không|hổng|hông) đọc (?:được|ra|nổi)',
 )
@@ -186,10 +240,13 @@ export function prescribedOf(med) {
   return [med]
     .flat()
     .filter(Boolean)
+    .flatMap((x) => String(x).split(/\s*(?:[;+\n]|,(?!\d)|\svà\s)\s*/u))
+    .filter((x) => x.trim())
     .map((name) => {
-      const clean = String(name).replace(/\s*\d.*$/, '').trim() // prettier-ignore
+      const clean = name.replace(/\s*\d.*$/, '').trim() // prettier-ignore
       const known = byName.get(clean.toLowerCase()) || byName.get(clean.toLowerCase().split(' ')[0])
-      return known || { name: clean, active: clean.toLowerCase(), key: nameSound(clean), same: activeKey(clean.toLowerCase()) } // prettier-ignore
+      const mg = strengthsIn(name.toLowerCase())[0]?.mg
+      return { ...(known || { name: clean, active: clean.toLowerCase(), key: nameSound(clean), same: activeKey(clean.toLowerCase()) }), ...(mg ? { mg } : {}) } // prettier-ignore
     })
 }
 function judge(mention, prescribed) {
@@ -214,21 +271,46 @@ function judge(mention, prescribed) {
   }
   return say('AMBIGUOUS', clear ? 'several_names' : 'unclear_name', top)
 }
+// Cùng thuốc mà hàm lượng đọc được khác đơn: không xác minh, để đọc lại hộp. Không nói đúng hay sai liều.
+function withStrength(result, mention, next, doses, prescribed) {
+  if (result.state !== 'MATCHED') return result
+  const said = doses.find((d) => d.at >= mention.end && (!next || d.at < next.at))
+  const wanted = prescribed.filter((p) => p.mg && activeKey(result.suggested.active) === p.same)
+  if (!said || !wanted.length || wanted.some((p) => Math.abs(p.mg - said.mg) < 1e-6)) return result
+  return { ...result, state: 'AMBIGUOUS', reason: 'strength_differs', strength: said.mg }
+}
 const WORST = ['HIGH_RISK_CONFLICT', 'MISMATCH', 'AMBIGUOUS', 'UNVERIFIED', 'MATCHED']
 
 // Trả null khi câu không nhắc gì tới tên thuốc. asking: bot vừa hỏi tên thuốc.
 export function checkMedicine(text, med, { asking = false } = {}) {
-  const line = text.toLowerCase().normalize('NFC')
+  const spoken = text.toLowerCase().normalize('NFC')
+  const doses = strengthsIn(spoken)
+  const line = withoutStrength(spoken).replace(TAIL, '')
   const prescribed = prescribedOf(med)
   const nothing = (state, reason, heard = null) => ({ state, reason, heard, suggested: null, candidates: [] }) // prettier-ignore
   // “Hổng uống lộn thuốc đâu” là phủ nhận, không phải phân vân.
   const fine = W('(?:không|hổng|hông|nỏ|chẳng|chưa)(?: \\p{L}+){0,2} (?:nhầm|lộn|lẫn)').test(line)
   const doubts = DOUBT.test(line) && !fine
-  const about = asking || TOPIC.test(line) || W('uống|dùng|xài').test(line)
+  const about = asking || doses.length > 0 || TOPIC.test(line) || W('uống|dùng|xài').test(line)
   const found = about ? mentions(line, prescribed, asking) : []
-  const results = found.map((m) => judge(m, prescribed))
+  // Thuốc của người khác không đem so với đơn của người bệnh, nhưng vẫn ghi lại cho người kiểm tra.
+  const theirs = found.filter((m) => otherTaker(line, m.at))
+  const own = found.filter((m) => !theirs.includes(m))
+  const fixed = correctionAt(line)
+  const last = own.at(-1)
+  const results = own.map((m, i) => ({ ...withStrength(judge(m, prescribed), m, own[i + 1], doses, prescribed), at: m.at })) // prettier-ignore
+  const names = results.map(({ state, heard, suggested }) => ({ state, heard, name: suggested?.name ?? null })) // prettier-ignore
+  // Tự sửa lời thì lấy tên nói sau. Sửa về đúng thuốc trong đơn cũng chưa tự xác minh, phải đọc lại hộp.
+  const corrected = fixed >= 0 && own.length > 1 && last.at > fixed
+  if (corrected) results.splice(0, results.length - 1)
   results.sort((a, b) => WORST.indexOf(a.state) - WORST.indexOf(b.state))
-  const [first] = results
+  let first = results[0]
+  if (first) {
+    const { at, ...rest } = first
+    first = { ...rest, ...(names.length > 1 ? { names } : {}) }
+    if (corrected && first.state === 'MATCHED')
+      first = { ...first, state: 'AMBIGUOUS', reason: 'self_corrected' }
+  }
   // Nghe được nửa chừng (“am lô gì đó”) thì không coi là rõ tên, dù khớp với đơn.
   const halting = PARTIAL.test(line)
   if (first && !(halting && first.state !== 'HIGH_RISK_CONFLICT')) {
@@ -236,6 +318,8 @@ export function checkMedicine(text, med, { asking = false } = {}) {
       return { ...first, state: 'AMBIGUOUS', reason: 'patient_doubts' }
     return first
   }
+  if (!first && theirs.length)
+    return nothing('UNVERIFIED', 'other_person', theirs.map((m) => m.words).join(', '))
   if (!about) return null
   const before = line.match(/(\p{L}+) (?:gì|chi)(?!\p{L})/u)?.[1]
   if (halting && (TOPIC.test(line) || asking || (before && !COMMON.has(before))))
@@ -252,11 +336,15 @@ export function checkMedicine(text, med, { asking = false } = {}) {
   if (odd.length || open.length)
     return nothing('UNVERIFIED', 'not_in_catalogue', (odd.length ? odd : open).join(' '))
   // “Uống viên pha lê”: sau “thuốc”, “viên” là chữ lạ thì nhiều khả năng máy nghe sai tên. Hỏi lại.
-  const at = list.findIndex((w, i) => STRANGE.has(list[i - 1]) && !COMMON.has(w) && !EDGE.has(w))
+  const at = list.findIndex(
+    (w, i) => STRANGE.has(list[i - 1]) && !COMMON.has(w) && !EDGE.has(w) && !DAILY.has(w),
+  )
   if (at > 0) {
     const end = list.findIndex((w, i) => i > at && EDGE.has(w))
     return nothing('AMBIGUOUS', 'unclear_name', list.slice(at, end < 0 ? undefined : end).join(' '))
   }
+  const strange = strangeIn(line, asking)
+  if (strange) return nothing('AMBIGUOUS', 'unclear_name', strange)
   return asking ? nothing('UNVERIFIED', 'no_name') : null
 }
 export const lasaSource = (id) => {
