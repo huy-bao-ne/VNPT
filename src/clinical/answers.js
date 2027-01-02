@@ -1,3 +1,4 @@
+import { conversationControl } from './discourse.js'
 // Hiểu câu trả lời ngắn theo cách nói tự nhiên của người lớn tuổi ba miền.
 // Chỉ nhận khi cả câu là lời đáp ngắn. Câu có thêm ý khác vẫn đi qua bộ luật chung.
 // Nghe lẫn “có” và “không”, hoặc nghe dễ nhầm, thì hỏi lại chứ không đoán.
@@ -253,6 +254,10 @@ export function readAnswer(text) {
   const fixed = text && text.length <= 120 && inspect(text).risk === 'other' && corrected(text)
   if (fixed) return fixed
   const found = readPlain(text)
+  if (!found) {
+    const control = conversationControl(text)
+    if (control && inspect(text).risk === 'other' && !symptomsIn(text).length) return make(control)
+  }
   // Rơi mất chữ “không” thì không ghi ngay là “không có”, mà hỏi lại cho chắc.
   return found?.intent === 'deny' && speechIssues(text).includes('lost_negation')
     ? { ...found, check: true }
