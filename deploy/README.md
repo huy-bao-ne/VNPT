@@ -31,9 +31,8 @@ Khi xác nhận, máy chủ đọc lại những hồ sơ trên phiếu. Tiến 
 Trên máy đã có công cụ trong `data/tools`, mở **CareLoop-Cluster.cmd** hoặc chạy `npm.cmd run cluster`. Khi thấy dòng “CareLoop v0.4 ready”, mở http://127.0.0.1:3210. Khi đã có cụm đang chạy, bấm lại tệp CMD sẽ mở trình duyệt.
 
 - Mở `/doctor` và dùng giá trị sau dấu bằng ở dòng `CARELOOP_DOCTOR_PASSWORD` trong `data/cluster.env` để xử lý ca, kiểm định nhận định của AI và duyệt phác đồ.
-- Mở `/nurse` và dùng `CARELOOP_NURSE_PASSWORD` để nhận ca, gọi lại, đóng ca và đối chiếu đơn thuốc.
 - Mở `/admin` và dùng `CARELOOP_ADMIN_PASSWORD` để xem tải, đổi ca trực, kiểm tra kết nối hoặc hủy khóa ghi âm. Dùng nút tài khoản ở góc trên để đăng xuất.
-- Trang `/patient` hỏi `CARELOOP_PATIENT_PASSWORD`. Nếu `data/cluster.env` tạo từ bản cũ, lệnh chạy cụm tự thêm các mật khẩu còn thiếu và giữ nguyên các dòng khác.
+- Trang `/patient` hỏi `CARELOOP_PATIENT_PASSWORD`. Nếu `data/cluster.env` tạo từ bản cũ, lệnh chạy cụm tự thêm hai mật khẩu mới và giữ nguyên các dòng khác. `CARELOOP_NURSE_PASSWORD` không còn dùng.
 - Dùng Ctrl+C tại cửa sổ đang chạy hoặc `npm.cmd run cluster:stop` từ cửa sổ khác. Giữ nguyên `data/cluster.env` sau lần khởi tạo đầu tiên. Tệp này cũng chứa mật khẩu cơ sở dữ liệu và khóa nội bộ. Không gửi tệp cho người khác.
 - Dữ liệu thử lưu ở `data/native04`. Gateway dùng cổng 3210, voice 3211, PostgreSQL 55435, Redis 56405. Tất cả chỉ lắng nghe trên 127.0.0.1.
 

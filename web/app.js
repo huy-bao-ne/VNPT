@@ -144,14 +144,13 @@ const ROLES = {
     label: 'Điều dưỡng',
     initials: 'ĐD',
     symbol: 'HeartPulse',
-    work: 'Tiếp nhận ca, gọi lại, đóng ca và đối chiếu đơn thuốc. Việc kiểm định AI, duyệt phác đồ và xóa hồ sơ do bác sĩ thực hiện.',
+    work: 'Tiếp nhận ca, gọi lại, ghi hỗ trợ và bàn giao cho bác sĩ. Việc kiểm định AI, duyệt phác đồ và xóa hồ sơ do bác sĩ thực hiện.',
     homeTitle: 'Ca cần gọi',
     group: 'Gọi và chăm sóc',
     nav: [
       ['home', 'PhoneCall', 'Ca cần gọi'],
       ['schedule', 'CalendarClock', 'Cuộc gọi AI'],
       ['people', 'Users', 'Người bệnh'],
-      ['rx', 'Pill', 'Đối chiếu đơn thuốc'],
       ['handover', 'ArrowLeftRight', 'Bàn giao ca'],
     ],
   },
@@ -1577,7 +1576,7 @@ function actions(c, p) {
       .filter((key) => key !== p.next)
       .map((key) => step(key, 'btn'))
       .join('') +
-    btn('manual', 'Đóng ca có lý do', '', 'link', c.id)
+    (isNurse() ? '' : btn('manual', 'Đóng ca có lý do', '', 'link', c.id))
   )
 }
 const progressOf = (c) => caseProgress(c, caseEvents.get(c.id), caseCalls.get(c.id))
@@ -1723,7 +1722,7 @@ function detail() {
   const progress = progressOf(c)
   dockHtml = dockBody(c, progress)
   const folded = $('#vital-details')?.dataset.id === String(c.id) && !$('#vital-details').open
-  const clipBadge = c.audioClip
+  const clipBadge = !isNurse() && c.audioClip
     ? c.audioClip.destroyedAt
       ? `<div class="d3-pill shredded">${icon('ShieldCheck', 14)} Kho D3: Đã hủy khóa C3 (${esc(c.audioClip.clipId)})</div>`
       : `<button class="d3-pill" data-do="playclip" data-id="${esc(c.audioClip.clipId)}">${icon('ShieldCheck', 14)} ${c.audioClip.origin === 'microphone' ? 'Nghe bản ghi micro' : 'Âm mẫu mô phỏng'} (${esc(c.audioClip.algorithm)} · ${esc(c.audioClip.clipId)})</button>`
@@ -4042,10 +4041,10 @@ async function run(action, id) {
         'Dùng thử CareLoop',
         `<ol>${(isNurse()
           ? [
-              '<b>Ca cần gọi:</b> Nhận ca, gọi lại xác nhận, ghi hỗ trợ, đóng ca có lý do, nghe ghi âm và điều phối xe cấp cứu 115 (mô phỏng).',
+              '<b>Ca cần gọi:</b> Nhận ca, gọi lại xác nhận, ghi hỗ trợ và điều phối xe cấp cứu 115 (mô phỏng).',
               '<b>Cuộc gọi AI:</b> Xem lịch gọi, 4 bậc gọi nhỡ S1, duyệt cuộc trợ lý xin gọi thêm và xem hàng đợi gọi lại.',
               '<b>Người bệnh:</b> Tìm hồ sơ, lọc người sắp hết thuốc hoặc sắp tới ngày khám, thêm người bệnh.',
-              '<b>Đối chiếu đơn thuốc:</b> Chọn ảnh mẫu, đọc chữ và xác nhận sau khi đã đối chiếu. Phần Thuốc tới ngày khám cho biết ai sắp hết thuốc để gọi nhắc.',
+              'Bác sĩ phụ trách đối chiếu đơn thuốc, nghe ghi âm và đóng ca.',
               '<b>Bàn giao ca:</b> Đánh dấu việc đã nói rõ và gửi lời nhắn vào nhật ký các ca đang xử lý.',
               'Bác sĩ duyệt phác đồ, kiểm định AI, sửa trí nhớ của trợ lý và xóa hồ sơ.',
             ]

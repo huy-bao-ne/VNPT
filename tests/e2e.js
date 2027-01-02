@@ -193,7 +193,7 @@ try {
     open(await staff(), '/doctor'),
     open(await staff(), '/admin'),
   ])
-  await desk.locator('.risk-board').first().waitFor()
+  await desk.locator('[data-tt=home][data-i="0"]').waitFor()
 
   // Đọc API bằng đúng phiên đăng nhập của từng cổng.
   const ask = (page, portal) => (path, body) =>

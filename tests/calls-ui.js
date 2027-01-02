@@ -70,7 +70,7 @@ try {
     watchErrors(page)
     page.setDefaultTimeout(12000)
     await page.goto(baseUrl + '/doctor')
-    await page.locator('.risk-board').first().waitFor()
+    await page.locator('[data-tt=home][data-i="0"]').waitFor()
     return page
   }
   const [doctor, board] = await Promise.all([openDoctor(), openDoctor()])

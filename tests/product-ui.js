@@ -77,6 +77,7 @@ try {
   }
   const click = (s) => page.locator(s).first().click()
   await page.goto(baseUrl + '/doctor')
+  await click('[data-tt=home][data-i="1"]')
   await page.waitForSelector('#hospital')
   await shot('dashboard')
   await click('button.hd-row')
@@ -91,7 +92,8 @@ try {
   assert.match(await page.innerText('#match'), /Không có/)
   await page.fill('[data-find=q]', '')
   await click('[data-do=go][data-id=home]')
-  await page.waitForSelector('#hospital')
+  await click('[data-tt=home][data-i="0"]')
+  await click('#rows .case-row.chosen')
   await click('#detail [data-do=take]')
   await click('#detail [data-work] summary')
   await page.fill('[data-work] textarea', 'Đã trao đổi trong ca mẫu')
@@ -107,6 +109,7 @@ try {
   await click('#apply-range')
   await page.waitForSelector('#analysis article')
   await shot('analytics')
+  await click('[data-tt=analysis][data-i="2"]')
   if (process.env.SHOTS)
     await page
       .locator('#analysis article')

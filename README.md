@@ -47,7 +47,7 @@ Người bệnh đã kể điều mình lo. Ai sẽ kiểm tra đơn thuốc, g�
 | ----------------- | ---------- | ---------------------------------------------------------------------------------- |
 | **Người bệnh**    | `/patient` | Nhận cuộc gọi, trả lời bằng giọng nói hoặc chữ, gọi lại khi lỡ máy                 |
 | **Bác sĩ**        | `/doctor`  | Kiểm định tổng hợp của AI, tiếp nhận ca, đối chiếu thuốc, gọi lại xác nhận         |
-| **Điều dưỡng**    | `/nurse`   | Nhận ca, gọi lại, đóng ca, duyệt lịch gọi, đối chiếu đơn thuốc, bàn giao ca        |
+| **Điều dưỡng**    | `/nurse`   | Nhận ca, gọi lại, ghi hỗ trợ, duyệt lịch gọi và bàn giao ca        |
 | **Quản trị viên** | `/admin`   | Theo dõi quá tải, ca trực, dịch vụ VNPT và chất lượng AI. Không mở được hồ sơ bệnh |
 
 Mỗi cổng giữ phiên đăng nhập riêng nên có thể mở cả bốn trên một trình duyệt. Quyền của từng vai nằm trong [bảng phân quyền](src/security/policy.js).

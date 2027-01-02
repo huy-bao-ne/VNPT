@@ -11,7 +11,7 @@ import { createViews } from '../src/views.js'
 const day = 86400000
 const can = (method, url) => requiredScopes(method, url).some((s) => ROLE_SCOPES.nurse.includes(s))
 
-test('Điều dưỡng xử lý ca và đối chiếu đơn thuốc, không làm thay việc của bác sĩ', () => {
+test('Điều dưỡng tiếp nhận và ghi hỗ trợ, không làm thay việc của bác sĩ', () => {
   for (const [method, url] of [
     ['GET', '/api/state'],
     ['GET', '/api/alerts'],
@@ -24,6 +24,9 @@ test('Điều dưỡng xử lý ca và đối chiếu đơn thuốc, không làm
     ['POST', '/api/cases/1/ack'],
     ['POST', '/api/cases/1/note'],
     ['POST', '/api/cases/1/dispatch-115'],
+  ])
+    assert.equal(can(method, url), true, method + ' ' + url)
+  for (const [method, url] of [
     ['POST', '/api/cases/1/close'],
     ['GET', '/api/audio/CLIP-1'],
     ['GET', '/api/vnpt'],
@@ -31,9 +34,6 @@ test('Điều dưỡng xử lý ca và đối chiếu đơn thuốc, không làm
     ['POST', '/api/prescriptions/ocr'],
     ['POST', '/api/vnpt/smartreader/scan'],
     ['POST', '/api/vnpt/smartreader/confirm'],
-  ])
-    assert.equal(can(method, url), true, method + ' ' + url)
-  for (const [method, url] of [
     ['POST', '/api/cases/1/ai-review'],
     ['POST', '/api/people/1/report/review'],
     ['POST', '/api/people/1/memory'],
