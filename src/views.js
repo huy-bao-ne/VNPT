@@ -1,3 +1,4 @@
+import { historyWindow } from './clinical/longitudinal.js'
 import { analytics } from './analytics.js'
 import { doctors, journal } from './case-work.js'
 import { hospital } from './hospital.js'
@@ -1035,7 +1036,13 @@ export function createViews(db, clock = Date.now) {
     revision,
     timeline,
     profile,
-    sharedMemory: (id) => sharedMemory({ one, all }, openPerson(id), clock()),
+    sharedMemory: (id, days) => {
+      const p = openPerson(id)
+      const at = clock()
+      const data = sharedMemory({ one, all }, p, at)
+      if (days !== undefined) data.window = historyWindow({ all }, p, at, days)
+      return data
+    },
     governance,
     vault,
     vnptOverview,

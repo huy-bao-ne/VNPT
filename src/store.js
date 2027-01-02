@@ -1326,7 +1326,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
       }
       if (c.phase !== 'verify') {
         const learn = () => {
-          memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now })
+          memory.learn({ person: p, callId: id, turn: userTurnIndex, text, heard: next.heard, now, frame })
           memory.summarize(c, now)
         }
         trace.run(
