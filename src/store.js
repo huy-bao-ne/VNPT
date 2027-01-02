@@ -1,3 +1,4 @@
+import { pendingPlan } from './agents/dialogue-state.js'
 import { recordWork } from './case-work.js'
 import { erase, sweep } from './security/retention.js'
 import { contextDetail } from './conversation.js'
@@ -1145,7 +1146,7 @@ export function createStore(path = ':memory:', seed = true, clock = Date.now, co
             () =>
               guarded('hỏi tiếp theo trí nhớ', () =>
                 memory.follow({
-                  state: { ...plan, at: now },
+                  state: { ...pendingPlan(c,plan), at: now },
                   next,
                   text: said,
                   person: p,

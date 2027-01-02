@@ -495,7 +495,7 @@ const HELP_NOW = 'Bác đang cần giúp khẩn cấp ngay lúc này, đúng kh�
 const checkLine = (kind, intent, last) => {
   if (intent === 'urgent') return HELP_NOW
   if (kind !== 'symptom') return CHECKS[kind]?.[intent] || CHECKS.any[intent]
-  const name = last.plan.now.text.toLowerCase()
+  const name = last.plan?.now?.text?.toLowerCase() || 'triệu chứng vừa nói'
   return {
     confirm: `Bác vẫn còn ${name}, đúng không ạ?`,
     deny: `Bác hết ${name} rồi, đúng không ạ?`,
@@ -600,7 +600,14 @@ export function sideReply(call, answer, { unheard = false, text = '' } = {}) {
   const asked = last.asked || last.text
   const times = last.again || 0
   const keep = (reply, extra) => keepAsking(call, reply, extra)
-  const again = () => keep(`${AGAIN} ${askedPart(asked)}`, { recall: askedPart(asked) })
+  const again = () => {
+    const prompt = last.waiting
+      ? 'Dạ, mình tiếp tục nhé.'
+      : times
+        ? 'Cháu xin hỏi lại chậm hơn ạ.'
+        : AGAIN
+    return keep(`${prompt} ${askedPart(asked)}`, { recall: askedPart(asked) })
+  }
   const { intent } = answer
   if (times >= MAX_AGAIN && ['repeat', 'pause', 'unclear'].includes(intent))
     return kind === 'callback' || kind === 'clarify'
@@ -619,7 +626,7 @@ export function sideReply(call, answer, { unheard = false, text = '' } = {}) {
   // Ca xin thuốc thì hỏi lại đúng chuyện thuốc, để câu đáp ngắn “rồi” sau đó vẫn được hiểu đúng.
   const received = kind === 'callback' && /thuốc/.test(asked)
   const choice = symptom
-    ? `Bác còn ${last.plan.now.text.toLowerCase()} hay là đã hết rồi ạ?`
+    ? `Bác còn ${last.plan?.now?.text?.toLowerCase() || 'triệu chứng vừa nói'} hay là đã hết rồi ạ?`
     : CHOICES[received ? 'received' : kind] || ANY
   if (answer.check) {
     const line = checkLine(kind, intent, last)
